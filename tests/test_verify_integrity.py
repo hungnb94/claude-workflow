@@ -433,6 +433,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, flat_touched)
         self.assertNotIn("ghi `nợ chưa test: <symbol>` và hỏi người dùng.", touched)
+        self.assertIn("ghi vào `Đề xuất refactor tiếp` (trong `/feature-workflow`: `fw-3-implement` ghi vào `Việc phát sinh` kèm danh sách file, không ghi hai nơi)", flat_touched)
         self.assertIn("dòng `Sửa tại chỗ được đồng ý` như mục Code cũ bị chạm", srp)
 
         workflow = read("skills", "feature-workflow", "SKILL.md")

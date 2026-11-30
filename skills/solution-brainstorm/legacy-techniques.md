@@ -14,7 +14,7 @@ Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính nă
 - Rồi refactor phần chạm tới về chuẩn thành commit `refactor` riêng, trước commit tính năng; commit tính năng chỉ thêm hành vi lên phần đã refactor.
 - Sửa tại chỗ tối thiểu (không refactor) chỉ khi người dùng đồng ý ở B1 của `/feature-workflow`, tức `Các quyết định` của `01-requirements.md` có dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>` phủ phần chạm tới (chạy riêng `/solution-brainstorm` thì hỏi ở Step 3); ghi nợ như cũ: `nợ SRP` theo mục Kiểm tra SRP, `nợ chưa test` theo mục Test đầy đủ cho code mới.
 - Phần chạm tới không đưa được vào harness: không refactor nó, ghi `nợ chưa test: <symbol>`. Chạy riêng `/solution-brainstorm` thì hỏi người dùng ở Step 3. Trong `/feature-workflow`, `fw-3-implement` không hỏi được người dùng: có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu; không có thì ghi `<#> hỏng <lý do>` cho mục đó.
-- Phần lệch chuẩn ngoài phạm vi chạm tới không refactor; ghi vào `Đề xuất refactor tiếp`.
+- Phần lệch chuẩn ngoài phạm vi chạm tới không refactor; ghi vào `Đề xuất refactor tiếp` (trong `/feature-workflow`: `fw-3-implement` ghi vào `Việc phát sinh` kèm danh sách file, không ghi hai nơi).
 - Luật không dựng abstraction mới khi <2 consumer (mục Quy ước chung) vẫn giữ: refactor về chuẩn không phải lý do dựng abstraction.
 
 ## Kiểm tra SRP
