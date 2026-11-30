@@ -1192,6 +1192,21 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / "legacy-techniques.md").is_file())
         self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / "comment-policy.md").is_file())
 
+    def test_reviewer_rates_weak_base_and_symptom_patch_major(self):
+        """Verify the reviewer checks for building on a weak base and for symptom patches, and rates both Major."""
+        reviewer = (ROOT_DIR / "agents" / "fw-4-review.md").read_text(encoding="utf-8")
+        steps = reviewer.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        maintain = " ".join(steps.split("- Maintain:", 1)[1].split("\n   - ", 1)[0].split())
+        self.assertIn("build thêm lên code lệch chuẩn hoặc lẫn trách nhiệm mà không refactor phần chạm tới", maintain)
+        self.assertIn("vá triệu chứng thay vì sửa nguyên nhân gốc", maintain)
+        severity = reviewer.split("<severity>", 1)[1].split("</severity>", 1)[0]
+        major = " ".join(severity.split("- Major:", 1)[1].split("\n- ", 1)[0].split())
+        self.assertIn("build thêm lên base kém mà không refactor phần chạm tới", major)
+        self.assertIn("vá triệu chứng thay vì sửa gốc", major)
+        minor = severity.split("- Minor:", 1)[1]
+        self.assertNotIn("triệu chứng", minor)
+        self.assertNotIn("base kém", minor)
+
     def test_implementer_evidence_items_do_not_block_each_other(self):
         """Verify an evidence item is green when its own command passes, so two red commands do not deadlock."""
         implementer = (ROOT_DIR / "agents" / "fw-3-implement.md").read_text(encoding="utf-8")
