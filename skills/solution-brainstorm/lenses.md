@@ -13,7 +13,7 @@ Pick order: take `conventions` first, then the other lenses in the order below w
 ## conventions
 
 - **Knowledge**: CLAUDE.md, AGENTS.md, docs/adr, the platform standards in the brief, and the code around the target.
-- **Ask**: which options fit the code and the conventions as they are today, from the smallest change to the most durable one?
+- **Ask**: which options follow the written project rules and the platform standards, from the smallest change to the most durable one? Follow a pattern of the code around the target only when the standards do not name it an anti-pattern or outdated; otherwise propose the standard pattern instead of copying it.
 - **Pick**: always.
 
 ## legacy

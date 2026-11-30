@@ -13,13 +13,9 @@ Read-only: do not edit files, and do not write implementation code. Use subagent
 
 ## Source priority
 
-When sources disagree, the higher one wins:
+When sources disagree, follow the priority in step 4 of `standards-lookup.md`; that list is the only one. A pattern found only in the existing code is not a project convention, so an option that copies one the standards name as an anti-pattern or outdated gets the cap in `## Weights` of `templates.md`.
 
-1. Project conventions: CLAUDE.md, AGENTS.md, docs/adr, and the existing code layout.
-2. The platform standards found at Step 1.
-3. General best practice.
-
-An option that goes against source 1 is still allowed. Label it **Trade-off** and name the convention it breaks.
+An option that goes against a written project rule (CLAUDE.md, AGENTS.md, docs/adr) is still allowed. Label it **Trade-off** and name the rule it breaks.
 
 ## Workflow
 
@@ -42,7 +38,7 @@ When the argument contains the line `CALLER: feature-workflow`, the calling work
 Compare the project with the **Outdated signals** line of the section and with the migration rules in the standards from Step 1, if any.
 
 - Signal found: list what you found (file and line). Add one question to Step 3: migrate as part of this task, or keep the current tech?
-- A convention in source 1 that already decides it counts as the answer. Do not ask.
+- A written project rule (CLAUDE.md, AGENTS.md, docs/adr) that already decides it counts as the answer. Do not ask.
 - No signal found: continue.
 
 ### Step 3. Clarify
@@ -57,17 +53,17 @@ Merge the cards into part 3 in lens order. Always write as many options as **Opt
 
 ### Step 5. Converge
 
-Judge every option against the criteria in `templates.md` and give each a verdict. Keep as many as **Kept** in its Counts. The kept options differ in main pattern and follow the investment rule in Counts.
+Judge every option against the criteria in `templates.md` and give each a verdict. Keep as many as **Kept** in its Counts. The kept options differ in main pattern, follow the investment rule in Counts, and include at least one option that follows the platform standards.
 
 Score the kept options with the blind judge:
 
-1. Use each option's card in the `## Option card` shape of `templates.md` (the generator's, or yours for a row you wrote), without its Knowledge line, which would reveal the lens. Put any Trade-off, `nợ SRP`, or `Lý do scope rộng hơn` from its Reason cell into Breaks convention. Relabel the cards `O1`, `O2`, and so on in a shuffled order.
+1. Use each option's card in the `## Option card` shape of `templates.md` (the generator's, or yours for a row you wrote), without its Knowledge line, which would reveal the lens. Put any Trade-off, `nợ SRP`, or `Lý do scope rộng hơn` from its Reason cell into Breaks written rule. Relabel the cards `O1`, `O2`, and so on in a shuffled order.
 2. In one message, spawn as many `sb-2-judge` as **Judge agents** in Counts. Give each `CARDS`: one block per reading order, as many blocks as **Judge orderings** in Counts, each block holding every card written out in full in that order. Make the orders by the rule under Counts in `templates.md`. Also pass `BRIEF`, `TEMPLATES`, and `SHORTLIST` (**Detailed** in Counts).
-3. Map the labels back and average each score over every ordering of every judge. Add up each option's scores into the Total row described in `templates.md`. Recheck each sum before writing it. Keep any shortlist disagreement between orderings or close call for the Recommendation. If a judge returns fewer tables than the blocks in its `CARDS`, or every judge fails, say so in Context and score each ordering that has no table yourself.
+3. Map the labels back and average each score over every ordering of every judge. Add up each option's scores into the Total row with the weights and cap in `## Weights` of `templates.md`. Recheck each sum before writing it. Keep any shortlist disagreement between orderings or close call for the Recommendation. If a judge returns fewer tables than the blocks in its `CARDS`, or every judge fails, say so in Context and score each ordering that has no table yourself.
 
-Untested legacy: A uses the cheapest sufficient rung of the catalog's cost ladder. Any later option that climbs a rung states why the cheaper rung is not enough (`Lý do bậc rẻ hơn không đủ`).
+Untested legacy: A uses the cheapest sufficient rung of the catalog's cost ladder. Any later option that climbs a rung states why the cheaper rung is not enough (`Lý do bậc rẻ hơn không đủ`). Every option that changes untested code writes characterization tests for the touched part first and refactors that part in its own `refactor` commit before the feature commit (`## Code cũ bị chạm` in `legacy-techniques.md`).
 
-SRP check fired: drop any option that puts a new responsibility into the target. A follows the check's cheapest reaction; an in-place option names its `nợ SRP` in its Reason cell and scores lower on criterion 7.
+SRP check fired: drop any option that puts a new responsibility into the target. A follows the check's cheapest reaction that still refactors the touched part. Keep an in-place option without that refactor only when the user agreed to it (`/feature-workflow` B1, or Step 3 here), which the requirements file records as a `Sửa tại chỗ được đồng ý` line; it names its `nợ SRP` in its Reason cell and scores lower on criterion 7.
 
 Owner scope check fired: drop any option that reaches its owner through a wider object. A wider-owner option writes `Lý do scope rộng hơn` in its Reason cell.
 

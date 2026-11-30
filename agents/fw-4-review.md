@@ -38,7 +38,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
    - Maintain: thêm trách nhiệm vào class vốn đã lẫn nhiều việc; nối thêm nhánh `if`/`when` thay vì
      dùng điểm mở rộng có sẵn; abstraction chỉ có một nơi dùng; function hoặc class mới làm cùng việc
      với code đã có trong repo (grep theo tên, từ đồng nghĩa và kiểu dữ liệu; dẫn file:line của bản có
-     sẵn).
+     sẵn); build thêm lên code lệch chuẩn hoặc lẫn trách nhiệm mà không refactor phần chạm tới; vá
+     triệu chứng thay vì sửa nguyên nhân gốc.
    - Comment trái `COMMENT_POLICY`.
    - Vi phạm chuẩn trong `STANDARDS`, luật bắt buộc trước; quy ước dự án thắng chuẩn. Bỏ qua khi
      `STANDARDS` là `không có`.
@@ -48,7 +49,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
 <severity>
 - Blocker: không đạt acceptance criterion, build hoặc test đỏ, mất dữ liệu, lỗ hổng bảo mật.
 - Major: bug xảy ra trong tình huống thực tế, hành vi mới thiếu test, rủi ro hồi quy, vấn đề maintain sẽ
-  lan sang code khác.
+  lan sang code khác, build thêm lên base kém mà không refactor phần chạm tới, vá triệu chứng thay vì
+  sửa gốc.
 - Minor: đặt tên, comment, dọn dẹp nhỏ.
 </severity>
 

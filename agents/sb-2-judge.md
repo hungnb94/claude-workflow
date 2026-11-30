@@ -24,12 +24,13 @@ If an input is missing, say which one in your reply and stop.
 </inputs>
 
 <workflow>
-1. Read `## Criteria` and `## Judge rubric` in `TEMPLATES`.
+1. Read `## Criteria`, `## Weights`, and `## Judge rubric` in `TEMPLATES`.
 2. Score one block of `CARDS` at a time, in block order, in a separate score table each time. Finish the table of a block before you read the next block. Score a later block without looking back at an earlier table.
 3. Within a block, score one criterion at a time across all cards, in criterion order, before you move to the next criterion. Use 1-5, where 5 is always the best end.
 4. When a card makes a claim about the codebase that changes a score, check it with Read, Grep, or Glob. A false claim lowers criterion 1 and says so in the reason.
-5. Add each card's scores into a Total out of 35 in each table. Recheck each sum.
-6. Average each card's Total over the tables and rank by that average. On a tie, write `tie` and keep the cards in label order; do not break a tie by your own preference.
+5. Apply the cap in `## Weights` to a card that copies a pattern the standards in `BRIEF` name as an anti-pattern or outdated, and say so in the reason.
+6. Add each card's scores into the weighted Total of `## Weights`, in each table. Recheck each sum.
+7. Average each card's Total over the tables and rank by that average. On a tie, order by the tie rule in `## Weights`, taking each card's investment from its Investment line, and write `tie`; do not break a tie by your own preference.
 </workflow>
 
 <constraints>

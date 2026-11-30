@@ -23,5 +23,7 @@ turn `platforms.md` into the standards a task follows. Change the procedure here
    - Secondary: headings of the other matched sections, or none.
    - Standards: absolute paths of the files you read. For a section of `platforms.md`, write its path and
      the heading, like `/abs/path/platforms.md` `## iOS`. With no platform standards, write `không có`.
-   - Priority when they disagree: project conventions (CLAUDE.md, AGENTS.md, docs/adr, the existing code
-     layout) > the standards > general best practice.
+   - Priority when they disagree: written project rules (CLAUDE.md, AGENTS.md, docs/adr) > the standards >
+     general best practice > patterns found only in the existing code. A pattern found only in the code is
+     not a project convention; when the standards name it an anti-pattern or outdated, follow the
+     standards.

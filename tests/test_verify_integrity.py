@@ -390,6 +390,88 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("http://", text)
         self.assertNotIn("https://", text)
 
+    def test_legacy_catalog_refactors_touched_code_first(self):
+        """Verify touched weak code gets characterization tests and a separate refactor commit, and in-place fixes need user consent."""
+
+        def read(*parts):
+            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
+
+        text = read("skills", "solution-brainstorm", "legacy-techniques.md")
+        touched = text.split("\n## Code cũ bị chạm\n", 1)[1].split("\n## ", 1)[0]
+        for token in (
+            "Chưa có test: viết characterization test cho phần chạm tới trước",
+            "refactor phần chạm tới về chuẩn thành commit `refactor` riêng, trước commit tính năng",
+            "Sửa tại chỗ tối thiểu (không refactor) chỉ khi người dùng đồng ý ở B1",
+            "ghi nợ như cũ",
+            "Đề xuất refactor tiếp",
+            "<2 consumer",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, touched)
+        self.assertLess(touched.index("characterization test"), touched.index("commit `refactor`"))
+
+        srp = text.split("\n## Kiểm tra SRP\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("Sửa tại chỗ tối thiểu chỉ khi người dùng đồng ý ở B1", srp)
+        self.assertNotIn("Không có lưới test hoặc tách vượt ngân sách: sửa tại chỗ tối thiểu", srp)
+        self.assertIn("Không dựng abstraction mới khi <2 consumer", text.split("\n## Quy ước chung\n", 1)[1])
+
+        brainstorm = read("skills", "solution-brainstorm", "SKILL.md")
+        converge = brainstorm.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0]
+        self.assertIn("writes characterization tests for the touched part first", converge)
+        self.assertIn("in its own `refactor` commit before the feature commit (`## Code cũ bị chạm` in `legacy-techniques.md`)", converge)
+        self.assertIn("only when the user agreed to it (`/feature-workflow` B1, or Step 3 here)", converge)
+        self.assertNotIn("A follows the check's cheapest reaction;", converge)
+        self.assertIn("which the requirements file records as a `Sửa tại chỗ được đồng ý` line", converge)
+
+        flat_touched = " ".join(touched.split())
+        for token in (
+            "`Các quyết định` của `01-requirements.md` có dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>` phủ phần chạm tới",
+            "Chạy riêng `/solution-brainstorm` thì hỏi người dùng ở Step 3.",
+            "`fw-3-implement` không hỏi được người dùng",
+            "không có thì ghi `<#> hỏng không đưa được vào harness: <file hoặc vùng>` cho mục đó",
+            "đồng ý thì ghi dòng `Sửa tại chỗ được đồng ý` vào `01-requirements.md` rồi chạy lại mục đó (bước 6 của B3)",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, flat_touched)
+        self.assertNotIn("ghi `nợ chưa test: <symbol>` và hỏi người dùng.", touched)
+        self.assertIn("ghi vào `Đề xuất refactor tiếp` (trong `/feature-workflow`: `fw-3-implement` ghi vào `Việc phát sinh` kèm danh sách file, không ghi hai nơi)", flat_touched)
+        self.assertIn("dòng `Sửa tại chỗ được đồng ý` như mục Code cũ bị chạm", srp)
+
+        workflow = read("skills", "feature-workflow", "SKILL.md")
+        b1 = " ".join(workflow.split("\n## B1.", 1)[1].split("\n## B2.", 1)[0].split())
+        self.assertIn("ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>`", b1)
+        self.assertIn("không có dòng đó nghĩa là không đồng ý", b1)
+        self.assertIn("kèm dòng `Sửa tại chỗ được đồng ý` nếu có", b1)
+
+        implementer = read("agents", "fw-3-implement.md")
+        code = " ".join(implementer.split("<steps>", 1)[1].split("</steps>", 1)[0].split("\n   2. ", 1)[1].split("\n   3. ", 1)[0].split())
+        for token in (
+            "Phần chạm tới không đưa được vào harness thì không hỏi người dùng",
+            "có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu",
+            "không có thì không commit mục, khôi phục như bước 5 và ghi `<#> hỏng không đưa được vào harness: <file hoặc vùng>`, để session chính hỏi người dùng",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, code)
+
+        body = workflow.split("---", 2)[2]
+        b3_report = " ".join(body.split("\n## B3.", 1)[1].split("\n6. ", 1)[1].split("\n7. ", 1)[0].split())
+        for token in (
+            "Riêng dòng `hỏng không đưa được vào harness: <vùng>`: hỏi người dùng có đồng ý sửa tại chỗ tối thiểu cho vùng đó không",
+            "Đồng ý thì ghi dòng `Sửa tại chỗ được đồng ý: <vùng>` vào `Các quyết định` của `01-requirements.md`, đổi dòng đó về `chưa` rồi làm tiếp lô đó bằng một `fw-3-implement` mới như bước 5",
+            "không đồng ý thì dừng",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, b3_report)
+        resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume_b3 = " ".join(resume.split("\n4. ", 1)[1].split("\n5. ", 1)[0].split())
+        self.assertIn("dòng `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3", resume_b3)
+        resume_b4 = " ".join(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0].split())
+        self.assertIn("Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng (lý do `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3)", resume_b4)
+        b4_fix = " ".join(body.split("\n## B4.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0].split())
+        self.assertIn("lý do `hỏng không đưa được vào harness` thì hỏi về sửa tại chỗ như bước 6 của B3, đồng ý thì ghi dòng đó rồi làm lại phát hiện đó", b4_fix)
+        evidence = " ".join(body.split("\n## Bằng chứng xong\n", 1)[1].split("\n## ", 1)[0].split())
+        self.assertIn("Mục `hỏng không đưa được vào harness`: trước lần sửa sau, hỏi người dùng về sửa tại chỗ như bước 6 của B3; không đồng ý thì dừng", evidence)
+
     def test_feature_workflow_four_steps(self):
         """Verify the four steps, their artifact gates, and the blind read-only reviewer."""
 
@@ -435,6 +517,15 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         self.assertIn("`01-requirements.md`", steps[2].split("1. Chọn", 1)[0])
         self.assertIn("#4 (Extensibility) và #7 (Maintainability) đều ≥ 4", steps[2])
+        pick = steps[2].split("\n1. ", 1)[1].split("\n2. ", 1)[0]
+        pick_flat = " ".join(pick.split())
+        self.assertIn("Trong các phương án có tiêu chí #4 (Extensibility) và #7 (Maintainability) đều ≥ 4, chọn phương án có #4+#7 cao nhất", pick_flat)
+        self.assertIn("hoà thì Total cao hơn thắng", pick_flat)
+        self.assertIn("luật hoà ở `## Weights` của `<Base directory của skill này>/../solution-brainstorm/templates.md`", pick_flat)
+        self.assertIn("Không phương án nào đạt thì dừng và hỏi người dùng", pick_flat)
+        self.assertNotIn("Chọn phương án có Total cao nhất", pick_flat)
+        assess = " ".join(steps[2].split("\n2. ", 1)[1].split("\n3. ", 1)[0].split())
+        self.assertIn("Phương án chọn ở bước 1 khác phương án trong `Recommendation` của `02-solution.md` thì thêm một câu nêu lý do lệch vào đánh giá này; luật chọn ở bước 1 không đổi", assess)
         templates = read("skills", "solution-brainstorm", "templates.md")
         criteria = templates.split("## Criteria", 1)[1].split("## Option card", 1)[0]
         self.assertRegex(criteria, r"(?m)^4\. Extensibility")
@@ -521,6 +612,39 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIsNotNone(match, "Standards line must name a skill as skill `<name>`")
                 self.assertTrue((ROOT_DIR / "skills" / match.group(1) / "SKILL.md").is_file())
 
+    def test_source_priority_puts_code_only_patterns_last(self):
+        """Verify written project rules beat the standards, and patterns found only in the code come last."""
+
+        def read(*parts):
+            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
+
+        lookup = " ".join(read("skills", "solution-brainstorm", "standards-lookup.md").split())
+        self.assertIn(
+            "Priority when they disagree: written project rules (CLAUDE.md, AGENTS.md, docs/adr) > the standards > "
+            "general best practice > patterns found only in the existing code.",
+            lookup,
+        )
+        self.assertIn("A pattern found only in the code is not a project convention", lookup)
+
+        brainstorm = read("skills", "solution-brainstorm", "SKILL.md")
+        priority = brainstorm.split("## Source priority", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("follow the priority in step 4 of `standards-lookup.md`", priority)
+        self.assertIn("A pattern found only in the existing code is not a project convention", priority)
+        self.assertNotRegex(priority, r"(?m)^\d+\. ")
+        self.assertIn("Label it **Trade-off**", priority)
+
+        lenses = read("skills", "solution-brainstorm", "lenses.md")
+        conventions = lenses.split("## conventions", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("propose the standard pattern instead of copying it", conventions)
+        self.assertNotIn("as they are today", conventions)
+
+        scanned = [ROOT_DIR / "README.md", *ROOT_DIR.glob("skills/**/*.md"), *ROOT_DIR.glob("agents/*.md")]
+        for path in scanned:
+            with self.subTest(path=path.name):
+                text = " ".join(path.read_text(encoding="utf-8").split())
+                self.assertNotIn("the existing code layout) > the standards", text)
+                self.assertNotIn("Project conventions: CLAUDE.md, AGENTS.md, docs/adr, and the existing code layout", text)
+
     def test_cost_ladder_guardrails(self):
         """Verify the cheapest-first cost ladder in the shared legacy catalog."""
 
@@ -566,14 +690,14 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         self.assertIn("Legacy technique & tests", templates)
         self.assertIn("Always one row per option", templates)
-        self.assertIn("**Total (/35)**", templates)
+        self.assertIn("**Total (/45)**", templates)
         self.assertIn("does not have the highest Total", templates)
         criteria = re.findall(r"^(\d+)\. ", templates.split("## Output", 1)[0], flags=re.MULTILINE)
         self.assertEqual(criteria, ["1", "2", "3", "4", "5", "6", "7"])
 
         self.assertIn("legacy-techniques.md", readme)
         self.assertIn("cost ladder", readme)
-        self.assertIn("total out of 35", readme)
+        self.assertIn("weighted total out of 45", readme)
         self.assertIn("owner scope check", readme)
         self.assertIn("owner scope dependency", templates)
 
@@ -653,7 +777,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         recommendation = output.split("### 6.", 1)[1]
 
         self.assertIn("`⭐ top 1`", counts)
-        self.assertIn("lower investment goes first, then the earlier label", counts)
+        self.assertIn("on a tie, use the tie rule in `## Weights`", counts)
         self.assertIn("takes the last top place", counts)
         for part in (kept_part, detail_part):
             self.assertNotIn("highest averaged judge Total", part)
@@ -668,13 +792,72 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(len(blocks), 2)
         full_block, short_block = blocks
         for block in blocks:
-            self.assertRegex(block.splitlines()[0], r"^#### Option <label>.*\(<Total>/35\)$")
+            self.assertRegex(block.splitlines()[0], r"^#### Option <label>.*\(<Total>/45\)$")
         self.assertIn("⭐ top", full_block.splitlines()[0])
         for field in ("Layers/files", "Skeleton"):
             self.assertIn(field, full_block)
             self.assertNotIn(field, short_block)
 
-        self.assertIn("**Recommendation:** Option <X> (<Total>/35)", recommendation)
+        self.assertIn("**Recommendation:** Option <X> (<Total>/45)", recommendation)
+
+    def test_solution_brainstorm_weighted_rubric(self):
+        """Verify the Total weights Extensibility and Maintainability double, ties favor durable options, and copied anti-patterns are capped."""
+
+        def read(*parts):
+            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
+
+        templates = read("skills", "solution-brainstorm", "templates.md")
+        criteria = templates.split("\n## Criteria\n", 1)[1].split("\n## ", 1)[0]
+        weights = templates.split("\n## Weights\n", 1)[1].split("\n## ", 1)[0]
+        rows = dict(re.findall(r"(?m)^\| (\d+|others) \|[^|]*\| (\d+) \|$", weights))
+        self.assertEqual(rows, {"4": "2", "7": "2", "others": "1"})
+        count = len(re.findall(r"(?m)^\d+\. ", criteria))
+        maximum = 5 * sum(int(rows.get(str(n), rows["others"])) for n in range(1, count + 1))
+        self.assertEqual(maximum, 45)
+        self.assertIn(f"Total = sum of score x weight, out of {maximum}", weights)
+        self.assertIn("Tie: the higher #4 + #7 goes first, then the higher investment, then the earlier label.", weights)
+        self.assertIn("Cap: an option that copies a pattern the standards name as an anti-pattern or outdated scores #1 ≤ 2 and #7 ≤ 2", weights)
+        counts = templates.split("## Counts", 1)[1].split("## Criteria", 1)[0]
+        self.assertIn("Always keep at least one option that follows the platform standards", counts)
+        self.assertIn("Total is the weighted sum of the option's scores by `## Weights`, out of 45.", templates)
+        self.assertIn("1. Fit with written rules and standards\n", criteria)
+        rubric = templates.split("\n## Judge rubric\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("- **Fit**: 5 = follows every written project rule (CLAUDE.md, AGENTS.md, docs/adr) and the platform standards in the brief", rubric)
+        self.assertIn("A pattern found only in the existing code is not a convention: leaving it for the standards does not lower Fit.", rubric)
+        self.assertIn("- Breaks written rule: <the written project rule (CLAUDE.md, AGENTS.md, docs/adr) it goes against, or none>", templates)
+        self.assertEqual(templates.count("**Trade-off:** <only if it goes against a written project rule (CLAUDE.md, AGENTS.md, docs/adr): which rule it breaks>"), 2)
+        self.assertIn("| Fit with written rules and standards |", templates)
+
+        judge = read("agents", "sb-2-judge.md")
+        self.assertIn("`## Weights`", judge)
+        self.assertIn("Add each card's scores into the weighted Total of `## Weights`, in each table.", judge)
+        self.assertIsNone(re.search(r"out of \d", judge))
+        self.assertIn("Apply the cap in `## Weights`", judge)
+        self.assertIn("tie rule in `## Weights`", judge)
+        self.assertIn("taking each card's investment from its Investment line", judge)
+        self.assertIn("- Investment: Low / Mid / High", templates.split("## Option card", 1)[1])
+        generator = read("agents", "sb-1-generator.md")
+        self.assertIn("return at least one option that follows the standards instead of copying that pattern", generator)
+        skill = read("skills", "solution-brainstorm", "SKILL.md")
+        step5 = skill.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0]
+        self.assertIn("include at least one option that follows the platform standards", step5)
+        self.assertIn("weights and cap in `## Weights` of `templates.md`", step5)
+        self.assertIn("weighted total out of 45 by the `## Weights` table in `templates.md`", read("README.md"))
+
+        scanned = [ROOT_DIR / "README.md", *ROOT_DIR.glob("skills/**/*.md"), *ROOT_DIR.glob("agents/*.md")]
+        for path in scanned:
+            text = path.read_text(encoding="utf-8")
+            for old in (
+                "/35",
+                "out of 35",
+                "lower investment goes first",
+                "Fit with current architecture and conventions",
+                "follows every convention in the brief",
+                "goes against the current architecture",
+                "Breaks convention",
+            ):
+                with self.subTest(path=path.name, old=old):
+                    self.assertNotIn(old, text)
 
     def test_lens_catalog_guardrails(self):
         """Verify every knowledge lens keeps its schema and conventions is always picked."""
@@ -724,7 +907,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "without its Knowledge line",
             "`nợ SRP`",
             "`Lý do scope rộng hơn`",
-            "Breaks convention",
+            "Breaks written rule",
             "`CARDS`: one block per reading order",
             "every card written out in full in that order",
             "by the rule under Counts in `templates.md`",
@@ -829,7 +1012,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         section = body.split("\n## Bằng chứng xong\n", 1)[1].split("\n## ", 1)[0]
         rule = (
             "Trạng thái AC chỉ ghi vào `## Bằng chứng cuối` và báo cáo cuối, không ghi vào `01-requirements.md`;\n"
-            "  file đó không đổi sau B1."
+            "  file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` ghi theo bước 6 của B3 (kể cả khi\n"
+            "  hỏi ở B4, `Làm tiếp` hay mục này)."
         )
         self.assertIn(rule, section)
         sentences = re.split(r"(?<=[.:;])\s", body.replace("\n", " "))
@@ -1062,6 +1246,86 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, commit)
 
+    def test_readme_long_term_first_section(self):
+        """Verify README has a Long-term first section that points to the source files for the order, weights, and legacy rule."""
+        readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
+        self.assertIn("\n## Long-term first\n", readme)
+        section = readme.split("\n## Long-term first\n", 1)[1].split("\n## ", 1)[0]
+        for token in (
+            "written project rules (CLAUDE.md, AGENTS.md, docs/adr) win, then the platform standards, then general best practice, and a pattern found only in the repo's code comes last",
+            "`skills/solution-brainstorm/standards-lookup.md`",
+            "the Total is out of 45",
+            "`## Weights` of `skills/solution-brainstorm/templates.md`",
+            "characterization tests come first",
+            "in its own `refactor` commit before the feature commit",
+            "`skills/solution-brainstorm/legacy-techniques.md`",
+            "`Việc phát sinh`",
+            "as Major",
+            "every Minor whose file is in `git diff --name-only BASE..HEAD` (a file the story touched)",
+            "`không sửa: ngoài diff`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, section)
+        self.assertNotIn("/35", section)
+        self.assertNotIn("small Minor", readme)
+        self.assertNotIn("B3 picks the top-scoring option", readme)
+        self.assertLess(readme.index("\n## Long-term first\n"), readme.index("\n## Usage\n"))
+
+    def test_implementer_refactors_touched_weak_code(self):
+        """Verify the implementer refactors the touched weak code in its own commit and logs the untouched files instead of migrating them."""
+        implementer = (ROOT_DIR / "agents" / "fw-3-implement.md").read_text(encoding="utf-8")
+        steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        code = " ".join(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0].split())
+        for token in (
+            "làm theo `## Code cũ bị chạm` của `legacy-techniques.md` (cùng thư mục với `COMMENT_POLICY`)",
+            "characterization test cho phần chạm tới trước",
+            "refactor phần đó thành commit `refactor` riêng (qua bước 3 và 4) trước commit tính năng của mục",
+            "dòng output của mục ghi `<refactor-hash>+<hash>` (bước 4)",
+            "Pattern trái chuẩn đó còn ở file mục không chạm tới thì không tự migrate, ghi vào `Việc phát sinh` kèm danh sách file",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, code)
+        self.assertLess(code.index("characterization test"), code.index("commit `refactor`"))
+        self.assertNotIn("cả hai hash", implementer)
+        per_item = steps.split("\n3. ", 1)[1]
+        commit = " ".join(per_item.split("\n   4. ", 1)[1].split("\n   5. ", 1)[0].split())
+        self.assertIn("mục có commit `refactor` riêng ở bước 2 thì `<hash>` là `<refactor-hash>+<hash>`", commit)
+        self.assertIn("không thêm dòng thứ hai", commit)
+        failed = " ".join(per_item.split("\n   5. ", 1)[1].split())
+        self.assertIn("Commit `refactor` của mục đã xanh và đã commit thì giữ, không revert", failed)
+        self.assertIn("`<#> hỏng <lý do> (giữ refactor <refactor-hash>)`", failed)
+        output = " ".join(implementer.split("<output>", 1)[1].split())
+        self.assertIn("`<hash>` là `<refactor-hash>+<hash>`", output)
+        self.assertIn("`(giữ refactor <refactor-hash>)`", output)
+        skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
+        flat = " ".join(skill.split())
+        b3_record = " ".join(skill.split("## B3.", 1)[1].split("\n6. ", 1)[1].split("\n7. ", 1)[0].split())
+        self.assertIn("`<commit>` chép nguyên `<hash>`, kể cả dạng `<refactor-hash>+<hash>`", b3_record)
+        self.assertIn("kể cả `(giữ refactor <refactor-hash>)`", b3_record)
+        b4_record = " ".join(skill.split("## B4.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0].split())
+        self.assertIn("chép nguyên như bước 6 của B3", b4_record)
+        self.assertIn("Commit `refactor` mà sau nó chưa có commit tính năng của cùng dòng thì chưa tính `xong`", flat)
+        self.assertIn("Commit `refactor` mà sau nó chưa có commit sửa của cùng phát hiện thì chưa tính `xong`", flat)
+        evidence = " ".join(skill.split("\n## Bằng chứng xong\n", 1)[1].split("\n## ", 1)[0].split())
+        self.assertIn("chép nguyên `<hash>` kể cả dạng `<refactor-hash>+<hash>`", evidence)
+        self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / "legacy-techniques.md").is_file())
+        self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / "comment-policy.md").is_file())
+
+    def test_reviewer_rates_weak_base_and_symptom_patch_major(self):
+        """Verify the reviewer checks for building on a weak base and for symptom patches, and rates both Major."""
+        reviewer = (ROOT_DIR / "agents" / "fw-4-review.md").read_text(encoding="utf-8")
+        steps = reviewer.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        maintain = " ".join(steps.split("- Maintain:", 1)[1].split("\n   - ", 1)[0].split())
+        self.assertIn("build thêm lên code lệch chuẩn hoặc lẫn trách nhiệm mà không refactor phần chạm tới", maintain)
+        self.assertIn("vá triệu chứng thay vì sửa nguyên nhân gốc", maintain)
+        severity = reviewer.split("<severity>", 1)[1].split("</severity>", 1)[0]
+        major = " ".join(severity.split("- Major:", 1)[1].split("\n- ", 1)[0].split())
+        self.assertIn("build thêm lên base kém mà không refactor phần chạm tới", major)
+        self.assertIn("vá triệu chứng thay vì sửa gốc", major)
+        minor = severity.split("- Minor:", 1)[1]
+        self.assertNotIn("triệu chứng", minor)
+        self.assertNotIn("base kém", minor)
+
     def test_implementer_evidence_items_do_not_block_each_other(self):
         """Verify an evidence item is green when its own command passes, so two red commands do not deadlock."""
         implementer = (ROOT_DIR / "agents" / "fw-3-implement.md").read_text(encoding="utf-8")
@@ -1177,7 +1441,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("trả `lỗi` mà không có dòng `<#>` nào: dừng và báo người dùng như bước 6\n  của B3", bullet)
 
     def test_feature_workflow_b4_fixes_each_round_with_one_agent(self):
-        """Verify each B4 round hands every Blocker, Major, and small Minor to one implementer and has no final Minor pass."""
+        """Verify each B4 round hands every Blocker, Major, and in-diff Minor to one implementer and has no final Minor pass."""
         skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
         body = skill.split("---", 2)[2]
         b4 = body.split("## B4.", 1)[1].split("\n## ", 1)[0]
@@ -1186,10 +1450,18 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("chờ lượt cuối", b4)
         self.assertNotIn("lượt Minor cuối", b4)
         fix_step = b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0]
-        for token in ("Mỗi vòng spawn đúng một `fw-3-implement` mới cho mọi Blocker, Major và Minor nhỏ", "không mở\n   rộng phạm vi", "truyền như bước 5 của B3", "`STEP` là danh sách các phát hiện đó", "file:line, vấn đề, gợi ý sửa", "`không sửa: <lý do>`", "mục `## Minor` của `04-review-<n>.md`", "mỗi phát hiện bằng một commit mới", "theo đúng dòng agent trả", "`<#> xong <hash>` ghi `xong <commit>`", "`<#> hỏng <lý do>` ghi `hỏng <lý do>`", "Blocker hoặc Major\n   `hỏng`: dừng và hỏi người dùng làm lại hay dừng", "Minor `hỏng` chỉ ghi, không dừng", "kiểm diff\n   của các commit sửa", "nới lỏng"):
+        for token in ("Mỗi vòng spawn đúng một `fw-3-implement` mới cho mọi Blocker, Major của vòng đó và mọi Minor của vòng\n   đó có file nằm trong `git diff --name-only BASE..HEAD` (file story đã chạm)", "Minor có file ngoài\n   danh sách đó ghi `không sửa: ngoài diff`", "truyền như bước 5 của B3", "`STEP` là danh sách các phát hiện đó", "file:line, vấn đề, gợi ý sửa", "mục `## Minor` của `04-review-<n>.md`", "mỗi phát hiện bằng một commit mới", "theo đúng dòng agent trả", "`<#> xong <hash>` ghi `xong <commit>`", "`<#> hỏng <lý do>` ghi `hỏng <lý do>`", "Blocker hoặc Major\n   `hỏng`: dừng và hỏi người dùng làm lại hay dừng", "Minor `hỏng` chỉ ghi, không dừng", "kiểm diff\n   của các commit sửa", "nới lỏng"):
             with self.subTest(token=token):
                 self.assertIn(token, fix_step)
-        self.assertIn("chỉ khi danh sách đó không rỗng (rỗng thì không spawn)", fix_step)
+        self.assertIn("chỉ khi danh sách đó\n   không rỗng (rỗng thì không spawn)", fix_step)
+        self.assertNotIn("file:line nằm trong diff", fix_step)
+        self.assertNotIn("Minor nhỏ", body)
+        self.assertNotIn("không mở\n   rộng phạm vi", fix_step)
+        resume_b4 = body.split("\n## Làm tiếp\n", 1)[1].split("Đang ở B4:", 1)[1].split("\n6. ", 1)[0]
+        self.assertIn("xử lý như bước 3 của B4: Minor có file ngoài\n   `git diff --name-only BASE..HEAD` ghi `không sửa: ngoài diff`", resume_b4)
+        fix_review = body.split("\n## Bằng chứng xong\n", 1)[1].split("- Review lần sửa:", 1)[1].split("\n- ", 1)[0]
+        self.assertIn("Không sửa tiếp các phát hiện này", fix_review)
+        self.assertIn("Minor vào \"Minor đã bỏ qua\" của `Báo cáo cuối`", fix_review)
         round_two = b4.split("\n4. ", 1)[1].split("**Ra:**", 1)[0]
         self.assertNotIn("chép các Minor", round_two)
         out = b4.split("**Ra:**", 1)[1]
@@ -1260,7 +1532,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         overview = readme.split("\n## Overview\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("a fresh implementer subagent per batch of steps", overview)
         feature = next(line for line in overview.splitlines() if line.startswith("1. **Feature Workflow**"))
-        for token in ("the whole step table goes to one fresh `fw-3-implement` subagent", "at most 3 batches that run one after another, never in parallel", "B3 does not run the evidence check", "hands every Blocker, Major, and small Minor finding of that round to one fresh `fw-3-implement`", "there is no separate Minor pass", "Once, after step 4 and before the final report, a fresh `fw-3-evidence`", "at most 2 times"):
+        for token in ("the whole step table goes to one fresh `fw-3-implement` subagent", "at most 3 batches that run one after another, never in parallel", "B3 does not run the evidence check", "hands every Blocker and Major finding of that round, and every Minor finding whose file is in `git diff --name-only BASE..HEAD` (a file the story touched), to one fresh `fw-3-implement`", "there is no separate Minor pass", "Once, after step 4 and before the final report, a fresh `fw-3-evidence`", "at most 2 times"):
             with self.subTest(token=token):
                 self.assertIn(token, feature)
         self.assertNotIn("Before it marks step 3 done", feature)
