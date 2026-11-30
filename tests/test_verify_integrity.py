@@ -428,7 +428,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`Các quyết định` của `01-requirements.md` có dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>` phủ phần chạm tới",
             "Chạy riêng `/solution-brainstorm` thì hỏi người dùng ở Step 3.",
             "`fw-3-implement` không hỏi được người dùng",
-            "không có thì ghi `<#> hỏng <lý do>` cho mục đó",
+            "không có thì ghi `<#> hỏng không đưa được vào harness: <file hoặc vùng>` cho mục đó",
+            "đồng ý thì ghi dòng `Sửa tại chỗ được đồng ý` vào `01-requirements.md` rồi chạy lại mục đó (bước 6 của B3)",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, flat_touched)
@@ -447,10 +448,29 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in (
             "Phần chạm tới không đưa được vào harness thì không hỏi người dùng",
             "có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu",
-            "không có thì không commit mục, khôi phục như bước 5 và ghi `<#> hỏng <lý do>`",
+            "không có thì không commit mục, khôi phục như bước 5 và ghi `<#> hỏng không đưa được vào harness: <file hoặc vùng>`, để session chính hỏi người dùng",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, code)
+
+        body = workflow.split("---", 2)[2]
+        b3_report = " ".join(body.split("\n## B3.", 1)[1].split("\n6. ", 1)[1].split("\n7. ", 1)[0].split())
+        for token in (
+            "Riêng dòng `hỏng không đưa được vào harness: <vùng>`: hỏi người dùng có đồng ý sửa tại chỗ tối thiểu cho vùng đó không",
+            "Đồng ý thì ghi dòng `Sửa tại chỗ được đồng ý: <vùng>` vào `Các quyết định` của `01-requirements.md`, đổi dòng đó về `chưa` rồi làm tiếp lô đó bằng một `fw-3-implement` mới như bước 5",
+            "không đồng ý thì dừng",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, b3_report)
+        resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume_b3 = " ".join(resume.split("\n4. ", 1)[1].split("\n5. ", 1)[0].split())
+        self.assertIn("dòng `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3", resume_b3)
+        resume_b4 = " ".join(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0].split())
+        self.assertIn("Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng (lý do `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3)", resume_b4)
+        b4_fix = " ".join(body.split("\n## B4.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0].split())
+        self.assertIn("lý do `hỏng không đưa được vào harness` thì hỏi về sửa tại chỗ như bước 6 của B3, đồng ý thì ghi dòng đó rồi làm lại phát hiện đó", b4_fix)
+        evidence = " ".join(body.split("\n## Bằng chứng xong\n", 1)[1].split("\n## ", 1)[0].split())
+        self.assertIn("Mục `hỏng không đưa được vào harness`: trước lần sửa sau, hỏi người dùng về sửa tại chỗ như bước 6 của B3; không đồng ý thì dừng", evidence)
 
     def test_feature_workflow_four_steps(self):
         """Verify the four steps, their artifact gates, and the blind read-only reviewer."""
@@ -989,7 +1009,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         section = body.split("\n## Bằng chứng xong\n", 1)[1].split("\n## ", 1)[0]
         rule = (
             "Trạng thái AC chỉ ghi vào `## Bằng chứng cuối` và báo cáo cuối, không ghi vào `01-requirements.md`;\n"
-            "  file đó không đổi sau B1."
+            "  file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` ghi theo bước 6 của B3 (kể cả khi\n"
+            "  hỏi ở B4, `Làm tiếp` hay mục này)."
         )
         self.assertIn(rule, section)
         sentences = re.split(r"(?<=[.:;])\s", body.replace("\n", " "))

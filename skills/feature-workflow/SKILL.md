@@ -61,13 +61,15 @@ Khi người dùng chọn làm tiếp:
 4. Đang ở B3: đọc `Số lô`, `Bảng bước` và `Việc phát sinh` của `03-implementation.md`, cùng
    `git log --oneline BASE..HEAD`. Commit có trên nhánh mà bảng chưa ghi: ghi `xong <commit>` vào dòng
    tương ứng trước. Commit `refactor` mà sau nó chưa có commit tính năng của cùng dòng thì chưa tính
-   `xong`: dòng đó giữ `chưa`. Dòng `hỏng` thì hỏi người dùng làm lại hay dừng. Các dòng `chưa` còn lại giao cho
+   `xong`: dòng đó giữ `chưa`. Dòng `hỏng` thì hỏi người dùng làm lại hay dừng; dòng
+   `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3. Các dòng `chưa` còn lại giao cho
    `fw-3-implement` mới theo bước 5 của B3, giữ lô đã ghi, mỗi lô một agent. Mọi dòng đã `xong` thì chạy
    bước 7 của B3; các lô sửa diff đã ghi trong `Số lô` được tính vào giới hạn 2 lần sửa của bước đó.
 5. Đang ở B4: đọc `04-review-<n>.md` mới nhất và `git log --oneline BASE..HEAD`. Commit sửa chưa ghi vào
    file đó: ghi `xong <commit>` vào phát hiện tương ứng trước, để không sửa một phát hiện hai lần.
    Commit `refactor` mà sau nó chưa có commit sửa của cùng phát hiện thì chưa tính `xong`.
-   Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng; Minor `hỏng` vào "Minor đã bỏ qua"
+   Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng (lý do
+   `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3); Minor `hỏng` vào "Minor đã bỏ qua"
    của `Báo cáo cuối`, không hỏi. Các phát hiện còn lại chưa ghi gì (bị ngắt giữa bước 2 và bước 3 của
    B4, hoặc lúc agent đang sửa) thì xử lý như bước 3 của B4: Minor ngoài diff ghi `không sửa: ngoài diff`,
    phần còn lại giao cho một `fw-3-implement` mới.
@@ -105,7 +107,8 @@ lại sau mỗi lần sửa của chính mục này. B3 và B4 không chạy nó
   nằm trong `RUN_DIR` của lần chạy này (kiểm bằng `ls`) thì ghi `chưa kiểm: không có file bằng
   chứng`; file ở thư mục khác không tính.
 - Trạng thái AC chỉ ghi vào `## Bằng chứng cuối` và báo cáo cuối, không ghi vào `01-requirements.md`;
-  file đó không đổi sau B1.
+  file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` ghi theo bước 6 của B3 (kể cả khi
+  hỏi ở B4, `Làm tiếp` hay mục này).
 - Có lệnh đỏ hoặc AC `không đạt`: không báo xong. Quay lại code như B3: spawn một `fw-3-implement` mới,
   truyền như bước 5 của B3 với `STEP` là các lệnh đỏ và AC `không đạt` (mỗi mục kèm dòng lỗi và file bằng
   chứng), dòng đầu `LOẠI: bằng chứng`. Trước khi spawn, ghi `HEAD` lúc đó vào `## Bằng chứng cuối` làm mốc
@@ -116,6 +119,8 @@ lại sau mỗi lần sửa của chính mục này. B3 và B4 không chạy nó
   assertion nào bị xoá, skip hay nới lỏng, không file nào nằm ngoài yêu cầu). Diff có vấn đề: ghi vào
   `## Bằng chứng cuối`, không chạy lại, dừng và báo người dùng, không báo xong.
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
+  Mục `hỏng không đưa được vào harness`: trước lần sửa sau, hỏi người dùng về sửa tại chỗ như bước 6
+  của B3; không đồng ý thì dừng và báo người dùng.
   Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm output.
   `chưa kiểm` và `chờ người ký` không chặn, chỉ đổi lời báo cuối.
 - Review lần sửa: commit của vòng sửa có sau B4 nên reviewer chưa thấy. Vòng sửa dừng ở lần chạy không có
@@ -261,6 +266,10 @@ và mục `Lệnh build và test`.
    chép nguyên, kể cả `(giữ refactor <refactor-hash>)`. Chép các việc trong
    `Việc phát sinh` của nó vào mục cùng tên của `03-implementation.md`; không làm luôn việc ngoài phạm vi.
    Có dòng `hỏng` hoặc agent trả `lỗi`: dừng, không chạy lô sau, báo người dùng lỗi và những gì đã thử.
+   Riêng dòng `hỏng không đưa được vào harness: <vùng>`: hỏi người dùng có đồng ý sửa tại chỗ tối thiểu cho
+   vùng đó không. Đồng ý thì ghi dòng `Sửa tại chỗ được đồng ý: <vùng>` vào `Các quyết định` của
+   `01-requirements.md`, đổi dòng đó về `chưa` rồi làm tiếp lô đó bằng một `fw-3-implement` mới như bước
+   5; không đồng ý thì dừng.
 7. Mọi dòng đã `xong`: đọc `git log --oneline BASE..HEAD` và `git diff BASE..HEAD`, kiểm không test hay
    assertion nào bị xoá, skip hay nới lỏng và không file nào nằm ngoài yêu cầu. B3 không chạy
    `Bằng chứng xong`: mục đó chạy một lần trước `Báo cáo cuối`. Diff có vấn đề: thêm dòng vào
@@ -297,7 +306,9 @@ commit (`git log --oneline BASE..HEAD`).
    ghi ngay vào `04-review-<n>.md` từng phát hiện theo đúng dòng agent trả:
    `<#> xong <hash>` ghi `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, chép nguyên như bước 6
    của B3. Blocker hoặc Major
-   `hỏng`: dừng và hỏi người dùng làm lại hay dừng. Minor `hỏng` chỉ ghi, không dừng. Agent trả `lỗi` mà
+   `hỏng`: dừng và hỏi người dùng làm lại hay dừng; lý do `hỏng không đưa được vào harness` thì hỏi
+   về sửa tại chỗ như bước 6 của B3, đồng ý thì ghi dòng đó rồi làm lại phát hiện đó.
+   Minor `hỏng` chỉ ghi, không dừng. Agent trả `lỗi` mà
    không có dòng nào cho các phát hiện: dừng và báo người dùng như bước 6 của B3. Sửa xong thì kiểm diff
    của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng); diff có vấn đề thì ghi
    vào `04-review-<n>.md` và nêu trong báo cáo cuối. Vòng này không chạy `Bằng chứng xong`, và

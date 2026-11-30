@@ -52,7 +52,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
       Phần chạm tới không đưa được vào harness thì không hỏi người dùng: `Các quyết định` của
       `REQUIREMENTS` có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ
       theo `legacy-techniques.md`; không có thì không commit mục, khôi phục như bước 5 và ghi
-      `<#> hỏng <lý do>`.
+      `<#> hỏng không đưa được vào harness: <file hoặc vùng>`, để session chính hỏi người dùng.
    3. Chạy mọi lệnh trong `CHECKS`. Đỏ thì sửa rồi chạy lại. `CHECKS` là `không có` thì bỏ qua và ghi
       `không có lệnh kiểm` ở output. Với `LOẠI: bằng chứng`, "xanh" của mục là: lệnh của chính mục đó
       xanh (mục là AC thì lệnh hay bước kiểm ghi trong AC đó đạt), và không lệnh nào xanh ở mốc nay đỏ.
