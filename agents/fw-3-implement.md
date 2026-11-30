@@ -44,6 +44,11 @@ Thiếu input nào thì báo thiếu gì và dừng.
       có.
    2. Code chỉ mục đó. Hành vi mới có test nếu repo có test. Không xoá, skip hay nới lỏng test hoặc
       assertion có sẵn. Thấy việc khác cần làm thì không làm, ghi vào `Việc phát sinh` của output.
+      Mục sửa code lệch chuẩn hoặc lẫn trách nhiệm: làm theo `## Code cũ bị chạm` của
+      `legacy-techniques.md` (cùng thư mục với `COMMENT_POLICY`): characterization test cho phần chạm
+      tới trước, rồi refactor phần đó thành commit `refactor` riêng (qua bước 3 và 4) trước commit tính
+      năng của mục; dòng output của mục ghi cả hai hash. Pattern trái chuẩn đó còn ở file mục không chạm
+      tới thì không tự migrate, ghi vào `Việc phát sinh` kèm danh sách file.
    3. Chạy mọi lệnh trong `CHECKS`. Đỏ thì sửa rồi chạy lại. `CHECKS` là `không có` thì bỏ qua và ghi
       `không có lệnh kiểm` ở output. Với `LOẠI: bằng chứng`, "xanh" của mục là: lệnh của chính mục đó
       xanh (mục là AC thì lệnh hay bước kiểm ghi trong AC đó đạt), và không lệnh nào xanh ở mốc nay đỏ.

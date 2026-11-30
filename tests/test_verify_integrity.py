@@ -1174,6 +1174,24 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, commit)
 
+    def test_implementer_refactors_touched_weak_code(self):
+        """Verify the implementer refactors the touched weak code in its own commit and logs the untouched files instead of migrating them."""
+        implementer = (ROOT_DIR / "agents" / "fw-3-implement.md").read_text(encoding="utf-8")
+        steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        code = " ".join(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0].split())
+        for token in (
+            "làm theo `## Code cũ bị chạm` của `legacy-techniques.md` (cùng thư mục với `COMMENT_POLICY`)",
+            "characterization test cho phần chạm tới trước",
+            "refactor phần đó thành commit `refactor` riêng (qua bước 3 và 4) trước commit tính năng của mục",
+            "dòng output của mục ghi cả hai hash",
+            "Pattern trái chuẩn đó còn ở file mục không chạm tới thì không tự migrate, ghi vào `Việc phát sinh` kèm danh sách file",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, code)
+        self.assertLess(code.index("characterization test"), code.index("commit `refactor`"))
+        self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / "legacy-techniques.md").is_file())
+        self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / "comment-policy.md").is_file())
+
     def test_implementer_evidence_items_do_not_block_each_other(self):
         """Verify an evidence item is green when its own command passes, so two red commands do not deadlock."""
         implementer = (ROOT_DIR / "agents" / "fw-3-implement.md").read_text(encoding="utf-8")
