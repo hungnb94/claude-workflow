@@ -1174,6 +1174,31 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, commit)
 
+    def test_readme_long_term_first_section(self):
+        """Verify README has a Long-term first section that points to the source files for the order, weights, and legacy rule."""
+        readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
+        self.assertIn("\n## Long-term first\n", readme)
+        section = readme.split("\n## Long-term first\n", 1)[1].split("\n## ", 1)[0]
+        for token in (
+            "written project rules (CLAUDE.md, AGENTS.md, docs/adr) win, then the platform standards, then general best practice, and a pattern found only in the repo's code comes last",
+            "`skills/solution-brainstorm/standards-lookup.md`",
+            "the Total is out of 45",
+            "`## Weights` of `skills/solution-brainstorm/templates.md`",
+            "characterization tests come first",
+            "in its own `refactor` commit before the feature commit",
+            "`skills/solution-brainstorm/legacy-techniques.md`",
+            "`Việc phát sinh`",
+            "as Major",
+            "every Minor whose file:line lies in the story's `BASE..HEAD` diff",
+            "`không sửa: ngoài diff`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, section)
+        self.assertNotIn("/35", section)
+        self.assertNotIn("small Minor", readme)
+        self.assertNotIn("B3 picks the top-scoring option", readme)
+        self.assertLess(readme.index("\n## Long-term first\n"), readme.index("\n## Usage\n"))
+
     def test_implementer_refactors_touched_weak_code(self):
         """Verify the implementer refactors the touched weak code in its own commit and logs the untouched files instead of migrating them."""
         implementer = (ROOT_DIR / "agents" / "fw-3-implement.md").read_text(encoding="utf-8")
@@ -1412,7 +1437,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         overview = readme.split("\n## Overview\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("a fresh implementer subagent per batch of steps", overview)
         feature = next(line for line in overview.splitlines() if line.startswith("1. **Feature Workflow**"))
-        for token in ("the whole step table goes to one fresh `fw-3-implement` subagent", "at most 3 batches that run one after another, never in parallel", "B3 does not run the evidence check", "hands every Blocker, Major, and small Minor finding of that round to one fresh `fw-3-implement`", "there is no separate Minor pass", "Once, after step 4 and before the final report, a fresh `fw-3-evidence`", "at most 2 times"):
+        for token in ("the whole step table goes to one fresh `fw-3-implement` subagent", "at most 3 batches that run one after another, never in parallel", "B3 does not run the evidence check", "hands every Blocker and Major finding of that round, and every Minor finding whose file:line lies in the story's diff, to one fresh `fw-3-implement`", "there is no separate Minor pass", "Once, after step 4 and before the final report, a fresh `fw-3-evidence`", "at most 2 times"):
             with self.subTest(token=token):
                 self.assertIn(token, feature)
         self.assertNotIn("Before it marks step 3 done", feature)
