@@ -13,13 +13,9 @@ Read-only: do not edit files, and do not write implementation code. Use subagent
 
 ## Source priority
 
-When sources disagree, the higher one wins:
+When sources disagree, follow the priority in step 4 of `standards-lookup.md`; that list is the only one. A pattern found only in the existing code is not a project convention, so an option that copies one the standards name as an anti-pattern or outdated gets the cap in `## Weights` of `templates.md`.
 
-1. Project conventions: CLAUDE.md, AGENTS.md, docs/adr, and the existing code layout.
-2. The platform standards found at Step 1.
-3. General best practice.
-
-An option that goes against source 1 is still allowed. Label it **Trade-off** and name the convention it breaks.
+An option that goes against a written project rule (CLAUDE.md, AGENTS.md, docs/adr) is still allowed. Label it **Trade-off** and name the rule it breaks.
 
 ## Workflow
 
@@ -42,7 +38,7 @@ When the argument contains the line `CALLER: feature-workflow`, the calling work
 Compare the project with the **Outdated signals** line of the section and with the migration rules in the standards from Step 1, if any.
 
 - Signal found: list what you found (file and line). Add one question to Step 3: migrate as part of this task, or keep the current tech?
-- A convention in source 1 that already decides it counts as the answer. Do not ask.
+- A written project rule (CLAUDE.md, AGENTS.md, docs/adr) that already decides it counts as the answer. Do not ask.
 - No signal found: continue.
 
 ### Step 3. Clarify

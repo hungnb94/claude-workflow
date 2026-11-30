@@ -521,6 +521,39 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIsNotNone(match, "Standards line must name a skill as skill `<name>`")
                 self.assertTrue((ROOT_DIR / "skills" / match.group(1) / "SKILL.md").is_file())
 
+    def test_source_priority_puts_code_only_patterns_last(self):
+        """Verify written project rules beat the standards, and patterns found only in the code come last."""
+
+        def read(*parts):
+            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
+
+        lookup = " ".join(read("skills", "solution-brainstorm", "standards-lookup.md").split())
+        self.assertIn(
+            "Priority when they disagree: written project rules (CLAUDE.md, AGENTS.md, docs/adr) > the standards > "
+            "general best practice > patterns found only in the existing code.",
+            lookup,
+        )
+        self.assertIn("A pattern found only in the code is not a project convention", lookup)
+
+        brainstorm = read("skills", "solution-brainstorm", "SKILL.md")
+        priority = brainstorm.split("## Source priority", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("follow the priority in step 4 of `standards-lookup.md`", priority)
+        self.assertIn("A pattern found only in the existing code is not a project convention", priority)
+        self.assertNotRegex(priority, r"(?m)^\d+\. ")
+        self.assertIn("Label it **Trade-off**", priority)
+
+        lenses = read("skills", "solution-brainstorm", "lenses.md")
+        conventions = lenses.split("## conventions", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("propose the standard pattern instead of copying it", conventions)
+        self.assertNotIn("as they are today", conventions)
+
+        scanned = [ROOT_DIR / "README.md", *ROOT_DIR.glob("skills/**/*.md"), *ROOT_DIR.glob("agents/*.md")]
+        for path in scanned:
+            with self.subTest(path=path.name):
+                text = " ".join(path.read_text(encoding="utf-8").split())
+                self.assertNotIn("the existing code layout) > the standards", text)
+                self.assertNotIn("Project conventions: CLAUDE.md, AGENTS.md, docs/adr, and the existing code layout", text)
+
     def test_cost_ladder_guardrails(self):
         """Verify the cheapest-first cost ladder in the shared legacy catalog."""
 
