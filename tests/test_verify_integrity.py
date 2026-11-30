@@ -421,6 +421,35 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("in its own `refactor` commit before the feature commit (`## Code cũ bị chạm` in `legacy-techniques.md`)", converge)
         self.assertIn("only when the user agreed to it (`/feature-workflow` B1, or Step 3 here)", converge)
         self.assertNotIn("A follows the check's cheapest reaction;", converge)
+        self.assertIn("which the requirements file records as a `Sửa tại chỗ được đồng ý` line", converge)
+
+        flat_touched = " ".join(touched.split())
+        for token in (
+            "`Các quyết định` của `01-requirements.md` có dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>` phủ phần chạm tới",
+            "Chạy riêng `/solution-brainstorm` thì hỏi người dùng ở Step 3.",
+            "`fw-3-implement` không hỏi được người dùng",
+            "không có thì ghi `<#> hỏng <lý do>` cho mục đó",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, flat_touched)
+        self.assertNotIn("ghi `nợ chưa test: <symbol>` và hỏi người dùng.", touched)
+        self.assertIn("dòng `Sửa tại chỗ được đồng ý` như mục Code cũ bị chạm", srp)
+
+        workflow = read("skills", "feature-workflow", "SKILL.md")
+        b1 = " ".join(workflow.split("\n## B1.", 1)[1].split("\n## B2.", 1)[0].split())
+        self.assertIn("ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>`", b1)
+        self.assertIn("không có dòng đó nghĩa là không đồng ý", b1)
+        self.assertIn("kèm dòng `Sửa tại chỗ được đồng ý` nếu có", b1)
+
+        implementer = read("agents", "fw-3-implement.md")
+        code = " ".join(implementer.split("<steps>", 1)[1].split("</steps>", 1)[0].split("\n   2. ", 1)[1].split("\n   3. ", 1)[0].split())
+        for token in (
+            "Phần chạm tới không đưa được vào harness thì không hỏi người dùng",
+            "có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu",
+            "không có thì không commit mục, khôi phục như bước 5 và ghi `<#> hỏng <lý do>`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, code)
 
     def test_feature_workflow_four_steps(self):
         """Verify the four steps, their artifact gates, and the blind read-only reviewer."""

@@ -49,6 +49,10 @@ Thiếu input nào thì báo thiếu gì và dừng.
       tới trước, rồi refactor phần đó thành commit `refactor` riêng (qua bước 3 và 4) trước commit tính
       năng của mục; dòng output của mục ghi `<refactor-hash>+<hash>` (bước 4). Pattern trái chuẩn đó còn
       ở file mục không chạm tới thì không tự migrate, ghi vào `Việc phát sinh` kèm danh sách file.
+      Phần chạm tới không đưa được vào harness thì không hỏi người dùng: `Các quyết định` của
+      `REQUIREMENTS` có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ
+      theo `legacy-techniques.md`; không có thì không commit mục, khôi phục như bước 5 và ghi
+      `<#> hỏng <lý do>`.
    3. Chạy mọi lệnh trong `CHECKS`. Đỏ thì sửa rồi chạy lại. `CHECKS` là `không có` thì bỏ qua và ghi
       `không có lệnh kiểm` ở output. Với `LOẠI: bằng chứng`, "xanh" của mục là: lệnh của chính mục đó
       xanh (mục là AC thì lệnh hay bước kiểm ghi trong AC đó đạt), và không lệnh nào xanh ở mốc nay đỏ.

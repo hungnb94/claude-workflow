@@ -63,7 +63,7 @@ Score the kept options with the blind judge:
 
 Untested legacy: A uses the cheapest sufficient rung of the catalog's cost ladder. Any later option that climbs a rung states why the cheaper rung is not enough (`Lý do bậc rẻ hơn không đủ`). Every option that changes untested code writes characterization tests for the touched part first and refactors that part in its own `refactor` commit before the feature commit (`## Code cũ bị chạm` in `legacy-techniques.md`).
 
-SRP check fired: drop any option that puts a new responsibility into the target. A follows the check's cheapest reaction that still refactors the touched part. Keep an in-place option without that refactor only when the user agreed to it (`/feature-workflow` B1, or Step 3 here); it names its `nợ SRP` in its Reason cell and scores lower on criterion 7.
+SRP check fired: drop any option that puts a new responsibility into the target. A follows the check's cheapest reaction that still refactors the touched part. Keep an in-place option without that refactor only when the user agreed to it (`/feature-workflow` B1, or Step 3 here), which the requirements file records as a `Sửa tại chỗ được đồng ý` line; it names its `nợ SRP` in its Reason cell and scores lower on criterion 7.
 
 Owner scope check fired: drop any option that reaches its owner through a wider object. A wider-owner option writes `Lý do scope rộng hơn` in its Reason cell.
 

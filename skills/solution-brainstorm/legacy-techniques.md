@@ -12,8 +12,8 @@ Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính nă
 - Phạm vi: code mà task sửa (không tính code chỉ đọc/gọi tới) đang lệch chuẩn hoặc lẫn trách nhiệm. Sửa một base kém về sau tốn hơn làm đúng ngay khi chạm tới.
 - Chưa có test: viết characterization test cho phần chạm tới trước, chốt hành vi hiện tại.
 - Rồi refactor phần chạm tới về chuẩn thành commit `refactor` riêng, trước commit tính năng; commit tính năng chỉ thêm hành vi lên phần đã refactor.
-- Sửa tại chỗ tối thiểu (không refactor) chỉ khi người dùng đồng ý ở B1 của `/feature-workflow` (chạy riêng `/solution-brainstorm` thì ở Step 3); ghi nợ như cũ: `nợ SRP` theo mục Kiểm tra SRP, `nợ chưa test` theo mục Test đầy đủ cho code mới.
-- Phần chạm tới không đưa được vào harness: không refactor nó, ghi `nợ chưa test: <symbol>` và hỏi người dùng.
+- Sửa tại chỗ tối thiểu (không refactor) chỉ khi người dùng đồng ý ở B1 của `/feature-workflow`, tức `Các quyết định` của `01-requirements.md` có dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>` phủ phần chạm tới (chạy riêng `/solution-brainstorm` thì hỏi ở Step 3); ghi nợ như cũ: `nợ SRP` theo mục Kiểm tra SRP, `nợ chưa test` theo mục Test đầy đủ cho code mới.
+- Phần chạm tới không đưa được vào harness: không refactor nó, ghi `nợ chưa test: <symbol>`. Chạy riêng `/solution-brainstorm` thì hỏi người dùng ở Step 3. Trong `/feature-workflow`, `fw-3-implement` không hỏi được người dùng: có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu; không có thì ghi `<#> hỏng <lý do>` cho mục đó.
 - Phần lệch chuẩn ngoài phạm vi chạm tới không refactor; ghi vào `Đề xuất refactor tiếp`.
 - Luật không dựng abstraction mới khi <2 consumer (mục Quy ước chung) vẫn giữ: refactor về chuẩn không phải lý do dựng abstraction.
 
@@ -22,7 +22,7 @@ Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính nă
 - Phạm vi: class/module và function mà task sửa hoặc thêm code vào, có test hay chưa (không tính code chỉ đọc/gọi tới). Đích lẫn trách nhiệm khi có ≥2 lý do thay đổi độc lập; ranh giới YAGNI: không tính helper private nhỏ dùng state, không tách chỉ vì file dài.
 - Quy tắc cứng: không đặt trách nhiệm MỚI vào đích; trách nhiệm mới ở class mới (Sprout Class/Wrap Class, không Sprout/Wrap Method).
 - Task sửa logic trong vùng lẫn: đích chưa có lưới test thì viết characterization test trước (mục Code cũ bị chạm); rồi Extract Method/Class (Fowler) phần chạm tới ở commit `refactor` riêng trước commit tính năng, code tách ra có unit test happy/edge/error, rồi mới sửa ở code mới.
-- Sửa tại chỗ tối thiểu chỉ khi người dùng đồng ý ở B1 (ví dụ phần tách vượt ngân sách story): ghi `nợ SRP: <đích> - <lý do không tách>`. Không Extract Class bằng tay trên code chưa có characterization test.
+- Sửa tại chỗ tối thiểu chỉ khi người dùng đồng ý ở B1 (dòng `Sửa tại chỗ được đồng ý` như mục Code cũ bị chạm; ví dụ phần tách vượt ngân sách story): ghi `nợ SRP: <đích> - <lý do không tách>`. Không Extract Class bằng tay trên code chưa có characterization test.
 - Chỉ tách trách nhiệm task chạm tới; trách nhiệm còn lại ghi vào `Đề xuất refactor tiếp` (trách nhiệm, file:line, kỹ thuật).
 
 ## Kiểm tra phạm vi owner

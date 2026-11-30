@@ -150,6 +150,11 @@ hỏi, chờ trả lời rồi mới tính vòng sau. Người trả lời có t
   mức hoàn thiện, hành vi khi lỗi): từ gọn nhất, qua cách theo đúng chuẩn và convention đã đọc, tới bền
   nhất. Không đưa hai lựa chọn chỉ khác nhau về chi tiết. Câu thật sự chỉ có 2 lựa chọn thì ghi 2 và nói
   vì sao. Lựa chọn nói về yêu cầu (người dùng thấy gì, làm tới đâu), không về cách code: việc đó của B2.
+- Story sửa code lệch chuẩn hoặc lẫn trách nhiệm (`## Code cũ bị chạm` của
+  `<Base directory của skill này>/../solution-brainstorm/legacy-techniques.md`): mặc định là
+  characterization test rồi refactor phần chạm tới. Chỉ khi người dùng chọn sửa tại chỗ tối
+  thiểu cho một vùng thì ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>`;
+  không có dòng đó nghĩa là không đồng ý.
 - Mỗi câu đủ để trả lời mà không phải đi tìm thêm thông tin:
 
 ```markdown
@@ -172,8 +177,9 @@ dòng nền tảng và chuẩn đã nhận diện; người dùng sửa thì dù
 nó theo bước 2 của `standards-lookup.md`. Chưa xác nhận thì không sang B2.
 
 **Ra:** `01-requirements.md` gồm: mục tiêu; bảng AC theo khung dưới; ngoài phạm vi; các quyết định
-(câu hỏi và câu trả lời); impact và rủi ro bug; file hoặc khu vực liên quan; mục `Lệnh build và test`
-(mọi lệnh build, test và check của repo); ràng buộc bất biến người dùng nêu, nếu có; mục `Chuẩn áp dụng`
+(câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi ro bug; file hoặc
+khu vực liên quan; mục `Lệnh build và test` (mọi lệnh build, test và check của repo); ràng buộc bất biến
+người dùng nêu, nếu có; mục `Chuẩn áp dụng`
 ghi những gì `standards-lookup.md` bảo ghi (nền tảng, đường dẫn tuyệt đối tới chuẩn hoặc `không có`, thứ
 tự ưu tiên).
 
