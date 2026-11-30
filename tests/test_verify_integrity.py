@@ -566,14 +566,14 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         self.assertIn("Legacy technique & tests", templates)
         self.assertIn("Always one row per option", templates)
-        self.assertIn("**Total (/35)**", templates)
+        self.assertIn("**Total (/45)**", templates)
         self.assertIn("does not have the highest Total", templates)
         criteria = re.findall(r"^(\d+)\. ", templates.split("## Output", 1)[0], flags=re.MULTILINE)
         self.assertEqual(criteria, ["1", "2", "3", "4", "5", "6", "7"])
 
         self.assertIn("legacy-techniques.md", readme)
         self.assertIn("cost ladder", readme)
-        self.assertIn("total out of 35", readme)
+        self.assertIn("weighted total out of 45", readme)
         self.assertIn("owner scope check", readme)
         self.assertIn("owner scope dependency", templates)
 
@@ -653,7 +653,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         recommendation = output.split("### 6.", 1)[1]
 
         self.assertIn("`⭐ top 1`", counts)
-        self.assertIn("lower investment goes first, then the earlier label", counts)
+        self.assertIn("on a tie, use the tie rule in `## Weights`", counts)
         self.assertIn("takes the last top place", counts)
         for part in (kept_part, detail_part):
             self.assertNotIn("highest averaged judge Total", part)
@@ -668,13 +668,54 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(len(blocks), 2)
         full_block, short_block = blocks
         for block in blocks:
-            self.assertRegex(block.splitlines()[0], r"^#### Option <label>.*\(<Total>/35\)$")
+            self.assertRegex(block.splitlines()[0], r"^#### Option <label>.*\(<Total>/45\)$")
         self.assertIn("⭐ top", full_block.splitlines()[0])
         for field in ("Layers/files", "Skeleton"):
             self.assertIn(field, full_block)
             self.assertNotIn(field, short_block)
 
-        self.assertIn("**Recommendation:** Option <X> (<Total>/35)", recommendation)
+        self.assertIn("**Recommendation:** Option <X> (<Total>/45)", recommendation)
+
+    def test_solution_brainstorm_weighted_rubric(self):
+        """Verify the Total weights Extensibility and Maintainability double, ties favor durable options, and copied anti-patterns are capped."""
+
+        def read(*parts):
+            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
+
+        templates = read("skills", "solution-brainstorm", "templates.md")
+        criteria = templates.split("\n## Criteria\n", 1)[1].split("\n## ", 1)[0]
+        weights = templates.split("\n## Weights\n", 1)[1].split("\n## ", 1)[0]
+        rows = dict(re.findall(r"(?m)^\| (\d+|others) \|[^|]*\| (\d+) \|$", weights))
+        self.assertEqual(rows, {"4": "2", "7": "2", "others": "1"})
+        count = len(re.findall(r"(?m)^\d+\. ", criteria))
+        maximum = 5 * sum(int(rows.get(str(n), rows["others"])) for n in range(1, count + 1))
+        self.assertEqual(maximum, 45)
+        self.assertIn(f"Total = sum of score x weight, out of {maximum}", weights)
+        self.assertIn("Tie: the higher #4 + #7 goes first, then the higher investment, then the earlier label.", weights)
+        self.assertIn("Cap: an option that copies a pattern the standards name as an anti-pattern or outdated scores #1 ≤ 2 and #7 ≤ 2", weights)
+        counts = templates.split("## Counts", 1)[1].split("## Criteria", 1)[0]
+        self.assertIn("Always keep at least one option that follows the platform standards", counts)
+        self.assertIn("Total is the weighted sum of the option's scores by `## Weights`, out of 45.", templates)
+
+        judge = read("agents", "sb-2-judge.md")
+        self.assertIn("`## Weights`", judge)
+        self.assertIn("weighted Total of `## Weights`, out of 45", judge)
+        self.assertIn("Apply the cap in `## Weights`", judge)
+        self.assertIn("tie rule in `## Weights`", judge)
+        generator = read("agents", "sb-1-generator.md")
+        self.assertIn("return at least one option that follows the standards instead of copying that pattern", generator)
+        skill = read("skills", "solution-brainstorm", "SKILL.md")
+        step5 = skill.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0]
+        self.assertIn("include at least one option that follows the platform standards", step5)
+        self.assertIn("weights and cap in `## Weights` of `templates.md`", step5)
+        self.assertIn("weighted total out of 45 by the `## Weights` table in `templates.md`", read("README.md"))
+
+        scanned = [ROOT_DIR / "README.md", *ROOT_DIR.glob("skills/**/*.md"), *ROOT_DIR.glob("agents/*.md")]
+        for path in scanned:
+            text = path.read_text(encoding="utf-8")
+            for old in ("/35", "out of 35", "lower investment goes first"):
+                with self.subTest(path=path.name, old=old):
+                    self.assertNotIn(old, text)
 
     def test_lens_catalog_guardrails(self):
         """Verify every knowledge lens keeps its schema and conventions is always picked."""

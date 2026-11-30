@@ -32,6 +32,7 @@ If an input is missing, say which one in your reply and stop.
 3. Answer the lens's **Ask** line. Draft more ideas than `OPTION_COUNT` first, then keep the ones whose main patterns differ the most.
 4. Cover Low, Mid, and High investment; return at least one option at each level when `OPTION_COUNT` allows it.
 5. Ground each option in this codebase: name real files, types, or conventions from `BRIEF` and your reading.
+6. When the code the task touches uses a pattern the standards in `BRIEF` name as an anti-pattern or outdated, return at least one option that follows the standards instead of copying that pattern.
 </workflow>
 
 <constraints>
