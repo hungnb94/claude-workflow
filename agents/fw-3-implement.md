@@ -47,21 +47,25 @@ Thiếu input nào thì báo thiếu gì và dừng.
       Mục sửa code lệch chuẩn hoặc lẫn trách nhiệm: làm theo `## Code cũ bị chạm` của
       `legacy-techniques.md` (cùng thư mục với `COMMENT_POLICY`): characterization test cho phần chạm
       tới trước, rồi refactor phần đó thành commit `refactor` riêng (qua bước 3 và 4) trước commit tính
-      năng của mục; dòng output của mục ghi cả hai hash. Pattern trái chuẩn đó còn ở file mục không chạm
-      tới thì không tự migrate, ghi vào `Việc phát sinh` kèm danh sách file.
+      năng của mục; dòng output của mục ghi `<refactor-hash>+<hash>` (bước 4). Pattern trái chuẩn đó còn
+      ở file mục không chạm tới thì không tự migrate, ghi vào `Việc phát sinh` kèm danh sách file.
    3. Chạy mọi lệnh trong `CHECKS`. Đỏ thì sửa rồi chạy lại. `CHECKS` là `không có` thì bỏ qua và ghi
       `không có lệnh kiểm` ở output. Với `LOẠI: bằng chứng`, "xanh" của mục là: lệnh của chính mục đó
       xanh (mục là AC thì lệnh hay bước kiểm ghi trong AC đó đạt), và không lệnh nào xanh ở mốc nay đỏ.
       Lệnh đã đỏ ở mốc và thuộc mục sau thì không chặn mục này, vì mục sau sẽ sửa nó.
    4. Xanh, hoặc `CHECKS` là `không có`, thì commit một commit cho mục đó: chỉ `git add -- <file>`,
       message theo `COMMIT_STYLE`, không `--no-verify`. Không stage một phần file (`git add -p`,
-      `git apply --cached`). Commit xong thì `git status --porcelain` phải sạch. Ghi `<#> xong <hash>`.
+      `git apply --cached`). Commit xong thì `git status --porcelain` phải sạch. Ghi `<#> xong <hash>`;
+      mục có commit `refactor` riêng ở bước 2 thì `<hash>` là `<refactor-hash>+<hash>` (hash commit
+      `refactor`, dấu `+`, hash commit tính năng), không thêm dòng thứ hai.
       Với `LOẠI: bằng chứng`, lệnh của mục vừa xong thôi là đỏ ở mốc: mục sau cũng không được làm nó đỏ
       lại.
       Commit của một mục trước đã sửa luôn mục này (không còn gì để sửa, `CHECKS` xanh): không commit
       thêm, ghi `<#> xong <hash của commit đó>`.
    5. Sửa 2 lần vẫn đỏ: không commit, khôi phục file của mục đó
-      (`git restore --staged --worktree -- <file>`, xoá file mới tạo) và ghi `<#> hỏng <lý do>`. Đọc
+      (`git restore --staged --worktree -- <file>`, xoá file mới tạo) và ghi `<#> hỏng <lý do>`. Commit
+      `refactor` của mục đã xanh và đã commit thì giữ, không revert, và ghi hash của nó vào cuối dòng:
+      `<#> hỏng <lý do> (giữ refactor <refactor-hash>)`. Đọc
       dòng `LOẠI`: `LOẠI: bảng bước` (các dòng phụ thuộc nhau) thì dừng, các mục sau ghi `<#> chưa`;
       `LOẠI: phát hiện` hay `LOẠI: bằng chứng` thì làm tiếp mục sau.
 </steps>
@@ -75,7 +79,9 @@ subagent. Viết tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng
 Trả tối đa 30 dòng. Với output dài, chỉ chép dòng tóm tắt và các dòng lỗi, không chép cả log.
 
 1. `Kết quả: xong` khi mọi mục `xong`, hoặc `Kết quả: lỗi <lý do một dòng>`. Sau đó một dòng mỗi mục của
-   `STEP`, theo số của mục: `<#> xong <hash>`, `<#> hỏng <lý do>` hoặc `<#> chưa`.
+   `STEP`, theo số của mục: `<#> xong <hash>`, `<#> hỏng <lý do>` hoặc `<#> chưa`. Mục có commit
+   `refactor` riêng: `<hash>` là `<refactor-hash>+<hash>`, và dòng `hỏng` kết thúc bằng
+   `(giữ refactor <refactor-hash>)` khi commit đó đã lên nhánh.
 2. File đã sửa.
 3. Mỗi lệnh trong `CHECKS` ở lần chạy cuối: lệnh, exit code, dòng tóm tắt chép từ output. Mục `hỏng`:
    thêm tối đa 10 dòng lỗi và những gì đã thử.

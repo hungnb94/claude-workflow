@@ -60,11 +60,13 @@ Khi người dùng chọn làm tiếp:
    hỏi người dùng.
 4. Đang ở B3: đọc `Số lô`, `Bảng bước` và `Việc phát sinh` của `03-implementation.md`, cùng
    `git log --oneline BASE..HEAD`. Commit có trên nhánh mà bảng chưa ghi: ghi `xong <commit>` vào dòng
-   tương ứng trước. Dòng `hỏng` thì hỏi người dùng làm lại hay dừng. Các dòng `chưa` còn lại giao cho
+   tương ứng trước. Commit `refactor` mà sau nó chưa có commit tính năng của cùng dòng thì chưa tính
+   `xong`: dòng đó giữ `chưa`. Dòng `hỏng` thì hỏi người dùng làm lại hay dừng. Các dòng `chưa` còn lại giao cho
    `fw-3-implement` mới theo bước 5 của B3, giữ lô đã ghi, mỗi lô một agent. Mọi dòng đã `xong` thì chạy
    bước 7 của B3; các lô sửa diff đã ghi trong `Số lô` được tính vào giới hạn 2 lần sửa của bước đó.
 5. Đang ở B4: đọc `04-review-<n>.md` mới nhất và `git log --oneline BASE..HEAD`. Commit sửa chưa ghi vào
    file đó: ghi `xong <commit>` vào phát hiện tương ứng trước, để không sửa một phát hiện hai lần.
+   Commit `refactor` mà sau nó chưa có commit sửa của cùng phát hiện thì chưa tính `xong`.
    Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng; Minor `hỏng` vào "Minor đã bỏ qua"
    của `Báo cáo cuối`, không hỏi. Các phát hiện còn lại chưa ghi gì (bị ngắt giữa bước 2 và bước 3 của
    B4, hoặc lúc agent đang sửa) thì xử lý như bước 3 của B4: Minor ngoài diff ghi `không sửa: ngoài diff`,
@@ -108,7 +110,8 @@ lại sau mỗi lần sửa của chính mục này. B3 và B4 không chạy nó
   truyền như bước 5 của B3 với `STEP` là các lệnh đỏ và AC `không đạt` (mỗi mục kèm dòng lỗi và file bằng
   chứng), dòng đầu `LOẠI: bằng chứng`. Trước khi spawn, ghi `HEAD` lúc đó vào `## Bằng chứng cuối` làm mốc
   của lần sửa. Ghi lần sửa và các dòng agent trả (`<#> xong <hash>`,
-  `<#> hỏng <lý do>`) vào mục `## Bằng chứng cuối`, rồi chạy lại mục này bằng một `fw-3-evidence` mới
+  `<#> hỏng <lý do>`, chép nguyên `<hash>` kể cả dạng `<refactor-hash>+<hash>`)
+  vào mục `## Bằng chứng cuối`, rồi chạy lại mục này bằng một `fw-3-evidence` mới
   sau khi kiểm diff của lần sửa: đọc `git diff <mốc>..HEAD` và kiểm như bước 7 của B3 (không test hay
   assertion nào bị xoá, skip hay nới lỏng, không file nào nằm ngoài yêu cầu). Diff có vấn đề: ghi vào
   `## Bằng chứng cuối`, không chạy lại, dừng và báo người dùng, không báo xong.
@@ -247,7 +250,9 @@ và mục `Lệnh build và test`.
    Agent làm lần lượt từng dòng: code, có test cho hành vi mới nếu repo có test, chạy `CHECKS`, xanh mới
    tự commit dòng đó (chỉ `git add -- <file>`, không `--no-verify`), rồi sang dòng sau.
 6. Agent trả về thì ghi ngay từng dòng trong `Bảng bước` theo đúng dòng agent trả: `<#> xong <hash>` ghi
-   `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, `<#> chưa` giữ `chưa`. Chép các việc trong
+   `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, `<#> chưa` giữ `chưa`. `<commit>` chép
+   nguyên `<hash>`, kể cả dạng `<refactor-hash>+<hash>` của mục có commit `refactor` riêng; `<lý do>`
+   chép nguyên, kể cả `(giữ refactor <refactor-hash>)`. Chép các việc trong
    `Việc phát sinh` của nó vào mục cùng tên của `03-implementation.md`; không làm luôn việc ngoài phạm vi.
    Có dòng `hỏng` hoặc agent trả `lỗi`: dừng, không chạy lô sau, báo người dùng lỗi và những gì đã thử.
 7. Mọi dòng đã `xong`: đọc `git log --oneline BASE..HEAD` và `git diff BASE..HEAD`, kiểm không test hay
@@ -284,7 +289,8 @@ commit (`git log --oneline BASE..HEAD`).
    `không sửa: ngoài diff` vào mục `## Minor` của `04-review-<n>.md`.
    Agent sửa mỗi phát hiện bằng một commit mới, test xanh. Agent trả về thì
    ghi ngay vào `04-review-<n>.md` từng phát hiện theo đúng dòng agent trả:
-   `<#> xong <hash>` ghi `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`. Blocker hoặc Major
+   `<#> xong <hash>` ghi `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, chép nguyên như bước 6
+   của B3. Blocker hoặc Major
    `hỏng`: dừng và hỏi người dùng làm lại hay dừng. Minor `hỏng` chỉ ghi, không dừng. Agent trả `lỗi` mà
    không có dòng nào cho các phát hiện: dừng và báo người dùng như bước 6 của B3. Sửa xong thì kiểm diff
    của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng); diff có vấn đề thì ghi

@@ -1223,12 +1223,34 @@ class TestVerifyIntegrity(unittest.TestCase):
             "làm theo `## Code cũ bị chạm` của `legacy-techniques.md` (cùng thư mục với `COMMENT_POLICY`)",
             "characterization test cho phần chạm tới trước",
             "refactor phần đó thành commit `refactor` riêng (qua bước 3 và 4) trước commit tính năng của mục",
-            "dòng output của mục ghi cả hai hash",
+            "dòng output của mục ghi `<refactor-hash>+<hash>` (bước 4)",
             "Pattern trái chuẩn đó còn ở file mục không chạm tới thì không tự migrate, ghi vào `Việc phát sinh` kèm danh sách file",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, code)
         self.assertLess(code.index("characterization test"), code.index("commit `refactor`"))
+        self.assertNotIn("cả hai hash", implementer)
+        per_item = steps.split("\n3. ", 1)[1]
+        commit = " ".join(per_item.split("\n   4. ", 1)[1].split("\n   5. ", 1)[0].split())
+        self.assertIn("mục có commit `refactor` riêng ở bước 2 thì `<hash>` là `<refactor-hash>+<hash>`", commit)
+        self.assertIn("không thêm dòng thứ hai", commit)
+        failed = " ".join(per_item.split("\n   5. ", 1)[1].split())
+        self.assertIn("Commit `refactor` của mục đã xanh và đã commit thì giữ, không revert", failed)
+        self.assertIn("`<#> hỏng <lý do> (giữ refactor <refactor-hash>)`", failed)
+        output = " ".join(implementer.split("<output>", 1)[1].split())
+        self.assertIn("`<hash>` là `<refactor-hash>+<hash>`", output)
+        self.assertIn("`(giữ refactor <refactor-hash>)`", output)
+        skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
+        flat = " ".join(skill.split())
+        b3_record = " ".join(skill.split("## B3.", 1)[1].split("\n6. ", 1)[1].split("\n7. ", 1)[0].split())
+        self.assertIn("`<commit>` chép nguyên `<hash>`, kể cả dạng `<refactor-hash>+<hash>`", b3_record)
+        self.assertIn("kể cả `(giữ refactor <refactor-hash>)`", b3_record)
+        b4_record = " ".join(skill.split("## B4.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0].split())
+        self.assertIn("chép nguyên như bước 6 của B3", b4_record)
+        self.assertIn("Commit `refactor` mà sau nó chưa có commit tính năng của cùng dòng thì chưa tính `xong`", flat)
+        self.assertIn("Commit `refactor` mà sau nó chưa có commit sửa của cùng phát hiện thì chưa tính `xong`", flat)
+        evidence = " ".join(skill.split("\n## Bằng chứng xong\n", 1)[1].split("\n## ", 1)[0].split())
+        self.assertIn("chép nguyên `<hash>` kể cả dạng `<refactor-hash>+<hash>`", evidence)
         self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / "legacy-techniques.md").is_file())
         self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / "comment-policy.md").is_file())
 
