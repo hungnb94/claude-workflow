@@ -435,6 +435,12 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         self.assertIn("`01-requirements.md`", steps[2].split("1. Chọn", 1)[0])
         self.assertIn("#4 (Extensibility) và #7 (Maintainability) đều ≥ 4", steps[2])
+        pick = steps[2].split("\n1. ", 1)[1].split("\n2. ", 1)[0]
+        pick_flat = " ".join(pick.split())
+        self.assertIn("Trong các phương án có tiêu chí #4 (Extensibility) và #7 (Maintainability) đều ≥ 4, chọn phương án có #4+#7 cao nhất", pick_flat)
+        self.assertIn("hoà thì Total cao hơn thắng", pick_flat)
+        self.assertIn("Không phương án nào đạt thì dừng và hỏi người dùng", pick_flat)
+        self.assertNotIn("Chọn phương án có Total cao nhất", pick_flat)
         templates = read("skills", "solution-brainstorm", "templates.md")
         criteria = templates.split("## Criteria", 1)[1].split("## Option card", 1)[0]
         self.assertRegex(criteria, r"(?m)^4\. Extensibility")
