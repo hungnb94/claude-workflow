@@ -215,7 +215,8 @@ và mục `Lệnh build và test`.
 
 1. Trong các phương án có tiêu chí #4 (Extensibility) và #7 (Maintainability) đều ≥ 4, chọn phương án có
    #4+#7 cao nhất; hoà thì Total cao hơn thắng, vẫn hoà thì theo luật hoà ở `## Weights` của
-   `../solution-brainstorm/templates.md`. Không phương án nào đạt thì dừng và hỏi người dùng.
+   `<Base directory của skill này>/../solution-brainstorm/templates.md`. Không phương án nào đạt thì
+   dừng và hỏi người dùng.
 2. Viết 3-5 câu đánh giá vì sao phương án này giữ dự án dễ maintain và dễ mở rộng về lâu dài, và chỗ nào
    có thể thành nợ.
 3. Phương án đã chọn chưa có phần chi tiết (layers/files, skeleton) trong `02-solution.md`: tự viết phần

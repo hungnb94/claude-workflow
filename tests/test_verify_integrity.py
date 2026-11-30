@@ -521,6 +521,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         pick_flat = " ".join(pick.split())
         self.assertIn("Trong các phương án có tiêu chí #4 (Extensibility) và #7 (Maintainability) đều ≥ 4, chọn phương án có #4+#7 cao nhất", pick_flat)
         self.assertIn("hoà thì Total cao hơn thắng", pick_flat)
+        self.assertIn("luật hoà ở `## Weights` của `<Base directory của skill này>/../solution-brainstorm/templates.md`", pick_flat)
         self.assertIn("Không phương án nào đạt thì dừng và hỏi người dùng", pick_flat)
         self.assertNotIn("Chọn phương án có Total cao nhất", pick_flat)
         templates = read("skills", "solution-brainstorm", "templates.md")
