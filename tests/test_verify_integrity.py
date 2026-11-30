@@ -807,7 +807,8 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         judge = read("agents", "sb-2-judge.md")
         self.assertIn("`## Weights`", judge)
-        self.assertIn("weighted Total of `## Weights`, out of 45", judge)
+        self.assertIn("Add each card's scores into the weighted Total of `## Weights`, in each table.", judge)
+        self.assertIsNone(re.search(r"out of \d", judge))
         self.assertIn("Apply the cap in `## Weights`", judge)
         self.assertIn("tie rule in `## Weights`", judge)
         generator = read("agents", "sb-1-generator.md")
