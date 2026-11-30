@@ -767,6 +767,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         counts = templates.split("## Counts", 1)[1].split("## Criteria", 1)[0]
         self.assertIn("Always keep at least one option that follows the platform standards", counts)
         self.assertIn("Total is the weighted sum of the option's scores by `## Weights`, out of 45.", templates)
+        self.assertIn("1. Fit with written rules and standards\n", criteria)
+        rubric = templates.split("\n## Judge rubric\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("- **Fit**: 5 = follows every written project rule (CLAUDE.md, AGENTS.md, docs/adr) and the platform standards in the brief", rubric)
+        self.assertIn("A pattern found only in the existing code is not a convention: leaving it for the standards does not lower Fit.", rubric)
+        self.assertIn("- Breaks written rule: <the written project rule (CLAUDE.md, AGENTS.md, docs/adr) it goes against, or none>", templates)
+        self.assertEqual(templates.count("**Trade-off:** <only if it goes against a written project rule (CLAUDE.md, AGENTS.md, docs/adr): which rule it breaks>"), 2)
+        self.assertIn("| Fit with written rules and standards |", templates)
 
         judge = read("agents", "sb-2-judge.md")
         self.assertIn("`## Weights`", judge)
@@ -784,7 +791,15 @@ class TestVerifyIntegrity(unittest.TestCase):
         scanned = [ROOT_DIR / "README.md", *ROOT_DIR.glob("skills/**/*.md"), *ROOT_DIR.glob("agents/*.md")]
         for path in scanned:
             text = path.read_text(encoding="utf-8")
-            for old in ("/35", "out of 35", "lower investment goes first"):
+            for old in (
+                "/35",
+                "out of 35",
+                "lower investment goes first",
+                "Fit with current architecture and conventions",
+                "follows every convention in the brief",
+                "goes against the current architecture",
+                "Breaks convention",
+            ):
                 with self.subTest(path=path.name, old=old):
                     self.assertNotIn(old, text)
 
@@ -836,7 +851,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "without its Knowledge line",
             "`nợ SRP`",
             "`Lý do scope rộng hơn`",
-            "Breaks convention",
+            "Breaks written rule",
             "`CARDS`: one block per reading order",
             "every card written out in full in that order",
             "by the rule under Counts in `templates.md`",

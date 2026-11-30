@@ -23,7 +23,7 @@ Rank the kept options by averaged judge Total, highest first; on a tie, use the 
 
 Score each option 1-5 per criterion. 5 is always the best end.
 
-1. Fit with current architecture and conventions
+1. Fit with written rules and standards
 2. Testability
 3. Effort and complexity (5 = least)
 4. Extensibility without over-engineering
@@ -52,7 +52,7 @@ Generators write each option in this shape and the judge reads it. Each field is
 
 - Investment: Low / Mid / High
 - How it works: <at most 3 sentences, tied to files or conventions in this codebase>
-- Breaks convention: <the project convention it goes against, or none>
+- Breaks written rule: <the written project rule (CLAUDE.md, AGENTS.md, docs/adr) it goes against, or none>
 - Knowledge: <the source the idea comes from: a path or a URL>
 ```
 
@@ -60,7 +60,7 @@ Generators write each option in this shape and the judge reads it. Each field is
 
 What 5 and 1 mean for each criterion. Score in between by how close the card is to each end.
 
-- **Fit**: 5 = follows every convention in the brief; 1 = breaks a project convention without a stated reason.
+- **Fit**: 5 = follows every written project rule (CLAUDE.md, AGENTS.md, docs/adr) and the platform standards in the brief; 1 = breaks a written project rule without a stated reason. A pattern found only in the existing code is not a convention: leaving it for the standards does not lower Fit.
 - **Testability**: 5 = the new behavior is testable with the current test setup; 1 = needs a large new harness first.
 - **Effort**: 5 = a few files in one module; 1 = many modules or a data migration.
 - **Extensibility**: 5 = the next similar change adds code without editing this one, and nothing is built for needs that do not exist yet; 1 = every similar change edits it again, or it adds layers nothing uses.
@@ -102,7 +102,7 @@ Right below that table, put the scores by criterion inside `<details>` with the 
 
 | Criterion | A (Low) | B | C | D | E | F | G | H | I (High) |
 |---|---|---|---|---|---|---|---|---|---|
-| Fit with current architecture and conventions | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 |
+| Fit with written rules and standards | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 |
 | (one row for each remaining criterion) | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 |
 | **Total (/45)** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** |
 
@@ -115,7 +115,7 @@ Full block, for a top option:
 ```markdown
 #### Option <label> <⭐ top n> - <name> (<main pattern>, <Low / Mid / High>) (<Total>/45)
 
-**Trade-off:** <only if it goes against the current architecture: which convention it breaks>
+**Trade-off:** <only if it goes against a written project rule (CLAUDE.md, AGENTS.md, docs/adr): which rule it breaks>
 
 - How it works: 3-5 sentences.
 - Layers/files: a short tree.
@@ -132,7 +132,7 @@ Short block, for every other kept option:
 ```markdown
 #### Option <label> - <name> (<main pattern>, <Low / Mid / High>) (<Total>/45)
 
-**Trade-off:** <only if it goes against the current architecture: which convention it breaks>
+**Trade-off:** <only if it goes against a written project rule (CLAUDE.md, AGENTS.md, docs/adr): which rule it breaks>
 
 - How it works: 1-2 sentences.
 - Pros: one line.
