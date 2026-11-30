@@ -61,9 +61,9 @@ Score the kept options with the blind judge:
 2. In one message, spawn as many `sb-2-judge` as **Judge agents** in Counts. Give each `CARDS`: one block per reading order, as many blocks as **Judge orderings** in Counts, each block holding every card written out in full in that order. Make the orders by the rule under Counts in `templates.md`. Also pass `BRIEF`, `TEMPLATES`, and `SHORTLIST` (**Detailed** in Counts).
 3. Map the labels back and average each score over every ordering of every judge. Add up each option's scores into the Total row with the weights and cap in `## Weights` of `templates.md`. Recheck each sum before writing it. Keep any shortlist disagreement between orderings or close call for the Recommendation. If a judge returns fewer tables than the blocks in its `CARDS`, or every judge fails, say so in Context and score each ordering that has no table yourself.
 
-Untested legacy: A uses the cheapest sufficient rung of the catalog's cost ladder. Any later option that climbs a rung states why the cheaper rung is not enough (`Lý do bậc rẻ hơn không đủ`).
+Untested legacy: A uses the cheapest sufficient rung of the catalog's cost ladder. Any later option that climbs a rung states why the cheaper rung is not enough (`Lý do bậc rẻ hơn không đủ`). Every option that changes untested code writes characterization tests for the touched part first and refactors that part in its own `refactor` commit before the feature commit (`## Code cũ bị chạm` in `legacy-techniques.md`).
 
-SRP check fired: drop any option that puts a new responsibility into the target. A follows the check's cheapest reaction; an in-place option names its `nợ SRP` in its Reason cell and scores lower on criterion 7.
+SRP check fired: drop any option that puts a new responsibility into the target. A follows the check's cheapest reaction that still refactors the touched part. Keep an in-place option without that refactor only when the user agreed to it (`/feature-workflow` B1, or Step 3 here); it names its `nợ SRP` in its Reason cell and scores lower on criterion 7.
 
 Owner scope check fired: drop any option that reaches its owner through a wider object. A wider-owner option writes `Lý do scope rộng hơn` in its Reason cell.
 

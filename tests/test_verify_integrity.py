@@ -390,6 +390,38 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("http://", text)
         self.assertNotIn("https://", text)
 
+    def test_legacy_catalog_refactors_touched_code_first(self):
+        """Verify touched weak code gets characterization tests and a separate refactor commit, and in-place fixes need user consent."""
+
+        def read(*parts):
+            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
+
+        text = read("skills", "solution-brainstorm", "legacy-techniques.md")
+        touched = text.split("\n## Code cũ bị chạm\n", 1)[1].split("\n## ", 1)[0]
+        for token in (
+            "Chưa có test: viết characterization test cho phần chạm tới trước",
+            "refactor phần chạm tới về chuẩn thành commit `refactor` riêng, trước commit tính năng",
+            "Sửa tại chỗ tối thiểu (không refactor) chỉ khi người dùng đồng ý ở B1",
+            "ghi nợ như cũ",
+            "Đề xuất refactor tiếp",
+            "<2 consumer",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, touched)
+        self.assertLess(touched.index("characterization test"), touched.index("commit `refactor`"))
+
+        srp = text.split("\n## Kiểm tra SRP\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("Sửa tại chỗ tối thiểu chỉ khi người dùng đồng ý ở B1", srp)
+        self.assertNotIn("Không có lưới test hoặc tách vượt ngân sách: sửa tại chỗ tối thiểu", srp)
+        self.assertIn("Không dựng abstraction mới khi <2 consumer", text.split("\n## Quy ước chung\n", 1)[1])
+
+        brainstorm = read("skills", "solution-brainstorm", "SKILL.md")
+        converge = brainstorm.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0]
+        self.assertIn("writes characterization tests for the touched part first", converge)
+        self.assertIn("in its own `refactor` commit before the feature commit (`## Code cũ bị chạm` in `legacy-techniques.md`)", converge)
+        self.assertIn("only when the user agreed to it (`/feature-workflow` B1, or Step 3 here)", converge)
+        self.assertNotIn("A follows the check's cheapest reaction;", converge)
+
     def test_feature_workflow_four_steps(self):
         """Verify the four steps, their artifact gates, and the blind read-only reviewer."""
 
