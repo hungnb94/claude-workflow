@@ -1322,7 +1322,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("trả `lỗi` mà không có dòng `<#>` nào: dừng và báo người dùng như bước 6\n  của B3", bullet)
 
     def test_feature_workflow_b4_fixes_each_round_with_one_agent(self):
-        """Verify each B4 round hands every Blocker, Major, and small Minor to one implementer and has no final Minor pass."""
+        """Verify each B4 round hands every Blocker, Major, and in-diff Minor to one implementer and has no final Minor pass."""
         skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
         body = skill.split("---", 2)[2]
         b4 = body.split("## B4.", 1)[1].split("\n## ", 1)[0]
@@ -1331,10 +1331,17 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("chờ lượt cuối", b4)
         self.assertNotIn("lượt Minor cuối", b4)
         fix_step = b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0]
-        for token in ("Mỗi vòng spawn đúng một `fw-3-implement` mới cho mọi Blocker, Major và Minor nhỏ", "không mở\n   rộng phạm vi", "truyền như bước 5 của B3", "`STEP` là danh sách các phát hiện đó", "file:line, vấn đề, gợi ý sửa", "`không sửa: <lý do>`", "mục `## Minor` của `04-review-<n>.md`", "mỗi phát hiện bằng một commit mới", "theo đúng dòng agent trả", "`<#> xong <hash>` ghi `xong <commit>`", "`<#> hỏng <lý do>` ghi `hỏng <lý do>`", "Blocker hoặc Major\n   `hỏng`: dừng và hỏi người dùng làm lại hay dừng", "Minor `hỏng` chỉ ghi, không dừng", "kiểm diff\n   của các commit sửa", "nới lỏng"):
+        for token in ("Mỗi vòng spawn đúng một `fw-3-implement` mới cho mọi Blocker, Major của vòng đó và mọi Minor của vòng\n   đó có file:line nằm trong diff `BASE..HEAD` của story", "Minor ngoài diff ghi\n   `không sửa: ngoài diff`", "truyền như bước 5 của B3", "`STEP` là danh sách các phát hiện đó", "file:line, vấn đề, gợi ý sửa", "mục `## Minor` của `04-review-<n>.md`", "mỗi phát hiện bằng một commit mới", "theo đúng dòng agent trả", "`<#> xong <hash>` ghi `xong <commit>`", "`<#> hỏng <lý do>` ghi `hỏng <lý do>`", "Blocker hoặc Major\n   `hỏng`: dừng và hỏi người dùng làm lại hay dừng", "Minor `hỏng` chỉ ghi, không dừng", "kiểm diff\n   của các commit sửa", "nới lỏng"):
             with self.subTest(token=token):
                 self.assertIn(token, fix_step)
-        self.assertIn("chỉ khi danh sách đó không rỗng (rỗng thì không spawn)", fix_step)
+        self.assertIn("chỉ khi danh sách đó không rỗng (rỗng thì không\n   spawn)", fix_step)
+        self.assertNotIn("Minor nhỏ", body)
+        self.assertNotIn("không mở\n   rộng phạm vi", fix_step)
+        resume_b4 = body.split("\n## Làm tiếp\n", 1)[1].split("Đang ở B4:", 1)[1].split("\n6. ", 1)[0]
+        self.assertIn("xử lý như bước 3 của B4: Minor ngoài diff ghi `không sửa: ngoài diff`", resume_b4)
+        fix_review = body.split("\n## Bằng chứng xong\n", 1)[1].split("- Review lần sửa:", 1)[1].split("\n- ", 1)[0]
+        self.assertIn("Không sửa tiếp các phát hiện này", fix_review)
+        self.assertIn("Minor vào \"Minor đã bỏ qua\" của `Báo cáo cuối`", fix_review)
         round_two = b4.split("\n4. ", 1)[1].split("**Ra:**", 1)[0]
         self.assertNotIn("chép các Minor", round_two)
         out = b4.split("**Ra:**", 1)[1]
