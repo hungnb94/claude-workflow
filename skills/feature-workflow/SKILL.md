@@ -71,8 +71,9 @@ Khi người dùng chọn làm tiếp:
    Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng (lý do
    `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3); Minor `hỏng` vào "Minor đã bỏ qua"
    của `Báo cáo cuối`, không hỏi. Các phát hiện còn lại chưa ghi gì (bị ngắt giữa bước 2 và bước 3 của
-   B4, hoặc lúc agent đang sửa) thì xử lý như bước 3 của B4: Minor ngoài diff ghi `không sửa: ngoài diff`,
-   phần còn lại giao cho một `fw-3-implement` mới.
+   B4, hoặc lúc agent đang sửa) thì xử lý như bước 3 của B4: Minor có file ngoài
+   `git diff --name-only BASE..HEAD` ghi `không sửa: ngoài diff`, phần còn lại
+   giao cho một `fw-3-implement` mới.
 6. Mọi file Ra đều `xong`: vòng review mới nhất là vòng 1 và có Blocker hoặc Major thì chạy vòng 2 của B4;
    còn lại chạy `Bằng chứng xong` rồi `Báo cáo cuối`. `04-review-<n>.md` mới nhất đã có mục
    `## Bằng chứng cuối` thì làm tiếp vòng sửa trong đó; các lần sửa đã ghi được tính vào giới hạn lần
@@ -299,11 +300,11 @@ commit (`git log --oneline BASE..HEAD`).
    đánh giá code mà không biết ý định của người viết.
 2. Ghi kết quả vào `04-review-<n>.md` (n là số vòng) ngay khi reviewer trả về, trước khi sửa.
 3. Mỗi vòng spawn đúng một `fw-3-implement` mới cho mọi Blocker, Major của vòng đó và mọi Minor của vòng
-   đó có file:line nằm trong diff `BASE..HEAD` của story, chỉ khi danh sách đó không rỗng (rỗng thì không
-   spawn),
+   đó có file nằm trong `git diff --name-only BASE..HEAD` (file story đã chạm), chỉ khi danh sách đó
+   không rỗng (rỗng thì không spawn),
    truyền như bước 5 của B3 với `STEP` là danh sách các phát hiện đó (mỗi mục kèm số `#` reviewer đặt,
-   file:line, vấn đề, gợi ý sửa), dòng đầu `LOẠI: phát hiện`; không đánh số lại. Minor ngoài diff ghi
-   `không sửa: ngoài diff` vào mục `## Minor` của `04-review-<n>.md`.
+   file:line, vấn đề, gợi ý sửa), dòng đầu `LOẠI: phát hiện`; không đánh số lại. Minor có file ngoài
+   danh sách đó ghi `không sửa: ngoài diff` vào mục `## Minor` của `04-review-<n>.md`.
    Agent sửa mỗi phát hiện bằng một commit mới, test xanh. Agent trả về thì
    ghi ngay vào `04-review-<n>.md` từng phát hiện theo đúng dòng agent trả:
    `<#> xong <hash>` ghi `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, chép nguyên như bước 6

@@ -1261,7 +1261,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`skills/solution-brainstorm/legacy-techniques.md`",
             "`Việc phát sinh`",
             "as Major",
-            "every Minor whose file:line lies in the story's `BASE..HEAD` diff",
+            "every Minor whose file is in `git diff --name-only BASE..HEAD` (a file the story touched)",
             "`không sửa: ngoài diff`",
         ):
             with self.subTest(token=token):
@@ -1450,14 +1450,15 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("chờ lượt cuối", b4)
         self.assertNotIn("lượt Minor cuối", b4)
         fix_step = b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0]
-        for token in ("Mỗi vòng spawn đúng một `fw-3-implement` mới cho mọi Blocker, Major của vòng đó và mọi Minor của vòng\n   đó có file:line nằm trong diff `BASE..HEAD` của story", "Minor ngoài diff ghi\n   `không sửa: ngoài diff`", "truyền như bước 5 của B3", "`STEP` là danh sách các phát hiện đó", "file:line, vấn đề, gợi ý sửa", "mục `## Minor` của `04-review-<n>.md`", "mỗi phát hiện bằng một commit mới", "theo đúng dòng agent trả", "`<#> xong <hash>` ghi `xong <commit>`", "`<#> hỏng <lý do>` ghi `hỏng <lý do>`", "Blocker hoặc Major\n   `hỏng`: dừng và hỏi người dùng làm lại hay dừng", "Minor `hỏng` chỉ ghi, không dừng", "kiểm diff\n   của các commit sửa", "nới lỏng"):
+        for token in ("Mỗi vòng spawn đúng một `fw-3-implement` mới cho mọi Blocker, Major của vòng đó và mọi Minor của vòng\n   đó có file nằm trong `git diff --name-only BASE..HEAD` (file story đã chạm)", "Minor có file ngoài\n   danh sách đó ghi `không sửa: ngoài diff`", "truyền như bước 5 của B3", "`STEP` là danh sách các phát hiện đó", "file:line, vấn đề, gợi ý sửa", "mục `## Minor` của `04-review-<n>.md`", "mỗi phát hiện bằng một commit mới", "theo đúng dòng agent trả", "`<#> xong <hash>` ghi `xong <commit>`", "`<#> hỏng <lý do>` ghi `hỏng <lý do>`", "Blocker hoặc Major\n   `hỏng`: dừng và hỏi người dùng làm lại hay dừng", "Minor `hỏng` chỉ ghi, không dừng", "kiểm diff\n   của các commit sửa", "nới lỏng"):
             with self.subTest(token=token):
                 self.assertIn(token, fix_step)
-        self.assertIn("chỉ khi danh sách đó không rỗng (rỗng thì không\n   spawn)", fix_step)
+        self.assertIn("chỉ khi danh sách đó\n   không rỗng (rỗng thì không spawn)", fix_step)
+        self.assertNotIn("file:line nằm trong diff", fix_step)
         self.assertNotIn("Minor nhỏ", body)
         self.assertNotIn("không mở\n   rộng phạm vi", fix_step)
         resume_b4 = body.split("\n## Làm tiếp\n", 1)[1].split("Đang ở B4:", 1)[1].split("\n6. ", 1)[0]
-        self.assertIn("xử lý như bước 3 của B4: Minor ngoài diff ghi `không sửa: ngoài diff`", resume_b4)
+        self.assertIn("xử lý như bước 3 của B4: Minor có file ngoài\n   `git diff --name-only BASE..HEAD` ghi `không sửa: ngoài diff`", resume_b4)
         fix_review = body.split("\n## Bằng chứng xong\n", 1)[1].split("- Review lần sửa:", 1)[1].split("\n- ", 1)[0]
         self.assertIn("Không sửa tiếp các phát hiện này", fix_review)
         self.assertIn("Minor vào \"Minor đã bỏ qua\" của `Báo cáo cuối`", fix_review)
@@ -1531,7 +1532,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         overview = readme.split("\n## Overview\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("a fresh implementer subagent per batch of steps", overview)
         feature = next(line for line in overview.splitlines() if line.startswith("1. **Feature Workflow**"))
-        for token in ("the whole step table goes to one fresh `fw-3-implement` subagent", "at most 3 batches that run one after another, never in parallel", "B3 does not run the evidence check", "hands every Blocker and Major finding of that round, and every Minor finding whose file:line lies in the story's diff, to one fresh `fw-3-implement`", "there is no separate Minor pass", "Once, after step 4 and before the final report, a fresh `fw-3-evidence`", "at most 2 times"):
+        for token in ("the whole step table goes to one fresh `fw-3-implement` subagent", "at most 3 batches that run one after another, never in parallel", "B3 does not run the evidence check", "hands every Blocker and Major finding of that round, and every Minor finding whose file is in `git diff --name-only BASE..HEAD` (a file the story touched), to one fresh `fw-3-implement`", "there is no separate Minor pass", "Once, after step 4 and before the final report, a fresh `fw-3-evidence`", "at most 2 times"):
             with self.subTest(token=token):
                 self.assertIn(token, feature)
         self.assertNotIn("Before it marks step 3 done", feature)
