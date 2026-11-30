@@ -218,7 +218,8 @@ và mục `Lệnh build và test`.
    `<Base directory của skill này>/../solution-brainstorm/templates.md`. Không phương án nào đạt thì
    dừng và hỏi người dùng.
 2. Viết 3-5 câu đánh giá vì sao phương án này giữ dự án dễ maintain và dễ mở rộng về lâu dài, và chỗ nào
-   có thể thành nợ.
+   có thể thành nợ. Phương án chọn ở bước 1 khác phương án trong `Recommendation` của `02-solution.md`
+   thì thêm một câu nêu lý do lệch vào đánh giá này; luật chọn ở bước 1 không đổi.
 3. Phương án đã chọn chưa có phần chi tiết (layers/files, skeleton) trong `02-solution.md`: tự viết phần
    đó trước khi code.
 4. Đang ở nhánh mặc định hoặc detached HEAD thì `git switch -c feature/<SLUG>`. Trước commit đầu tiên,

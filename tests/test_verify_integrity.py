@@ -524,6 +524,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("luật hoà ở `## Weights` của `<Base directory của skill này>/../solution-brainstorm/templates.md`", pick_flat)
         self.assertIn("Không phương án nào đạt thì dừng và hỏi người dùng", pick_flat)
         self.assertNotIn("Chọn phương án có Total cao nhất", pick_flat)
+        assess = " ".join(steps[2].split("\n2. ", 1)[1].split("\n3. ", 1)[0].split())
+        self.assertIn("Phương án chọn ở bước 1 khác phương án trong `Recommendation` của `02-solution.md` thì thêm một câu nêu lý do lệch vào đánh giá này; luật chọn ở bước 1 không đổi", assess)
         templates = read("skills", "solution-brainstorm", "templates.md")
         criteria = templates.split("## Criteria", 1)[1].split("## Option card", 1)[0]
         self.assertRegex(criteria, r"(?m)^4\. Extensibility")
