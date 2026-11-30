@@ -30,7 +30,7 @@ If an input is missing, say which one in your reply and stop.
 4. When a card makes a claim about the codebase that changes a score, check it with Read, Grep, or Glob. A false claim lowers criterion 1 and says so in the reason.
 5. Apply the cap in `## Weights` to a card that copies a pattern the standards in `BRIEF` name as an anti-pattern or outdated, and say so in the reason.
 6. Add each card's scores into the weighted Total of `## Weights`, in each table. Recheck each sum.
-7. Average each card's Total over the tables and rank by that average. On a tie, order by the tie rule in `## Weights` and write `tie`; do not break a tie by your own preference.
+7. Average each card's Total over the tables and rank by that average. On a tie, order by the tie rule in `## Weights`, taking each card's investment from its Investment line, and write `tie`; do not break a tie by your own preference.
 </workflow>
 
 <constraints>

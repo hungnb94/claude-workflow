@@ -811,6 +811,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIsNone(re.search(r"out of \d", judge))
         self.assertIn("Apply the cap in `## Weights`", judge)
         self.assertIn("tie rule in `## Weights`", judge)
+        self.assertIn("taking each card's investment from its Investment line", judge)
+        self.assertIn("- Investment: Low / Mid / High", templates.split("## Option card", 1)[1])
         generator = read("agents", "sb-1-generator.md")
         self.assertIn("return at least one option that follows the standards instead of copying that pattern", generator)
         skill = read("skills", "solution-brainstorm", "SKILL.md")
