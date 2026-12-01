@@ -20,3 +20,5 @@ Read by `android-standards` khi cần nguồn của một luật. Số thứ t�
 16. Kent Beck - *Test-Driven Development: By Example* (2002) - Red/Green/Refactor.
 17. Sandi Metz - "The Wrong Abstraction" (2016); Martin Fowler - *Refactoring* - rule of three.
 18. Ian Cooper - "TDD, Where Did It All Go Wrong" (NDC/DevTernity) - test hành vi qua API công khai, không test từng class.
+19. UI state production - sự kiện dùng `MutableStateFlow` + `update`, stream dùng `combine` + `stateIn`, không launch coroutine cập nhật Compose state trong `init` - [developer.android.com/topic/architecture/ui-layer/state-production](https://developer.android.com/topic/architecture/ui-layer/state-production)
+20. Orbit MVI - Compose TextField (submit đọc thẳng `TextFieldState`, `debounce` + `collectLatest`) - [github.com/orbit-mvi/orbit-mvi/blob/main/website/docs/Compose/index.md](https://github.com/orbit-mvi/orbit-mvi/blob/main/website/docs/Compose/index.md)

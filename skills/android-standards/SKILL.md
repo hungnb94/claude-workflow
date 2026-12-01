@@ -71,11 +71,13 @@ rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì
 
 ## MVVM và luồng dữ liệu một chiều (UDF)
 
-- Mỗi màn hình có đúng 1 `val uiState: StateFlow<T>` bất biến (data class/sealed class); nếu dự án chưa chốt cách dựng khác thì dùng `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)`. [3,4]
-- Không expose kiểu mutable (`MutableStateFlow`) ra ngoài ViewModel - chỉ expose `StateFlow`/`Flow` immutable. [1]
+- Mỗi màn hình có đúng 1 `val uiState: StateFlow<T>` bất biến (data class/sealed class). Ngoại lệ duy nhất: property `TextFieldState` chỉ đọc do ViewModel giữ cho text input (luật text input bên dưới). [3,4]
+- Dựng `uiState` theo loại đầu vào: chỉ sự kiện/one-shot (hành động người dùng, text đổi, kết quả request) -> `MutableStateFlow` private + `update { it.copy(...) }` + `asStateFlow()`; chỉ stream dữ liệu (repository) -> `combine` + `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)`; cả hai -> `MutableStateFlow` private `combine` với stream rồi `stateIn`. Form không `combine` các input của chính nó; `combine` chỉ dành cho stream dữ liệu thật. [19]
+- Không expose kiểu mutable (`MutableStateFlow`) ra ngoài ViewModel - chỉ expose `StateFlow`/`Flow` immutable; ngoại lệ duy nhất là `TextFieldState` nói ở trên. [1]
 - Unidirectional Data Flow: state chảy xuống UI, event/hành động chảy lên qua hàm public của ViewModel; lỗi biểu diễn như 1 trường trong `uiState` (message/flag), không throw ra UI. [3,4]
 - ViewModel không giữ tham chiếu `Activity`/`Context`/`View`. [3]
 - Sự kiện one-shot: ưu tiên mô hình hoá thành state khi có thể; chỉ dùng cơ chế event riêng khi thật sự cần thiết và dự án đã có quyết định rõ cho trường hợp đó. [4]
+- Submit form đọc thẳng `textFieldState.text.toString()`, không đọc `uiState.value`, ở mọi màn hình kể cả màn hình dựng bằng `stateIn` (khi chưa có collector, giá trị đó có thể cũ). [20]
 
 ## Best practice bổ sung
 
