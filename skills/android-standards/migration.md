@@ -1,6 +1,6 @@
 # Migrate Java -> Kotlin dần dần
 
-Read by `android-standards` khi task chạm code Java, migrate Java -> Kotlin, hoặc nối Flow/coroutine với code Java.
+Read by `android-standards` khi task chạm code Java, migrate Java -> Kotlin, nối Flow/coroutine với code Java, hoặc chạm màn hình có text field value-based (mục cuối).
 
 - Chỉ migrate file khi task sửa logic đáng kể trong file đó (không migrate chỉ vì đổi 1-2 dòng). Migrate là commit riêng đứng trước commit đổi hành vi; migrate lớn thì tách thành task riêng.
 - Nguyên tắc strangler/boy-scout: chỉ migrate phần đang chạm trong task, không thêm code theo pattern cũ, không big-bang rewrite. [9]
@@ -37,3 +37,7 @@ fun collectForJava(owner: LifecycleOwner, flow: Flow<Data>, callback: JavaCallba
     }
 }
 ```
+
+## Text field value-based -> `TextFieldState`
+
+- Chuyển `TextField`/`BasicTextField` value-based (`value` + `onValueChange`) sang `TextFieldState` chỉ trên màn hình task đang sửa, không migrate màn hình khác; trước khi chuyển, giữ cập nhật state đồng bộ, không suspend. [21]

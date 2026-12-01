@@ -27,7 +27,7 @@ rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì
 
 | Task | Đọc |
 |---|---|
-| Chạm code Java, migrate Java -> Kotlin, hoặc nối Flow/coroutine với code Java | `migration.md` |
+| Chạm code Java, migrate Java -> Kotlin, nối Flow/coroutine với code Java, hoặc chạm text field value-based | `migration.md` |
 | Cần nguồn của một luật (số `[n]` cuối dòng) | `references.md` |
 
 ## Kotlin Coroutine
@@ -83,7 +83,7 @@ rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì
 - `onTextChanged` không sửa chính state đó (ném `IllegalStateException`) và không làm việc async. Việc async theo text (search, validate remote) dùng `snapshotFlow { state.text }` + `debounce` + `collectLatest`. [20,22]
 - Không start collector `snapshotFlow` (của đường `snapshotFlow` hay của việc async) trong `init` của ViewModel: cập nhật Compose state từ coroutine launch trong `init` có thể ném `IllegalStateException`. Start từ UI, ví dụ hàm suspend gọi trong `LaunchedEffect`. [19]
 - Process death: `TextFieldState` trong ViewModel không tự lưu. Field đáng khôi phục lưu qua `SavedStateHandle.saveable` với `TextFieldState.Saver` (cần opt-in `@SavedStateHandleSaveableApi`, artifact `lifecycle-viewmodel-compose`) hoặc `setSavedStateProvider`. State restore bằng `Saver` mất `onTextChanged`; đường `onTextChanged` restore bằng `TextFieldState.Saver(onTextChanged)` như API reference hướng dẫn. Không lưu mật khẩu. [21,22,24]
-- Field value-based cũ (`TextField`/`BasicTextField` nhận `value` + `onValueChange`, deprecated từ Compose Foundation 1.13.0-alpha03): cập nhật state đồng bộ trên main thread, không gọi hàm suspend trước khi cập nhật. [21,23]
+- Field value-based cũ (`TextField`/`BasicTextField` nhận `value` + `onValueChange`, deprecated từ Compose Foundation 1.13.0-alpha03): cập nhật state đồng bộ trên main thread, không gọi hàm suspend trước khi cập nhật; chuyển sang `TextFieldState` theo `migration.md`. [21,23]
 - Submit form đọc thẳng `textFieldState.text.toString()`, không đọc `uiState.value`, ở mọi màn hình kể cả màn hình dựng bằng `stateIn` (khi chưa có collector, giá trị đó có thể cũ). [20]
 
 ## Best practice bổ sung
