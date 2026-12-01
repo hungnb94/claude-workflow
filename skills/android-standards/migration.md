@@ -1,4 +1,4 @@
-# Migrate Java -> Kotlin dần dần
+# Migrate dần (Java -> Kotlin, text field value-based)
 
 Read by `android-standards` khi task chạm code Java, migrate Java -> Kotlin, nối Flow/coroutine với code Java, hoặc chạm màn hình có text field value-based (mục cuối).
 
