@@ -10,8 +10,8 @@ Every section has a **Detect** line. A section is either:
 ## Android
 
 - **Detect**: a Gradle build file that applies an Android application or library plugin; an Android manifest; `src/main` with `res/`.
-- **Standards**: skill `android-standards`. Its `migration.md` holds the Java to Kotlin migration rules.
-- **Outdated signals**: the Kotlin Android Extensions plugin (synthetics); `AsyncTask`; Support Library (`android.support.*`) instead of AndroidX; `kapt` where KSP is available.
+- **Standards**: skill `android-standards`. Its `migration.md` holds the Java to Kotlin and value-based text field migration rules.
+- **Outdated signals**: the Kotlin Android Extensions plugin (synthetics); `AsyncTask`; Support Library (`android.support.*`) instead of AndroidX; `kapt` where KSP is available; value-based `TextField`/`BasicTextField` (`value` + `onValueChange`) instead of `TextFieldState`; `VisualTransformation` instead of `OutputTransformation`.
 
 ## Kotlin Multiplatform
 

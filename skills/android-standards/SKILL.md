@@ -27,7 +27,7 @@ rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì
 
 | Task | Đọc |
 |---|---|
-| Chạm code Java, migrate Java -> Kotlin, hoặc nối Flow/coroutine với code Java | `migration.md` |
+| Chạm code Java, migrate Java -> Kotlin, nối Flow/coroutine với code Java, hoặc chạm text field value-based | `migration.md` |
 | Cần nguồn của một luật (số `[n]` cuối dòng) | `references.md` |
 
 ## Kotlin Coroutine
@@ -71,11 +71,20 @@ rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì
 
 ## MVVM và luồng dữ liệu một chiều (UDF)
 
-- Mỗi màn hình có đúng 1 `val uiState: StateFlow<T>` bất biến (data class/sealed class); nếu dự án chưa chốt cách dựng khác thì dùng `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)`. [3,4]
-- Không expose kiểu mutable (`MutableStateFlow`) ra ngoài ViewModel - chỉ expose `StateFlow`/`Flow` immutable. [1]
-- Unidirectional Data Flow: state chảy xuống UI, event/hành động chảy lên qua hàm public của ViewModel; lỗi biểu diễn như 1 trường trong `uiState` (message/flag), không throw ra UI. [3,4]
+- Mỗi màn hình có đúng 1 `val uiState: StateFlow<T>` bất biến (data class/sealed class). Ngoại lệ duy nhất: property `TextFieldState` chỉ đọc do ViewModel giữ cho text input (luật text input bên dưới). [3,4]
+- Dựng `uiState` theo loại đầu vào: chỉ sự kiện/one-shot (hành động người dùng, text đổi, kết quả request) -> `MutableStateFlow` private + `update { it.copy(...) }` + `asStateFlow()`; chỉ stream dữ liệu (repository) -> `combine` + `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)`; cả hai -> `MutableStateFlow` private `combine` với stream rồi `stateIn`. Form không `combine` các input của chính nó; `combine` chỉ dành cho stream dữ liệu thật. [19]
+- Không expose kiểu mutable (`MutableStateFlow`) ra ngoài ViewModel - chỉ expose `StateFlow`/`Flow` immutable; ngoại lệ duy nhất là `TextFieldState` nói ở trên. [1]
+- Unidirectional Data Flow: state chảy xuống UI, event/hành động chảy lên qua hàm public của ViewModel; ngoại lệ duy nhất là text người dùng gõ, đi lên qua `TextFieldState` do ViewModel giữ (ngoại lệ ở luật `uiState`); lỗi biểu diễn như 1 trường trong `uiState` (message/flag), không throw ra UI. [3,4]
 - ViewModel không giữ tham chiếu `Activity`/`Context`/`View`. [3]
 - Sự kiện one-shot: ưu tiên mô hình hoá thành state khi có thể; chỉ dùng cơ chế event riêng khi thật sự cần thiết và dự án đã có quyết định rõ cho trường hợp đó. [4]
+- Text input Compose mới dùng `TextFieldState`; code mới không dựng `TextField(value, onValueChange)` từ `StateFlow`. Text không nằm trong `UiState` (không `String` song song, không đặt `TextFieldState` vào data class); `UiState` chỉ giữ thứ suy ra từ text (lỗi validate, nút submit bật, kết quả). Ghi text chỉ qua `edit`, `setTextAndPlaceCursorAtEnd` hoặc `clearText`. [21,22]
+- Nơi đặt: khi ViewModel đọc hoặc ghi text, mặc định ViewModel giữ một `val <field>: TextFieldState` cho mỗi field, cạnh `uiState`. Khi nào đặt ở UI: mục Compose state hoisting. [21]
+- Đường đưa text vào `uiState` chọn theo version Compose Foundation trong build (`libs.versions.toml` hoặc BOM): >= 1.14 dùng đường `onTextChanged` (`TextFieldState(onTextChanged = ...)` cập nhật `_uiState` đồng bộ); thấp hơn dùng đường `snapshotFlow` (collect `snapshotFlow { state.text }` rồi `update`). Các luật khác chỉ gọi tên hai đường này. [22,23]
+- `onTextChanged` không sửa chính state đó (ném `IllegalStateException`) và không làm việc async. Việc async theo text (search, validate remote) dùng `snapshotFlow { state.text }` + `debounce` + `collectLatest`. [20,22]
+- Không start collector `snapshotFlow` (của đường `snapshotFlow` hay của việc async) trong `init` của ViewModel: Google không cho launch việc async trong `init`/constructor (rò object chưa khởi tạo xong), và với ViewModel giữ Compose/snapshot state như `TextFieldState`, coroutine start trong `init` đọc hoặc ghi state đó có thể ném `IllegalStateException`. Start từ UI, ví dụ hàm suspend gọi trong `LaunchedEffect`; đây là ngoại lệ của luật `viewModelScope.launch` ở mục Kotlin Coroutine: collector chạy trong scope của `LaunchedEffect`, không phải `viewModelScope.launch` trong `init`. [19]
+- Process death: `TextFieldState` trong ViewModel không tự lưu. Field đáng khôi phục lưu qua `SavedStateHandle.saveable` với `TextFieldState.Saver` (cần opt-in `@SavedStateHandleSaveableApi`, artifact `lifecycle-viewmodel-compose`) hoặc `setSavedStateProvider`. State restore bằng `Saver` mất `onTextChanged`; đường `onTextChanged` restore bằng `TextFieldState.Saver(onTextChanged)` như API reference hướng dẫn. Không lưu mật khẩu. [21,22,24]
+- Field value-based cũ (`TextField`/`BasicTextField` nhận `value` + `onValueChange`, deprecated từ Compose Foundation 1.13.0-alpha03): cập nhật state đồng bộ trên main thread, không gọi hàm suspend trước khi cập nhật; chuyển sang `TextFieldState` theo `migration.md`. [21,23]
+- Submit form đọc thẳng `textFieldState.text.toString()`, không đọc `uiState.value`, ở mọi màn hình kể cả màn hình dựng bằng `stateIn` (khi chưa có collector, giá trị đó có thể cũ). [20]
 
 ## Best practice bổ sung
 
@@ -99,6 +108,7 @@ rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì
 - Ưu tiên fake hơn mock - fake nhẹ, không cần framework mock, dễ đọc; mock chỉ dùng khi cần verify tương tác (gọi bao nhiêu lần, tham số gì) mà fake không diễn đạt được. [6]
 - Test coroutine/Flow bằng `runTest`, inject `TestDispatcher` (`StandardTestDispatcher`/`UnconfinedTestDispatcher`) thay vì dispatcher thật. [1,6]
 - Test ViewModel qua `uiState` quan sát được, test Repository qua fake data source. [6]
+- Đường `snapshotFlow`: unit test không có Compose runtime nên `snapshotFlow` không emit sau khi sửa `TextFieldState`; gọi `Snapshot.sendApplyNotifications()` (rồi `runCurrent()`) sau mỗi edit, hoặc đưa bước này vào một test rule dùng chung. Đường `onTextChanged` không cần bước này. [22,26]
 
 ### Dependency Injection với Hilt
 
@@ -110,3 +120,5 @@ rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì
 - Hoist state lên tới common parent thấp nhất của mọi composable cần đọc state đó. [5]
 - Ưu tiên truyền tham số (property drilling) hơn tạo wrapper class chỉ để gom state. [5]
 - State UI thuần tuý (vd. dropdown mở/đóng) giữ tại composable (`remember`/`rememberSaveable`); chỉ đẩy lên ViewModel khi có business logic thật sự cần đọc/ghi state đó. [5]
+- Dùng `rememberTextFieldState` ở UI thay cho `TextFieldState` trong ViewModel khi ViewModel/presenter không được phụ thuộc Compose (ví dụ presenter dùng chung với iOS) hoặc khi chỉ UI cần text; gửi text lên ViewModel khi submit. [21,25]
+- Biến đổi input (lọc, giới hạn độ dài) dùng `InputTransformation`, biến đổi hiển thị (mask, định dạng) dùng `OutputTransformation`; không dùng `onValueChange` hay `VisualTransformation`. [21]
