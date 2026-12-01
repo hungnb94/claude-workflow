@@ -108,6 +108,7 @@ rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì
 - Ưu tiên fake hơn mock - fake nhẹ, không cần framework mock, dễ đọc; mock chỉ dùng khi cần verify tương tác (gọi bao nhiêu lần, tham số gì) mà fake không diễn đạt được. [6]
 - Test coroutine/Flow bằng `runTest`, inject `TestDispatcher` (`StandardTestDispatcher`/`UnconfinedTestDispatcher`) thay vì dispatcher thật. [1,6]
 - Test ViewModel qua `uiState` quan sát được, test Repository qua fake data source. [6]
+- Đường `snapshotFlow`: unit test không có Compose runtime nên `snapshotFlow` không emit sau khi sửa `TextFieldState`; gọi `Snapshot.sendApplyNotifications()` (rồi `runCurrent()`) sau mỗi edit, hoặc đưa bước này vào một test rule dùng chung. Đường `onTextChanged` không cần bước này. [22,26]
 
 ### Dependency Injection với Hilt
 
@@ -119,3 +120,5 @@ rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì
 - Hoist state lên tới common parent thấp nhất của mọi composable cần đọc state đó. [5]
 - Ưu tiên truyền tham số (property drilling) hơn tạo wrapper class chỉ để gom state. [5]
 - State UI thuần tuý (vd. dropdown mở/đóng) giữ tại composable (`remember`/`rememberSaveable`); chỉ đẩy lên ViewModel khi có business logic thật sự cần đọc/ghi state đó. [5]
+- Dùng `rememberTextFieldState` ở UI thay cho `TextFieldState` trong ViewModel khi ViewModel/presenter không được phụ thuộc Compose (ví dụ presenter dùng chung với iOS) hoặc khi chỉ UI cần text; gửi text lên ViewModel khi submit. [21,25]
+- Biến đổi input (lọc, giới hạn độ dài) dùng `InputTransformation`, biến đổi hiển thị (mask, định dạng) dùng `OutputTransformation`; không dùng `onValueChange` hay `VisualTransformation`. [21]
