@@ -1031,7 +1031,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         agent = read("agents", "fw-3-evidence.md")
         inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
-        self.assertEqual(declared, {"REQUIREMENTS", "BASE", "CHECKS", "EVIDENCE_DIR"})
+        self.assertEqual(declared, {"REQUIREMENTS", "BASE", "EVIDENCE_DIR"})
         for name in declared:
             with self.subTest(input=name):
                 self.assertIn(f"`{name}`", section)
@@ -1039,7 +1039,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("đường dẫn tuyệt đối tới\n   `RUN_DIR`", output)
         self.assertNotIn("`EVIDENCE_DIR/<HEAD>/`", agent)
         self.assertIn("`mkdir -p EVIDENCE_DIR`, rồi\n   `mkdir RUN_DIR` không `-p`", agent)
-        self.assertIn("không tính bảng AC ở mục 3: bảng luôn đủ mọi AC", output)
+        self.assertIn("không tính bảng AC ở mục 2: bảng luôn đủ mọi AC", output)
         self.assertIn("chỉ chạy lại bằng agent mới khi working tree đã sạch", section)
         resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("Lần chạy `Bằng chứng xong` bị ngắt", resume)
@@ -1418,12 +1418,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("-review", frontmatter["name"])
 
         inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
-        for token in ("`REQUIREMENTS`", "`BASE`", "`CHECKS`", "`EVIDENCE_DIR`", "`DIR/evidence/`", "báo thiếu gì và dừng"):
+        self.assertNotIn("CHECKS", agent)
+        for token in ("`REQUIREMENTS`", "`BASE`", "`EVIDENCE_DIR`", "`DIR/evidence/`", "báo thiếu gì và dừng"):
             with self.subTest(token=token):
                 self.assertIn(token, inputs)
 
         steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
-        for token in ("Không đọc file nào khác trong `.workflows/`", "`git rev-parse --short HEAD`", "`RUN_DIR` = `EVIDENCE_DIR/<HEAD>-<timestamp>/`", "`mkdir RUN_DIR` không `-p`", "Mọi file của lần chạy này nằm\n   trong `RUN_DIR`", "exit code", "`không có lệnh kiểm`", "không chép kết quả cũ", "`chưa kiểm: <lý do>`", "`chờ người ký`", "phải\n   dẫn file trong `RUN_DIR`"):
+        for token in ("Không đọc file nào khác trong `.workflows/`", "`git rev-parse --short HEAD`", "`RUN_DIR` = `EVIDENCE_DIR/<HEAD>-<timestamp>/`", "`mkdir RUN_DIR` không `-p`", "Mọi file của lần chạy này nằm\n   trong `RUN_DIR`", "exit code", "chỉ tạo file log khi cột `Bằng chứng` của AC đó ghi log", "không chép kết quả cũ", "`chưa kiểm: <lý do>`", "`chờ người ký`", "phải\n   dẫn file trong `RUN_DIR`"):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
 
@@ -1442,6 +1443,25 @@ class TestVerifyIntegrity(unittest.TestCase):
         for status in ("`đạt`", "`không đạt`", "`chờ người ký`", "`chưa kiểm: <lý do>`"):
             with self.subTest(status=status):
                 self.assertIn(status, output)
+
+    def test_evidence_agent_checks_only_ac_without_build_or_default_log(self):
+        """Verify fw-3-evidence runs no build or test commands, only checks each AC, and creates a log only when the AC's evidence column asks for one."""
+        agent = (ROOT_DIR / "agents" / "fw-3-evidence.md").read_text(encoding="utf-8")
+        self.assertNotIn("CHECKS", agent)
+        self.assertNotIn("lệnh kiểm", agent)
+        self.assertNotIn("Run the checks", vi.parse_frontmatter(agent)["description"])
+        steps = " ".join(agent.split("<steps>", 1)[1].split("</steps>", 1)[0].split())
+        for token in (
+            "Không chạy lệnh build hay test của `Lệnh build và test`: bước Verify đã chạy chúng",
+            "Mặc định không lấy log",
+            "chỉ tạo file log khi cột `Bằng chứng` của AC đó ghi log",
+            "`Phép kiểm` là `lệnh` (repo không có app hay UI chạy được) thì chạy và lưu lệnh, exit code, output",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, steps)
+        output = " ".join(agent.split("<output>", 1)[1].split())
+        self.assertIn("Với AC `không đạt`: tối đa 10 dòng lỗi", output)
+        self.assertNotIn("lệnh đỏ", output)
 
     def test_feature_workflow_evidence_runs_once_before_final_report(self):
         """Verify the evidence check runs once after B4, records into the last review file, and owns its fix-and-rerun loop."""
