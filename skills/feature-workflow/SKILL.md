@@ -78,7 +78,9 @@ Khi người dùng chọn làm tiếp:
 6. File Ra `01` tới `04` đều `xong` và chưa có `05-verify.md`: vòng review mới nhất là vòng 1 và có
    Blocker hoặc Major thì chạy vòng 2 của B4; còn lại chạy B5. Run cũ có mục `## Bằng chứng cuối`
    trong `04-review-<n>.md` mà không có `05-verify.md`: coi B5 chưa chạy và chạy B5 từ đầu; mục cũ đó
-   không tính vào giới hạn lần sửa của B5 hay B6.
+   không tính vào giới hạn lần sửa của B5 hay B6. Mục cũ đó có lần sửa mà chưa có `### Review lần sửa`:
+   trước khi chạy B5, chép mốc của lần sửa đầu trong mục cũ sang `05-verify.md` thành dòng
+   `Mốc sửa từ run cũ: <commit>`, làm mốc cho review ở bước 5 của B6.
 7. Đang ở B5 hoặc B6: đọc `05-verify.md`, `06-evidence.md` (nếu có) và `git log --oneline BASE..HEAD`.
    Các lần sửa đã ghi trong file của một bước được tính vào giới hạn lần sửa của bước đó. Commit trên
    nhánh mà chưa file nào ghi thì ghi vào lần sửa tương ứng trước, rồi:
@@ -89,8 +91,8 @@ Khi người dùng chọn làm tiếp:
      có AC `không đạt`, mà `HEAD` của lần chạy đó bằng `HEAD` hiện tại và chưa có lần sửa: sửa theo
      `Vòng sửa` nếu chưa hết giới hạn của bước đó, hết thì dừng và báo người dùng. Lần chạy B6 có
      `HEAD` cũ hơn đã được sửa, không tính.
-   - Lần chạy B6 mới nhất không có AC `không đạt` và có `HEAD` bằng `HEAD` hiện tại: có commit sửa mà
-     chưa có `### Review lần sửa` thì chạy review đó như bước 5 của B6; rồi sang `Báo cáo cuối`, không
+   - Lần chạy B6 mới nhất không có AC `không đạt` và có `HEAD` bằng `HEAD` hiện tại: có commit sửa (kể cả
+     `Mốc sửa từ run cũ`) mà chưa có `### Review lần sửa` thì chạy review đó như bước 5 của B6; rồi sang `Báo cáo cuối`, không
      chạy lại.
 
    Không rơi vào trường hợp nào ở trên thì chạy B6; bước 1 của B6 chạy lại B5 khi cần.
@@ -367,9 +369,10 @@ Lần chạy mới có lệnh đỏ (kể cả lần chạy lại sau lần sử
    AC `không đạt` (mỗi mục kèm dòng lỗi và file bằng chứng); sửa xong thì chạy lại B5 rồi B6.
    `chưa kiểm` và `chờ người ký` không chặn, chỉ đổi lời báo cuối.
 5. Review lần sửa: commit của vòng sửa có sau B4 nên reviewer chưa thấy. Khi B6 xong ở lần chạy không có
-   AC `không đạt`, và B5 hoặc B6 có ít nhất một commit sửa: spawn một `fw-4-review` mới, truyền như bước
-   1 của B4 nhưng `BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md` và
-   `06-evidence.md`), để reviewer chỉ xem các commit sửa. Ghi kết quả vào `### Review lần sửa` trong
+   AC `không đạt`, và B5 hoặc B6 có ít nhất một commit sửa hoặc `05-verify.md` có dòng
+   `Mốc sửa từ run cũ`: spawn một `fw-4-review` mới, truyền như bước 1 của B4 nhưng `BASE` là mốc của
+   lần sửa đầu tiên (sớm nhất trong `05-verify.md` và `06-evidence.md`, kể cả `Mốc sửa từ run cũ`), để
+   reviewer chỉ xem các commit sửa. Ghi kết quả vào `### Review lần sửa` trong
    `06-evidence.md`. Không sửa tiếp các phát hiện này, vì không có vòng review thứ 3: còn Blocker hoặc
    Major thì không báo xong, dừng và báo người dùng kèm các phát hiện đó; Minor vào "Minor đã bỏ qua"
    của `Báo cáo cuối`. Không có commit sửa nào thì không spawn.

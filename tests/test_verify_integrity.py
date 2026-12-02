@@ -1662,7 +1662,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
         section = body.split("\n## B6. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
         review = " ".join(section.split("\n5. Review lần sửa:", 1)[1].split("**Ra:**", 1)[0].split())
-        for token in ("Khi B6 xong ở lần chạy không có AC `không đạt`", "B5 hoặc B6 có ít nhất một commit sửa", "spawn một `fw-4-review` mới", "`BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md` và `06-evidence.md`)", "`### Review lần sửa` trong `06-evidence.md`", "Không sửa tiếp các phát hiện này", "còn Blocker hoặc Major thì không báo xong", "Không có commit sửa nào thì không spawn"):
+        for token in ("Khi B6 xong ở lần chạy không có AC `không đạt`", "B5 hoặc B6 có ít nhất một commit sửa", "spawn một `fw-4-review` mới", "`BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md` và `06-evidence.md`, kể cả `Mốc sửa từ run cũ`)", "hoặc `05-verify.md` có dòng `Mốc sửa từ run cũ`", "`### Review lần sửa` trong `06-evidence.md`", "Không sửa tiếp các phát hiện này", "còn Blocker hoặc Major thì không báo xong", "Không có commit sửa nào thì không spawn"):
             with self.subTest(token=token):
                 self.assertIn(token, review)
         resume = " ".join(body.split("\n## Làm tiếp", 1)[1].split("\n## ", 1)[0].split())
@@ -1742,7 +1742,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, resume_b4)
         self.assertLess(resume_b4.index("tương ứng trước"), resume_b4.index("Các phát hiện còn lại"))
         after_b4 = " ".join(resume.split("\n6. ", 1)[1].split("\n7. ", 1)[0].split())
-        for token in ("File Ra `01` tới `04` đều `xong` và chưa có `05-verify.md`:", "chạy vòng 2 của B4; còn lại chạy B5", "Run cũ có mục `## Bằng chứng cuối` trong `04-review-<n>.md` mà không có `05-verify.md`: coi B5 chưa chạy", "mục cũ đó không tính vào giới hạn lần sửa của B5 hay B6"):
+        for token in ("File Ra `01` tới `04` đều `xong` và chưa có `05-verify.md`:", "chạy vòng 2 của B4; còn lại chạy B5", "Run cũ có mục `## Bằng chứng cuối` trong `04-review-<n>.md` mà không có `05-verify.md`: coi B5 chưa chạy", "mục cũ đó không tính vào giới hạn lần sửa của B5 hay B6", "Mục cũ đó có lần sửa mà chưa có `### Review lần sửa`: trước khi chạy B5, chép mốc của lần sửa đầu trong mục cũ sang `05-verify.md` thành dòng `Mốc sửa từ run cũ: <commit>`, làm mốc cho review ở bước 5 của B6"):
             with self.subTest(token=token):
                 self.assertIn(token, after_b4)
         final = " ".join(resume.split("\n7. ", 1)[1].split("\n8. ", 1)[0].split())
