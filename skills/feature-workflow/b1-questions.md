@@ -36,15 +36,18 @@ code, nên viết bằng lời thường.
 
 | Lựa chọn | Mức | Người dùng thấy gì | Impact lên code và rủi ro bug | Khi nào chọn |
 |---|---|---|---|---|
-| (a) ... | Low | ... | ... | ... |
-| (b) ... | Low | ... | ... | ... |
-| (c) ⭐ ... | Mid | ... | ... | ... |
-| (d) ... | Mid | ... | ... | ... |
-| (e) ... | High | ... | ... | ... |
-| (f) ... | High | ... | ... | ... |
+| (a) ... | <Low/Mid/High> | ... | ... | ... |
+| (b) ... | <Low/Mid/High> | ... | ... | ... |
+| (c) ⭐ ... | <Low/Mid/High> | ... | ... | ... |
+| (d) ... | <Low/Mid/High> | ... | ... | ... |
+| (e) ... | <Low/Mid/High> | ... | ... | ... |
+| (f) ... | <Low/Mid/High> | ... | ... | ... |
 
 ➡️ Đề xuất: <lựa chọn>, vì <lý do>.
 ```
+
+⭐ đặt ở hàng được đề xuất, hàng nào cũng được; khung đặt nó ở (c) chỉ làm ví dụ. Số hàng ở mỗi Mức tuỳ
+câu, không cần đều.
 
 Câu chỉ có 2 lựa chọn thì bảng có 2 hàng (a), (b), và dòng `Quyết định cần chốt` nói vì sao chỉ có 2.
 

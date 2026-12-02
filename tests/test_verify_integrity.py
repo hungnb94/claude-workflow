@@ -671,6 +671,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         rows = re.findall(r"^\| \(([a-f])\)", question, flags=re.MULTILINE)
         self.assertEqual(rows, ["a", "b", "c", "d", "e", "f"])
         self.assertEqual(len(re.findall(r"^\| \([a-f]\) ⭐", question, flags=re.MULTILINE)), 1)
+        self.assertEqual(re.findall(r"^\| \([a-f]\)[^|]*\| ([^|]*) \|", question, flags=re.MULTILINE), ["<Low/Mid/High>"] * 6)
+        question_flat = flat(question)
+        self.assertIn("⭐ đặt ở hàng được đề xuất, hàng nào cũng được", question_flat)
+        self.assertIn("Số hàng ở mỗi Mức tuỳ câu, không cần đều", question_flat)
         self.assertIn("➡️ Đề xuất: <lựa chọn>, vì <lý do>.", question)
 
         answer = flat(section(card, "## Trả lời"))
