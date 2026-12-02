@@ -659,6 +659,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Không có hai lựa chọn chỉ khác nhau ở chi tiết",
             "không về cách code: việc đó của B2",
             "Hàng xếp theo Mức từ Low tới High",
+            "Hai luật \"ít nhất 1\" trên áp dụng cho câu 6 lựa chọn",
+            "Câu chỉ có 2 lựa chọn thì một trong hai là lựa chọn theo chuẩn, và câu đó nói vì sao không có hướng ngoài khung",
         ):
             with self.subTest(rule=token):
                 self.assertIn(token, rules)

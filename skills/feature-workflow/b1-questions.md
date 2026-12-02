@@ -16,6 +16,8 @@ chỉ nằm ở đây; sửa ở đây, không chép vào `SKILL.md`.
 - Luôn có ít nhất 1 lựa chọn theo chuẩn đã đọc (chuẩn nền tảng và convention của repo).
 - Luôn có ít nhất 1 lựa chọn ngoài khung: đặt lại vấn đề, tách story, không làm, hoặc hướng khác hẳn
   cách câu hỏi đang đặt.
+- Hai luật "ít nhất 1" trên áp dụng cho câu 6 lựa chọn. Câu chỉ có 2 lựa chọn thì một trong hai là
+  lựa chọn theo chuẩn, và câu đó nói vì sao không có hướng ngoài khung.
 - Không có hai lựa chọn chỉ khác nhau ở chi tiết. Hai lựa chọn mà người dùng thấy như nhau thì gộp lại
   và tìm một hướng khác.
 - Lựa chọn nói về yêu cầu (người dùng thấy gì, làm tới đâu), không về cách code: việc đó của B2.
