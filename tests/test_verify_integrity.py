@@ -695,6 +695,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(removed=old):
                 self.assertNotIn(old, b1)
         self.assertNotRegex(skill, r"\b6 lựa chọn")
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("b1-questions.md"), "skills/feature-workflow/b1-questions.md")
 
     def test_standards_lookup_is_single_source(self):
         """Verify both callers detect standards through the shared lookup and every pointer resolves to a skill."""
