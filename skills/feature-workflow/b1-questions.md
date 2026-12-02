@@ -15,14 +15,19 @@ chỉ nằm ở đây; sửa ở đây, không chép vào `SKILL.md`.
   nhìn một khung hẹp và hay bỏ sót lựa chọn tốt nhất.
 - Luôn có ít nhất 1 lựa chọn theo chuẩn đã đọc (chuẩn nền tảng và convention của repo).
 - Luôn có ít nhất 1 lựa chọn ngoài khung: đặt lại vấn đề, tách story, không làm, hoặc hướng khác hẳn
-  cách câu hỏi đang đặt.
+  cách câu hỏi đang đặt. Lựa chọn ngoài khung trả lời khác câu hỏi đang đặt, không phải thêm một biến
+  thể của cùng câu trả lời.
 - Hai luật "ít nhất 1" trên áp dụng cho câu 6 lựa chọn. Câu chỉ có 2 lựa chọn thì một trong hai là
   lựa chọn theo chuẩn, và câu đó nói vì sao không có hướng ngoài khung.
 - Không có hai lựa chọn chỉ khác nhau ở chi tiết. Hai lựa chọn mà người dùng thấy như nhau thì gộp lại
-  và tìm một hướng khác.
-- Lựa chọn nói về yêu cầu (người dùng thấy gì, làm tới đâu), không về cách code: việc đó của B2.
-- Hàng xếp theo Mức từ Low tới High. Mức là phạm vi và công sức của lựa chọn: Low, Mid hoặc High.
+  và tìm một hướng khác. Không viết hàng dạng "Như (x), nhưng ...", và không có hai hàng cùng nội dung
+  ở cột Người dùng thấy gì.
+- Lựa chọn nói về yêu cầu (người dùng thấy gì, làm tới đâu), không về cách code: việc đó của B2. Câu
+  mà các lựa chọn chỉ khác nhau ở cách code thì không hỏi ở B1.
+- Hàng xếp theo Mức từ Low tới High, kể cả hàng ngoài khung. Mức là phạm vi và công sức của lựa chọn:
+  Low, Mid hoặc High.
 - Đúng 1 hàng có ⭐, là lựa chọn trong dòng `➡️ Đề xuất`.
+- Trước khi gửi vòng câu hỏi, soát từng câu theo các luật trên và viết lại câu trượt.
 
 ## Question card
 

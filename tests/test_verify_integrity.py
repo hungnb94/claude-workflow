@@ -654,6 +654,12 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Hàng xếp theo Mức từ Low tới High",
             "Hai luật \"ít nhất 1\" trên áp dụng cho câu 6 lựa chọn",
             "Câu chỉ có 2 lựa chọn thì một trong hai là lựa chọn theo chuẩn, và câu đó nói vì sao không có hướng ngoài khung",
+            "Lựa chọn ngoài khung trả lời khác câu hỏi đang đặt, không phải thêm một biến thể của cùng câu trả lời",
+            "Không viết hàng dạng \"Như (x), nhưng ...\"",
+            "không có hai hàng cùng nội dung ở cột Người dùng thấy gì",
+            "Câu mà các lựa chọn chỉ khác nhau ở cách code thì không hỏi ở B1",
+            "Hàng xếp theo Mức từ Low tới High, kể cả hàng ngoài khung",
+            "Trước khi gửi vòng câu hỏi, soát từng câu theo các luật trên và viết lại câu trượt",
         ):
             with self.subTest(rule=token):
                 self.assertIn(token, rules)
