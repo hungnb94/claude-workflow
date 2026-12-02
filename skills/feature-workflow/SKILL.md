@@ -85,8 +85,8 @@ Khi người dùng chọn làm tiếp:
    Các lần sửa đã ghi trong file của một bước được tính vào giới hạn lần sửa của bước đó. Commit trên
    nhánh mà chưa file nào ghi thì ghi vào lần sửa tương ứng trước, rồi:
    - Lần sửa bị ngắt (còn mục chưa `xong` hay `hỏng`): các mục đó giao cho một `fw-3-implement` mới,
-     vẫn là lần sửa đó, rồi chạy lại B5 bằng một `fw-3-verify` mới.
-   - Lần sửa đã xong mà chưa chạy lại: chạy lại B5 bằng một `fw-3-verify` mới.
+     vẫn là lần sửa đó, rồi chạy lại B5 bằng một `fw-5-verify` mới.
+   - Lần sửa đã xong mà chưa chạy lại: chạy lại B5 bằng một `fw-5-verify` mới.
    - Lần chạy mới nhất trong `05-verify.md` có lệnh đỏ, hoặc lần chạy mới nhất trong `06-evidence.md`
      có AC `không đạt`, mà `HEAD` của lần chạy đó bằng `HEAD` hiện tại và chưa có lần sửa: sửa theo
      `Vòng sửa` nếu chưa hết giới hạn của bước đó, hết thì dừng và báo người dùng. Lần chạy B6 có
@@ -98,7 +98,7 @@ Khi người dùng chọn làm tiếp:
    Không rơi vào trường hợp nào ở trên thì chạy B6; bước 1 của B6 chạy lại B5 khi cần.
 8. Lần chạy B6 bị ngắt (thư mục trong `DIR/evidence/` mà chưa có `RUN_DIR` nào đã ghi trỏ tới):
    bỏ qua thư mục dở đó, không xoá, vì chỉ `RUN_DIR` của lần chạy mới được tính; rồi chạy lại B6
-   bằng một `fw-3-evidence` mới.
+   bằng một `fw-6-evidence` mới.
 
 ## Vòng sửa
 
@@ -112,7 +112,7 @@ tự đánh giá không tính. File của bước là file Ra của bước đan
   dạng `<refactor-hash>+<hash>`) vào file của bước, rồi kiểm diff của lần sửa: đọc `git diff <mốc>..HEAD`
   và kiểm như bước 7 của B3 (không test hay assertion nào bị xoá, skip hay nới lỏng, không file nào nằm
   ngoài yêu cầu). Diff có vấn đề: ghi vào file của bước, không chạy lại, dừng và báo người dùng, không
-  báo xong. Diff ổn thì chạy lại B5 bằng một `fw-3-verify` mới, kể cả khi lần sửa là của B6.
+  báo xong. Diff ổn thì chạy lại B5 bằng một `fw-5-verify` mới, kể cả khi lần sửa là của B6.
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
 - Mỗi bước tối đa 2 lần sửa, đếm riêng trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người
   dùng lỗi kèm output.
@@ -333,7 +333,7 @@ Trạng thái Minor: `xong <commit>`, `hỏng <lý do>`, `không sửa: <lý do>
 Build và test chỉ chạy ở bước này, sau B4 kể cả khi B4 không sửa gì: một lần, cộng các lần chạy lại sau
 mỗi lần sửa của B5 hoặc B6. B3, B4 và agent code không chạy chúng.
 
-1. Spawn một agent `fw-3-verify` mới (trong plugin: `workflow:fw-3-verify`), không dùng
+1. Spawn một agent `fw-5-verify` mới (trong plugin: `workflow:fw-5-verify`), không dùng
    `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`) và
    `CHECKS` (các lệnh trong `Lệnh build và test`, hoặc `không có`). Session chính không tự chạy lệnh
    kiểm, chỉ chép kết quả agent trả.
@@ -354,7 +354,7 @@ Lần chạy mới có lệnh đỏ (kể cả lần chạy lại sau lần sử
 1. Chỉ chạy khi lần chạy mới nhất trong `05-verify.md` không có lệnh đỏ và có `HEAD` bằng
    `git rev-parse --short HEAD`. Không thì làm B5 trước (chạy lại, hoặc sửa theo `Vòng sửa` nếu lần chạy
    mới nhất đỏ), không lấy bằng chứng trên code chưa qua build và test.
-2. Spawn một agent `fw-3-evidence` mới (trong plugin: `workflow:fw-3-evidence`), không dùng
+2. Spawn một agent `fw-6-evidence` mới (trong plugin: `workflow:fw-6-evidence`), không dùng
    `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `BASE`
    và `EVIDENCE_DIR` = `DIR/evidence/`. Session chính không tự chạy lệnh kiểm, chỉ chép bảng agent trả.
 3. Ghi lần chạy vào `06-evidence.md`: `HEAD` lúc chạy, `RUN_DIR` agent trả, và bảng trạng thái AC agent
