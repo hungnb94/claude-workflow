@@ -210,7 +210,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertFalse(vi.check_agent_references(self.repo_root))
 
     def test_review_tool_isolation_pass(self):
-        self.assertTrue(vi.check_review_tool_isolation(self.repo_root))
+        self.assertTrue(vi.check_read_only_tool_isolation(self.repo_root))
 
     def test_review_tool_isolation_fail_with_edit(self):
         # Add Edit to review agent
@@ -224,7 +224,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "---\n"
         )
         (self.repo_root / "agents" / "fw-5-review.md").write_text(bad_review, encoding="utf-8")
-        self.assertFalse(vi.check_review_tool_isolation(self.repo_root))
+        self.assertFalse(vi.check_read_only_tool_isolation(self.repo_root))
 
     def test_review_tool_isolation_fail_with_write(self):
         bad_review = (
@@ -237,7 +237,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "---\n"
         )
         (self.repo_root / "agents" / "fw-5-review.md").write_text(bad_review, encoding="utf-8")
-        self.assertFalse(vi.check_review_tool_isolation(self.repo_root))
+        self.assertFalse(vi.check_read_only_tool_isolation(self.repo_root))
 
     def _write_verify_agent(self, *tools):
         tool_lines = "".join(f"  - {t}\n" for t in tools)
@@ -248,15 +248,15 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_verify_tool_isolation_pass(self):
         self._write_verify_agent("Read", "Bash")
-        self.assertTrue(vi.check_review_tool_isolation(self.repo_root))
+        self.assertTrue(vi.check_read_only_tool_isolation(self.repo_root))
 
     def test_verify_tool_isolation_fail_with_edit(self):
         self._write_verify_agent("Read", "Bash", "Edit")
-        self.assertFalse(vi.check_review_tool_isolation(self.repo_root))
+        self.assertFalse(vi.check_read_only_tool_isolation(self.repo_root))
 
     def test_verify_tool_isolation_fail_with_write(self):
         self._write_verify_agent("Read", "Bash", "Write")
-        self.assertFalse(vi.check_review_tool_isolation(self.repo_root))
+        self.assertFalse(vi.check_read_only_tool_isolation(self.repo_root))
 
     def test_verify_agent_runs_checks_without_writing(self):
         """Verify fw-3-verify runs every CHECKS command with read-only tools on a cheap model and returns command, exit code, and error lines."""
@@ -327,7 +327,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         # Validate that the actual real codebase passes all checks
         self.assertTrue(vi.check_version_sync(ROOT_DIR))
         self.assertTrue(vi.check_agent_references(ROOT_DIR))
-        self.assertTrue(vi.check_review_tool_isolation(ROOT_DIR))
+        self.assertTrue(vi.check_read_only_tool_isolation(ROOT_DIR))
         self.assertTrue(vi.check_token_budgets(ROOT_DIR, max_words=40))
         self.assertTrue(vi.check_hooks(ROOT_DIR))
         self.assertTrue(vi.check_catalog_references(ROOT_DIR))

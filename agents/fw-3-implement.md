@@ -60,11 +60,12 @@ Thiếu input nào thì báo thiếu gì và dừng.
       `LOẠI: bằng chứng`: test của mục là test tái hiện AC `không đạt`; AC có `Phép kiểm` là `lệnh` thì
       chạy riêng lệnh đó. Mục không có hành vi mới (doc, config) hoặc repo không có test thì bỏ qua và ghi
       `không có test của mục` ở output.
-   4. Test của mục xanh, hoặc mục ghi `không có test của mục`, thì commit một commit cho mục đó: chỉ `git add -- <file>`,
-      message theo `COMMIT_STYLE`, không `--no-verify`. Không stage một phần file (`git add -p`,
-      `git apply --cached`). Commit xong thì `git status --porcelain` phải sạch. Ghi `<#> xong <hash>`;
-      mục có commit `refactor` riêng ở bước 2 thì `<hash>` là `<refactor-hash>+<hash>` (hash commit
-      `refactor`, dấu `+`, hash commit tính năng), không thêm dòng thứ hai.
+   4. Test của mục xanh, hoặc mục ghi `không có test của mục`, thì commit một commit cho mục đó: chỉ
+      `git add -- <file>`, message theo `COMMIT_STYLE`, không `--no-verify`. Không stage một phần file
+      (`git add -p`, `git apply --cached`). Commit xong thì `git status --porcelain` phải sạch. Ghi
+      `<#> xong <hash>`; mục có commit `refactor` riêng ở bước 2 thì `<hash>` là
+      `<refactor-hash>+<hash>` (hash commit `refactor`, dấu `+`, hash commit tính năng), không thêm
+      dòng thứ hai.
       Commit của một mục trước đã sửa luôn mục này (không còn gì để sửa, test của mục xanh): không commit
       thêm, ghi `<#> xong <hash của commit đó>`.
    5. Sửa 2 lần vẫn đỏ: không commit, khôi phục file của mục đó

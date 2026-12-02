@@ -252,10 +252,10 @@ def check_agent_references(repo_root: Path) -> bool:
     return all_valid
 
 
-def check_review_tool_isolation(repo_root: Path) -> bool:
+def check_read_only_tool_isolation(repo_root: Path) -> bool:
     """
-    Check that review subagents (e.g., fw-4-review) and verify subagents
-    (e.g., fw-3-verify) adhere to the least privilege principle and MUST NOT
+    Check that read-only subagents, review (e.g., fw-4-review) and verify
+    (e.g., fw-3-verify), adhere to the least privilege principle and MUST NOT
     declare the Edit or Write tool. At least one review subagent must exist.
     """
     print("[INFO] Running Least Privilege Tool Isolation Audit...")
@@ -482,7 +482,7 @@ def main():
     checks = [
         ("Version Synchronization", lambda: check_version_sync(repo_root, args.check_tag)),
         ("Subagent References", lambda: check_agent_references(repo_root)),
-        ("Least Privilege Tool Isolation", lambda: check_review_tool_isolation(repo_root)),
+        ("Least Privilege Tool Isolation", lambda: check_read_only_tool_isolation(repo_root)),
         ("Token Budget Guardrails", lambda: check_token_budgets(repo_root)),
         ("Hook Configuration", lambda: check_hooks(repo_root)),
         ("Shared Catalog References", lambda: check_catalog_references(repo_root)),
