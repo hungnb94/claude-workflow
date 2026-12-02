@@ -697,6 +697,21 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotRegex(skill, r"\b6 lựa chọn")
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("b1-questions.md"), "skills/feature-workflow/b1-questions.md")
 
+        readme = read("README.md")
+        overview = flat(readme.split("**Feature Workflow**", 1)[1].split("B2 calls Solution Brainstorm", 1)[0])
+        for token in (
+            "a line naming the decision to make and what a wrong choice costs",
+            "a table with one row per choice (its level from Low to High",
+            "a ⭐ on the recommended row",
+            "6 choices that differ in direction, not only in level",
+            "one outside the frame (reframe the problem, split the story, or not do it)",
+        ):
+            with self.subTest(readme=token):
+                self.assertIn(token, overview)
+        self.assertNotIn("3-4 choices", readme)
+        self.assertNotIn("along one axis", readme)
+        self.assertIn("│   │   └── b1-questions.md      # B1 question card", readme)
+
     def test_standards_lookup_is_single_source(self):
         """Verify both callers detect standards through the shared lookup and every pointer resolves to a skill."""
 
