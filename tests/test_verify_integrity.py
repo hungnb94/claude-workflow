@@ -1119,6 +1119,18 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, out)
         self.assertIn("còn ô trống thì chưa ghi `Trạng thái: xong` và chưa sang B2", out)
 
+    def test_feature_workflow_b1_keeps_build_and_test_out_of_ac(self):
+        """Verify B1 keeps build and test commands out of the AC table and allows a command check only when the repo has no runnable app or UI."""
+        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        out = " ".join(body.split("## B1.", 1)[1].split("## B2.", 1)[0].split("**Ra:**", 1)[1].split())
+        for token in (
+            "Build và test không làm AC: chúng thuộc mục `Lệnh build và test`",
+            "`Phép kiểm` là `lệnh` chỉ dùng cho AC khi repo không có app hay UI chạy được",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, out)
+        self.assertLess(out.index("| # | AC |"), out.index("Build và test không làm AC"))
+
     def test_feature_workflow_keeps_state_in_files(self):
         """Verify the workflow resumes from its files and writes progress to them as it happens."""
         skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")

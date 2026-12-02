@@ -198,6 +198,10 @@ tự ưu tiên).
 `Phép kiểm` là một trong `lệnh`, `script so với mốc`, `người kiểm theo kịch bản`. `Người chấm` là một
 trong `máy`, `verify`, `người ký`. Bảng AC còn ô trống thì chưa ghi `Trạng thái: xong` và chưa sang B2.
 
+Build và test không làm AC: chúng thuộc mục `Lệnh build và test`, chạy riêng một lần sau khi code xong.
+Bảng AC chỉ ghi hành vi thấy được. `Phép kiểm` là `lệnh` chỉ dùng cho AC khi repo không có app hay UI
+chạy được; có app hay UI thì kiểm hành vi bằng `người kiểm theo kịch bản` hoặc `script so với mốc`.
+
 ## B2. Tìm giải pháp
 
 **Vào:** `01-requirements.md`.
