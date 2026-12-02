@@ -85,8 +85,10 @@ Khi người dùng chọn làm tiếp:
    - Lần sửa bị ngắt (còn mục chưa `xong` hay `hỏng`): các mục đó giao cho một `fw-3-implement` mới,
      vẫn là lần sửa đó, rồi chạy lại B5 bằng một `fw-3-verify` mới.
    - Lần sửa đã xong mà chưa chạy lại: chạy lại B5 bằng một `fw-3-verify` mới.
-   - Lần chạy mới nhất có lệnh đỏ (B5) hoặc AC `không đạt` (B6) mà chưa có lần sửa: sửa theo
-     `Vòng sửa` nếu chưa hết giới hạn của bước đó, hết thì dừng và báo người dùng.
+   - Lần chạy mới nhất trong `05-verify.md` có lệnh đỏ, hoặc lần chạy mới nhất trong `06-evidence.md`
+     có AC `không đạt`, mà `HEAD` của lần chạy đó bằng `HEAD` hiện tại và chưa có lần sửa: sửa theo
+     `Vòng sửa` nếu chưa hết giới hạn của bước đó, hết thì dừng và báo người dùng. Lần chạy B6 có
+     `HEAD` cũ hơn đã được sửa, không tính.
    - Lần chạy B6 mới nhất không có AC `không đạt` và có `HEAD` bằng `HEAD` hiện tại: có commit sửa mà
      chưa có `### Review lần sửa` thì chạy review đó như bước 5 của B6; rồi sang `Báo cáo cuối`, không
      chạy lại.

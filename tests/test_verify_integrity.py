@@ -1747,8 +1747,8 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, interrupted)
         not_rerun = next(b for b in bullets if b.startswith("Lần sửa đã xong mà chưa chạy lại"))
         self.assertIn("chạy lại B5 bằng một `fw-3-verify` mới", not_rerun)
-        no_fix = next(b for b in bullets if "mà chưa có lần sửa" in b)
-        for token in ("lệnh đỏ (B5) hoặc AC `không đạt` (B6)", "sửa theo `Vòng sửa`", "nếu chưa hết giới hạn của bước đó", "dừng và báo người dùng"):
+        no_fix = next(b for b in bullets if "và chưa có lần sửa" in b)
+        for token in ("Lần chạy mới nhất trong `05-verify.md` có lệnh đỏ", "lần chạy mới nhất trong `06-evidence.md` có AC `không đạt`", "mà `HEAD` của lần chạy đó bằng `HEAD` hiện tại", "Lần chạy B6 có `HEAD` cũ hơn đã được sửa, không tính", "sửa theo `Vòng sửa`", "nếu chưa hết giới hạn của bước đó", "dừng và báo người dùng"):
             with self.subTest(token=token):
                 self.assertIn(token, no_fix)
         green = next(b for b in bullets if "không có AC `không đạt`" in b)
