@@ -75,10 +75,10 @@ Khi người dùng chọn làm tiếp:
    B4, hoặc lúc agent đang sửa) thì xử lý như bước 3 của B4: Minor có file ngoài
    `git diff --name-only BASE..HEAD` ghi `không sửa: ngoài diff`, phần còn lại
    giao cho một `fw-3-implement` mới.
-6. File Ra `01` tới `04` đều `xong`: vòng review mới nhất là vòng 1 và có Blocker hoặc Major thì
-   chạy vòng 2 của B4; còn lại chạy B5. Run cũ có mục `## Bằng chứng cuối` trong `04-review-<n>.md` mà
-   không có `05-verify.md`: coi B5 chưa chạy và chạy B5 từ đầu; mục cũ đó không tính vào giới hạn lần
-   sửa của B5 hay B6.
+6. File Ra `01` tới `04` đều `xong` và chưa có `05-verify.md`: vòng review mới nhất là vòng 1 và có
+   Blocker hoặc Major thì chạy vòng 2 của B4; còn lại chạy B5. Run cũ có mục `## Bằng chứng cuối`
+   trong `04-review-<n>.md` mà không có `05-verify.md`: coi B5 chưa chạy và chạy B5 từ đầu; mục cũ đó
+   không tính vào giới hạn lần sửa của B5 hay B6.
 7. Đang ở B5 hoặc B6: đọc `05-verify.md`, `06-evidence.md` (nếu có) và `git log --oneline BASE..HEAD`.
    Các lần sửa đã ghi trong file của một bước được tính vào giới hạn lần sửa của bước đó. Commit trên
    nhánh mà chưa file nào ghi thì ghi vào lần sửa tương ứng trước, rồi:

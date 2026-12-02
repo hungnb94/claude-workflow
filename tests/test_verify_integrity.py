@@ -1723,7 +1723,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, resume_b4)
         self.assertLess(resume_b4.index("tương ứng trước"), resume_b4.index("Các phát hiện còn lại"))
         after_b4 = " ".join(resume.split("\n6. ", 1)[1].split("\n7. ", 1)[0].split())
-        for token in ("chạy vòng 2 của B4; còn lại chạy B5", "Run cũ có mục `## Bằng chứng cuối` trong `04-review-<n>.md` mà không có `05-verify.md`: coi B5 chưa chạy", "mục cũ đó không tính vào giới hạn lần sửa của B5 hay B6"):
+        for token in ("File Ra `01` tới `04` đều `xong` và chưa có `05-verify.md`:", "chạy vòng 2 của B4; còn lại chạy B5", "Run cũ có mục `## Bằng chứng cuối` trong `04-review-<n>.md` mà không có `05-verify.md`: coi B5 chưa chạy", "mục cũ đó không tính vào giới hạn lần sửa của B5 hay B6"):
             with self.subTest(token=token):
                 self.assertIn(token, after_b4)
         final = " ".join(resume.split("\n7. ", 1)[1].split("\n8. ", 1)[0].split())
