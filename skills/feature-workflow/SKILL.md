@@ -3,12 +3,13 @@ name: feature-workflow
 description: Làm trọn một story hoặc tính năng, từ lúc chốt yêu cầu tới khi code đã được review độc lập và commit local. Dùng khi người dùng gõ /feature-workflow, yêu cầu rõ kiểu "chạy quy trình feature", "chạy quy trình story". Không dùng cho yêu cầu tính năng thông thường, sửa vài dòng, hay điều tra bug đã xảy ra.
 ---
 
-# Feature Workflow (4 bước)
+# Feature Workflow (6 bước)
 
-Làm một story theo 4 bước cố định: chốt yêu cầu, tìm giải pháp, code, review rồi sửa. Mỗi bước ghi một
-file, và bước sau chỉ chạy khi đã đọc được file của bước trước.
+Làm một story theo 6 bước cố định: chốt yêu cầu, tìm giải pháp, code, review rồi sửa, verify (build và
+test), lấy bằng chứng theo AC. Mỗi bước ghi một file, và bước sau chỉ chạy khi đã đọc được file của bước
+trước.
 
-Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 4 bước."
+Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 6 bước."
 
 ## Khởi tạo
 
@@ -49,12 +50,12 @@ Hội thoại dài sẽ bị tóm tắt và mất chi tiết; file trong `DIR` t
 Context đầy hoặc session bị ngắt thì người dùng có thể mở session mới và chạy `/feature-workflow <SLUG>`.
 Khi người dùng chọn làm tiếp:
 
-1. Đọc file Ra theo thứ tự `01` tới `04`. Bước làm tiếp là bước đầu tiên có file Ra thiếu hoặc thiếu
+1. Đọc file Ra theo thứ tự `01` tới `06`. Bước làm tiếp là bước đầu tiên có file Ra thiếu hoặc thiếu
    `Trạng thái: xong`. Không dựa vào trí nhớ hay bản tóm tắt hội thoại cho bước đã xong. Làm tiếp từ B1
    mà `$ARGUMENTS` chỉ là slug: hỏi lại người dùng nội dung story.
-2. Có thay đổi chưa commit: đó thường là việc dở của một `fw-3-implement` bị ngắt, chưa qua `CHECKS`.
-   Đề nghị người dùng stash hoặc bỏ, không commit nó; bước đó làm lại bằng một agent mới. Làm bước này
-   trước khi switch nhánh.
+2. Có thay đổi chưa commit: đó thường là việc dở của một `fw-3-implement` bị ngắt, chưa qua test của
+   mục. Đề nghị người dùng stash hoặc bỏ, không commit nó; bước đó làm lại bằng một agent mới. Làm bước
+   này trước khi switch nhánh.
 3. Đã có `03-implementation.md`: nhánh ghi trong file đó (mặc định `feature/<SLUG>`) phải còn và chứa
    `BASE` (`git merge-base --is-ancestor <BASE> <nhánh>`); switch sang nhánh đó. Không thoả thì dừng và
    hỏi người dùng.
@@ -74,69 +75,52 @@ Khi người dùng chọn làm tiếp:
    B4, hoặc lúc agent đang sửa) thì xử lý như bước 3 của B4: Minor có file ngoài
    `git diff --name-only BASE..HEAD` ghi `không sửa: ngoài diff`, phần còn lại
    giao cho một `fw-3-implement` mới.
-6. Mọi file Ra đều `xong`: vòng review mới nhất là vòng 1 và có Blocker hoặc Major thì chạy vòng 2 của B4;
-   còn lại chạy `Bằng chứng xong` rồi `Báo cáo cuối`. `04-review-<n>.md` mới nhất đã có mục
-   `## Bằng chứng cuối` thì làm tiếp vòng sửa trong đó; các lần sửa đã ghi được tính vào giới hạn lần
-   sửa của `Bằng chứng xong`. Commit trên nhánh mà mục đó chưa ghi thì ghi vào lần sửa tương ứng trước,
-   rồi:
+6. File Ra `01` tới `04` đều `xong`: vòng review mới nhất là vòng 1 và có Blocker hoặc Major thì
+   chạy vòng 2 của B4; còn lại chạy B5. Run cũ có mục `## Bằng chứng cuối` trong `04-review-<n>.md` mà
+   không có `05-verify.md`: coi B5 chưa chạy và chạy B5 từ đầu; mục cũ đó không tính vào giới hạn lần
+   sửa của B5 hay B6.
+7. Đang ở B5 hoặc B6: đọc `05-verify.md`, `06-evidence.md` (nếu có) và `git log --oneline BASE..HEAD`.
+   Các lần sửa đã ghi trong file của một bước được tính vào giới hạn lần sửa của bước đó. Commit trên
+   nhánh mà chưa file nào ghi thì ghi vào lần sửa tương ứng trước, rồi:
    - Lần sửa bị ngắt (còn mục chưa `xong` hay `hỏng`): các mục đó giao cho một `fw-3-implement` mới,
-     vẫn là lần sửa đó, rồi chạy lại bằng một `fw-3-evidence` mới.
-   - Lần sửa đã xong mà chưa chạy lại: chạy lại bằng một `fw-3-evidence` mới.
-   - Lần chạy mới nhất có lệnh đỏ hoặc AC `không đạt` mà chưa có lần sửa: sửa như `Bằng chứng xong`
-     nếu chưa hết giới hạn, hết thì dừng và báo người dùng.
-   - Lần chạy mới nhất không có lệnh đỏ hay AC `không đạt`: có commit sửa mà chưa có
-     `### Review lần sửa` thì chạy review đó như `Bằng chứng xong`; rồi
-     sang `Báo cáo cuối`, không chạy lại.
-7. Lần chạy `Bằng chứng xong` bị ngắt (thư mục trong `DIR/evidence/` mà chưa có `RUN_DIR` nào đã ghi trỏ
-   tới): bỏ qua thư mục dở đó, không xoá, vì chỉ `RUN_DIR` của lần chạy mới được tính; rồi chạy lại
-   `Bằng chứng xong` bằng một `fw-3-evidence` mới.
+     vẫn là lần sửa đó, rồi chạy lại B5 bằng một `fw-3-verify` mới.
+   - Lần sửa đã xong mà chưa chạy lại: chạy lại B5 bằng một `fw-3-verify` mới.
+   - Lần chạy mới nhất có lệnh đỏ (B5) hoặc AC `không đạt` (B6) mà chưa có lần sửa: sửa theo
+     `Vòng sửa` nếu chưa hết giới hạn của bước đó, hết thì dừng và báo người dùng.
+   - Lần chạy B6 mới nhất không có AC `không đạt` và có `HEAD` bằng `HEAD` hiện tại: có commit sửa mà
+     chưa có `### Review lần sửa` thì chạy review đó như bước 5 của B6; rồi sang `Báo cáo cuối`, không
+     chạy lại.
 
-## Bằng chứng xong
+   Không rơi vào trường hợp nào ở trên thì chạy B6; bước 1 của B6 chạy lại B5 khi cần.
+8. Lần chạy B6 bị ngắt (thư mục trong `DIR/evidence/` mà chưa có `RUN_DIR` nào đã ghi trỏ tới):
+   bỏ qua thư mục dở đó, không xoá, vì chỉ `RUN_DIR` của lần chạy mới được tính; rồi chạy lại B6
+   bằng một `fw-3-evidence` mới.
 
-"Xong", "xanh", "đã sửa" chỉ đúng khi vừa chạy lại; kết quả cũ hay lời tự đánh giá không tính. Mục này
-chỉ chạy ở cuối, sau B4 và trước `Báo cáo cuối`, kể cả khi B4 không sửa gì: một lần, cộng các lần chạy
-lại sau mỗi lần sửa của chính mục này. B3 và B4 không chạy nó.
+## Vòng sửa
 
-- Sau thay đổi cuối cùng, spawn một agent `fw-3-evidence` mới (trong plugin: `workflow:fw-3-evidence`),
-  không dùng `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới
-  `01-requirements.md`), `BASE`, `CHECKS` (các lệnh trong `Lệnh build và test`, hoặc `không có`) và
-  `EVIDENCE_DIR` = `DIR/evidence/`. Session chính không tự chạy lệnh kiểm, chỉ chép bảng agent trả.
-- Ghi lần chạy vào mục `## Bằng chứng cuối` của `04-review-<n>.md` mới nhất: từng lệnh, exit code, dòng
-  tóm tắt chép từ output, `HEAD` lúc chạy, `RUN_DIR` agent trả, và bảng trạng thái AC agent trả. Agent
-  ghi `không có lệnh kiểm` thì nói rõ trong báo cáo cuối là chưa có lần chạy nào.
-- Trạng thái AC: `đạt`, `không đạt`, `chờ người ký`, `chưa kiểm: <lý do>`. `đạt` mà file dẫn tới không
-  nằm trong `RUN_DIR` của lần chạy này (kiểm bằng `ls`) thì ghi `chưa kiểm: không có file bằng
-  chứng`; file ở thư mục khác không tính.
-- Trạng thái AC chỉ ghi vào `## Bằng chứng cuối` và báo cáo cuối, không ghi vào `01-requirements.md`;
-  file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` ghi theo bước 6 của B3 (kể cả khi
-  hỏi ở B4, `Làm tiếp` hay mục này).
-- Có lệnh đỏ hoặc AC `không đạt`: không báo xong. Quay lại code như B3: spawn một `fw-3-implement` mới,
-  truyền như bước 5 của B3 với `STEP` là các lệnh đỏ và AC `không đạt` (mỗi mục kèm dòng lỗi và file bằng
-  chứng), dòng đầu `LOẠI: bằng chứng`. Trước khi spawn, ghi `HEAD` lúc đó vào `## Bằng chứng cuối` làm mốc
-  của lần sửa. Ghi lần sửa và các dòng agent trả (`<#> xong <hash>`,
-  `<#> hỏng <lý do>`, chép nguyên `<hash>` kể cả dạng `<refactor-hash>+<hash>`)
-  vào mục `## Bằng chứng cuối`, rồi chạy lại mục này bằng một `fw-3-evidence` mới
-  sau khi kiểm diff của lần sửa: đọc `git diff <mốc>..HEAD` và kiểm như bước 7 của B3 (không test hay
-  assertion nào bị xoá, skip hay nới lỏng, không file nào nằm ngoài yêu cầu). Diff có vấn đề: ghi vào
-  `## Bằng chứng cuối`, không chạy lại, dừng và báo người dùng, không báo xong.
+Luật sửa dùng chung của B5 và B6. "Xong", "xanh", "đã sửa" chỉ đúng khi vừa chạy lại; kết quả cũ hay lời
+tự đánh giá không tính. File của bước là file Ra của bước đang sửa (`05-verify.md` hoặc `06-evidence.md`).
+
+- Trước khi spawn, ghi `HEAD` lúc đó vào file của bước làm mốc của lần sửa. Spawn một `fw-3-implement`
+  mới, truyền như bước 5 của B3 với `STEP` là các mục đỏ của bước (mỗi mục kèm dòng lỗi, và file bằng
+  chứng nếu có), dòng đầu là `LOẠI` của bước.
+- Ghi lần sửa và các dòng agent trả (`<#> xong <hash>`, `<#> hỏng <lý do>`, chép nguyên `<hash>` kể cả
+  dạng `<refactor-hash>+<hash>`) vào file của bước, rồi kiểm diff của lần sửa: đọc `git diff <mốc>..HEAD`
+  và kiểm như bước 7 của B3 (không test hay assertion nào bị xoá, skip hay nới lỏng, không file nào nằm
+  ngoài yêu cầu). Diff có vấn đề: ghi vào file của bước, không chạy lại, dừng và báo người dùng, không
+  báo xong. Diff ổn thì chạy lại B5 bằng một `fw-3-verify` mới, kể cả khi lần sửa là của B6.
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
-  Mục `hỏng không đưa được vào harness`: trước lần sửa sau, hỏi người dùng về sửa tại chỗ như bước 6
+- Mỗi bước tối đa 2 lần sửa, đếm riêng trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người
+  dùng lỗi kèm output.
+- Mục `hỏng không đưa được vào harness`: trước lần sửa sau, hỏi người dùng về sửa tại chỗ như bước 6
   của B3; không đồng ý thì dừng và báo người dùng.
-  Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm output.
-  `chưa kiểm` và `chờ người ký` không chặn, chỉ đổi lời báo cuối.
-- Review lần sửa: commit của vòng sửa có sau B4 nên reviewer chưa thấy. Vòng sửa dừng ở lần chạy không có
-  lệnh đỏ hay AC `không đạt`, và có ít nhất một commit sửa: spawn một `fw-4-review` mới, truyền như bước 1
-  của B4 nhưng `BASE` là mốc của lần sửa đầu tiên, để reviewer chỉ xem các commit sửa. Ghi kết quả vào
-  `### Review lần sửa` trong `## Bằng chứng cuối`. Không sửa tiếp các phát hiện này, vì không có vòng
-  review thứ 3: còn Blocker hoặc Major thì không báo xong, dừng và báo người dùng kèm các phát hiện đó;
-  Minor vào "Minor đã bỏ qua" của `Báo cáo cuối`. Không có commit sửa nào thì không spawn.
 - `fw-3-implement` của vòng sửa trả `lỗi` mà không có dòng `<#>` nào: dừng và báo người dùng như bước 6
   của B3.
 - Agent trả `lỗi` vì working tree bẩn: liệt kê thay đổi, đề nghị người dùng stash hoặc bỏ, không commit
   nó; chỉ chạy lại bằng agent mới khi working tree đã sạch. Lỗi khác: chạy lại một lần bằng agent mới;
   vẫn lỗi thì dừng và báo người dùng.
 - Không viết "should pass", "looks correct" khi không kèm output. Lint sạch không thay build hay test. Kết
-  quả test của reviewer không thay lần chạy này.
+  quả test của reviewer hay test của mục mà agent code chạy không thay lần chạy của B5.
 
 ## B1. Chốt yêu cầu
 
@@ -263,10 +247,10 @@ và mục `Lệnh build và test`.
    - `STANDARDS`: các đường dẫn trong `Chuẩn áp dụng`, hoặc `không có`.
    - `COMMENT_POLICY`: `<Base directory của skill này>/../solution-brainstorm/comment-policy.md`.
    - `COMMIT_STYLE`: `<Base directory của skill này>/../atomic-commit/SKILL.md`.
-   - `CHECKS`: các lệnh trong `Lệnh build và test`, hoặc `không có`.
 
-   Agent làm lần lượt từng dòng: code, có test cho hành vi mới nếu repo có test, chạy `CHECKS`, xanh mới
-   tự commit dòng đó (chỉ `git add -- <file>`, không `--no-verify`), rồi sang dòng sau.
+   Agent làm lần lượt từng dòng: code theo TDD nếu repo có test (test của dòng đỏ rồi xanh), chỉ chạy
+   test của dòng, không chạy lệnh của `Lệnh build và test` (B5 chạy chúng), xanh mới tự commit dòng đó
+   (chỉ `git add -- <file>`, không `--no-verify`), rồi sang dòng sau.
 6. Agent trả về thì ghi ngay từng dòng trong `Bảng bước` theo đúng dòng agent trả: `<#> xong <hash>` ghi
    `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, `<#> chưa` giữ `chưa`. `<commit>` chép
    nguyên `<hash>`, kể cả dạng `<refactor-hash>+<hash>` của mục có commit `refactor` riêng; `<lý do>`
@@ -279,15 +263,15 @@ và mục `Lệnh build và test`.
    5; không đồng ý thì dừng.
 7. Mọi dòng đã `xong`: đọc `git log --oneline BASE..HEAD` và `git diff BASE..HEAD`, kiểm không test hay
    assertion nào bị xoá, skip hay nới lỏng và không file nào nằm ngoài yêu cầu. B3 không chạy
-   `Bằng chứng xong`: mục đó chạy một lần trước `Báo cáo cuối`. Diff có vấn đề: thêm dòng vào
+   B5 hay B6: hai bước đó chạy một lần sau B4. Diff có vấn đề: thêm dòng vào
    `Bảng bước`, ghi vào một lô mới (số lô kế tiếp) và cập nhật `Số lô`; lô sửa này không tính vào giới
    hạn 3 lô. Ghi lô đó trong `Số lô` là lô sửa diff kèm lần sửa (ví dụ `lô 2: sửa diff lần 1`).
    Sửa bằng một `fw-3-implement` mới, truyền như bước 5 với `STEP` là các dòng mới, rồi làm lại bước
    này; sau 2 lần vẫn chưa ổn (đếm các lô sửa diff trong `Số lô`) thì dừng và báo người dùng.
    Commit trộn nhiều thay đổi thì không sửa được vì không viết lại commit: ghi vào `Việc phát sinh` và
    nói trong báo cáo cuối. Không tự
-   sửa code trong session chính. Ghi `Trạng thái: xong` khi mọi dòng `xong`, diff đã kiểm và `CHECKS` của
-   agent code xanh.
+   sửa code trong session chính. Ghi `Trạng thái: xong` khi mọi dòng `xong` và diff đã kiểm; không
+   dựa vào kết quả kiểm của agent code, vì nó chỉ chạy test của dòng: build và test chạy ở B5.
 
 **Ra:** `03-implementation.md` gồm: phương án đã chọn và điểm; đánh giá maintain và mở rộng; thiết kế nếu
 phải tự viết; nhánh; `BASE`; dòng `Số lô`; `Bảng bước` với mọi dòng `xong`; `Việc phát sinh`; danh sách
@@ -309,7 +293,7 @@ commit (`git log --oneline BASE..HEAD`).
    truyền như bước 5 của B3 với `STEP` là danh sách các phát hiện đó (mỗi mục kèm số `#` reviewer đặt,
    file:line, vấn đề, gợi ý sửa), dòng đầu `LOẠI: phát hiện`; không đánh số lại. Minor có file ngoài
    danh sách đó ghi `không sửa: ngoài diff` vào mục `## Minor` của `04-review-<n>.md`.
-   Agent sửa mỗi phát hiện bằng một commit mới, test xanh. Agent trả về thì
+   Agent sửa mỗi phát hiện bằng một commit mới, test của phát hiện xanh. Agent trả về thì
    ghi ngay vào `04-review-<n>.md` từng phát hiện theo đúng dòng agent trả:
    `<#> xong <hash>` ghi `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, chép nguyên như bước 6
    của B3. Blocker hoặc Major
@@ -318,7 +302,7 @@ commit (`git log --oneline BASE..HEAD`).
    Minor `hỏng` chỉ ghi, không dừng. Agent trả `lỗi` mà
    không có dòng nào cho các phát hiện: dừng và báo người dùng như bước 6 của B3. Sửa xong thì kiểm diff
    của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng); diff có vấn đề thì ghi
-   vào `04-review-<n>.md` và nêu trong báo cáo cuối. Vòng này không chạy `Bằng chứng xong`, và
+   vào `04-review-<n>.md` và nêu trong báo cáo cuối. Vòng này không chạy B5 hay B6, và
    không thêm dòng vào `Bảng bước` của `03-implementation.md` đã xong.
 4. Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major. Không có vòng 3: còn Blocker hoặc Major sau vòng 2
    thì báo người dùng.
@@ -337,6 +321,59 @@ commit (`git log --oneline BASE..HEAD`).
 
 Trạng thái Minor: `xong <commit>`, `hỏng <lý do>`, `không sửa: <lý do>`.
 
+## B5. Verify
+
+**Vào:** `04-review-<n>.md` mới nhất.
+
+Build và test chỉ chạy ở bước này, sau B4 kể cả khi B4 không sửa gì: một lần, cộng các lần chạy lại sau
+mỗi lần sửa của B5 hoặc B6. B3, B4 và agent code không chạy chúng.
+
+1. Spawn một agent `fw-3-verify` mới (trong plugin: `workflow:fw-3-verify`), không dùng
+   `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`) và
+   `CHECKS` (các lệnh trong `Lệnh build và test`, hoặc `không có`). Session chính không tự chạy lệnh
+   kiểm, chỉ chép kết quả agent trả.
+2. Ghi lần chạy vào `05-verify.md` ngay khi agent trả về: `HEAD` lúc chạy, từng lệnh, exit code, dòng
+   tóm tắt chép từ output, và dòng lỗi của lệnh đỏ. Agent ghi `không có lệnh kiểm` thì nói rõ trong báo
+   cáo cuối là chưa có lần chạy nào.
+3. Có lệnh đỏ: không sang B6, không báo xong. Sửa theo `Vòng sửa` với dòng đầu `LOẠI: verify`, `STEP`
+   là các lệnh đỏ (mỗi mục kèm exit code và dòng lỗi). Agent trả `lỗi`: xử lý theo `Vòng sửa`.
+
+**Ra:** `05-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi) và các lần sửa
+(mốc, dòng agent trả, kết quả kiểm diff). Ghi `Trạng thái: xong` khi lần chạy mới nhất không có lệnh đỏ.
+
+## B6. Bằng chứng
+
+**Vào:** `05-verify.md`.
+
+1. Chỉ chạy khi lần chạy mới nhất trong `05-verify.md` không có lệnh đỏ và có `HEAD` bằng
+   `git rev-parse --short HEAD`. Không thì làm B5 trước (chạy lại, hoặc sửa theo `Vòng sửa` nếu lần chạy
+   mới nhất đỏ), không lấy bằng chứng trên code chưa qua build và test.
+2. Spawn một agent `fw-3-evidence` mới (trong plugin: `workflow:fw-3-evidence`), không dùng
+   `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `BASE`
+   và `EVIDENCE_DIR` = `DIR/evidence/`. Session chính không tự chạy lệnh kiểm, chỉ chép bảng agent trả.
+3. Ghi lần chạy vào `06-evidence.md`: `HEAD` lúc chạy, `RUN_DIR` agent trả, và bảng trạng thái AC agent
+   trả.
+   - Trạng thái AC: `đạt`, `không đạt`, `chờ người ký`, `chưa kiểm: <lý do>`. `đạt` mà file dẫn tới không
+     nằm trong `RUN_DIR` của lần chạy này (kiểm bằng `ls`) thì ghi `chưa kiểm: không có file bằng
+     chứng`; file ở thư mục khác không tính.
+   - Trạng thái AC chỉ ghi vào `06-evidence.md` và báo cáo cuối, không ghi vào `01-requirements.md`;
+     file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` ghi theo bước 6 của B3 (kể cả khi
+     hỏi ở B4, `Làm tiếp` hay `Vòng sửa`).
+4. Có AC `không đạt`: không báo xong. Sửa theo `Vòng sửa` với dòng đầu `LOẠI: bằng chứng`, `STEP` là các
+   AC `không đạt` (mỗi mục kèm dòng lỗi và file bằng chứng); sửa xong thì chạy lại B5 rồi B6.
+   `chưa kiểm` và `chờ người ký` không chặn, chỉ đổi lời báo cuối.
+5. Review lần sửa: commit của vòng sửa có sau B4 nên reviewer chưa thấy. Khi B6 xong ở lần chạy không có
+   AC `không đạt`, và B5 hoặc B6 có ít nhất một commit sửa: spawn một `fw-4-review` mới, truyền như bước
+   1 của B4 nhưng `BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md` và
+   `06-evidence.md`), để reviewer chỉ xem các commit sửa. Ghi kết quả vào `### Review lần sửa` trong
+   `06-evidence.md`. Không sửa tiếp các phát hiện này, vì không có vòng review thứ 3: còn Blocker hoặc
+   Major thì không báo xong, dừng và báo người dùng kèm các phát hiện đó; Minor vào "Minor đã bỏ qua"
+   của `Báo cáo cuối`. Không có commit sửa nào thì không spawn.
+
+**Ra:** `06-evidence.md` gồm: các lần chạy (`HEAD`, `RUN_DIR`, bảng trạng thái AC), các lần sửa (mốc, dòng
+agent trả, kết quả kiểm diff), và `### Review lần sửa` nếu có. Ghi `Trạng thái: xong` khi lần chạy mới
+nhất không có AC `không đạt` và `Review lần sửa` đã chạy nếu cần.
+
 ## Không làm
 
 Không push, không tạo PR, không merge, không viết lại commit đã có. Session chính không tự sửa code: mọi
@@ -344,9 +381,10 @@ thay đổi code do `fw-3-implement` làm, mỗi lần một agent.
 
 ## Báo cáo cuối
 
-Chạy theo mục `Bằng chứng xong`, kể cả khi B4 không sửa gì, rồi báo người dùng: nhánh, `BASE`, danh
-sách commit, bằng chứng của lần chạy đó, bảng trạng thái AC, các commit sửa của `Bằng chứng xong` (từ
-mốc lần sửa đầu tới `HEAD`) và kết quả `### Review lần sửa`, Blocker hoặc Major còn lại, Minor đã bỏ qua
+Chạy sau B6, kể cả khi B4 không sửa gì, rồi báo người dùng: nhánh, `BASE`, danh sách commit, từng lệnh
+và exit code của lần chạy B5 mới nhất (từ `05-verify.md`), bằng chứng và bảng trạng thái AC của lần chạy
+B6 mới nhất (từ `06-evidence.md`), các commit sửa của B5 và B6 (từ mốc lần sửa đầu tới `HEAD`) và kết quả
+`### Review lần sửa`, Blocker hoặc Major còn lại, Minor đã bỏ qua
 (các dòng `hỏng` và `không sửa` trong mục `## Minor` của các `04-review-<n>.md`, và Minor của
 `### Review lần sửa`), `Việc phát sinh`,
 đường dẫn `DIR`, và lệnh `git push -u origin <nhánh>` để họ tự push.
