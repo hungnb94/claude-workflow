@@ -1134,6 +1134,25 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(part=name):
                 self.assertIn(token, part)
 
+    def test_manifests_describe_the_six_step_feature_workflow(self):
+        """Verify plugin.json and both marketplace.json descriptions name the 6-step workflow and match."""
+        plugin_dir = ROOT_DIR / ".claude-plugin"
+        plugin = json.loads((plugin_dir / "plugin.json").read_text(encoding="utf-8"))
+        marketplace = json.loads((plugin_dir / "marketplace.json").read_text(encoding="utf-8"))
+        entry = next(p for p in marketplace["plugins"] if p.get("name") == plugin["name"])
+        descriptions = {
+            "plugin.json": plugin["description"],
+            "marketplace.json top level": marketplace["description"],
+            "marketplace.json plugin": entry["description"],
+        }
+        for name, description in descriptions.items():
+            with self.subTest(manifest=name):
+                self.assertTrue(description.startswith("Six-step feature workflow ("), description)
+                self.assertNotIn("Four-step", description)
+                self.assertIn("build and test verify", description)
+                self.assertIn("acceptance evidence", description)
+                self.assertEqual(description, plugin["description"])
+
     def test_feature_workflow_b1_gates_each_ac_on_a_check(self):
         """Verify B1 writes every AC as a full table row with a measurable check before the user confirms."""
         skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
