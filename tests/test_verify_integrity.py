@@ -1468,7 +1468,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in (
             "Chạy riêng test file của mục",
             "Không chạy lệnh kiểm nào khác (build đầy đủ, cả bộ test, lint)",
-            "`LOẠI: verify`: test của mục là chính lệnh đỏ của mục, xanh khi chạy riêng lệnh đó exit 0",
+            "`LOẠI: verify`: dòng lỗi chỉ ra test file nào thì test của mục là riêng các file đó, xanh khi chạy riêng chúng exit 0",
+            "chỉ chạy lại cả lệnh đỏ khi lỗi không nằm trong test file (build, compile)",
             "`LOẠI: bằng chứng`: test của mục là test tái hiện AC `không đạt`",
             "`không có test của mục`",
         ):
