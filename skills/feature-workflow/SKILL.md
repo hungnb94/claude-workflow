@@ -133,35 +133,21 @@ tự đánh giá không tính. File của bước là file Ra của bước đan
 
 Trước câu hỏi đầu tiên, nhận diện nền tảng qua `platforms.md` theo `standards-lookup.md` (đường dẫn:
 `<Base directory của skill này>/../solution-brainstorm/standards-lookup.md`; không có thì Glob
-`**/solution-brainstorm/standards-lookup.md`), rồi đọc chuẩn tìm được.
+`**/solution-brainstorm/standards-lookup.md`) và đọc chuẩn tìm được, rồi đọc
+[`b1-questions.md`](b1-questions.md) (cùng thư mục, `${CLAUDE_SKILL_DIR}/b1-questions.md`). File này
+giữ số câu mỗi vòng, số lựa chọn, luật lựa chọn, khung câu hỏi và cú pháp trả lời; mỗi câu hỏi viết theo
+`## Question card` của file đó.
 
 Phỏng vấn người dùng theo cây quyết định, như skill grilling: mỗi vòng hỏi mọi câu đã đủ điều kiện để
 hỏi, chờ trả lời rồi mới tính vòng sau. Người trả lời có thể gần như không biết gì về code, nên:
 
 - Tự tra mọi sự thật có trong code (dùng subagent `Explore` khi phải đọc rộng). Chỉ hỏi những gì người
   dùng phải quyết định.
-- Tối đa 5 câu mỗi vòng. Trả lời "yes" là chấp nhận đề xuất.
-- Mỗi câu có 3-4 lựa chọn đặt ở các điểm khác nhau trên một trục mà câu đó thật sự xoay quanh (phạm vi,
-  mức hoàn thiện, hành vi khi lỗi): từ gọn nhất, qua cách theo đúng chuẩn và convention đã đọc, tới bền
-  nhất. Không đưa hai lựa chọn chỉ khác nhau về chi tiết. Câu thật sự chỉ có 2 lựa chọn thì ghi 2 và nói
-  vì sao. Lựa chọn nói về yêu cầu (người dùng thấy gì, làm tới đâu), không về cách code: việc đó của B2.
 - Story sửa code lệch chuẩn hoặc lẫn trách nhiệm (`## Code cũ bị chạm` của
   `<Base directory của skill này>/../solution-brainstorm/legacy-techniques.md`): mặc định là
   characterization test rồi refactor phần chạm tới. Chỉ khi người dùng chọn sửa tại chỗ tối
   thiểu cho một vùng thì ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>`;
   không có dòng đó nghĩa là không đồng ý.
-- Mỗi câu đủ để trả lời mà không phải đi tìm thêm thông tin:
-
-```markdown
-❓ **Q1** - **<tiêu đề>**
-
-- Bối cảnh: phần nào của hệ thống, hiện đang chạy ra sao (dẫn file:line hoặc màn hình), giải thích
-  thuật ngữ bằng lời thường.
-- Các lựa chọn: (a) gọn nhất ..., (b) theo chuẩn đã đọc ..., (c) bền nhất ..., (d) ...
-- Impact so với hiện tại: mỗi lựa chọn đổi gì với người dùng và với code đang có, có thể gây bug gì.
-
-➡️ Đề xuất: <lựa chọn>, vì <lý do>.
-```
 
 Trước khi trình bản tóm tắt, mỗi AC phải đủ các cột của bảng AC trong **Ra**. AC có từ như "giống",
 "đúng", "đẹp", "không bị đè" mà không có cách đo thì viết lại thành điều kiện đo được (con số, mốc so,

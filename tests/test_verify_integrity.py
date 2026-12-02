@@ -24,6 +24,18 @@ vi = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vi)
 
 
+def read(*parts):
+    return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
+
+
+def section(text, heading):
+    return text.split(f"\n{heading}\n", 1)[1].split("\n## ", 1)[0]
+
+
+def flat(text):
+    return " ".join(text.split())
+
+
 class TestVerifyIntegrity(unittest.TestCase):
 
     USER_ONLY_SKILLS = {"distill-expertise", "grounded-answer", "learning-coach"}
@@ -447,9 +459,6 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_legacy_catalog_refactors_touched_code_first(self):
         """Verify touched weak code gets characterization tests and a separate refactor commit, and in-place fixes need user consent."""
 
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
-
         text = read("skills", "solution-brainstorm", "legacy-techniques.md")
         touched = text.split("\n## Code cũ bị chạm\n", 1)[1].split("\n## ", 1)[0]
         for token in (
@@ -529,9 +538,6 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_six_steps(self):
         """Verify the six steps, their artifact gates, and the blind read-only reviewer."""
 
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
-
         skill = read("skills", "feature-workflow", "SKILL.md")
         body = skill.split("---", 2)[2]
         headings = re.findall(r"^## (B\d)\. ", body, flags=re.MULTILINE)
@@ -590,11 +596,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertRegex(criteria, r"(?m)^7\. Maintainability")
         self.assertIn("Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major", review_step)
         self.assertIn("Không có vòng 3", review_step)
-        self.assertIn("Tối đa 5 câu mỗi vòng", steps[0])
-        self.assertIn("Mỗi câu có 3-4 lựa chọn đặt ở các điểm khác nhau trên một trục", steps[0])
-        self.assertIn("(a) gọn nhất ..., (b) theo chuẩn đã đọc ..., (c) bền nhất ...", steps[0])
-        self.assertIn("không về cách code: việc đó của B2", steps[0])
-        self.assertNotIn("Các lựa chọn: (a) ..., (b) ...\n", steps[0])
+        self.assertIn("[`b1-questions.md`](b1-questions.md)", steps[0])
         self.assertIn("Không push, không tạo PR", body)
         self.assertIn("Session chính không tự sửa code", body)
 
@@ -631,11 +633,98 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(stale_reference=path.name):
                 self.assertNotIn("standards-workflow", path.read_text(encoding="utf-8"))
 
+    def test_feature_workflow_b1_question_card(self):
+        """Verify B1 keeps its counts, choice rules, question card, and answer syntax in b1-questions.md, each under its own heading, and SKILL.md only points to it."""
+        card = read("skills", "feature-workflow", "b1-questions.md")
+        headings = re.findall(r"^## (.+)$", card, flags=re.MULTILINE)
+        self.assertEqual(headings, ["Counts", "Luật lựa chọn", "Question card", "Trả lời"])
+
+        counts = flat(section(card, "## Counts"))
+        self.assertIn("6 lựa chọn mỗi câu", counts)
+        self.assertIn("Chỉ được 2 lựa chọn khi câu thật sự chỉ có 2 lựa chọn, và phải nói vì sao", counts)
+        self.assertIn("Tối đa 5 câu mỗi vòng", counts)
+
+        rules = flat(section(card, "## Luật lựa chọn"))
+        for token in (
+            "Các lựa chọn khác nhau về hướng, không chỉ về mức",
+            "ít nhất 1 lựa chọn theo chuẩn đã đọc",
+            "ít nhất 1 lựa chọn ngoài khung: đặt lại vấn đề, tách story, không làm, hoặc hướng khác",
+            "Không có hai lựa chọn chỉ khác nhau ở chi tiết",
+            "không về cách code: việc đó của B2",
+            "Hàng xếp theo Mức từ Low tới High",
+            "Hai luật \"ít nhất 1\" trên áp dụng cho câu 6 lựa chọn",
+            "Câu chỉ có 2 lựa chọn thì một trong hai là lựa chọn theo chuẩn, và câu đó nói vì sao không có hướng ngoài khung",
+            "Lựa chọn ngoài khung trả lời khác câu hỏi đang đặt, không phải thêm một biến thể của cùng câu trả lời",
+            "Hàng đó ghi rõ nó theo chuẩn hay convention nào (tên chuẩn hoặc file:line)",
+            "Hai hàng chỉ khác nhau ở một chi tiết người dùng thấy (một dòng in, một nhãn, một tên cột) là cùng một hướng: gộp lại",
+            "Mỗi hàng tự đứng được: không ô nào mô tả bằng tham chiếu tới hàng khác (\"Như (x)\", \"giống (x)\")",
+            "nhất là: hàng theo chuẩn có ghi chuẩn nó theo, không ô nào dẫn tới hàng khác, không có hai hàng chỉ khác một chi tiết người dùng thấy",
+            "không có hai hàng cùng nội dung ở cột Người dùng thấy gì",
+            "Câu mà các lựa chọn chỉ khác nhau ở cách code thì không hỏi ở B1",
+            "Hàng xếp theo Mức từ Low tới High, kể cả hàng ngoài khung",
+            "Trước khi gửi vòng câu hỏi, soát từng câu theo các luật trên và viết lại câu trượt",
+        ):
+            with self.subTest(rule=token):
+                self.assertIn(token, rules)
+
+        question = section(card, "## Question card")
+        decision = "- Quyết định cần chốt: <một câu>; nếu chọn sai: <hậu quả>"
+        self.assertIn(decision, question)
+        self.assertLess(question.index(decision), question.index("- Bối cảnh:"))
+        self.assertIn("| Lựa chọn | Mức | Người dùng thấy gì | Impact lên code và rủi ro bug | Khi nào chọn |", question)
+        rows = re.findall(r"^\| \(([a-f])\)", question, flags=re.MULTILINE)
+        self.assertEqual(rows, ["a", "b", "c", "d", "e", "f"])
+        self.assertEqual(len(re.findall(r"^\| \([a-f]\) ⭐", question, flags=re.MULTILINE)), 1)
+        self.assertEqual(re.findall(r"^\| \([a-f]\)[^|]*\| ([^|]*) \|", question, flags=re.MULTILINE), ["<Low/Mid/High>"] * 6)
+        question_flat = flat(question)
+        self.assertIn("⭐ đặt ở hàng được đề xuất, hàng nào cũng được", question_flat)
+        self.assertIn("Số hàng ở mỗi Mức tuỳ câu, không cần đều", question_flat)
+        self.assertIn("➡️ Đề xuất: <lựa chọn>, vì <lý do>.", question)
+
+        answer = flat(section(card, "## Trả lời"))
+        self.assertIn("một lần mỗi vòng", answer)
+        for token in ("`yes` (nhận mọi đề xuất)", "`<số câu><chữ>` như `1c 2a` (chọn theo câu)", "trả lời tự do"):
+            with self.subTest(answer=token):
+                self.assertIn(token, answer)
+
+        skill = read("skills", "feature-workflow", "SKILL.md")
+        b1 = flat(section(skill, "## B1. Chốt yêu cầu"))
+        self.assertIn("[`b1-questions.md`](b1-questions.md)", b1)
+        self.assertIn("`${CLAUDE_SKILL_DIR}/b1-questions.md`", b1)
+        before_first_question = b1.split("Trước câu hỏi đầu tiên, ", 1)[1].split(". ", 1)[0]
+        self.assertIn("nhận diện nền tảng qua `platforms.md`", before_first_question)
+        self.assertIn("và đọc chuẩn tìm được, rồi đọc [`b1-questions.md`]", before_first_question)
+        self.assertEqual(b1.count("Trước câu hỏi đầu tiên"), 1)
+        for old in (
+            "3-4 lựa chọn",
+            "trên một trục",
+            "(a) gọn nhất ..., (b) theo chuẩn đã đọc ..., (c) bền nhất ..., (d) ...",
+            "Impact so với hiện tại",
+            "Tối đa 5 câu mỗi vòng",
+            'Trả lời "yes"',
+        ):
+            with self.subTest(removed=old):
+                self.assertNotIn(old, b1)
+        self.assertNotRegex(skill, r"\b6 lựa chọn")
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("b1-questions.md"), "skills/feature-workflow/b1-questions.md")
+
+        readme = read("README.md")
+        overview = flat(readme.split("**Feature Workflow**", 1)[1].split("B2 calls Solution Brainstorm", 1)[0])
+        for token in (
+            "a line naming the decision to make and what a wrong choice costs",
+            "a table with one row per choice (its level from Low to High",
+            "a ⭐ on the recommended row",
+            "6 choices that differ in direction, not only in level",
+            "one outside the frame (reframe the problem, split the story, or not do it)",
+        ):
+            with self.subTest(readme=token):
+                self.assertIn(token, overview)
+        self.assertNotIn("3-4 choices", readme)
+        self.assertNotIn("along one axis", readme)
+        self.assertIn("│   │   └── b1-questions.md      # B1 question card", readme)
+
     def test_standards_lookup_is_single_source(self):
         """Verify both callers detect standards through the shared lookup and every pointer resolves to a skill."""
-
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
 
         lookup = read("skills", "solution-brainstorm", "standards-lookup.md")
         for token in ("`platforms.md`", "**Detect**", "**Standards**", "Glob", "`không có`", "absolute paths", "Secondary:"):
@@ -673,9 +762,6 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_source_priority_puts_code_only_patterns_last(self):
         """Verify written project rules beat the standards, and patterns found only in the code come last."""
 
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
-
         lookup = " ".join(read("skills", "solution-brainstorm", "standards-lookup.md").split())
         self.assertIn(
             "Priority when they disagree: written project rules (CLAUDE.md, AGENTS.md, docs/adr) > the standards > "
@@ -705,9 +791,6 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_cost_ladder_guardrails(self):
         """Verify the cheapest-first cost ladder in the shared legacy catalog."""
-
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
 
         catalog = read("skills", "solution-brainstorm", "legacy-techniques.md")
         ladder = catalog.split("## Thang chi phí", 1)[1].split("## Quy ước chung", 1)[0]
@@ -861,9 +944,6 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_solution_brainstorm_weighted_rubric(self):
         """Verify the Total weights Extensibility and Maintainability double, ties favor durable options, and copied anti-patterns are capped."""
 
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
-
         templates = read("skills", "solution-brainstorm", "templates.md")
         criteria = templates.split("\n## Criteria\n", 1)[1].split("\n## ", 1)[0]
         weights = templates.split("\n## Weights\n", 1)[1].split("\n## ", 1)[0]
@@ -1014,9 +1094,6 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_evidence_runs_in_fresh_agent(self):
         """Verify B5 and B6 are delegated to a fresh fw-5-verify and fw-6-evidence, pass exactly the inputs each agent declares, and AC statuses gate the final report."""
-
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
 
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         section = body.split("\n## B6. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
@@ -1224,9 +1301,6 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_codes_in_fresh_subagents(self):
         """Verify each code step runs in a fresh, sequential implementer that cannot delegate or touch workflow files."""
-
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
 
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         rules = body.split("## Luật chuyển bước", 1)[1].split("\n## ", 1)[0]
@@ -1820,9 +1894,6 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_comment_policy_is_single_source(self):
         """Verify every code-writing step reads the shared comment policy instead of copying it."""
-
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
 
         policy = read("skills", "solution-brainstorm", "comment-policy.md")
         for heading in ("## Mặc định", "## Được giữ (chỉ WHY)", "## Không viết", "## Phạm vi", "## Mức độ khi review"):
