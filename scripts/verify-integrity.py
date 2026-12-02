@@ -4,7 +4,7 @@ Zero-dependency semantic and structural integrity verification script.
 Validates:
 1. Version synchronization between plugin.json and marketplace.json (and optional git tag).
 2. Subagent references between skills and agents/.
-3. Least-privilege tool isolation for review subagents (no Edit tool).
+3. Least-privilege tool isolation for review and verify subagents (no Edit or Write tool).
 4. Token budget guardrails for subagent frontmatter descriptions (<= 40 words).
 5. Hook configuration: hooks/hooks.json is valid and its scripts exist and are executable.
 6. Shared reference files that skills/agents point to actually exist.
@@ -254,8 +254,9 @@ def check_agent_references(repo_root: Path) -> bool:
 
 def check_review_tool_isolation(repo_root: Path) -> bool:
     """
-    Check that review subagents (e.g., fw-4-review) adhere to the
-    least privilege principle and MUST NOT declare the Edit or Write tool.
+    Check that review subagents (e.g., fw-4-review) and verify subagents
+    (e.g., fw-3-verify) adhere to the least privilege principle and MUST NOT
+    declare the Edit or Write tool. At least one review subagent must exist.
     """
     print("[INFO] Running Least Privilege Tool Isolation Audit...")
     agents_dir = repo_root / "agents"
@@ -268,8 +269,11 @@ def check_review_tool_isolation(repo_root: Path) -> bool:
         print("[FAIL] No review subagent definitions found (*-review*.md)")
         return False
 
+    read_only_agents = [(f, "review") for f in review_agents]
+    read_only_agents += [(f, "verify") for f in agents_dir.glob("*-verify*.md")]
+
     all_valid = True
-    for agent_file in review_agents:
+    for agent_file, kind in read_only_agents:
         agent_rel = agent_file.relative_to(repo_root)
         try:
             content = agent_file.read_text(encoding="utf-8")
@@ -287,7 +291,7 @@ def check_review_tool_isolation(repo_root: Path) -> bool:
         forbidden = [t for t in ("Edit", "Write") if t in tools]
         if forbidden:
             print(
-                f"[FAIL] Security violation in {agent_rel}: review subagent must not declare {', '.join(forbidden)}"
+                f"[FAIL] Security violation in {agent_rel}: {kind} subagent must not declare {', '.join(forbidden)}"
             )
             all_valid = False
         else:

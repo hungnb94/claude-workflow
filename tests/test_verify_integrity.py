@@ -239,6 +239,60 @@ class TestVerifyIntegrity(unittest.TestCase):
         (self.repo_root / "agents" / "fw-5-review.md").write_text(bad_review, encoding="utf-8")
         self.assertFalse(vi.check_review_tool_isolation(self.repo_root))
 
+    def _write_verify_agent(self, *tools):
+        tool_lines = "".join(f"  - {t}\n" for t in tools)
+        (self.repo_root / "agents" / "fw-3-verify.md").write_text(
+            "---\nname: fw-3-verify\ndescription: Verifier\ntools:\n" + tool_lines + "---\n",
+            encoding="utf-8",
+        )
+
+    def test_verify_tool_isolation_pass(self):
+        self._write_verify_agent("Read", "Bash")
+        self.assertTrue(vi.check_review_tool_isolation(self.repo_root))
+
+    def test_verify_tool_isolation_fail_with_edit(self):
+        self._write_verify_agent("Read", "Bash", "Edit")
+        self.assertFalse(vi.check_review_tool_isolation(self.repo_root))
+
+    def test_verify_tool_isolation_fail_with_write(self):
+        self._write_verify_agent("Read", "Bash", "Write")
+        self.assertFalse(vi.check_review_tool_isolation(self.repo_root))
+
+    def test_verify_agent_runs_checks_without_writing(self):
+        """Verify fw-3-verify runs every CHECKS command with read-only tools on a cheap model and returns command, exit code, and error lines."""
+        agent = (ROOT_DIR / "agents" / "fw-3-verify.md").read_text(encoding="utf-8")
+        frontmatter = vi.parse_frontmatter(agent)
+        self.assertEqual(frontmatter["name"], "fw-3-verify")
+        self.assertEqual(frontmatter["tools"], ["Read", "Bash"])
+        self.assertEqual(frontmatter["model"], "sonnet")
+
+        inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
+        declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
+        self.assertEqual(declared, {"REQUIREMENTS", "CHECKS"})
+        self.assertIn("Thiếu input nào thì báo thiếu gì và dừng", inputs)
+
+        steps = " ".join(agent.split("<steps>", 1)[1].split("</steps>", 1)[0].split())
+        for token in (
+            "Không đọc file nào khác trong `.workflows/`",
+            "`lỗi working tree bẩn`",
+            "`git rev-parse --short HEAD`",
+            "Chạy từng lệnh trong `CHECKS` theo thứ tự, mỗi lệnh một lần",
+            "kể cả khi lệnh trước đỏ",
+            "Không ghi output vào file",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, steps)
+
+        constraints = " ".join(agent.split("<constraints>", 1)[1].split("</constraints>", 1)[0].split())
+        for token in ("Không tạo file log", "Không sửa code", "không commit", "không spawn subagent", "Lệnh đỏ thì báo, không sửa"):
+            with self.subTest(token=token):
+                self.assertIn(token, constraints)
+
+        output = " ".join(agent.split("<output>", 1)[1].split())
+        for token in ("`Kết quả: xanh`", "`Kết quả: đỏ`", "`Kết quả: lỗi <lý do một dòng>`", "`HEAD`", "`<lệnh> | <exit code> | <dòng tóm tắt>`", "tối đa 20 dòng lỗi", "`không có lệnh kiểm`"):
+            with self.subTest(token=token):
+                self.assertIn(token, output)
+
     def test_token_budgets_pass(self):
         self.assertTrue(vi.check_token_budgets(self.repo_root, max_words=40))
 
@@ -500,7 +554,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(len(description), 1024)
 
         fw_agents = sorted(f.stem for f in (ROOT_DIR / "agents").glob("fw-*.md"))
-        self.assertEqual(fw_agents, ["fw-3-evidence", "fw-3-implement", "fw-4-review"])
+        self.assertEqual(fw_agents, ["fw-3-evidence", "fw-3-implement", "fw-3-verify", "fw-4-review"])
         self.assertIn("`fw-4-review`", body)
         reviewer = read("agents", "fw-4-review.md")
         tools = vi.parse_frontmatter(reviewer)["tools"]
