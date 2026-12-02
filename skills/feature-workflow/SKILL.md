@@ -121,8 +121,9 @@ tự đánh giá không tính. File của bước là file Ra của bước đan
 - Agent trả `lỗi` vì working tree bẩn: liệt kê thay đổi, đề nghị người dùng stash hoặc bỏ, không commit
   nó; chỉ chạy lại bằng agent mới khi working tree đã sạch. Lỗi khác: chạy lại một lần bằng agent mới;
   vẫn lỗi thì dừng và báo người dùng.
-- Không viết "should pass", "looks correct" khi không kèm output. Lint sạch không thay build hay test. Kết
-  quả test của reviewer hay test của mục mà agent code chạy không thay lần chạy của B5.
+- Không viết "should pass", "looks correct" khi không kèm output. Lint sạch không thay build hay test.
+  Test của mục mà agent code chạy không thay lần chạy của B5; `fw-4-review` review tĩnh, không chạy lệnh
+  build hay test nào.
 
 ## B1. Chốt yêu cầu
 

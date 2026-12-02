@@ -994,7 +994,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("Bằng chứng xong", body)
         self.assertEqual(body.count("\n## Vòng sửa\n"), 1)
         fix_loop = body.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0]
-        for token in ("chỉ đúng khi vừa chạy lại", "`05-verify.md`", "`06-evidence.md`", "should pass", "Lint", "reviewer"):
+        for token in ("chỉ đúng khi vừa chạy lại", "`05-verify.md`", "`06-evidence.md`", "should pass", "Lint", "Test của mục mà agent code chạy không thay lần chạy của B5", "`fw-4-review` review tĩnh"):
             with self.subTest(token=token):
                 self.assertIn(token, fix_loop)
         verify = body.split("\n## B5. Verify\n", 1)[1].split("\n## ", 1)[0]
@@ -1503,8 +1503,22 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(agent=name):
                 self.assertIn(rule, " ".join(steps.split()))
 
+        reviewer = (ROOT_DIR / "agents" / "fw-4-review.md").read_text(encoding="utf-8")
+        review_steps = reviewer.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        self.assertNotRegex(review_steps, r"chạy (lệnh )?(build|test)|lệnh test")
+        self.assertNotIn("lệnh test", reviewer.split("<output>", 1)[1])
+        review_constraints = " ".join(reviewer.split("<constraints>", 1)[1].split("</constraints>", 1)[0].split())
+        self.assertIn("Review tĩnh: không chạy lệnh build hay test nào", review_constraints)
+        self.assertIn("build và test do B5 (`fw-3-verify`) kiểm", review_constraints)
+        readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn("runs the tests", readme)
+        self.assertNotIn("the reviewer's run", readme)
+        self.assertIn("runs no build or test command (B5 checks those)", readme)
+
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
         self.assertEqual(body.count("CHECKS"), 1)
+        self.assertNotIn("test của reviewer", body)
+        self.assertIn("`fw-4-review` review tĩnh, không chạy lệnh build hay test nào", " ".join(body.split()))
         verify_step = body.split("\n## B5. Verify\n", 1)[1].split("\n## ", 1)[0]
         spawn = next(item for item in re.split(r"\n\d\. ", verify_step) if "CHECKS" in item)
         self.assertIn("`fw-3-verify` mới", spawn)
