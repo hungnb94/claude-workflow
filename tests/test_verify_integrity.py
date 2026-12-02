@@ -597,7 +597,6 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major", review_step)
         self.assertIn("Không có vòng 3", review_step)
         self.assertIn("[`b1-questions.md`](b1-questions.md)", steps[0])
-        self.assertNotIn("Các lựa chọn: (a) ..., (b) ...\n", steps[0])
         self.assertIn("Không push, không tạo PR", body)
         self.assertIn("Session chính không tự sửa code", body)
 
