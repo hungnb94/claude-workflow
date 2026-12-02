@@ -682,7 +682,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         b1 = flat(section(skill, "## B1. Chốt yêu cầu"))
         self.assertIn("[`b1-questions.md`](b1-questions.md)", b1)
         self.assertIn("`${CLAUDE_SKILL_DIR}/b1-questions.md`", b1)
-        self.assertIn("Trước câu hỏi đầu tiên, đọc [`b1-questions.md`]", b1)
+        before_first_question = b1.split("Trước câu hỏi đầu tiên, ", 1)[1].split(". ", 1)[0]
+        self.assertIn("nhận diện nền tảng qua `platforms.md`", before_first_question)
+        self.assertIn("và đọc chuẩn tìm được, rồi đọc [`b1-questions.md`]", before_first_question)
+        self.assertEqual(b1.count("Trước câu hỏi đầu tiên"), 1)
         for old in (
             "3-4 lựa chọn",
             "trên một trục",

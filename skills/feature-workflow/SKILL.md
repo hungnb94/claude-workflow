@@ -133,11 +133,10 @@ tự đánh giá không tính. File của bước là file Ra của bước đan
 
 Trước câu hỏi đầu tiên, nhận diện nền tảng qua `platforms.md` theo `standards-lookup.md` (đường dẫn:
 `<Base directory của skill này>/../solution-brainstorm/standards-lookup.md`; không có thì Glob
-`**/solution-brainstorm/standards-lookup.md`), rồi đọc chuẩn tìm được.
-
-Trước câu hỏi đầu tiên, đọc [`b1-questions.md`](b1-questions.md) (cùng thư mục,
-`${CLAUDE_SKILL_DIR}/b1-questions.md`). File này giữ số câu mỗi vòng, số lựa chọn, luật lựa chọn, khung
-câu hỏi và cú pháp trả lời; mỗi câu hỏi viết theo `## Question card` của file đó.
+`**/solution-brainstorm/standards-lookup.md`) và đọc chuẩn tìm được, rồi đọc
+[`b1-questions.md`](b1-questions.md) (cùng thư mục, `${CLAUDE_SKILL_DIR}/b1-questions.md`). File này
+giữ số câu mỗi vòng, số lựa chọn, luật lựa chọn, khung câu hỏi và cú pháp trả lời; mỗi câu hỏi viết theo
+`## Question card` của file đó.
 
 Phỏng vấn người dùng theo cây quyết định, như skill grilling: mỗi vòng hỏi mọi câu đã đủ điều kiện để
 hỏi, chờ trả lời rồi mới tính vòng sau. Người trả lời có thể gần như không biết gì về code, nên:
