@@ -459,9 +459,6 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_legacy_catalog_refactors_touched_code_first(self):
         """Verify touched weak code gets characterization tests and a separate refactor commit, and in-place fixes need user consent."""
 
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
-
         text = read("skills", "solution-brainstorm", "legacy-techniques.md")
         touched = text.split("\n## Code cũ bị chạm\n", 1)[1].split("\n## ", 1)[0]
         for token in (
@@ -540,9 +537,6 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_six_steps(self):
         """Verify the six steps, their artifact gates, and the blind read-only reviewer."""
-
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
 
         skill = read("skills", "feature-workflow", "SKILL.md")
         body = skill.split("---", 2)[2]
@@ -721,9 +715,6 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_standards_lookup_is_single_source(self):
         """Verify both callers detect standards through the shared lookup and every pointer resolves to a skill."""
 
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
-
         lookup = read("skills", "solution-brainstorm", "standards-lookup.md")
         for token in ("`platforms.md`", "**Detect**", "**Standards**", "Glob", "`không có`", "absolute paths", "Secondary:"):
             self.assertIn(token, lookup)
@@ -760,9 +751,6 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_source_priority_puts_code_only_patterns_last(self):
         """Verify written project rules beat the standards, and patterns found only in the code come last."""
 
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
-
         lookup = " ".join(read("skills", "solution-brainstorm", "standards-lookup.md").split())
         self.assertIn(
             "Priority when they disagree: written project rules (CLAUDE.md, AGENTS.md, docs/adr) > the standards > "
@@ -792,9 +780,6 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_cost_ladder_guardrails(self):
         """Verify the cheapest-first cost ladder in the shared legacy catalog."""
-
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
 
         catalog = read("skills", "solution-brainstorm", "legacy-techniques.md")
         ladder = catalog.split("## Thang chi phí", 1)[1].split("## Quy ước chung", 1)[0]
@@ -948,9 +933,6 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_solution_brainstorm_weighted_rubric(self):
         """Verify the Total weights Extensibility and Maintainability double, ties favor durable options, and copied anti-patterns are capped."""
 
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
-
         templates = read("skills", "solution-brainstorm", "templates.md")
         criteria = templates.split("\n## Criteria\n", 1)[1].split("\n## ", 1)[0]
         weights = templates.split("\n## Weights\n", 1)[1].split("\n## ", 1)[0]
@@ -1101,9 +1083,6 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_evidence_runs_in_fresh_agent(self):
         """Verify B5 and B6 are delegated to a fresh fw-5-verify and fw-6-evidence, pass exactly the inputs each agent declares, and AC statuses gate the final report."""
-
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
 
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         section = body.split("\n## B6. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
@@ -1311,9 +1290,6 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_codes_in_fresh_subagents(self):
         """Verify each code step runs in a fresh, sequential implementer that cannot delegate or touch workflow files."""
-
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
 
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         rules = body.split("## Luật chuyển bước", 1)[1].split("\n## ", 1)[0]
@@ -1907,9 +1883,6 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_comment_policy_is_single_source(self):
         """Verify every code-writing step reads the shared comment policy instead of copying it."""
-
-        def read(*parts):
-            return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
 
         policy = read("skills", "solution-brainstorm", "comment-policy.md")
         for heading in ("## Mặc định", "## Được giữ (chỉ WHY)", "## Không viết", "## Phạm vi", "## Mức độ khi review"):
