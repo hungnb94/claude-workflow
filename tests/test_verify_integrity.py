@@ -1102,12 +1102,14 @@ class TestVerifyIntegrity(unittest.TestCase):
                 with self.subTest(sentence=sentence):
                     self.assertIn("không ghi vào `01-requirements.md`", sentence)
 
-    def test_readme_names_evidence_agent_in_each_feature_workflow_part(self):
-        """Verify README names fw-3-evidence in the overview, diagram, One Writer principle, agent table, and tree."""
+    def test_readme_names_verify_and_evidence_agents_in_each_feature_workflow_part(self):
+        """Verify README names fw-3-verify and fw-3-evidence in the overview, diagram, One Writer principle, agent table, and tree."""
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         overview = readme.split("\n## Overview\n", 1)[1].split("\n## ", 1)[0]
         feature = next(line for line in overview.splitlines() if line.startswith("1. **Feature Workflow**"))
-        architecture = readme.split("\n### Four-Step Feature Workflow\n", 1)[1].split("\n### ", 1)[0]
+        self.assertNotIn("Four-Step", readme)
+        self.assertNotIn("4-step", readme)
+        architecture = readme.split("\n### Six-Step Feature Workflow\n", 1)[1].split("\n### ", 1)[0]
         diagram = architecture.split("```text\n", 1)[1].split("```", 1)[0]
         principles = readme.split("\n### Architectural Principles\n", 1)[1].split("\n## ", 1)[0]
         writer = next(line for line in principles.splitlines() if line.startswith("4. **One Writer at a Time**"))
@@ -1119,6 +1121,14 @@ class TestVerifyIntegrity(unittest.TestCase):
             "principle": (writer, "`fw-3-evidence` writes only evidence files into `.workflows/<slug>/evidence/`"),
             "agent table": (agents, "\n| `fw-3-evidence` |"),
             "tree": (tree, "fw-3-evidence.md"),
+            "overview verify": (feature, "`fw-3-verify`"),
+            "diagram verify": (diagram, "[fw-3-verify]"),
+            "principle verify": (writer, "`fw-3-verify` writes nothing"),
+            "agent table verify": (agents, "\n| `fw-3-verify` | Verifier | Sonnet | Read, Bash |"),
+            "tree verify": (tree, "fw-3-verify.md"),
+            "overview steps": (feature, "A 6-step workflow"),
+            "diagram files": (diagram, "05-verify.md"),
+            "diagram evidence file": (diagram, "06-evidence.md"),
         }
         for name, (part, token) in parts.items():
             with self.subTest(part=name):
@@ -1727,37 +1737,46 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("fw-3-evidence", green)
         self.assertIn("Không rơi vào trường hợp nào ở trên thì chạy B6; bước 1 của B6 chạy lại B5 khi cần", " ".join(final.split()))
 
-    def test_readme_describes_batched_implementers_and_one_final_evidence_run(self):
-        """Verify README describes B3 batches, one fixer per B4 round, and a single final evidence run."""
+    def test_readme_describes_batched_implementers_and_one_verify_and_evidence_run(self):
+        """Verify README describes B3 batches, one fixer per B4 round, one B5 verify run, and one B6 evidence run on a green B5."""
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         self.assertNotIn("fixed together by one `fw-3-implement` after the last round", readme)
         overview = readme.split("\n## Overview\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("a fresh implementer subagent per batch of steps", overview)
         feature = next(line for line in overview.splitlines() if line.startswith("1. **Feature Workflow**"))
-        for token in ("the whole step table goes to one fresh `fw-3-implement` subagent", "at most 3 batches that run one after another, never in parallel", "B3 does not run the evidence check", "hands every Blocker and Major finding of that round, and every Minor finding whose file is in `git diff --name-only BASE..HEAD` (a file the story touched), to one fresh `fw-3-implement`", "there is no separate Minor pass", "Once, after step 4 and before the final report, a fresh `fw-3-evidence`", "at most 2 times"):
+        for token in ("the whole step table goes to one fresh `fw-3-implement` subagent", "at most 3 batches that run one after another, never in parallel", "B3 and B4 run neither the build and test commands nor the evidence check", "runs only each row's own test (red, then green)", "hands every Blocker and Major finding of that round, and every Minor finding whose file is in `git diff --name-only BASE..HEAD` (a file the story touched), to one fresh `fw-3-implement`", "there is no separate Minor pass", "Once, after step 4, B5 has a fresh `fw-3-verify` subagent", "B6 runs only when the latest B5 run is green at the current `HEAD`", "a fresh `fw-3-evidence` subagent runs no build or test", "a log only when the AC's evidence column asks for one", "then B5 runs again before B6", "at most 2 times for each of B5 and B6"):
             with self.subTest(token=token):
                 self.assertIn(token, feature)
         self.assertNotIn("Before it marks step 3 done", feature)
-        diagram = readme.split("\n### Four-Step Feature Workflow\n", 1)[1].split("```text\n", 1)[1].split("```", 1)[0]
+        self.assertNotIn("reruns every build and test command", feature)
+        self.assertNotIn("runs the checks, and commits each row", feature)
+        diagram = readme.split("\n### Six-Step Feature Workflow\n", 1)[1].split("```text\n", 1)[1].split("```", 1)[0]
         for token in ("one per batch", "max 3 batches", "per round", "once"):
             with self.subTest(token=token):
                 self.assertIn(token, diagram)
         self.assertNotIn("one per step", diagram)
         writer = next(line for line in readme.splitlines() if line.startswith("4. **One Writer at a Time**"))
-        self.assertIn("one fresh agent per batch of steps, per review round, or per evidence fix", writer)
+        self.assertIn("one fresh agent per batch of steps, per review round, or per verify or evidence fix", writer)
         agents = readme.split("\n### Feature Workflow Subagents\n", 1)[1].split("\n### ", 1)[0]
         self.assertIn("one status line per item", agents)
-        self.assertIn("Once after B4, before the final report", agents)
+        evidence_row = next(l for l in agents.splitlines() if l.startswith("| `fw-3-evidence` |"))
+        self.assertIn("In B6, once on a green B5 run at the current `HEAD`", evidence_row)
+        self.assertIn("without running the build or tests", evidence_row)
+        verify_row = next(l for l in agents.splitlines() if l.startswith("| `fw-3-verify` |"))
+        self.assertIn("In B5, after B4 and after every fix, run every build and test command once", verify_row)
+        self.assertIn("without writing files", verify_row)
+        usage = readme.split("\n## Usage\n", 1)[1]
+        self.assertIn("then runs B2-B6 on its own", usage)
 
     def test_readme_names_implementer_evidence_fixes_and_item_numbers(self):
-        """Verify README says fw-3-implement also fixes final evidence checks, takes a LOẠI line, and keeps reviewer numbers."""
+        """Verify README says fw-3-implement also fixes B5 and B6 failures, runs only each item's test, takes a LOẠI line, and keeps reviewer numbers."""
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         tree = readme.split("\n## Project Structure\n", 1)[1].split("\n## ", 1)[0]
         line = next(l for l in tree.splitlines() if "fw-3-implement.md" in l)
-        self.assertIn("B3/B4 and final evidence fixes", line)
+        self.assertIn("B3/B4 and B5/B6 fixes", line)
         agents = readme.split("\n### Feature Workflow Subagents\n", 1)[1].split("\n### ", 1)[0]
         row = next(l for l in agents.splitlines() if l.startswith("| `fw-3-implement` |"))
-        for token in ("`STEP` starts with a `LOẠI` line", "B4 findings keep the reviewer's `#` numbers"):
+        for token in ("`STEP` starts with a `LOẠI` line", "B4 findings keep the reviewer's `#` numbers", "the red commands of B5, or the failed ACs of B6", "run only each item's own test (red, then green)"):
             with self.subTest(token=token):
                 self.assertIn(token, row)
 
