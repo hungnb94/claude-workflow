@@ -1451,6 +1451,41 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Test của mục đã chạy, mỗi mục một dòng: `<#> | <lệnh test> | exit code lần đỏ | exit code lần cuối`", output)
         self.assertIn("one commit per item after its own test is green", vi.parse_frontmatter(implementer)["description"])
 
+    def test_only_verify_runs_checks(self):
+        """Verify that among the fw-* agents only fw-3-verify declares and runs CHECKS, and that feature-workflow passes CHECKS only in the fw-3-verify spawn of B5, so a story runs the checks once when nothing needs fixing."""
+        for path in sorted((ROOT_DIR / "agents").glob("fw-*.md")):
+            text = path.read_text(encoding="utf-8")
+            inputs = text.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
+            declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
+            steps = text.split("<steps>", 1)[1].split("</steps>", 1)[0]
+            is_verify = path.stem == "fw-3-verify"
+            with self.subTest(agent=path.stem):
+                self.assertEqual("CHECKS" in declared, is_verify)
+                self.assertEqual("CHECKS" in text, is_verify)
+                self.assertEqual("trong `CHECKS`" in steps, is_verify)
+
+        no_full_run = {
+            "fw-3-implement": "Không chạy lệnh kiểm nào khác (build đầy đủ, cả bộ test, lint)",
+            "fw-3-evidence": "Không chạy lệnh build hay test của `Lệnh build và test`",
+        }
+        for name, rule in no_full_run.items():
+            steps = (ROOT_DIR / "agents" / f"{name}.md").read_text(encoding="utf-8").split("<steps>", 1)[1].split("</steps>", 1)[0]
+            with self.subTest(agent=name):
+                self.assertIn(rule, " ".join(steps.split()))
+
+        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        self.assertEqual(body.count("CHECKS"), 1)
+        verify_step = body.split("\n## B5. Verify\n", 1)[1].split("\n## ", 1)[0]
+        spawn = next(item for item in re.split(r"\n\d\. ", verify_step) if "CHECKS" in item)
+        self.assertIn("`fw-3-verify` mới", spawn)
+        self.assertIn("Truyền `REQUIREMENTS`", spawn)
+        self.assertIn("Build và test chỉ chạy ở bước này", " ".join(verify_step.split()))
+        for skill in sorted((ROOT_DIR / "skills").glob("*/*.md")):
+            if skill.parent.name == "feature-workflow":
+                continue
+            with self.subTest(skill=str(skill.relative_to(ROOT_DIR))):
+                self.assertNotIn("`CHECKS`", skill.read_text(encoding="utf-8"))
+
     def test_evidence_agent_is_blind_and_writes_only_evidence(self):
         """Verify the evidence agent's tools, inputs, AC statuses, and that it writes only to its RUN_DIR."""
         agent = (ROOT_DIR / "agents" / "fw-3-evidence.md").read_text(encoding="utf-8")
