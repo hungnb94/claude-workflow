@@ -241,8 +241,8 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def _write_verify_agent(self, *tools):
         tool_lines = "".join(f"  - {t}\n" for t in tools)
-        (self.repo_root / "agents" / "fw-3-verify.md").write_text(
-            "---\nname: fw-3-verify\ndescription: Verifier\ntools:\n" + tool_lines + "---\n",
+        (self.repo_root / "agents" / "fw-5-verify.md").write_text(
+            "---\nname: fw-5-verify\ndescription: Verifier\ntools:\n" + tool_lines + "---\n",
             encoding="utf-8",
         )
 
@@ -259,10 +259,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertFalse(vi.check_read_only_tool_isolation(self.repo_root))
 
     def test_verify_agent_runs_checks_without_writing(self):
-        """Verify fw-3-verify runs every CHECKS command with read-only tools on a cheap model and returns command, exit code, and error lines."""
-        agent = (ROOT_DIR / "agents" / "fw-3-verify.md").read_text(encoding="utf-8")
+        """Verify fw-5-verify runs every CHECKS command with read-only tools on a cheap model and returns command, exit code, and error lines."""
+        agent = (ROOT_DIR / "agents" / "fw-5-verify.md").read_text(encoding="utf-8")
         frontmatter = vi.parse_frontmatter(agent)
-        self.assertEqual(frontmatter["name"], "fw-3-verify")
+        self.assertEqual(frontmatter["name"], "fw-5-verify")
         self.assertEqual(frontmatter["tools"], ["Read", "Bash"])
         self.assertEqual(frontmatter["model"], "sonnet")
 
@@ -558,7 +558,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(len(description), 1024)
 
         fw_agents = sorted(f.stem for f in (ROOT_DIR / "agents").glob("fw-*.md"))
-        self.assertEqual(fw_agents, ["fw-3-evidence", "fw-3-implement", "fw-3-verify", "fw-4-review"])
+        self.assertEqual(fw_agents, ["fw-3-implement", "fw-4-review", "fw-5-verify", "fw-6-evidence"])
         self.assertIn("`fw-4-review`", body)
         reviewer = read("agents", "fw-4-review.md")
         tools = vi.parse_frontmatter(reviewer)["tools"]
@@ -1013,7 +1013,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, report)
 
     def test_feature_workflow_evidence_runs_in_fresh_agent(self):
-        """Verify B5 and B6 are delegated to a fresh fw-3-verify and fw-3-evidence, pass exactly the inputs each agent declares, and AC statuses gate the final report."""
+        """Verify B5 and B6 are delegated to a fresh fw-5-verify and fw-6-evidence, pass exactly the inputs each agent declares, and AC statuses gate the final report."""
 
         def read(*parts):
             return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
@@ -1023,8 +1023,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         flat = " ".join(section.split())
         self.assertNotIn("Chạy lại mọi lệnh", section)
         for token in (
-            "`fw-3-evidence` mới",
-            "`workflow:fw-3-evidence`",
+            "`fw-6-evidence` mới",
+            "`workflow:fw-6-evidence`",
             'không dùng `subagent_type: "fork"`',
             "`EVIDENCE_DIR` = `DIR/evidence/`",
             "Session chính không tự chạy lệnh kiểm, chỉ chép bảng agent trả",
@@ -1041,11 +1041,11 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("chạy lại một lần bằng agent mới", fix_loop)
 
         verify_step = body.split("\n## B5. Verify\n", 1)[1].split("\n## ", 1)[0]
-        for token in ("`fw-3-verify` mới", "`workflow:fw-3-verify`", 'không dùng\n   `subagent_type: "fork"`', "Session chính không tự chạy lệnh\n   kiểm, chỉ chép kết quả agent trả"):
+        for token in ("`fw-5-verify` mới", "`workflow:fw-5-verify`", 'không dùng\n   `subagent_type: "fork"`', "Session chính không tự chạy lệnh\n   kiểm, chỉ chép kết quả agent trả"):
             with self.subTest(token=token):
                 self.assertIn(token, verify_step)
 
-        for name, step in (("fw-3-evidence", section), ("fw-3-verify", verify_step)):
+        for name, step in (("fw-6-evidence", section), ("fw-5-verify", verify_step)):
             agent_text = read("agents", f"{name}.md")
             agent_inputs = agent_text.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
             agent_declared = set(re.findall(r"^- `([A-Z_]+)`:", agent_inputs, flags=re.MULTILINE))
@@ -1054,7 +1054,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(agent=name):
                 self.assertEqual(passed, agent_declared)
 
-        agent = read("agents", "fw-3-evidence.md")
+        agent = read("agents", "fw-6-evidence.md")
         inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
         self.assertEqual(declared, {"REQUIREMENTS", "BASE", "EVIDENCE_DIR"})
@@ -1070,7 +1070,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("Lần chạy B6 bị ngắt", resume)
         self.assertIn("bỏ qua thư mục dở đó, không xoá, vì chỉ `RUN_DIR` của lần chạy mới được tính", resume)
-        self.assertIn("bằng một `fw-3-evidence` mới", resume)
+        self.assertIn("bằng một `fw-6-evidence` mới", resume)
         for status in ("`đạt`", "`không đạt`", "`chờ người ký`", "`chưa kiểm: <lý do>`"):
             with self.subTest(status=status):
                 self.assertIn(status, output)
@@ -1103,7 +1103,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                     self.assertIn("không ghi vào `01-requirements.md`", sentence)
 
     def test_readme_names_verify_and_evidence_agents_in_each_feature_workflow_part(self):
-        """Verify README names fw-3-verify and fw-3-evidence in the overview, diagram, One Writer principle, agent table, and tree."""
+        """Verify README names fw-5-verify and fw-6-evidence in the overview, diagram, One Writer principle, agent table, and tree."""
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         overview = readme.split("\n## Overview\n", 1)[1].split("\n## ", 1)[0]
         feature = next(line for line in overview.splitlines() if line.startswith("1. **Feature Workflow**"))
@@ -1116,16 +1116,16 @@ class TestVerifyIntegrity(unittest.TestCase):
         agents = readme.split("\n### Feature Workflow Subagents\n", 1)[1].split("\n### ", 1)[0]
         tree = readme.split("\n## Project Structure\n", 1)[1].split("\n## ", 1)[0]
         parts = {
-            "overview": (feature, "`fw-3-evidence`"),
-            "diagram": (diagram, "[fw-3-evidence]"),
-            "principle": (writer, "`fw-3-evidence` writes only evidence files into `.workflows/<slug>/evidence/`"),
-            "agent table": (agents, "\n| `fw-3-evidence` |"),
-            "tree": (tree, "fw-3-evidence.md"),
-            "overview verify": (feature, "`fw-3-verify`"),
-            "diagram verify": (diagram, "[fw-3-verify]"),
-            "principle verify": (writer, "`fw-3-verify` writes nothing"),
-            "agent table verify": (agents, "\n| `fw-3-verify` | Verifier | Sonnet | Read, Bash |"),
-            "tree verify": (tree, "fw-3-verify.md"),
+            "overview": (feature, "`fw-6-evidence`"),
+            "diagram": (diagram, "[fw-6-evidence]"),
+            "principle": (writer, "`fw-6-evidence` writes only evidence files into `.workflows/<slug>/evidence/`"),
+            "agent table": (agents, "\n| `fw-6-evidence` |"),
+            "tree": (tree, "fw-6-evidence.md"),
+            "overview verify": (feature, "`fw-5-verify`"),
+            "diagram verify": (diagram, "[fw-5-verify]"),
+            "principle verify": (writer, "`fw-5-verify` writes nothing"),
+            "agent table verify": (agents, "\n| `fw-5-verify` | Verifier | Sonnet | Read, Bash |"),
+            "tree verify": (tree, "fw-5-verify.md"),
             "overview steps": (feature, "A 6-step workflow"),
             "diagram files": (diagram, "05-verify.md"),
             "diagram evidence file": (diagram, "06-evidence.md"),
@@ -1485,13 +1485,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("one commit per item after its own test is green", vi.parse_frontmatter(implementer)["description"])
 
     def test_only_verify_runs_checks(self):
-        """Verify that among the fw-* agents only fw-3-verify declares and runs CHECKS, and that feature-workflow passes CHECKS only in the fw-3-verify spawn of B5, so a story runs the checks once when nothing needs fixing."""
+        """Verify that among the fw-* agents only fw-5-verify declares and runs CHECKS, and that feature-workflow passes CHECKS only in the fw-5-verify spawn of B5, so a story runs the checks once when nothing needs fixing."""
         for path in sorted((ROOT_DIR / "agents").glob("fw-*.md")):
             text = path.read_text(encoding="utf-8")
             inputs = text.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
             declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
             steps = text.split("<steps>", 1)[1].split("</steps>", 1)[0]
-            is_verify = path.stem == "fw-3-verify"
+            is_verify = path.stem == "fw-5-verify"
             with self.subTest(agent=path.stem):
                 self.assertEqual("CHECKS" in declared, is_verify)
                 self.assertEqual("CHECKS" in text, is_verify)
@@ -1499,7 +1499,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         no_full_run = {
             "fw-3-implement": "Không chạy lệnh kiểm nào khác (build đầy đủ, cả bộ test, lint)",
-            "fw-3-evidence": "Không chạy lệnh build hay test của `Lệnh build và test`",
+            "fw-6-evidence": "Không chạy lệnh build hay test của `Lệnh build và test`",
         }
         for name, rule in no_full_run.items():
             steps = (ROOT_DIR / "agents" / f"{name}.md").read_text(encoding="utf-8").split("<steps>", 1)[1].split("</steps>", 1)[0]
@@ -1512,7 +1512,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("lệnh test", reviewer.split("<output>", 1)[1])
         review_constraints = " ".join(reviewer.split("<constraints>", 1)[1].split("</constraints>", 1)[0].split())
         self.assertIn("Review tĩnh: không chạy lệnh build hay test nào", review_constraints)
-        self.assertIn("build và test do B5 (`fw-3-verify`) kiểm", review_constraints)
+        self.assertIn("build và test do B5 (`fw-5-verify`) kiểm", review_constraints)
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         self.assertNotIn("runs the tests", readme)
         self.assertNotIn("the reviewer's run", readme)
@@ -1524,7 +1524,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("`fw-4-review` review tĩnh, không chạy lệnh build hay test nào", " ".join(body.split()))
         verify_step = body.split("\n## B5. Verify\n", 1)[1].split("\n## ", 1)[0]
         spawn = next(item for item in re.split(r"\n\d\. ", verify_step) if "CHECKS" in item)
-        self.assertIn("`fw-3-verify` mới", spawn)
+        self.assertIn("`fw-5-verify` mới", spawn)
         self.assertIn("Truyền `REQUIREMENTS`", spawn)
         self.assertIn("Build và test chỉ chạy ở bước này", " ".join(verify_step.split()))
         for skill in sorted((ROOT_DIR / "skills").glob("*/*.md")):
@@ -1535,9 +1535,9 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_evidence_agent_is_blind_and_writes_only_evidence(self):
         """Verify the evidence agent's tools, inputs, AC statuses, and that it writes only to its RUN_DIR."""
-        agent = (ROOT_DIR / "agents" / "fw-3-evidence.md").read_text(encoding="utf-8")
+        agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
         frontmatter = vi.parse_frontmatter(agent)
-        self.assertEqual(frontmatter["name"], "fw-3-evidence")
+        self.assertEqual(frontmatter["name"], "fw-6-evidence")
         self.assertEqual(sorted(frontmatter["tools"]), ["Bash", "Glob", "Grep", "Read", "Write"])
         self.assertNotIn("Edit", frontmatter["tools"])
         self.assertEqual(frontmatter["model"], "inherit")
@@ -1571,8 +1571,8 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(status, output)
 
     def test_evidence_agent_checks_only_ac_without_build_or_default_log(self):
-        """Verify fw-3-evidence runs no build or test commands, only checks each AC, and creates a log only when the AC's evidence column asks for one."""
-        agent = (ROOT_DIR / "agents" / "fw-3-evidence.md").read_text(encoding="utf-8")
+        """Verify fw-6-evidence runs no build or test commands, only checks each AC, and creates a log only when the AC's evidence column asks for one."""
+        agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
         self.assertNotIn("CHECKS", agent)
         self.assertNotIn("lệnh kiểm", agent)
         self.assertNotIn("Run the checks", vi.parse_frontmatter(agent)["description"])
@@ -1620,13 +1620,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, evidence_step)
-        self.assertLess(evidence_step.index("Không thì làm B5 trước"), evidence_step.index("`fw-3-evidence` mới"))
+        self.assertLess(evidence_step.index("Không thì làm B5 trước"), evidence_step.index("`fw-6-evidence` mới"))
         fix_loop = body.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0]
         flat_fix = " ".join(fix_loop.split())
         for token in (
             "Luật sửa dùng chung của B5 và B6",
             "Spawn một `fw-3-implement` mới, truyền như bước 5 của B3 với `STEP` là các mục đỏ của bước",
-            "Diff ổn thì chạy lại B5 bằng một `fw-3-verify` mới, kể cả khi lần sửa là của B6",
+            "Diff ổn thì chạy lại B5 bằng một `fw-5-verify` mới, kể cả khi lần sửa là của B6",
             "Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn",
             "Mỗi bước tối đa 2 lần sửa, đếm riêng trong file của bước",
             "Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng",
@@ -1746,7 +1746,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, after_b4)
         final = " ".join(resume.split("\n7. ", 1)[1].split("\n8. ", 1)[0].split())
-        for token in ("Đang ở B5 hoặc B6: đọc `05-verify.md`, `06-evidence.md`", "ghi vào lần sửa tương ứng trước", "chạy lại B5 bằng một `fw-3-verify` mới", "Các lần sửa đã ghi trong file của một bước được tính vào giới hạn lần sửa của bước đó"):
+        for token in ("Đang ở B5 hoặc B6: đọc `05-verify.md`, `06-evidence.md`", "ghi vào lần sửa tương ứng trước", "chạy lại B5 bằng một `fw-5-verify` mới", "Các lần sửa đã ghi trong file của một bước được tính vào giới hạn lần sửa của bước đó"):
             with self.subTest(token=token):
                 self.assertIn(token, final)
 
@@ -1760,11 +1760,11 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(len(bullets), 4)
         self.assertLess(record, final.index("\n   - "))
         interrupted = next(b for b in bullets if b.startswith("Lần sửa bị ngắt"))
-        for token in ("chưa `xong` hay `hỏng`", "giao cho một `fw-3-implement` mới", "vẫn là lần sửa đó", "rồi chạy lại B5 bằng một `fw-3-verify` mới"):
+        for token in ("chưa `xong` hay `hỏng`", "giao cho một `fw-3-implement` mới", "vẫn là lần sửa đó", "rồi chạy lại B5 bằng một `fw-5-verify` mới"):
             with self.subTest(token=token):
                 self.assertIn(token, interrupted)
         not_rerun = next(b for b in bullets if b.startswith("Lần sửa đã xong mà chưa chạy lại"))
-        self.assertIn("chạy lại B5 bằng một `fw-3-verify` mới", not_rerun)
+        self.assertIn("chạy lại B5 bằng một `fw-5-verify` mới", not_rerun)
         no_fix = next(b for b in bullets if "và chưa có lần sửa" in b)
         for token in ("Lần chạy mới nhất trong `05-verify.md` có lệnh đỏ", "lần chạy mới nhất trong `06-evidence.md` có AC `không đạt`", "mà `HEAD` của lần chạy đó bằng `HEAD` hiện tại", "Lần chạy B6 có `HEAD` cũ hơn đã được sửa, không tính", "sửa theo `Vòng sửa`", "nếu chưa hết giới hạn của bước đó", "dừng và báo người dùng"):
             with self.subTest(token=token):
@@ -1772,7 +1772,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         green = next(b for b in bullets if "không có AC `không đạt`" in b)
         self.assertIn("có `HEAD` bằng `HEAD` hiện tại", green)
         self.assertIn("sang `Báo cáo cuối`, không chạy lại", green)
-        self.assertNotIn("fw-3-evidence", green)
+        self.assertNotIn("fw-6-evidence", green)
         self.assertIn("Không rơi vào trường hợp nào ở trên thì chạy B6; bước 1 của B6 chạy lại B5 khi cần", " ".join(final.split()))
 
     def test_readme_describes_batched_implementers_and_one_verify_and_evidence_run(self):
@@ -1782,7 +1782,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         overview = readme.split("\n## Overview\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("a fresh implementer subagent per batch of steps", overview)
         feature = next(line for line in overview.splitlines() if line.startswith("1. **Feature Workflow**"))
-        for token in ("the whole step table goes to one fresh `fw-3-implement` subagent", "at most 3 batches that run one after another, never in parallel", "B3 and B4 run neither the build and test commands nor the evidence check", "runs only each row's own test (red, then green)", "hands every Blocker and Major finding of that round, and every Minor finding whose file is in `git diff --name-only BASE..HEAD` (a file the story touched), to one fresh `fw-3-implement`", "there is no separate Minor pass", "Once, after step 4, B5 has a fresh `fw-3-verify` subagent", "B6 runs only when the latest B5 run is green at the current `HEAD`", "a fresh `fw-3-evidence` subagent runs no build or test", "a log only when the AC's evidence column asks for one", "then B5 runs again before B6", "at most 2 times for each of B5 and B6"):
+        for token in ("the whole step table goes to one fresh `fw-3-implement` subagent", "at most 3 batches that run one after another, never in parallel", "B3 and B4 run neither the build and test commands nor the evidence check", "runs only each row's own test (red, then green)", "hands every Blocker and Major finding of that round, and every Minor finding whose file is in `git diff --name-only BASE..HEAD` (a file the story touched), to one fresh `fw-3-implement`", "there is no separate Minor pass", "Once, after step 4, B5 has a fresh `fw-5-verify` subagent", "B6 runs only when the latest B5 run is green at the current `HEAD`", "a fresh `fw-6-evidence` subagent runs no build or test", "a log only when the AC's evidence column asks for one", "then B5 runs again before B6", "at most 2 times for each of B5 and B6"):
             with self.subTest(token=token):
                 self.assertIn(token, feature)
         self.assertNotIn("Before it marks step 3 done", feature)
@@ -1797,10 +1797,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("one fresh agent per batch of steps, per review round, or per verify or evidence fix", writer)
         agents = readme.split("\n### Feature Workflow Subagents\n", 1)[1].split("\n### ", 1)[0]
         self.assertIn("one status line per item", agents)
-        evidence_row = next(l for l in agents.splitlines() if l.startswith("| `fw-3-evidence` |"))
+        evidence_row = next(l for l in agents.splitlines() if l.startswith("| `fw-6-evidence` |"))
         self.assertIn("In B6, once on a green B5 run at the current `HEAD`", evidence_row)
         self.assertIn("without running the build or tests", evidence_row)
-        verify_row = next(l for l in agents.splitlines() if l.startswith("| `fw-3-verify` |"))
+        verify_row = next(l for l in agents.splitlines() if l.startswith("| `fw-5-verify` |"))
         self.assertIn("In B5, after B4 and after every fix, run every build and test command once", verify_row)
         self.assertIn("without writing files", verify_row)
         usage = readme.split("\n## Usage\n", 1)[1]

@@ -1,5 +1,5 @@
 ---
-name: fw-3-evidence
+name: fw-6-evidence
 description: Evidence Verifier - Create fresh evidence for each acceptance criterion of /feature-workflow in a fresh context, without running the build and tests, grade the machine and verify criteria, and return a status table
 tools:
   - Read
