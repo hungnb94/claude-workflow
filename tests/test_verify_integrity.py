@@ -1175,7 +1175,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         inputs = implementer.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         passed = set(re.findall(r"^   - `([A-Z_]+)`:", spawn, flags=re.MULTILINE))
         declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
-        self.assertEqual(passed, declared)
+        self.assertNotIn("CHECKS", declared)
+        self.assertEqual(passed - {"CHECKS"}, declared)
         self.assertIn("`hỏng <lý do>`", b3.split("\n6. ", 1)[1])
         final_check = b3.split("\n7. ", 1)[1].split("**Ra:**", 1)[0]
         for token in ("git diff BASE..HEAD", "nới lỏng", "B3 không chạy\n   `Bằng chứng xong`", "sau 2 lần vẫn chưa ổn", "Commit trộn", "Không tự\n   sửa code"):
@@ -1196,7 +1197,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, constraints)
         steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
-        for token in ("Sửa 2 lần vẫn đỏ", "`git add -- <file>`", "không `--no-verify`", "nới lỏng", "`không có lệnh kiểm`"):
+        for token in ("Sửa 2 lần vẫn đỏ", "`git add -- <file>`", "không `--no-verify`", "nới lỏng", "`không có test của mục`"):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
         output = implementer.split("<output>", 1)[1]
@@ -1251,7 +1252,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("danh sách hạng mục", role)
         self.assertIn("mỗi mục một commit", role)
         inputs = implementer.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
-        for token in ("danh sách hạng mục có số, mỗi mục một commit", "dòng `Bảng bước` của một lô B3", "phát hiện của một vòng B4", "AC `không đạt` của `Bằng chứng xong`", "Một việc là danh\n  sách một mục"):
+        for token in ("danh sách hạng mục có số, mỗi mục một commit", "dòng `Bảng bước` của một lô B3", "phát hiện của một vòng B4", "một lệnh đỏ của\n  B5 Verify", "AC `không đạt` của B6 Bằng chứng", "Một việc là danh sách một mục"):
             with self.subTest(token=token):
                 self.assertIn(token, inputs)
         self.assertNotIn("Minor", implementer)
@@ -1259,7 +1260,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         per_item = steps.split("\n3. ", 1)[1]
         self.assertIn("mục trước commit xong mới sang mục sau", per_item)
         checks = per_item.split("\n   3. ", 1)[1].split("\n   4. ", 1)[0]
-        self.assertIn("Chạy mọi lệnh trong `CHECKS`", checks)
+        self.assertIn("Chạy riêng test file của mục", checks)
         commit = per_item.split("\n   4. ", 1)[1].split("\n   5. ", 1)[0]
         for token in ("một commit cho mục đó", "`git add -- <file>`", "Không stage một phần file", "`git status --porcelain` phải sạch", "`<#> xong <hash>`"):
             with self.subTest(token=token):
@@ -1267,11 +1268,11 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("bắc cầu", implementer)
         self.assertNotIn("cùng file chung một commit", implementer)
         failed = per_item.split("\n   5. ", 1)[1]
-        for token in ("Sửa 2 lần vẫn đỏ", "không commit", "khôi phục file của mục đó", "`<#> hỏng <lý do>`", "dòng `LOẠI`: `LOẠI: bảng bước`", "thì dừng, các mục sau ghi `<#> chưa`", "`LOẠI: phát hiện` hay `LOẠI: bằng chứng` thì làm tiếp mục sau"):
+        for token in ("Sửa 2 lần vẫn đỏ", "không commit", "khôi phục file của mục đó", "`<#> hỏng <lý do>`", "dòng `LOẠI`: `LOẠI: bảng bước`", "thì dừng, các mục sau ghi `<#> chưa`", "`LOẠI: phát hiện`, `LOẠI: verify` hay `LOẠI: bằng chứng` thì làm tiếp mục sau"):
             with self.subTest(token=token):
                 self.assertIn(token, failed)
         self.assertNotIn("`STEP`\n      là dòng `Bảng bước`", failed)
-        for kind in ("`LOẠI: bảng bước`", "`LOẠI: phát hiện`", "`LOẠI: bằng chứng`"):
+        for kind in ("`LOẠI: bảng bước`", "`LOẠI: phát hiện`", "`LOẠI: verify`", "`LOẠI: bằng chứng`"):
             with self.subTest(kind=kind):
                 self.assertIn(kind, inputs)
         self.assertIn("Thiếu dòng `LOẠI` thì coi là thiếu input", inputs)
@@ -1296,7 +1297,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         implementer = (ROOT_DIR / "agents" / "fw-3-implement.md").read_text(encoding="utf-8")
         per_item = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0].split("\n3. ", 1)[1]
         commit = per_item.split("\n   4. ", 1)[1].split("\n   5. ", 1)[0]
-        for token in ("Commit của một mục trước đã sửa luôn mục này", "không còn gì để sửa, `CHECKS` xanh", "không commit\n      thêm", "`<#> xong <hash của commit đó>`"):
+        for token in ("Commit của một mục trước đã sửa luôn mục này", "không còn gì để sửa, test của mục xanh", "không commit\n      thêm", "`<#> xong <hash của commit đó>`"):
             with self.subTest(token=token):
                 self.assertIn(token, commit)
 
@@ -1380,18 +1381,31 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("triệu chứng", minor)
         self.assertNotIn("base kém", minor)
 
-    def test_implementer_evidence_items_do_not_block_each_other(self):
-        """Verify an evidence item is green when its own command passes, so two red commands do not deadlock."""
+    def test_implementer_runs_only_the_item_test(self):
+        """Verify the implementer takes no CHECKS, runs only the item's test red then green, and never a baseline or full check run, so items do not block each other."""
         implementer = (ROOT_DIR / "agents" / "fw-3-implement.md").read_text(encoding="utf-8")
+        self.assertNotIn("CHECKS", implementer)
+        self.assertNotIn("mốc", implementer)
         steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
         baseline = steps.split("\n2. ", 1)[1].split("\n3. ", 1)[0]
-        self.assertIn("`LOẠI: bằng chứng`: chạy mọi lệnh trong `CHECKS` một lần trước khi sửa", baseline)
-        run = steps.split("\n   3. ", 1)[1].split("\n   4. ", 1)[0]
-        for token in ("lệnh của chính mục đó\n      xanh", "không lệnh nào xanh ở mốc nay đỏ", "Lệnh đã đỏ ở mốc và thuộc mục sau thì không chặn mục này"):
+        self.assertNotIn("chạy", baseline.lower())
+        code = " ".join(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0].split())
+        self.assertIn("làm TDD: viết test trước, chạy riêng test file của mục thấy đỏ, code, chạy lại thấy xanh", code)
+        run = " ".join(steps.split("\n   3. ", 1)[1].split("\n   4. ", 1)[0].split())
+        for token in (
+            "Chạy riêng test file của mục",
+            "Không chạy lệnh kiểm nào khác (build đầy đủ, cả bộ test, lint)",
+            "`LOẠI: verify`: test của mục là chính lệnh đỏ của mục, xanh khi chạy riêng lệnh đó exit 0",
+            "`LOẠI: bằng chứng`: test của mục là test tái hiện AC `không đạt`",
+            "`không có test của mục`",
+        ):
             with self.subTest(token=token):
                 self.assertIn(token, run)
-        commit = steps.split("\n   4. ", 1)[1].split("\n   5. ", 1)[0]
-        self.assertIn("mục sau cũng không được làm nó đỏ\n      lại", commit)
+        commit = " ".join(steps.split("\n   4. ", 1)[1].split("\n   5. ", 1)[0].split())
+        self.assertIn("Test của mục xanh, hoặc mục ghi `không có test của mục`, thì commit", commit)
+        output = " ".join(implementer.split("<output>", 1)[1].split())
+        self.assertIn("Test của mục đã chạy, mỗi mục một dòng: `<#> | <lệnh test> | exit code lần đỏ | exit code lần cuối`", output)
+        self.assertIn("one commit per item after its own test is green", vi.parse_frontmatter(implementer)["description"])
 
     def test_evidence_agent_is_blind_and_writes_only_evidence(self):
         """Verify the evidence agent's tools, inputs, AC statuses, and that it writes only to its RUN_DIR."""

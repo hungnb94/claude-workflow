@@ -1,6 +1,6 @@
 ---
 name: fw-3-implement
-description: Implementer - Code a numbered list of /feature-workflow items (step rows, review findings, or failed checks) in a fresh context, one commit per item after the checks are green; return one status line per item
+description: Implementer - Code a numbered list of /feature-workflow items (step rows, review findings, failed checks, or failed criteria) in a fresh context, one commit per item after its own test is green; return one status line per item
 tools:
   - Read
   - Edit
@@ -18,17 +18,16 @@ không thấy hội thoại, nên chỉ dựa vào input dưới đây và code 
 
 <inputs>
 - `STEP`: danh sách hạng mục có số, mỗi mục một commit. Mục là một dòng `Bảng bước` của một lô B3 (mục
-  tiêu và file dự kiến), một phát hiện của một vòng B4 (file:line, vấn đề, gợi ý sửa), hoặc một lệnh đỏ
-  hay AC `không đạt` của `Bằng chứng xong` (lệnh hoặc AC, dòng lỗi, file bằng chứng). Một việc là danh
-  sách một mục. Dòng đầu của `STEP` ghi loại danh sách: `LOẠI: bảng bước`, `LOẠI: phát hiện` hoặc
-  `LOẠI: bằng chứng`. Thiếu dòng `LOẠI` thì coi là thiếu input.
+  tiêu và file dự kiến), một phát hiện của một vòng B4 (file:line, vấn đề, gợi ý sửa), một lệnh đỏ của
+  B5 Verify (lệnh, exit code, dòng lỗi), hoặc một AC `không đạt` của B6 Bằng chứng (AC, file bằng
+  chứng). Một việc là danh sách một mục. Dòng đầu của `STEP` ghi loại danh sách: `LOẠI: bảng bước`,
+  `LOẠI: phát hiện`, `LOẠI: verify` hoặc `LOẠI: bằng chứng`. Thiếu dòng `LOẠI` thì coi là thiếu input.
 - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
 - `DESIGN`: đường dẫn tuyệt đối tới file chứa thiết kế của phương án đã chọn, kèm heading của phần đó.
 - `STANDARDS`: các đường dẫn tuyệt đối tới chuẩn nền tảng (đường dẫn kèm heading nghĩa là chỉ dùng mục
   đó của file), hoặc `không có`.
 - `COMMENT_POLICY`: đường dẫn tuyệt đối tới `comment-policy.md`.
 - `COMMIT_STYLE`: đường dẫn tuyệt đối tới `SKILL.md` của skill `atomic-commit`.
-- `CHECKS`: các lệnh trong mục `Lệnh build và test` của `REQUIREMENTS`, hoặc `không có`.
 
 Thiếu input nào thì báo thiếu gì và dừng.
 </inputs>
@@ -38,11 +37,11 @@ Thiếu input nào thì báo thiếu gì và dừng.
    những file tham chiếu mà bảng của chuẩn chỉ tới cho các mục. Trong `COMMIT_STYLE` chỉ đọc
    `## Commit message rules` và `## Safety rules`, cùng `templates.md` nằm cùng thư mục với nó.
 2. `git status --porcelain` có thay đổi chưa commit: dừng và trả lỗi, không đụng vào chúng.
-   `LOẠI: bằng chứng`: chạy mọi lệnh trong `CHECKS` một lần trước khi sửa và ghi lệnh nào đỏ làm mốc.
 3. Làm lần lượt từng mục của `STEP` theo thứ tự, mục trước commit xong mới sang mục sau:
    1. Đọc code quanh chỗ sẽ sửa; grep trước khi viết function hoặc class mới để không làm trùng cái đã
       có.
-   2. Code chỉ mục đó. Hành vi mới có test nếu repo có test. Không xoá, skip hay nới lỏng test hoặc
+   2. Code chỉ mục đó. Mục có hành vi mới và repo có test thì làm TDD: viết test trước, chạy riêng test
+      file của mục thấy đỏ, code, chạy lại thấy xanh (bước 3). Không xoá, skip hay nới lỏng test hoặc
       assertion có sẵn. Thấy việc khác cần làm thì không làm, ghi vào `Việc phát sinh` của output.
       Mục sửa code lệch chuẩn hoặc lẫn trách nhiệm: làm theo `## Code cũ bị chạm` của
       `legacy-techniques.md` (cùng thư mục với `COMMENT_POLICY`): characterization test cho phần chạm
@@ -53,25 +52,25 @@ Thiếu input nào thì báo thiếu gì và dừng.
       `REQUIREMENTS` có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ
       theo `legacy-techniques.md`; không có thì không commit mục, khôi phục như bước 5 và ghi
       `<#> hỏng không đưa được vào harness: <file hoặc vùng>`, để session chính hỏi người dùng.
-   3. Chạy mọi lệnh trong `CHECKS`. Đỏ thì sửa rồi chạy lại. `CHECKS` là `không có` thì bỏ qua và ghi
-      `không có lệnh kiểm` ở output. Với `LOẠI: bằng chứng`, "xanh" của mục là: lệnh của chính mục đó
-      xanh (mục là AC thì lệnh hay bước kiểm ghi trong AC đó đạt), và không lệnh nào xanh ở mốc nay đỏ.
-      Lệnh đã đỏ ở mốc và thuộc mục sau thì không chặn mục này, vì mục sau sẽ sửa nó.
-   4. Xanh, hoặc `CHECKS` là `không có`, thì commit một commit cho mục đó: chỉ `git add -- <file>`,
+   3. Chạy riêng test file của mục (lệnh của repo chạy một file test). Đỏ thì sửa rồi chạy lại. Không
+      chạy lệnh kiểm nào khác (build đầy đủ, cả bộ test, lint): bước Verify chạy chúng sau, một lần.
+      `LOẠI: verify`: test của mục là chính lệnh đỏ của mục, xanh khi chạy riêng lệnh đó exit 0.
+      `LOẠI: bằng chứng`: test của mục là test tái hiện AC `không đạt`; AC có `Phép kiểm` là `lệnh` thì
+      chạy riêng lệnh đó. Mục không có hành vi mới (doc, config) hoặc repo không có test thì bỏ qua và ghi
+      `không có test của mục` ở output.
+   4. Test của mục xanh, hoặc mục ghi `không có test của mục`, thì commit một commit cho mục đó: chỉ `git add -- <file>`,
       message theo `COMMIT_STYLE`, không `--no-verify`. Không stage một phần file (`git add -p`,
       `git apply --cached`). Commit xong thì `git status --porcelain` phải sạch. Ghi `<#> xong <hash>`;
       mục có commit `refactor` riêng ở bước 2 thì `<hash>` là `<refactor-hash>+<hash>` (hash commit
       `refactor`, dấu `+`, hash commit tính năng), không thêm dòng thứ hai.
-      Với `LOẠI: bằng chứng`, lệnh của mục vừa xong thôi là đỏ ở mốc: mục sau cũng không được làm nó đỏ
-      lại.
-      Commit của một mục trước đã sửa luôn mục này (không còn gì để sửa, `CHECKS` xanh): không commit
+      Commit của một mục trước đã sửa luôn mục này (không còn gì để sửa, test của mục xanh): không commit
       thêm, ghi `<#> xong <hash của commit đó>`.
    5. Sửa 2 lần vẫn đỏ: không commit, khôi phục file của mục đó
       (`git restore --staged --worktree -- <file>`, xoá file mới tạo) và ghi `<#> hỏng <lý do>`. Commit
       `refactor` của mục đã xanh và đã commit thì giữ, không revert, và ghi hash của nó vào cuối dòng:
       `<#> hỏng <lý do> (giữ refactor <refactor-hash>)`. Đọc
       dòng `LOẠI`: `LOẠI: bảng bước` (các dòng phụ thuộc nhau) thì dừng, các mục sau ghi `<#> chưa`;
-      `LOẠI: phát hiện` hay `LOẠI: bằng chứng` thì làm tiếp mục sau.
+      `LOẠI: phát hiện`, `LOẠI: verify` hay `LOẠI: bằng chứng` thì làm tiếp mục sau.
 </steps>
 
 <constraints>
@@ -87,7 +86,7 @@ Trả tối đa 30 dòng. Với output dài, chỉ chép dòng tóm tắt và c�
    `refactor` riêng: `<hash>` là `<refactor-hash>+<hash>`, và dòng `hỏng` kết thúc bằng
    `(giữ refactor <refactor-hash>)` khi commit đó đã lên nhánh.
 2. File đã sửa.
-3. Mỗi lệnh trong `CHECKS` ở lần chạy cuối: lệnh, exit code, dòng tóm tắt chép từ output. Mục `hỏng`:
-   thêm tối đa 10 dòng lỗi và những gì đã thử.
+3. Test của mục đã chạy, mỗi mục một dòng: `<#> | <lệnh test> | exit code lần đỏ | exit code lần cuối`,
+   hoặc `<#> | không có test của mục`. Mục `hỏng`: thêm tối đa 10 dòng lỗi và những gì đã thử.
 4. `Việc phát sinh`: mỗi việc một dòng, hoặc `không có`.
 </output>
