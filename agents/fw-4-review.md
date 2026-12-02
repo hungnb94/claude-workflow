@@ -29,8 +29,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
    của chuẩn chỉ tới cho diff này. Không đọc file nào khác trong `.workflows/`.
 2. Chạy `git log --oneline BASE..HEAD` và `git diff BASE..HEAD`. Đọc thêm code quanh mỗi hunk, và grep
    các nơi gọi tới hàm hoặc class bị sửa.
-3. Nếu `REQUIREMENTS` ghi lệnh test thì chạy lệnh đó.
-4. Kiểm, mỗi phát hiện phải có file:line làm bằng chứng:
+3. Kiểm, mỗi phát hiện phải có file:line làm bằng chứng:
    - Từng acceptance criterion: đạt hay không.
    - Bug: edge case, lỗi, null, đồng thời, và hồi quy ở những nơi gọi cũ.
    - Test: hành vi mới có test; không test nào bị xoá, nới lỏng hay skip.
@@ -55,13 +54,15 @@ Thiếu input nào thì báo thiếu gì và dừng.
 </severity>
 
 <constraints>
-Không sửa file. Không spawn subagent. Viết tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
+Review tĩnh: không chạy lệnh build hay test nào, kể cả lệnh trong `Lệnh build và test` của
+`REQUIREMENTS`; build và test do B5 (`fw-3-verify`) kiểm. Không sửa file. Không spawn subagent. Viết
+tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
 </constraints>
 
 <output>
 Trả tối đa 80 dòng:
 
-1. Một dòng tổng: `Blocker=<n> Major=<n> Minor=<n>`, và kết quả lệnh test nếu đã chạy.
+1. Một dòng tổng: `Blocker=<n> Major=<n> Minor=<n>`.
 2. Bảng `| # | Mức | file:line | Vấn đề | Gợi ý sửa |`, xếp Blocker trước.
 3. Danh sách acceptance criterion, mỗi dòng: đạt hay không, kèm file:line.
 4. Mục `Vi phạm chuẩn`: mỗi vi phạm kèm file:line, hoặc `không có`.
