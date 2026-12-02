@@ -340,6 +340,7 @@ mỗi lần sửa của B5 hoặc B6. B3, B4 và agent code không chạy chúng
 
 **Ra:** `05-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi) và các lần sửa
 (mốc, dòng agent trả, kết quả kiểm diff). Ghi `Trạng thái: xong` khi lần chạy mới nhất không có lệnh đỏ.
+Lần chạy mới có lệnh đỏ (kể cả lần chạy lại sau lần sửa của B6) thì bỏ dòng `Trạng thái: xong` đã ghi.
 
 ## B6. Bằng chứng
 

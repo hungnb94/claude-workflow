@@ -1586,6 +1586,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Có lệnh đỏ: không sang B6, không báo xong",
             "Sửa theo `Vòng sửa` với dòng đầu `LOẠI: verify`, `STEP` là các lệnh đỏ",
             "Ghi `Trạng thái: xong` khi lần chạy mới nhất không có lệnh đỏ",
+            "Lần chạy mới có lệnh đỏ (kể cả lần chạy lại sau lần sửa của B6) thì bỏ dòng `Trạng thái: xong` đã ghi",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, verify_step)
