@@ -1475,6 +1475,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, run)
+        no_test = "Mục không có hành vi mới (doc, config) hoặc repo không có test thì bỏ qua bước này và ghi `không có test của mục` ở output, với mọi `LOẠI`."
+        self.assertIn(no_test, run)
+        self.assertLess(run.index(no_test), run.index("`LOẠI: verify`"))
         commit = " ".join(steps.split("\n   4. ", 1)[1].split("\n   5. ", 1)[0].split())
         self.assertIn("Test của mục xanh, hoặc mục ghi `không có test của mục`, thì commit", commit)
         output = " ".join(implementer.split("<output>", 1)[1].split())

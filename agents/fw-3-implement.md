@@ -54,12 +54,13 @@ Thiếu input nào thì báo thiếu gì và dừng.
       `<#> hỏng không đưa được vào harness: <file hoặc vùng>`, để session chính hỏi người dùng.
    3. Chạy riêng test file của mục (lệnh của repo chạy một file test). Đỏ thì sửa rồi chạy lại. Không
       chạy lệnh kiểm nào khác (build đầy đủ, cả bộ test, lint): bước Verify chạy chúng sau, một lần.
+      Mục không có hành vi mới (doc, config) hoặc repo không có test thì bỏ qua bước này và ghi
+      `không có test của mục` ở output, với mọi `LOẠI`.
       `LOẠI: verify`: dòng lỗi chỉ ra test file nào thì test của mục là riêng các file đó, xanh khi
       chạy riêng chúng exit 0; chỉ chạy lại cả lệnh đỏ khi lỗi không nằm trong test file (build,
       compile).
       `LOẠI: bằng chứng`: test của mục là test tái hiện AC `không đạt`; AC có `Phép kiểm` là `lệnh` thì
-      chạy riêng lệnh đó. Mục không có hành vi mới (doc, config) hoặc repo không có test thì bỏ qua và ghi
-      `không có test của mục` ở output.
+      chạy riêng lệnh đó.
    4. Test của mục xanh, hoặc mục ghi `không có test của mục`, thì commit một commit cho mục đó: chỉ
       `git add -- <file>`, message theo `COMMIT_STYLE`, không `--no-verify`. Không stage một phần file
       (`git add -p`, `git apply --cached`). Commit xong thì `git status --porcelain` phải sạch. Ghi
