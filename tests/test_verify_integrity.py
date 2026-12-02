@@ -24,6 +24,18 @@ vi = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vi)
 
 
+def read(*parts):
+    return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
+
+
+def section(text, heading):
+    return text.split(f"\n{heading}\n", 1)[1].split("\n## ", 1)[0]
+
+
+def flat(text):
+    return " ".join(text.split())
+
+
 class TestVerifyIntegrity(unittest.TestCase):
 
     USER_ONLY_SKILLS = {"distill-expertise", "grounded-answer", "learning-coach"}
@@ -590,10 +602,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertRegex(criteria, r"(?m)^7\. Maintainability")
         self.assertIn("Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major", review_step)
         self.assertIn("Không có vòng 3", review_step)
-        self.assertIn("Tối đa 5 câu mỗi vòng", steps[0])
-        self.assertIn("Mỗi câu có 3-4 lựa chọn đặt ở các điểm khác nhau trên một trục", steps[0])
-        self.assertIn("(a) gọn nhất ..., (b) theo chuẩn đã đọc ..., (c) bền nhất ...", steps[0])
-        self.assertIn("không về cách code: việc đó của B2", steps[0])
+        self.assertIn("[`b1-questions.md`](b1-questions.md)", steps[0])
         self.assertNotIn("Các lựa chọn: (a) ..., (b) ...\n", steps[0])
         self.assertIn("Không push, không tạo PR", body)
         self.assertIn("Session chính không tự sửa code", body)
@@ -630,6 +639,62 @@ class TestVerifyIntegrity(unittest.TestCase):
         for path in scanned:
             with self.subTest(stale_reference=path.name):
                 self.assertNotIn("standards-workflow", path.read_text(encoding="utf-8"))
+
+    def test_feature_workflow_b1_question_card(self):
+        """Verify B1 keeps its counts, choice rules, question card, and answer syntax in b1-questions.md, each under its own heading, and SKILL.md only points to it."""
+        card = read("skills", "feature-workflow", "b1-questions.md")
+        headings = re.findall(r"^## (.+)$", card, flags=re.MULTILINE)
+        self.assertEqual(headings, ["Counts", "Luật lựa chọn", "Question card", "Trả lời"])
+
+        counts = flat(section(card, "## Counts"))
+        self.assertIn("6 lựa chọn mỗi câu", counts)
+        self.assertIn("Chỉ được 2 lựa chọn khi câu thật sự chỉ có 2 lựa chọn, và phải nói vì sao", counts)
+        self.assertIn("Tối đa 5 câu mỗi vòng", counts)
+
+        rules = flat(section(card, "## Luật lựa chọn"))
+        for token in (
+            "Các lựa chọn khác nhau về hướng, không chỉ về mức",
+            "ít nhất 1 lựa chọn theo chuẩn đã đọc",
+            "ít nhất 1 lựa chọn ngoài khung: đặt lại vấn đề, tách story, không làm, hoặc hướng khác",
+            "Không có hai lựa chọn chỉ khác nhau ở chi tiết",
+            "không về cách code: việc đó của B2",
+            "Hàng xếp theo Mức từ Low tới High",
+        ):
+            with self.subTest(rule=token):
+                self.assertIn(token, rules)
+
+        question = section(card, "## Question card")
+        decision = "- Quyết định cần chốt: <một câu>; nếu chọn sai: <hậu quả>"
+        self.assertIn(decision, question)
+        self.assertLess(question.index(decision), question.index("- Bối cảnh:"))
+        self.assertIn("| Lựa chọn | Mức | Người dùng thấy gì | Impact lên code và rủi ro bug | Khi nào chọn |", question)
+        rows = re.findall(r"^\| \(([a-f])\)", question, flags=re.MULTILINE)
+        self.assertEqual(rows, ["a", "b", "c", "d", "e", "f"])
+        self.assertEqual(len(re.findall(r"^\| \([a-f]\) ⭐", question, flags=re.MULTILINE)), 1)
+        self.assertIn("➡️ Đề xuất: <lựa chọn>, vì <lý do>.", question)
+
+        answer = flat(section(card, "## Trả lời"))
+        self.assertIn("một lần mỗi vòng", answer)
+        for token in ("`yes` (nhận mọi đề xuất)", "`<số câu><chữ>` như `1c 2a` (chọn theo câu)", "trả lời tự do"):
+            with self.subTest(answer=token):
+                self.assertIn(token, answer)
+
+        skill = read("skills", "feature-workflow", "SKILL.md")
+        b1 = flat(section(skill, "## B1. Chốt yêu cầu"))
+        self.assertIn("[`b1-questions.md`](b1-questions.md)", b1)
+        self.assertIn("`${CLAUDE_SKILL_DIR}/b1-questions.md`", b1)
+        self.assertIn("Trước câu hỏi đầu tiên, đọc [`b1-questions.md`]", b1)
+        for old in (
+            "3-4 lựa chọn",
+            "trên một trục",
+            "(a) gọn nhất ..., (b) theo chuẩn đã đọc ..., (c) bền nhất ..., (d) ...",
+            "Impact so với hiện tại",
+            "Tối đa 5 câu mỗi vòng",
+            'Trả lời "yes"',
+        ):
+            with self.subTest(removed=old):
+                self.assertNotIn(old, b1)
+        self.assertNotRegex(skill, r"\b6 lựa chọn")
 
     def test_standards_lookup_is_single_source(self):
         """Verify both callers detect standards through the shared lookup and every pointer resolves to a skill."""

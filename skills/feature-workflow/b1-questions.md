@@ -1,0 +1,58 @@
+# Câu hỏi B1
+
+Đọc bởi B1 của `/feature-workflow` trước câu hỏi đầu tiên. Con số, luật lựa chọn và khung câu hỏi của B1
+chỉ nằm ở đây; sửa ở đây, không chép vào `SKILL.md`.
+
+## Counts
+
+- 6 lựa chọn mỗi câu.
+- Chỉ được 2 lựa chọn khi câu thật sự chỉ có 2 lựa chọn, và phải nói vì sao ngay trong câu.
+- Tối đa 5 câu mỗi vòng.
+
+## Luật lựa chọn
+
+- Các lựa chọn khác nhau về hướng, không chỉ về mức. Sáu điểm trên cùng một trục (gọn hơn, bền hơn) chỉ
+  nhìn một khung hẹp và hay bỏ sót lựa chọn tốt nhất.
+- Luôn có ít nhất 1 lựa chọn theo chuẩn đã đọc (chuẩn nền tảng và convention của repo).
+- Luôn có ít nhất 1 lựa chọn ngoài khung: đặt lại vấn đề, tách story, không làm, hoặc hướng khác hẳn
+  cách câu hỏi đang đặt.
+- Không có hai lựa chọn chỉ khác nhau ở chi tiết. Hai lựa chọn mà người dùng thấy như nhau thì gộp lại
+  và tìm một hướng khác.
+- Lựa chọn nói về yêu cầu (người dùng thấy gì, làm tới đâu), không về cách code: việc đó của B2.
+- Hàng xếp theo Mức từ Low tới High. Mức là phạm vi và công sức của lựa chọn: Low, Mid hoặc High.
+- Đúng 1 hàng có ⭐, là lựa chọn trong dòng `➡️ Đề xuất`.
+
+## Question card
+
+Mỗi câu đủ để trả lời mà không phải đi tìm thêm thông tin. Người trả lời có thể gần như không biết gì về
+code, nên viết bằng lời thường.
+
+```markdown
+❓ **Q1** - **<tiêu đề>**
+
+- Quyết định cần chốt: <một câu>; nếu chọn sai: <hậu quả>
+- Bối cảnh: phần nào của hệ thống, hiện đang chạy ra sao (dẫn file:line hoặc màn hình), giải thích
+  thuật ngữ bằng lời thường.
+
+| Lựa chọn | Mức | Người dùng thấy gì | Impact lên code và rủi ro bug | Khi nào chọn |
+|---|---|---|---|---|
+| (a) ... | Low | ... | ... | ... |
+| (b) ... | Low | ... | ... | ... |
+| (c) ⭐ ... | Mid | ... | ... | ... |
+| (d) ... | Mid | ... | ... | ... |
+| (e) ... | High | ... | ... | ... |
+| (f) ... | High | ... | ... | ... |
+
+➡️ Đề xuất: <lựa chọn>, vì <lý do>.
+```
+
+Câu chỉ có 2 lựa chọn thì bảng có 2 hàng (a), (b), và dòng `Quyết định cần chốt` nói vì sao chỉ có 2.
+
+## Trả lời
+
+Ghi cú pháp trả lời một lần mỗi vòng, sau câu cuối của vòng, không lặp trong từng câu:
+
+```markdown
+Trả lời: `yes` (nhận mọi đề xuất), `<số câu><chữ>` như `1c 2a` (chọn theo câu), hoặc trả lời
+tự do.
+```
