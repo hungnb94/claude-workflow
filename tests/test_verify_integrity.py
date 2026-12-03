@@ -1629,7 +1629,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         no_full_run = {
             "fw-3-implement": "Không chạy lệnh kiểm nào khác (build đầy đủ, cả bộ test, lint)",
-            "fw-6-evidence": "Không chạy lệnh build hay test của `Lệnh build và test`",
+            "fw-6-evidence": "dùng bản app đã có, không chạy build hay test: bước Verify đã chạy chúng",
         }
         for name, rule in no_full_run.items():
             steps = (ROOT_DIR / "agents" / f"{name}.md").read_text(encoding="utf-8").split("<steps>", 1)[1].split("</steps>", 1)[0]
@@ -1712,7 +1712,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
         flat_steps = " ".join(steps.split())
         for token in (
-            "Không chạy lệnh build hay test của `Lệnh build và test`: bước Verify đã chạy chúng",
+            "dùng bản app đã có, không chạy build hay test: bước Verify đã chạy chúng",
             "Không lấy log",
             "`UI` thiếu hoặc là `không`: trả `lỗi không có UI`",
             "bằng `command -v`",
@@ -1725,8 +1725,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(flat_steps.index("Quay video trước"), flat_steps.index("`chỉ có ảnh: <lý do>`"))
         self.assertLess(flat_steps.index("`chỉ có ảnh: <lý do>`"), flat_steps.index("`chưa kiểm: <lý do>`"))
         constraints = " ".join(agent.split("<constraints>", 1)[1].split("</constraints>", 1)[0].split())
-        self.assertIn("Không chạy build hay test, không cài công cụ mới", constraints)
+        self.assertIn("Không cài công cụ mới", constraints)
         self.assertIn("không chạy build hay test", agent)
+        self.assertEqual(agent.lower().count("không chạy build hay test"), 1)
         self.assertIn("Web: Playwright nếu repo đã có", flat_steps)
         self.assertNotIn("Playwright đã có trong repo", agent)
         output = " ".join(agent.split("<output>", 1)[1].split())

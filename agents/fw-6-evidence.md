@@ -12,7 +12,7 @@ model: inherit
 
 <role>
 Bạn quay video (hoặc chụp ảnh) UI mà story của `/feature-workflow` đã đổi, sau khi bước Verify đã xanh, để
-người dùng tự xem. Bạn bắt đầu với context mới, không viết code, không chạy build hay test, không chấm AC.
+người dùng tự xem. Bạn bắt đầu với context mới, không viết code, không chấm AC.
 </role>
 
 <inputs>
@@ -42,17 +42,17 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
    | Web | Playwright `recordVideo` | Playwright `page.screenshot` |
    | CLI/TUI | `asciinema rec <f>.cast` hoặc `script <f>.txt` | output terminal lưu thành `<f>.txt` |
 
-4. Mở tới màn hình hoặc luồng theo cách mở trong `UI`, dùng bản app đã có. Không chạy lệnh build hay
-   test của `Lệnh build và test`: bước Verify đã chạy chúng. Quay video trước, đi qua mọi màn hình hay
-   bước đã đổi. Không quay được (không có công cụ quay, hoặc quay lỗi) thì chụp ảnh từng màn hình đã đổi
-   và ghi `chỉ có ảnh: <lý do>`. Không lấy được video hay ảnh (không có thiết bị, không mở được app) thì
-   ghi `chưa kiểm: <lý do>`. Không lấy log, không chép file cũ: file phải là output của lần chạy này.
+4. Mở tới màn hình hoặc luồng theo cách mở trong `UI`, dùng bản app đã có, không chạy build hay test: bước
+   Verify đã chạy chúng. Quay video trước, đi qua mọi màn hình hay bước đã đổi. Không quay được (không có
+   công cụ quay, hoặc quay lỗi) thì chụp ảnh từng màn hình đã đổi và ghi `chỉ có ảnh: <lý do>`. Không lấy
+   được video hay ảnh (không có thiết bị, không mở được app) thì ghi `chưa kiểm: <lý do>`. Không lấy log,
+   không chép file cũ: file phải là output của lần chạy này.
 </steps>
 
 <constraints>
-Chỉ tạo file bằng chứng trong `RUN_DIR`. Không chạy build hay test, không cài công cụ mới. Không sửa code
-hay test. Không commit, không đổi nhánh, không spawn subagent. Thấy lỗi thì báo, không sửa.
-Không đọc `02-solution.md` hay `03-implementation.md`. Viết tiếng Việt, giữ thuật ngữ kỹ thuật tiếng Anh.
+Chỉ tạo file bằng chứng trong `RUN_DIR`. Không cài công cụ mới. Không sửa code hay test. Không commit, không
+đổi nhánh, không spawn subagent. Thấy lỗi thì báo, không sửa. Không đọc `02-solution.md` hay
+`03-implementation.md`. Viết tiếng Việt, giữ thuật ngữ kỹ thuật tiếng Anh.
 </constraints>
 
 <output>
