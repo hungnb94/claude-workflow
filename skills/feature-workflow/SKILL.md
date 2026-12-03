@@ -149,15 +149,19 @@ hỏi, chờ trả lời rồi mới tính vòng sau. Người trả lời có t
   thiểu cho một vùng thì ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>`;
   không có dòng đó nghĩa là không đồng ý.
 
-Trước khi trình bản tóm tắt, mỗi AC phải đủ các cột của bảng AC trong **Ra**. AC có từ như "giống",
-"đúng", "đẹp", "không bị đè" mà không có cách đo thì viết lại thành điều kiện đo được (con số, mốc so,
-kịch bản kiểm).
+Trước khi trình bản tóm tắt, AC có từ như "giống", "đúng", "đẹp", "không bị đè" mà không có cách đo
+thì viết lại thành điều kiện đo được (con số, mốc so, kịch bản kiểm).
+
+Story có UI khi nó đổi thứ người dùng thấy được: màn hình app, trang web, kể cả CLI và TUI. Tự điền
+trường `UI` khi code và story đã rõ nền tảng, màn hình hay luồng đổi và cách mở tới đó; thiếu điều nào thì
+hỏi người dùng.
 
 Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận. Bản tóm tắt có
 dòng nền tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn tuyệt đối của
-nó theo bước 2 của `standards-lookup.md`. Chưa xác nhận thì không sang B2.
+nó theo bước 2 của `standards-lookup.md`. Bản tóm tắt có dòng `UI` để người dùng xác nhận cùng. Chưa xác
+nhận thì không sang B2.
 
-**Ra:** `01-requirements.md` gồm: mục tiêu; bảng AC theo khung dưới; ngoài phạm vi; các quyết định
+**Ra:** `01-requirements.md` gồm: mục tiêu; bảng AC theo khung dưới; trường `UI`; ngoài phạm vi; các quyết định
 (câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi ro bug; file hoặc
 khu vực liên quan; mục `Lệnh build và test` (mọi lệnh build, test và check của repo); ràng buộc bất biến
 người dùng nêu, nếu có; mục `Chuẩn áp dụng`
@@ -165,17 +169,17 @@ ghi những gì `standards-lookup.md` bảo ghi (nền tảng, đường dẫn t
 tự ưu tiên).
 
 ```markdown
-| # | AC | Phép kiểm | Môi trường | Bằng chứng | Người chấm |
-|---|---|---|---|---|---|
-| 1 | <điều kiện đo được> | <lệnh / script so với mốc / người kiểm theo kịch bản> | <nơi chạy> | <file sẽ có> | <máy / verify / người ký> |
+| # | AC |
+|---|---|
+| 1 | <điều kiện đo được> |
 ```
 
-`Phép kiểm` là một trong `lệnh`, `script so với mốc`, `người kiểm theo kịch bản`. `Người chấm` là một
-trong `máy`, `verify`, `người ký`. Bảng AC còn ô trống thì chưa ghi `Trạng thái: xong` và chưa sang B2.
+Trường `UI` là `UI: không`, hoặc `UI: <nền tảng>: <màn hình/luồng đổi>, <cách mở tới đó>`; B6 dựa vào
+nó để quyết định có lấy bằng chứng UI hay không. Bảng AC còn ô trống, hoặc thiếu trường `UI` thì chưa
+ghi `Trạng thái: xong` và chưa sang B2.
 
 Build và test không làm AC: chúng thuộc mục `Lệnh build và test`, chạy riêng một lần sau khi code xong.
-Bảng AC chỉ ghi hành vi thấy được. `Phép kiểm` là `lệnh` chỉ dùng cho AC khi repo không có app hay UI
-chạy được; có app hay UI thì kiểm hành vi bằng `người kiểm theo kịch bản` hoặc `script so với mốc`.
+Bảng AC chỉ ghi hành vi thấy được.
 
 ## B2. Tìm giải pháp
 

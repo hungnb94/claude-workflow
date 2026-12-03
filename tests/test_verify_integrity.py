@@ -1230,8 +1230,8 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn("acceptance evidence", description)
                 self.assertEqual(description, plugin["description"])
 
-    def test_feature_workflow_b1_gates_each_ac_on_a_check(self):
-        """Verify B1 writes every AC as a full table row with a measurable check before the user confirms."""
+    def test_feature_workflow_b1_writes_measurable_ac_and_ui_field(self):
+        """Verify B1 writes every AC as a measurable `# | AC` row and records a UI field the user confirms in the summary."""
         skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
         body = skill.split("---", 2)[2]
         b1 = body.split("## B1.", 1)[1].split("## B2.", 1)[0]
@@ -1243,21 +1243,30 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(word, intake)
         self.assertLess(intake.index("viết lại"), intake.index("trình bản tóm tắt yêu cầu"))
 
-        header = "| # | AC | Phép kiểm | Môi trường | Bằng chứng | Người chấm |"
-        self.assertIn("\n```markdown\n" + header + "\n|---|---|---|---|---|---|\n", out)
+        header = "| # | AC |"
+        self.assertIn("\n```markdown\n" + header + "\n|---|---|\n", out)
         self.assertEqual(out.count(header), 1)
-        for token in ("`lệnh`", "`script so với mốc`", "`người kiểm theo kịch bản`", "`máy`", "`verify`", "`người ký`"):
-            with self.subTest(token=token):
-                self.assertIn(token, out)
-        self.assertIn("còn ô trống thì chưa ghi `Trạng thái: xong` và chưa sang B2", out)
+        for token in ("Phép kiểm", "Người chấm", "Môi trường", "người ký", "người kiểm theo kịch bản", "script so với mốc"):
+            with self.subTest(old=token):
+                self.assertNotIn(token, b1)
+
+        flat_intake = " ".join(intake.split())
+        flat_out = " ".join(out.split())
+        for token in ("người dùng thấy được", "kể cả CLI và TUI", "Tự điền trường `UI`", "hỏi người dùng", "Bản tóm tắt có dòng `UI`"):
+            with self.subTest(intake=token):
+                self.assertIn(token, flat_intake)
+        self.assertLess(flat_intake.index("Bản tóm tắt có dòng `UI`"), flat_intake.index("Chưa xác nhận thì không sang B2"))
+        for token in ("trường `UI`", "`UI: không`", "`UI: <nền tảng>: <màn hình/luồng đổi>, <cách mở tới đó>`", "thiếu trường `UI` thì chưa ghi `Trạng thái: xong` và chưa sang B2"):
+            with self.subTest(out=token):
+                self.assertIn(token, flat_out)
 
     def test_feature_workflow_b1_keeps_build_and_test_out_of_ac(self):
-        """Verify B1 keeps build and test commands out of the AC table and allows a command check only when the repo has no runnable app or UI."""
+        """Verify B1 keeps build and test commands out of the AC table and lists only visible behavior as AC."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
         out = " ".join(body.split("## B1.", 1)[1].split("## B2.", 1)[0].split("**Ra:**", 1)[1].split())
         for token in (
             "Build và test không làm AC: chúng thuộc mục `Lệnh build và test`",
-            "`Phép kiểm` là `lệnh` chỉ dùng cho AC khi repo không có app hay UI chạy được",
+            "Bảng AC chỉ ghi hành vi thấy được.",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, out)
