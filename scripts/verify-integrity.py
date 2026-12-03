@@ -8,6 +8,7 @@ Validates:
 4. Token budget guardrails for subagent frontmatter descriptions (<= 40 words).
 5. Hook configuration: hooks/hooks.json is valid and its scripts exist and are executable.
 6. Shared reference files that skills/agents point to actually exist.
+7. No GitHub Actions workflow is triggered by pull_request_target.
 
 Usage:
   python3 scripts/verify-integrity.py
@@ -455,6 +456,45 @@ def check_catalog_references(repo_root: Path) -> bool:
     return all_valid
 
 
+FORBIDDEN_WORKFLOW_TRIGGERS = ("pull_request_target",)
+WORKFLOW_GLOBS = (".github/workflows/*.yml", ".github/workflows/*.yaml")
+YAML_COMMENT = re.compile(r"(^|\s)#.*$")
+ON_KEY = re.compile(r"""^['"]?on['"]?\s*:(.*)$""")
+
+
+def _forbidden_triggers_in(line: str) -> list:
+    line = YAML_COMMENT.sub("", line).rstrip()
+    found = []
+    for trigger in FORBIDDEN_WORKFLOW_TRIGGERS:
+        as_key_or_item = re.match(rf"""^\s*(?:-\s*)?['"]?{trigger}['"]?\s*:?$""", line)
+        on_value = ON_KEY.match(line)
+        in_on_value = on_value and re.search(rf"\b{trigger}\b", on_value.group(1))
+        if as_key_or_item or in_on_value:
+            found.append(trigger)
+    return found
+
+
+def check_workflow_triggers(repo_root: Path) -> bool:
+    """
+    Check that no GitHub Actions workflow uses a forbidden trigger.
+    GitHub blocks pull_request_target by default in public repositories since
+    2026-12-02, so such a workflow ends in startup_failure and a required check
+    never reports.
+    """
+    print("[INFO] Running Workflow Trigger Check...")
+    workflows = sorted(f for pattern in WORKFLOW_GLOBS for f in repo_root.glob(pattern))
+    all_valid = True
+    for workflow in workflows:
+        rel = workflow.relative_to(repo_root)
+        for number, line in enumerate(workflow.read_text(encoding="utf-8").splitlines(), 1):
+            for trigger in _forbidden_triggers_in(line):
+                print(f"[FAIL] {rel}:{number} uses the forbidden trigger '{trigger}'; use pull_request, plus workflow_run for write access")
+                all_valid = False
+    if all_valid:
+        print(f"[PASS] {len(workflows)} workflow(s) use no forbidden trigger")
+    return all_valid
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Verify semantic and structural integrity of Claude Workflow plugin."
@@ -487,6 +527,7 @@ def main():
         ("Token Budget Guardrails", lambda: check_token_budgets(repo_root)),
         ("Hook Configuration", lambda: check_hooks(repo_root)),
         ("Shared Catalog References", lambda: check_catalog_references(repo_root)),
+        ("Workflow Triggers", lambda: check_workflow_triggers(repo_root)),
     ]
 
     failed_checks = []

@@ -343,6 +343,45 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertTrue(vi.check_token_budgets(ROOT_DIR, max_words=40))
         self.assertTrue(vi.check_hooks(ROOT_DIR))
         self.assertTrue(vi.check_catalog_references(ROOT_DIR))
+        self.assertTrue(vi.check_workflow_triggers(ROOT_DIR))
+
+    def _write_workflow(self, name, content):
+        path = self.repo_root / ".github" / "workflows" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+
+    def test_workflow_triggers_absent_pass(self):
+        self.assertTrue(vi.check_workflow_triggers(self.repo_root))
+
+    def test_workflow_triggers_pull_request_pass(self):
+        self._write_workflow("ci.yml", "on:\n  pull_request:\n    branches: [main]\n")
+        self.assertTrue(vi.check_workflow_triggers(self.repo_root))
+
+    def test_workflow_triggers_ignore_comments_and_expressions(self):
+        self._write_workflow(
+            "ci.yml",
+            "# We moved off pull_request_target.\n"
+            "on:\n  pull_request:\n"
+            "jobs:\n  a:\n    if: github.event_name != 'pull_request_target'\n",
+        )
+        self.assertTrue(vi.check_workflow_triggers(self.repo_root))
+
+    def test_workflow_triggers_fail_on_forbidden_trigger(self):
+        forms = {
+            "mapping.yml": "on:\n  pull_request_target:\n    types: [opened]\n",
+            "list.yml": "on:\n  - push\n  - pull_request_target\n",
+            "scalar.yml": "on: pull_request_target\n",
+            "flow.yaml": "on: [push, pull_request_target]\n",
+            "quoted.yml": "'on':\n  'pull_request_target':\n",
+        }
+        for name, content in forms.items():
+            with self.subTest(name=name):
+                shutil.rmtree(self.repo_root / ".github", ignore_errors=True)
+                self._write_workflow(name, content)
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    ok = vi.check_workflow_triggers(self.repo_root)
+                self.assertFalse(ok)
+                self.assertIn(name, out.getvalue())
 
     def _write_hooks(self, config, script_mode=0o755, script=True):
         (self.repo_root / "hooks").mkdir(exist_ok=True)
