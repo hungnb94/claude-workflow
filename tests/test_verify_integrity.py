@@ -1205,6 +1205,21 @@ class TestVerifyIntegrity(unittest.TestCase):
         steps = " ".join(agent.split("<steps>", 1)[1].split("</steps>", 1)[0].split())
         self.assertIn("hoặc input `UI` nếu có", steps)
 
+    def test_feature_workflow_b6_handles_agent_errors_in_place(self):
+        """Verify B6 owns its fw-6-evidence error rules instead of pointing to the B5-only fix loop."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        section = body.split("\n## B6. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
+        self.assertNotIn("xử lý theo `Vòng sửa`", section)
+        spawn = " ".join(next(item for item in re.split(r"\n\d\. ", section) if "`fw-6-evidence` mới" in item).split())
+        for token in (
+            "Agent trả `lỗi working tree bẩn`: liệt kê thay đổi, đề nghị người dùng stash hoặc bỏ, không commit chúng",
+            "chạy lại bằng agent mới khi working tree đã sạch",
+            "`lỗi không có UI`: hỏi người dùng giá trị `UI` như bước 2 rồi làm lại từ bước 2",
+            "Lỗi khác: chạy lại một lần bằng agent mới; vẫn lỗi thì ghi lỗi vào `06-evidence.md`, dừng và báo người dùng",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, spawn)
+
     def test_readme_names_verify_and_evidence_agents_in_each_feature_workflow_part(self):
         """Verify README names fw-5-verify and fw-6-evidence in the overview, diagram, One Writer principle, agent table, and tree."""
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
