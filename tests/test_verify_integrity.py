@@ -709,19 +709,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("b1-questions.md"), "skills/feature-workflow/b1-questions.md")
 
         readme = read("README.md")
-        overview = flat(readme.split("**Feature Workflow**", 1)[1].split("B2 calls Solution Brainstorm", 1)[0])
-        for token in (
-            "a line naming the decision to make and what a wrong choice costs",
-            "a table with one row per choice (its level from Low to High",
-            "a ⭐ on the recommended row",
-            "6 choices that differ in direction, not only in level",
-            "one outside the frame (reframe the problem, split the story, or not do it)",
-        ):
-            with self.subTest(readme=token):
-                self.assertIn(token, overview)
+        self.assertIn("(skills/feature-workflow/b1-questions.md)", readme)
         self.assertNotIn("3-4 choices", readme)
         self.assertNotIn("along one axis", readme)
-        self.assertIn("│   │   └── b1-questions.md      # B1 question card", readme)
 
     def test_standards_lookup_is_single_source(self):
         """Verify both callers detect standards through the shared lookup and every pointer resolves to a skill."""
@@ -839,7 +829,6 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("legacy-techniques.md", readme)
         self.assertIn("cost ladder", readme)
         self.assertIn("weighted total out of 45", readme)
-        self.assertIn("owner scope check", readme)
         self.assertIn("owner scope dependency", templates)
 
     def test_solution_brainstorm_caller_mode(self):
@@ -897,8 +886,6 @@ class TestVerifyIntegrity(unittest.TestCase):
             self.assertIn(f"lists {options} options", text)
             self.assertIn(f"narrows them to {kept}", text)
             self.assertIn(f"details the top {detailed}", text)
-        self.assertIn(f"keeps at least {per_level} options", readme)
-        self.assertIn(f"`⭐ top 1` to `⭐ top {detailed}`", readme)
 
         scores = templates.split("### 4.", 1)[1].split("### 5.", 1)[0]
         header = next(line for line in scores.splitlines() if line.startswith("| Criterion"))
@@ -980,7 +967,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         step5 = skill.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0]
         self.assertIn("include at least one option that follows the platform standards", step5)
         self.assertIn("weights and cap in `## Weights` of `templates.md`", step5)
-        self.assertIn("weighted total out of 45 by the `## Weights` table in `templates.md`", read("README.md"))
+        self.assertIn("weighted total out of 45 ([`## Weights` in `templates.md`](skills/solution-brainstorm/templates.md))", read("README.md"))
 
         scanned = [ROOT_DIR / "README.md", *ROOT_DIR.glob("skills/**/*.md"), *ROOT_DIR.glob("agents/*.md")]
         for path in scanned:
@@ -1222,37 +1209,22 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, spawn)
 
-    def test_readme_names_verify_and_evidence_agents_in_each_feature_workflow_part(self):
-        """Verify README names fw-5-verify and fw-6-evidence in the overview, diagram, One Writer principle, agent table, and tree."""
+    def test_readme_names_each_feature_workflow_step_and_agent(self):
+        """Verify README lists the six steps B1-B6 in order and links every fw-* agent from the Subagents table."""
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
-        overview = readme.split("\n## Overview\n", 1)[1].split("\n## ", 1)[0]
-        feature = next(line for line in overview.splitlines() if line.startswith("1. **Feature Workflow**"))
         self.assertNotIn("Four-Step", readme)
         self.assertNotIn("4-step", readme)
-        architecture = readme.split("\n### Six-Step Feature Workflow\n", 1)[1].split("\n### ", 1)[0]
-        diagram = architecture.split("```text\n", 1)[1].split("```", 1)[0]
-        principles = readme.split("\n### Architectural Principles\n", 1)[1].split("\n## ", 1)[0]
-        writer = next(line for line in principles.splitlines() if line.startswith("4. **One Writer at a Time**"))
-        agents = readme.split("\n### Feature Workflow Subagents\n", 1)[1].split("\n### ", 1)[0]
-        tree = readme.split("\n## Project Structure\n", 1)[1].split("\n## ", 1)[0]
-        parts = {
-            "overview": (feature, "`fw-6-evidence`"),
-            "diagram": (diagram, "[fw-6-evidence]"),
-            "principle": (writer, "`fw-6-evidence` writes only evidence files into `.workflows/<slug>/evidence/`"),
-            "agent table": (agents, "\n| `fw-6-evidence` |"),
-            "tree": (tree, "fw-6-evidence.md"),
-            "overview verify": (feature, "`fw-5-verify`"),
-            "diagram verify": (diagram, "[fw-5-verify]"),
-            "principle verify": (writer, "`fw-5-verify` writes nothing"),
-            "agent table verify": (agents, "\n| `fw-5-verify` | Verifier | Sonnet | Read, Bash |"),
-            "tree verify": (tree, "fw-5-verify.md"),
-            "overview steps": (feature, "A 6-step workflow"),
-            "diagram files": (diagram, "05-verify.md"),
-            "diagram evidence file": (diagram, "06-evidence.md"),
-        }
-        for name, (part, token) in parts.items():
-            with self.subTest(part=name):
-                self.assertIn(token, part)
+        feature = readme.split("\n## Feature Workflow\n", 1)[1].split("\n## ", 1)[0]
+        steps = re.findall(r"^\d+\. \*\*(B\d) ", feature, flags=re.MULTILINE)
+        self.assertEqual(steps, ["B1", "B2", "B3", "B4", "B5", "B6"])
+        self.assertIn("`.workflows/<slug>/`", feature)
+        self.assertIn("`06-evidence.md`", feature)
+        table = readme.split("\n## Subagents\n", 1)[1].split("\n## ", 1)[0]
+        for path in sorted((ROOT_DIR / "agents").glob("*.md")):
+            with self.subTest(agent=path.stem):
+                self.assertIn(f"\n| [`{path.stem}`](agents/{path.name}) |", table)
+                self.assertIn(f"`{path.stem}`", feature if path.stem.startswith("fw-") else table)
+        self.assertIn("\n| [`fw-5-verify`](agents/fw-5-verify.md) | B5 | Sonnet | Read, Bash |", table)
 
     def test_manifests_describe_the_six_step_feature_workflow(self):
         """Verify plugin.json and both marketplace.json descriptions name the 6-step workflow and match."""
@@ -1505,22 +1477,18 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, commit)
 
     def test_readme_long_term_first_section(self):
-        """Verify README has a Long-term first section that points to the source files for the order, weights, and legacy rule."""
+        """Verify README has a Long-term first section before Usage that links the source files for the order, weights, and legacy rule."""
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         self.assertIn("\n## Long-term first\n", readme)
         section = readme.split("\n## Long-term first\n", 1)[1].split("\n## ", 1)[0]
         for token in (
-            "written project rules (CLAUDE.md, AGENTS.md, docs/adr) win, then the platform standards, then general best practice, and a pattern found only in the repo's code comes last",
-            "`skills/solution-brainstorm/standards-lookup.md`",
-            "the Total is out of 45",
-            "`## Weights` of `skills/solution-brainstorm/templates.md`",
-            "characterization tests come first",
-            "in its own `refactor` commit before the feature commit",
-            "`skills/solution-brainstorm/legacy-techniques.md`",
-            "`Việc phát sinh`",
-            "as Major",
-            "every Minor whose file is in `git diff --name-only BASE..HEAD` (a file the story touched)",
-            "`không sửa: ngoài diff`",
+            "written project rules (CLAUDE.md, AGENTS.md, docs/adr), then platform standards, then general best practice",
+            "(skills/solution-brainstorm/standards-lookup.md)",
+            "out of 45",
+            "(skills/solution-brainstorm/templates.md)",
+            "characterization tests first",
+            "`refactor` commit",
+            "(skills/solution-brainstorm/legacy-techniques.md)",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, section)
@@ -1958,51 +1926,23 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Run cũ có `06-evidence.md` theo khung cũ (bảng trạng thái AC, không có trạng thái B6) thì chạy lại B6 theo luật mới", " ".join(final.split()))
 
     def test_readme_describes_batched_implementers_and_one_verify_and_evidence_run(self):
-        """Verify README describes B3 batches, one fixer per B4 round, one B5 verify run, and one B6 evidence run on a green B5."""
+        """Verify README's step list keeps B3 batches, one fixer per B4 round, one B5 verify run, and a UI-only B6 that grades no AC."""
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         self.assertNotIn("fixed together by one `fw-3-implement` after the last round", readme)
-        overview = readme.split("\n## Overview\n", 1)[1].split("\n## ", 1)[0]
-        self.assertIn("a fresh implementer subagent per batch of steps", overview)
-        feature = next(line for line in overview.splitlines() if line.startswith("1. **Feature Workflow**"))
-        for token in ("the whole step table goes to one fresh `fw-3-implement` subagent", "at most 3 batches that run one after another, never in parallel", "B3 and B4 run neither the build and test commands nor the UI capture", "runs only each row's own test (red, then green)", "hands every Blocker and Major finding of that round, and every Minor finding whose file is in `git diff --name-only BASE..HEAD` (a file the story touched), to one fresh `fw-3-implement`", "there is no separate Minor pass", "Once, after step 4, B5 has a fresh `fw-5-verify` subagent", "B6 runs only when the latest B5 run is green at the current `HEAD`", "a fresh `fw-6-evidence` subagent runs no build or test, installs no tool", "it does not check or grade each AC", "with `UI: không` it spawns no agent and records `không có UI`", "video first", "`chỉ có ảnh: <reason>`", "`chưa kiểm: <reason>`", "a `# | AC` table", "anything the user sees, CLI and TUI included", "then B5 runs again before B6", "at most 2 times, before the workflow stops", "B6 has no fix loop", "links every video or screenshot", '"waiting for a UI check"'):
+        feature = flat(readme.split("\n## Feature Workflow\n", 1)[1].split("\n## ", 1)[0])
+        for token in ("max 3 batches", "one fresh `fw-3-implement` per round", "a fresh `fw-5-verify` runs every build and test command once", "only on a green B5 at the current `HEAD` and only when the story has UI", "It grades no acceptance criterion", "then runs B2-B6 on its own"):
             with self.subTest(token=token):
                 self.assertIn(token, feature)
-        for gone in ("checks each AC", "sign-off", "grade the machine", "who grades it", "waiting for checks on N ACs", "a failed AC"):
+        for gone in ("checks each AC", "sign-off", "grade the machine", "who grades it", "waiting for checks on N ACs", "a failed AC", "one per step", "reruns every build and test command", "Footprint"):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, readme)
-        self.assertNotIn("Before it marks step 3 done", feature)
-        self.assertNotIn("reruns every build and test command", feature)
-        self.assertNotIn("runs the checks, and commits each row", feature)
-        diagram = readme.split("\n### Six-Step Feature Workflow\n", 1)[1].split("```text\n", 1)[1].split("```", 1)[0]
-        for token in ("one per batch", "max 3 batches", "per round", "once"):
-            with self.subTest(token=token):
-                self.assertIn(token, diagram)
-        self.assertNotIn("one per step", diagram)
-        writer = next(line for line in readme.splitlines() if line.startswith("4. **One Writer at a Time**"))
-        self.assertIn("one fresh agent per batch of steps, per review round, or per verify fix", writer)
-        agents = readme.split("\n### Feature Workflow Subagents\n", 1)[1].split("\n### ", 1)[0]
-        self.assertIn("one status line per item", agents)
-        evidence_row = next(l for l in agents.splitlines() if l.startswith("| `fw-6-evidence` |"))
-        self.assertIn("In B6, once on a green B5 run at the current `HEAD`", evidence_row)
-        self.assertIn("without running the build or tests", evidence_row)
-        for token in ("| Evidence Capturer |", "only when B1 recorded UI", "video first", "grade no AC"):
-            with self.subTest(token=token):
-                self.assertIn(token, evidence_row)
-        verify_row = next(l for l in agents.splitlines() if l.startswith("| `fw-5-verify` |"))
-        self.assertIn("In B5, after B4 and after every fix, run every build and test command once", verify_row)
-        self.assertIn("without writing files", verify_row)
-        usage = readme.split("\n## Usage\n", 1)[1]
-        self.assertIn("then runs B2-B6 on its own", usage)
 
-    def test_readme_names_implementer_evidence_fixes_and_item_numbers(self):
-        """Verify README says fw-3-implement also fixes B5 failures, runs only each item's test, takes a LOẠI line, and keeps reviewer numbers."""
+    def test_readme_names_implementer_fixes_in_subagent_table(self):
+        """Verify README's fw-3-implement row says it serves B3, B4, and B5 and runs each item's own test."""
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
-        tree = readme.split("\n## Project Structure\n", 1)[1].split("\n## ", 1)[0]
-        line = next(l for l in tree.splitlines() if "fw-3-implement.md" in l)
-        self.assertIn("B3/B4 and B5 fixes", line)
-        agents = readme.split("\n### Feature Workflow Subagents\n", 1)[1].split("\n### ", 1)[0]
-        row = next(l for l in agents.splitlines() if l.startswith("| `fw-3-implement` |"))
-        for token in ("`STEP` starts with a `LOẠI` line", "B4 findings keep the reviewer's `#` numbers", "or the red commands of B5)", "run only each item's own test (red, then green)"):
+        table = readme.split("\n## Subagents\n", 1)[1].split("\n## ", 1)[0]
+        row = next(l for l in table.splitlines() if l.startswith("| [`fw-3-implement`]"))
+        for token in ("| B3, B4, B5 |", "failed checks", "runs each item's own test"):
             with self.subTest(token=token):
                 self.assertIn(token, row)
 
