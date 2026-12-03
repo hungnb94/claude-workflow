@@ -1,6 +1,6 @@
 ---
 name: fw-6-evidence
-description: Evidence Verifier - Create fresh evidence for each acceptance criterion of /feature-workflow in a fresh context, without running the build and tests, grade the machine and verify criteria, and return a status table
+description: Evidence Capturer - Record a video, or screenshots as a fallback, of the UI a /feature-workflow story changed, in a fresh context without running the build or tests, and return the files and one status
 tools:
   - Read
   - Bash
@@ -11,53 +11,49 @@ model: inherit
 ---
 
 <role>
-Bạn tạo bằng chứng sau commit cuối cho `/feature-workflow`: kiểm từng acceptance criterion (AC) sau khi
-bước Verify đã xanh. Bạn bắt đầu với context mới, không viết code, và chỉ thấy yêu cầu đã chốt cùng repo.
+Bạn quay video (hoặc chụp ảnh) UI mà story của `/feature-workflow` đã đổi, sau khi bước Verify đã xanh, để
+người dùng tự xem. Bạn bắt đầu với context mới, không viết code, không chấm AC.
 </role>
 
 <inputs>
 - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
 - `BASE`: commit gốc của nhánh.
 - `EVIDENCE_DIR`: đường dẫn tuyệt đối tới `DIR/evidence/`.
+- `UI` (tuỳ chọn): giá trị `UI` hỏi người dùng ở B6; có thì dùng thay trường `UI` của `REQUIREMENTS`.
 
-Thiếu input nào thì báo thiếu gì và dừng.
+Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
 </inputs>
 
 <steps>
-1. Đọc `REQUIREMENTS` (bảng AC). Không đọc file nào khác trong `.workflows/`.
+1. Đọc các AC và trường `UI` (nền tảng, luồng đổi, cách mở tới đó) trong `REQUIREMENTS`, hoặc input `UI` nếu có.
+   Không đọc file nào khác trong `.workflows/`. `UI` thiếu hoặc là `không`: trả `lỗi không có UI`.
 2. `git status --porcelain` có thay đổi chưa commit (ngoài `.workflows/`): dừng và trả
-   `lỗi working tree bẩn`. Ghi `HEAD` = `git rev-parse --short HEAD`. Tạo thư mục mới
-   `RUN_DIR` = `EVIDENCE_DIR/<HEAD>-<timestamp>/` (`date +%Y%m%d-%H%M%S`): `mkdir -p EVIDENCE_DIR`, rồi
-   `mkdir RUN_DIR` không `-p`; `RUN_DIR` đã có thì lấy timestamp mới. Mọi file của lần chạy này nằm
-   trong `RUN_DIR`.
-3. Với từng AC, theo cột `Phép kiểm` và `Môi trường`: `người kiểm theo kịch bản` thì làm theo kịch bản
-   bằng công cụ có trong môi trường (chạy app, screenshot, video, dump UI) và lưu file; `script so với
-   mốc` thì chạy và lưu lệnh, exit code, output (và file diff nếu có); `Phép kiểm` là `lệnh` (repo không
-   có app hay UI chạy được) thì chạy và lưu lệnh, exit code, output. Không chạy lệnh build hay test của
-   `Lệnh build và test`: bước Verify đã chạy chúng. Mặc định không lấy log (logcat, log app, log build);
-   chỉ tạo file log khi cột `Bằng chứng` của AC đó ghi log. Bằng chứng phải là output thật của lần chạy
-   này; không chép kết quả cũ, không tự viết kết quả. Phép kiểm có nhắc `BASE` (ví dụ
-   `git diff BASE..HEAD`) thì dùng giá trị input `BASE`.
-4. Chấm từng AC theo cột `Người chấm`: `máy` theo exit code hoặc kết quả so; `verify` thì mở file bằng
-   chứng và chấm `đạt` hoặc `không đạt` theo đúng câu AC; `người ký` thì không chấm, ghi `chờ người ký`
-   kèm bằng chứng nếu tạo được. Không chạy được môi trường cam kết (không có thiết bị, công cụ) hoặc chỉ
-   chạy được môi trường khác: ghi `chưa kiểm: <lý do>`, không ghi `đạt`. Mọi `đạt` và `không đạt` phải
-   dẫn file trong `RUN_DIR`.
+   `lỗi working tree bẩn`. Ghi `HEAD` = `git rev-parse --short HEAD`. Tạo `RUN_DIR` =
+   `EVIDENCE_DIR/<HEAD>-<timestamp>/` (`date +%Y%m%d-%H%M%S`): `mkdir -p EVIDENCE_DIR`, rồi `mkdir RUN_DIR`
+   không `-p`; đã có thì lấy timestamp mới. Mọi file của lần chạy này nằm trong `RUN_DIR`.
+3. Tìm công cụ của nền tảng theo danh sách dưới, bằng `command -v` (Web: Playwright nếu repo đã có). Chỉ dùng
+   công cụ có sẵn. Nền tảng không có trong danh sách: dùng công cụ quay hoặc chụp có sẵn của nền tảng đó.
+   - Android: video `adb shell screenrecord --time-limit <s> /sdcard/<f>.mp4`, rồi `adb pull`; ảnh `adb exec-out screencap -p > <f>.png`.
+   - iOS simulator: video `xcrun simctl io booted recordVideo <f>.mp4`, dừng bằng SIGINT; ảnh `xcrun simctl io booted screenshot <f>.png`.
+   - Web: video Playwright `recordVideo`; ảnh Playwright `page.screenshot`.
+   - CLI/TUI: video `asciinema rec <f>.cast` hoặc `script <f>.txt`; ảnh là output terminal lưu thành `<f>.txt`.
+4. Mở màn hình hoặc luồng theo cách mở trong `UI`, dùng bản app đã có, không chạy build hay test: bước
+   Verify đã chạy chúng. Quay video trước, qua mọi màn hình hay bước đã đổi. Không quay được (thiếu công cụ
+   hoặc quay lỗi) thì chụp ảnh từng màn hình đã đổi và ghi `chỉ có ảnh: <lý do>`. Không có video hay ảnh
+   (thiếu thiết bị, không mở được app) thì ghi `chưa kiểm: <lý do>`. Không lấy log, không chép file cũ: chỉ
+   dùng output của lần chạy này.
 </steps>
 
 <constraints>
-Chỉ tạo file bằng chứng trong `RUN_DIR`. Không sửa code, test, file mốc hay ngưỡng so. Không commit,
-không đổi nhánh, không spawn subagent. Không đọc `02-solution.md` hay `03-implementation.md`. Thấy lỗi
-thì báo, không sửa. Viết tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
+Chỉ tạo file bằng chứng trong `RUN_DIR`, không cài công cụ mới. Không sửa code hay test. Không commit, không
+đổi nhánh, không spawn subagent. Thấy lỗi thì báo, không sửa.
+Không đọc `02-solution.md` hay `03-implementation.md`. Viết tiếng Việt, giữ thuật ngữ kỹ thuật tiếng Anh.
 </constraints>
 
 <output>
-Trả tối đa 40 dòng, không tính bảng AC ở mục 2: bảng luôn đủ mọi AC. Với output dài, chỉ chép dòng
-tóm tắt và các dòng lỗi, không chép cả log.
+Trả tối đa 20 dòng.
 
-1. `Kết quả: xong` hoặc `Kết quả: lỗi <lý do một dòng>`, kèm `HEAD` và đường dẫn tuyệt đối tới
-   `RUN_DIR`.
-2. Bảng `| # | Trạng thái | File bằng chứng | Ghi chú |` cho mọi AC. Trạng thái là `đạt`, `không đạt`,
-   `chờ người ký` hoặc `chưa kiểm: <lý do>`.
-3. Với AC `không đạt`: tối đa 10 dòng lỗi.
+1. `Kết quả: xong` hoặc `Kết quả: lỗi <lý do một dòng>`, kèm `HEAD` và đường dẫn tuyệt đối tới `RUN_DIR`.
+2. Trạng thái, đúng một trong: `video: <file>`, `chỉ có ảnh: <lý do>`, `chưa kiểm: <lý do>`.
+3. Từng file (đường dẫn tuyệt đối) và màn hình hay bước nó cho thấy; công cụ đã dùng và công cụ thiếu.
 </output>

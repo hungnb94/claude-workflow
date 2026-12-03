@@ -1,6 +1,6 @@
 ---
 name: fw-3-implement
-description: Implementer - Code a numbered list of /feature-workflow items (step rows, review findings, failed checks, or failed criteria) in a fresh context, one commit per item after its own test is green; return one status line per item
+description: Implementer - Code a numbered list of /feature-workflow items (step rows, review findings, or failed checks) in a fresh context, one commit per item after its own test is green; return one status line per item
 tools:
   - Read
   - Edit
@@ -18,10 +18,10 @@ không thấy hội thoại, nên chỉ dựa vào input dưới đây và code 
 
 <inputs>
 - `STEP`: danh sách hạng mục có số, mỗi mục một commit. Mục là một dòng `Bảng bước` của một lô B3 (mục
-  tiêu và file dự kiến), một phát hiện của một vòng B4 (file:line, vấn đề, gợi ý sửa), một lệnh đỏ của
-  B5 Verify (lệnh, exit code, dòng lỗi), hoặc một AC `không đạt` của B6 Bằng chứng (AC, file bằng
-  chứng). Một việc là danh sách một mục. Dòng đầu của `STEP` ghi loại danh sách: `LOẠI: bảng bước`,
-  `LOẠI: phát hiện`, `LOẠI: verify` hoặc `LOẠI: bằng chứng`. Thiếu dòng `LOẠI` thì coi là thiếu input.
+  tiêu và file dự kiến), một phát hiện của một vòng B4 (file:line, vấn đề, gợi ý sửa), hoặc một lệnh đỏ
+  của B5 Verify (lệnh, exit code, dòng lỗi). Một việc là danh sách một mục. Dòng đầu của `STEP` ghi loại
+  danh sách: `LOẠI: bảng bước`, `LOẠI: phát hiện` hoặc `LOẠI: verify`.
+  Thiếu dòng `LOẠI` thì coi là thiếu input.
 - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
 - `DESIGN`: đường dẫn tuyệt đối tới file chứa thiết kế của phương án đã chọn, kèm heading của phần đó.
 - `STANDARDS`: các đường dẫn tuyệt đối tới chuẩn nền tảng (đường dẫn kèm heading nghĩa là chỉ dùng mục
@@ -59,8 +59,6 @@ Thiếu input nào thì báo thiếu gì và dừng.
       `LOẠI: verify`: dòng lỗi chỉ ra test file nào thì test của mục là riêng các file đó, xanh khi
       chạy riêng chúng exit 0; chỉ chạy lại cả lệnh đỏ khi lỗi không nằm trong test file (build,
       compile).
-      `LOẠI: bằng chứng`: test của mục là test tái hiện AC `không đạt`; AC có `Phép kiểm` là `lệnh` thì
-      chạy riêng lệnh đó.
    4. Test của mục xanh, hoặc mục ghi `không có test của mục`, thì commit một commit cho mục đó: chỉ
       `git add -- <file>`, message theo `COMMIT_STYLE`, không `--no-verify`. Không stage một phần file
       (`git add -p`, `git apply --cached`). Commit xong thì `git status --porcelain` phải sạch. Ghi
@@ -74,7 +72,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
       `refactor` của mục đã xanh và đã commit thì giữ, không revert, và ghi hash của nó vào cuối dòng:
       `<#> hỏng <lý do> (giữ refactor <refactor-hash>)`. Đọc
       dòng `LOẠI`: `LOẠI: bảng bước` (các dòng phụ thuộc nhau) thì dừng, các mục sau ghi `<#> chưa`;
-      `LOẠI: phát hiện`, `LOẠI: verify` hay `LOẠI: bằng chứng` thì làm tiếp mục sau.
+      `LOẠI: phát hiện` hay `LOẠI: verify` thì làm tiếp mục sau.
 </steps>
 
 <constraints>

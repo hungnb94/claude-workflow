@@ -6,8 +6,8 @@ description: Làm trọn một story hoặc tính năng, từ lúc chốt yêu c
 # Feature Workflow (6 bước)
 
 Làm một story theo 6 bước cố định: chốt yêu cầu, tìm giải pháp, code, review rồi sửa, verify (build và
-test), lấy bằng chứng theo AC. Mỗi bước ghi một file, và bước sau chỉ chạy khi đã đọc được file của bước
-trước.
+test), lấy bằng chứng UI (video hoặc ảnh của UI đã đổi). Mỗi bước ghi một file, và bước sau chỉ chạy khi
+đã đọc được file của bước trước.
 
 Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 6 bước."
 
@@ -78,44 +78,45 @@ Khi người dùng chọn làm tiếp:
 6. File Ra `01` tới `04` đều `xong` và chưa có `05-verify.md`: vòng review mới nhất là vòng 1 và có
    Blocker hoặc Major thì chạy vòng 2 của B4; còn lại chạy B5. Run cũ có mục `## Bằng chứng cuối`
    trong `04-review-<n>.md` mà không có `05-verify.md`: coi B5 chưa chạy và chạy B5 từ đầu; mục cũ đó
-   không tính vào giới hạn lần sửa của B5 hay B6. Mục cũ đó có lần sửa mà chưa có `### Review lần sửa`:
+   không tính vào giới hạn lần sửa của B5. Mục cũ đó có lần sửa mà chưa có `### Review lần sửa`:
    trước khi chạy B5, chép mốc của lần sửa đầu trong mục cũ sang `05-verify.md` thành dòng
    `Mốc sửa từ run cũ: <commit>`, làm mốc cho review ở bước 5 của B6.
 7. Đang ở B5 hoặc B6: đọc `05-verify.md`, `06-evidence.md` (nếu có) và `git log --oneline BASE..HEAD`.
-   Các lần sửa đã ghi trong file của một bước được tính vào giới hạn lần sửa của bước đó. Commit trên
-   nhánh mà chưa file nào ghi thì ghi vào lần sửa tương ứng trước, rồi:
+   Các lần sửa đã ghi trong `05-verify.md` được tính vào giới hạn lần sửa của B5. Commit trên nhánh mà
+   chưa file nào ghi thì ghi vào lần sửa tương ứng trước, rồi:
    - Lần sửa bị ngắt (còn mục chưa `xong` hay `hỏng`): các mục đó giao cho một `fw-3-implement` mới,
      vẫn là lần sửa đó, rồi chạy lại B5 bằng một `fw-5-verify` mới.
    - Lần sửa đã xong mà chưa chạy lại: chạy lại B5 bằng một `fw-5-verify` mới.
-   - Lần chạy mới nhất trong `05-verify.md` có lệnh đỏ, hoặc lần chạy mới nhất trong `06-evidence.md`
-     có AC `không đạt`, mà `HEAD` của lần chạy đó bằng `HEAD` hiện tại và chưa có lần sửa: sửa theo
-     `Vòng sửa` nếu chưa hết giới hạn của bước đó, hết thì dừng và báo người dùng. Lần chạy B6 có
-     `HEAD` cũ hơn đã được sửa, không tính.
-   - Lần chạy B6 mới nhất không có AC `không đạt` và có `HEAD` bằng `HEAD` hiện tại: có commit sửa (kể cả
-     `Mốc sửa từ run cũ`) mà chưa có `### Review lần sửa` thì chạy review đó như bước 5 của B6; rồi sang `Báo cáo cuối`, không
+   - Lần chạy mới nhất trong `05-verify.md` có lệnh đỏ, mà `HEAD` của lần chạy đó bằng `HEAD` hiện tại
+     và chưa có lần sửa: sửa theo `Vòng sửa` nếu chưa hết giới hạn, hết thì dừng và báo người dùng.
+   - Lần chạy B6 mới nhất có trạng thái B6 (`không có UI`, `video: <file>`, `chỉ có ảnh: <lý do>` hoặc
+     `chưa kiểm: <lý do>`) và có `HEAD` bằng `HEAD` hiện tại: có commit sửa (kể cả `Mốc sửa từ run cũ`)
+     mà chưa có `### Review lần sửa` thì chạy review đó như bước 5 của B6; rồi sang `Báo cáo cuối`, không
      chạy lại.
 
-   Không rơi vào trường hợp nào ở trên thì chạy B6; bước 1 của B6 chạy lại B5 khi cần.
+   Không rơi vào trường hợp nào ở trên thì chạy B6; bước 1 của B6 chạy lại B5 khi cần. Run cũ có
+   `06-evidence.md` theo khung cũ (bảng trạng thái AC, không có trạng thái B6) thì chạy lại B6 theo luật
+   mới.
 8. Lần chạy B6 bị ngắt (thư mục trong `DIR/evidence/` mà chưa có `RUN_DIR` nào đã ghi trỏ tới):
    bỏ qua thư mục dở đó, không xoá, vì chỉ `RUN_DIR` của lần chạy mới được tính; rồi chạy lại B6
    bằng một `fw-6-evidence` mới.
 
 ## Vòng sửa
 
-Luật sửa dùng chung của B5 và B6. "Xong", "xanh", "đã sửa" chỉ đúng khi vừa chạy lại; kết quả cũ hay lời
-tự đánh giá không tính. File của bước là file Ra của bước đang sửa (`05-verify.md` hoặc `06-evidence.md`).
+Luật sửa lệnh đỏ của B5; B6 không có vòng sửa. "Xong", "xanh", "đã sửa" chỉ đúng khi vừa chạy lại; kết
+quả cũ hay lời tự đánh giá không tính. File của bước là `05-verify.md`.
 
 - Trước khi spawn, ghi `HEAD` lúc đó vào file của bước làm mốc của lần sửa. Spawn một `fw-3-implement`
-  mới, truyền như bước 5 của B3 với `STEP` là các mục đỏ của bước (mỗi mục kèm dòng lỗi, và file bằng
-  chứng nếu có), dòng đầu là `LOẠI` của bước.
+  mới, truyền như bước 5 của B3 với `STEP` là các mục đỏ của bước (mỗi mục kèm exit code và dòng lỗi),
+  dòng đầu `LOẠI: verify`.
 - Ghi lần sửa và các dòng agent trả (`<#> xong <hash>`, `<#> hỏng <lý do>`, chép nguyên `<hash>` kể cả
   dạng `<refactor-hash>+<hash>`) vào file của bước, rồi kiểm diff của lần sửa: đọc `git diff <mốc>..HEAD`
   và kiểm như bước 7 của B3 (không test hay assertion nào bị xoá, skip hay nới lỏng, không file nào nằm
   ngoài yêu cầu). Diff có vấn đề: ghi vào file của bước, không chạy lại, dừng và báo người dùng, không
-  báo xong. Diff ổn thì chạy lại B5 bằng một `fw-5-verify` mới, kể cả khi lần sửa là của B6.
+  báo xong. Diff ổn thì chạy lại B5 bằng một `fw-5-verify` mới.
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
-- Mỗi bước tối đa 2 lần sửa, đếm riêng trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người
-  dùng lỗi kèm output.
+- Tối đa 2 lần sửa, đếm trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm
+  output.
 - Mục `hỏng không đưa được vào harness`: trước lần sửa sau, hỏi người dùng về sửa tại chỗ như bước 6
   của B3; không đồng ý thì dừng và báo người dùng.
 - `fw-3-implement` của vòng sửa trả `lỗi` mà không có dòng `<#>` nào: dừng và báo người dùng như bước 6
@@ -149,15 +150,19 @@ hỏi, chờ trả lời rồi mới tính vòng sau. Người trả lời có t
   thiểu cho một vùng thì ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>`;
   không có dòng đó nghĩa là không đồng ý.
 
-Trước khi trình bản tóm tắt, mỗi AC phải đủ các cột của bảng AC trong **Ra**. AC có từ như "giống",
-"đúng", "đẹp", "không bị đè" mà không có cách đo thì viết lại thành điều kiện đo được (con số, mốc so,
-kịch bản kiểm).
+Trước khi trình bản tóm tắt, AC có từ như "giống", "đúng", "đẹp", "không bị đè" mà không có cách đo
+thì viết lại thành điều kiện đo được (con số, mốc so, kịch bản kiểm).
+
+Story có UI khi nó đổi thứ người dùng thấy được: màn hình app, trang web, kể cả CLI và TUI. Tự điền
+trường `UI` khi code và story đã rõ nền tảng, màn hình hay luồng đổi và cách mở tới đó; thiếu điều nào thì
+hỏi người dùng.
 
 Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận. Bản tóm tắt có
 dòng nền tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn tuyệt đối của
-nó theo bước 2 của `standards-lookup.md`. Chưa xác nhận thì không sang B2.
+nó theo bước 2 của `standards-lookup.md`. Bản tóm tắt có dòng `UI` để người dùng xác nhận cùng. Chưa xác
+nhận thì không sang B2.
 
-**Ra:** `01-requirements.md` gồm: mục tiêu; bảng AC theo khung dưới; ngoài phạm vi; các quyết định
+**Ra:** `01-requirements.md` gồm: mục tiêu; bảng AC theo khung dưới; trường `UI`; ngoài phạm vi; các quyết định
 (câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi ro bug; file hoặc
 khu vực liên quan; mục `Lệnh build và test` (mọi lệnh build, test và check của repo); ràng buộc bất biến
 người dùng nêu, nếu có; mục `Chuẩn áp dụng`
@@ -165,17 +170,17 @@ ghi những gì `standards-lookup.md` bảo ghi (nền tảng, đường dẫn t
 tự ưu tiên).
 
 ```markdown
-| # | AC | Phép kiểm | Môi trường | Bằng chứng | Người chấm |
-|---|---|---|---|---|---|
-| 1 | <điều kiện đo được> | <lệnh / script so với mốc / người kiểm theo kịch bản> | <nơi chạy> | <file sẽ có> | <máy / verify / người ký> |
+| # | AC |
+|---|---|
+| 1 | <điều kiện đo được> |
 ```
 
-`Phép kiểm` là một trong `lệnh`, `script so với mốc`, `người kiểm theo kịch bản`. `Người chấm` là một
-trong `máy`, `verify`, `người ký`. Bảng AC còn ô trống thì chưa ghi `Trạng thái: xong` và chưa sang B2.
+Trường `UI` là `UI: không`, hoặc `UI: <nền tảng>: <màn hình/luồng đổi>, <cách mở tới đó>`; B6 dựa vào
+nó để quyết định có lấy bằng chứng UI hay không. Bảng AC còn ô trống, hoặc thiếu trường `UI` thì chưa
+ghi `Trạng thái: xong` và chưa sang B2.
 
 Build và test không làm AC: chúng thuộc mục `Lệnh build và test`, chạy riêng một lần sau khi code xong.
-Bảng AC chỉ ghi hành vi thấy được. `Phép kiểm` là `lệnh` chỉ dùng cho AC khi repo không có app hay UI
-chạy được; có app hay UI thì kiểm hành vi bằng `người kiểm theo kịch bản` hoặc `script so với mốc`.
+Bảng AC chỉ ghi hành vi thấy được.
 
 ## B2. Tìm giải pháp
 
@@ -317,7 +322,7 @@ Trạng thái Minor: `xong <commit>`, `hỏng <lý do>`, `không sửa: <lý do>
 **Vào:** `04-review-<n>.md` mới nhất.
 
 Build và test chỉ chạy ở bước này, sau B4 kể cả khi B4 không sửa gì: một lần, cộng các lần chạy lại sau
-mỗi lần sửa của B5 hoặc B6. B3, B4 và agent code không chạy chúng.
+mỗi lần sửa của B5. B3, B4 và agent code không chạy chúng.
 
 1. Spawn một agent `fw-5-verify` mới (trong plugin: `workflow:fw-5-verify`), không dùng
    `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`) và
@@ -331,41 +336,40 @@ mỗi lần sửa của B5 hoặc B6. B3, B4 và agent code không chạy chúng
 
 **Ra:** `05-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi) và các lần sửa
 (mốc, dòng agent trả, kết quả kiểm diff). Ghi `Trạng thái: xong` khi lần chạy mới nhất không có lệnh đỏ.
-Lần chạy mới có lệnh đỏ (kể cả lần chạy lại sau lần sửa của B6) thì bỏ dòng `Trạng thái: xong` đã ghi.
+Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
 
 ## B6. Bằng chứng
 
 **Vào:** `05-verify.md`.
 
 1. Chỉ chạy khi lần chạy mới nhất trong `05-verify.md` không có lệnh đỏ và có `HEAD` bằng
-   `git rev-parse --short HEAD`. Không thì làm B5 trước (chạy lại, hoặc sửa theo `Vòng sửa` nếu lần chạy
-   mới nhất đỏ), không lấy bằng chứng trên code chưa qua build và test.
-2. Spawn một agent `fw-6-evidence` mới (trong plugin: `workflow:fw-6-evidence`), không dùng
-   `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `BASE`
-   và `EVIDENCE_DIR` = `DIR/evidence/`. Session chính không tự chạy lệnh kiểm, chỉ chép bảng agent trả.
-3. Ghi lần chạy vào `06-evidence.md`: `HEAD` lúc chạy, `RUN_DIR` agent trả, và bảng trạng thái AC agent
-   trả.
-   - Trạng thái AC: `đạt`, `không đạt`, `chờ người ký`, `chưa kiểm: <lý do>`. `đạt` mà file dẫn tới không
-     nằm trong `RUN_DIR` của lần chạy này (kiểm bằng `ls`) thì ghi `chưa kiểm: không có file bằng
-     chứng`; file ở thư mục khác không tính.
-   - Trạng thái AC chỉ ghi vào `06-evidence.md` và báo cáo cuối, không ghi vào `01-requirements.md`;
-     file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` ghi theo bước 6 của B3 (kể cả khi
-     hỏi ở B4, `Làm tiếp` hay `Vòng sửa`).
-4. Có AC `không đạt`: không báo xong. Sửa theo `Vòng sửa` với dòng đầu `LOẠI: bằng chứng`, `STEP` là các
-   AC `không đạt` (mỗi mục kèm dòng lỗi và file bằng chứng); sửa xong thì chạy lại B5 rồi B6.
-   `chưa kiểm` và `chờ người ký` không chặn, chỉ đổi lời báo cuối.
-5. Review lần sửa: commit của vòng sửa có sau B4 nên reviewer chưa thấy. Khi B6 xong ở lần chạy không có
-   AC `không đạt`, và B5 hoặc B6 có ít nhất một commit sửa hoặc `05-verify.md` có dòng
-   `Mốc sửa từ run cũ`: spawn một `fw-4-review` mới, truyền như bước 1 của B4 nhưng `BASE` là mốc của
-   lần sửa đầu tiên (sớm nhất trong `05-verify.md` và `06-evidence.md`, kể cả `Mốc sửa từ run cũ`), để
-   reviewer chỉ xem các commit sửa. Ghi kết quả vào `### Review lần sửa` trong
-   `06-evidence.md`. Không sửa tiếp các phát hiện này, vì không có vòng review thứ 3: còn Blocker hoặc
-   Major thì không báo xong, dừng và báo người dùng kèm các phát hiện đó; Minor vào "Minor đã bỏ qua"
-   của `Báo cáo cuối`. Không có commit sửa nào thì không spawn.
+   `git rev-parse --short HEAD`. Không thì làm B5 trước (chạy lại, hoặc sửa theo `Vòng sửa` nếu đỏ), không
+   lấy bằng chứng trên code chưa qua build và test.
+2. `01-requirements.md` không có trường `UI` (run cũ): hỏi người dùng giá trị `UI` theo định dạng của B1,
+   ghi `UI: <giá trị>` vào `06-evidence.md` thay trường đó (đã có thì dùng lại), không sửa
+   `01-requirements.md`. `UI` (trong `01-requirements.md` hoặc ghi ở bước này) là `UI: không`: không spawn
+   agent, ghi lần chạy vào `06-evidence.md` với `HEAD` và trạng thái `không có UI`, rồi sang bước 5.
+3. Có UI: spawn một `fw-6-evidence` mới (trong plugin: `workflow:fw-6-evidence`), không dùng
+   `subagent_type: "fork"`, truyền `REQUIREMENTS`, `BASE`, `EVIDENCE_DIR` = `DIR/evidence/`, `UI` nếu lấy ở
+   bước 2. Session chính không tự quay hay chụp, chỉ chép kết quả agent trả. `lỗi working tree bẩn`: liệt kê
+   thay đổi, đề nghị stash hoặc bỏ (không commit), chạy agent mới khi đã sạch. `lỗi không có UI`: hỏi `UI`
+   như bước 2 rồi làm lại bước 2. Lỗi khác: thử lại một lần bằng agent mới; vẫn lỗi thì ghi vào
+   `06-evidence.md`, dừng, báo người dùng.
+4. Ghi lần chạy vào `06-evidence.md`: `HEAD`, `RUN_DIR` agent trả, trạng thái chép nguyên (`video: <file>`,
+   `chỉ có ảnh: <lý do>` hoặc `chưa kiểm: <lý do>`) và các file. File không nằm trong `RUN_DIR` của lần chạy
+   này (kiểm bằng `ls`) thì bỏ; không còn file nào thì ghi `chưa kiểm: không có file bằng chứng`.
+   `chưa kiểm` không chặn và không mở vòng sửa, chỉ đổi lời báo cuối. Trạng thái B6 chỉ ghi vào
+   `06-evidence.md` và báo cáo cuối, không ghi vào `01-requirements.md`; file đó không đổi sau B1, trừ dòng
+   `Sửa tại chỗ được đồng ý` của bước 6 B3 (kể cả khi hỏi ở B4, `Làm tiếp` hay `Vòng sửa`).
+5. Review lần sửa: commit sửa có sau B4, reviewer chưa thấy. Khi B5 có ít nhất một commit sửa hoặc
+   `05-verify.md` có dòng `Mốc sửa từ run cũ`: spawn một `fw-4-review` mới, truyền như bước 1 B4 nhưng
+   `BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md`, kể cả `Mốc sửa từ run cũ`), để chỉ
+   review các commit sửa. Ghi kết quả vào `### Review lần sửa` trong `06-evidence.md`. Không sửa tiếp các
+   phát hiện này, vì không có vòng review thứ 3: còn Blocker hoặc Major thì không báo xong, dừng, báo người
+   dùng kèm chúng; Minor vào "Minor đã bỏ qua" của `Báo cáo cuối`. Không có commit sửa nào thì không spawn.
 
-**Ra:** `06-evidence.md` gồm: các lần chạy (`HEAD`, `RUN_DIR`, bảng trạng thái AC), các lần sửa (mốc, dòng
-agent trả, kết quả kiểm diff), và `### Review lần sửa` nếu có. Ghi `Trạng thái: xong` khi lần chạy mới
-nhất không có AC `không đạt` và `Review lần sửa` đã chạy nếu cần.
+**Ra:** `06-evidence.md` gồm: các lần chạy (`HEAD`, `RUN_DIR` nếu có, trạng thái B6, các file) và
+`### Review lần sửa` nếu có. Ghi `Trạng thái: xong` khi đã ghi lần chạy và `Review lần sửa` nếu cần.
 
 ## Không làm
 
@@ -375,11 +379,11 @@ thay đổi code do `fw-3-implement` làm, mỗi lần một agent.
 ## Báo cáo cuối
 
 Chạy sau B6, kể cả khi B4 không sửa gì, rồi báo người dùng: nhánh, `BASE`, danh sách commit, từng lệnh
-và exit code của lần chạy B5 mới nhất (từ `05-verify.md`), bằng chứng và bảng trạng thái AC của lần chạy
-B6 mới nhất (từ `06-evidence.md`), các commit sửa của B5 và B6 (từ mốc lần sửa đầu tới `HEAD`) và kết quả
+và exit code của lần chạy B5 mới nhất (từ `05-verify.md`), trạng thái B6 của lần chạy B6 mới nhất (từ
+`06-evidence.md`) kèm đường dẫn tuyệt đối tới từng file video hoặc ảnh để người dùng tự xem, các commit
+sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và kết quả
 `### Review lần sửa`, Blocker hoặc Major còn lại, Minor đã bỏ qua
 (các dòng `hỏng` và `không sửa` trong mục `## Minor` của các `04-review-<n>.md`, và Minor của
 `### Review lần sửa`), `Việc phát sinh`,
 đường dẫn `DIR`, và lệnh `git push -u origin <nhánh>` để họ tự push.
-Còn AC `chưa kiểm` hoặc `chờ người ký` thì báo "chờ kiểm N AC" kèm danh sách AC đó và
-lý do, không báo xong.
+Trạng thái B6 là `chưa kiểm: <lý do>` thì báo "chờ kiểm UI" kèm lý do, không báo xong.
