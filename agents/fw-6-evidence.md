@@ -31,16 +31,12 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
    `lỗi working tree bẩn`. Ghi `HEAD` = `git rev-parse --short HEAD`. Tạo `RUN_DIR` =
    `EVIDENCE_DIR/<HEAD>-<timestamp>/` (`date +%Y%m%d-%H%M%S`): `mkdir -p EVIDENCE_DIR`, rồi `mkdir RUN_DIR`
    không `-p`; đã có thì lấy timestamp mới. Mọi file của lần chạy này nằm trong `RUN_DIR`.
-3. Tìm công cụ của nền tảng theo bảng, bằng `command -v` (Web: Playwright nếu repo đã có). Chỉ dùng
-   công cụ có sẵn. Nền tảng không có trong bảng: dùng công cụ quay hoặc chụp có sẵn của nền tảng đó.
-
-   | Nền tảng | Video | Ảnh |
-   |---|---|---|
-   | Android | `adb shell screenrecord --time-limit <s> /sdcard/<f>.mp4`, rồi `adb pull` | `adb exec-out screencap -p > <f>.png` |
-   | iOS simulator | `xcrun simctl io booted recordVideo <f>.mp4`, dừng bằng SIGINT | `xcrun simctl io booted screenshot <f>.png` |
-   | Web | Playwright `recordVideo` | Playwright `page.screenshot` |
-   | CLI/TUI | `asciinema rec <f>.cast` hoặc `script <f>.txt` | output terminal lưu thành `<f>.txt` |
-
+3. Tìm công cụ của nền tảng theo danh sách dưới, bằng `command -v` (Web: Playwright nếu repo đã có). Chỉ dùng
+   công cụ có sẵn. Nền tảng không có trong danh sách: dùng công cụ quay hoặc chụp có sẵn của nền tảng đó.
+   - Android: video `adb shell screenrecord --time-limit <s> /sdcard/<f>.mp4`, rồi `adb pull`; ảnh `adb exec-out screencap -p > <f>.png`.
+   - iOS simulator: video `xcrun simctl io booted recordVideo <f>.mp4`, dừng bằng SIGINT; ảnh `xcrun simctl io booted screenshot <f>.png`.
+   - Web: video Playwright `recordVideo`; ảnh Playwright `page.screenshot`.
+   - CLI/TUI: video `asciinema rec <f>.cast` hoặc `script <f>.txt`; ảnh là output terminal lưu thành `<f>.txt`.
 4. Mở màn hình hoặc luồng theo cách mở trong `UI`, dùng bản app đã có, không chạy build hay test: bước
    Verify đã chạy chúng. Quay video trước, qua mọi màn hình hay bước đã đổi. Không quay được (thiếu công cụ
    hoặc quay lỗi) thì chụp ảnh từng màn hình đã đổi và ghi `chỉ có ảnh: <lý do>`. Không có video hay ảnh

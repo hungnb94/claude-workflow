@@ -1719,7 +1719,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, flat_steps)
-        for row in ("| Android |", "| iOS simulator |", "| Web |", "| CLI/TUI |"):
+        for row in ("- Android: video", "- iOS simulator: video", "- Web: video", "- CLI/TUI: video"):
             with self.subTest(row=row):
                 self.assertIn(row, steps)
         self.assertLess(flat_steps.index("Quay video trước"), flat_steps.index("`chỉ có ảnh: <lý do>`"))
