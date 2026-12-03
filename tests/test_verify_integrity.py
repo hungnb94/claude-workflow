@@ -1828,11 +1828,11 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(fix.index("Diff có vấn đề"), fix.index("Diff ổn thì chạy lại B5"))
 
     def test_feature_workflow_fixes_get_one_review_after_b6(self):
-        """Verify commits of the B5 and B6 fix loops get one scoped fw-4-review after B6, which stops on Blocker or Major without a new fix round."""
+        """Verify commits of the B5 fix loop get one scoped fw-4-review after B6, which stops on Blocker or Major without a new fix round."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
         section = body.split("\n## B6. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
         review = " ".join(section.split("\n5. Review lần sửa:", 1)[1].split("**Ra:**", 1)[0].split())
-        for token in ("Khi có ít nhất một commit sửa hoặc `05-verify.md` có dòng `Mốc sửa từ run cũ`", "spawn một `fw-4-review` mới", "`BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md` và `06-evidence.md`, kể cả `Mốc sửa từ run cũ`)", "hoặc `05-verify.md` có dòng `Mốc sửa từ run cũ`", "`### Review lần sửa` trong `06-evidence.md`", "Không sửa tiếp các phát hiện này", "còn Blocker hoặc Major thì không báo xong", "Không có commit sửa nào thì không spawn"):
+        for token in ("Khi B5 có ít nhất một commit sửa hoặc `05-verify.md` có dòng `Mốc sửa từ run cũ`", "spawn một `fw-4-review` mới", "`BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md`, kể cả `Mốc sửa từ run cũ`)", "hoặc `05-verify.md` có dòng `Mốc sửa từ run cũ`", "`### Review lần sửa` trong `06-evidence.md`", "Không sửa tiếp các phát hiện này", "còn Blocker hoặc Major thì không báo xong", "Không có commit sửa nào thì không spawn"):
             with self.subTest(token=token):
                 self.assertIn(token, review)
         resume = " ".join(body.split("\n## Làm tiếp", 1)[1].split("\n## ", 1)[0].split())

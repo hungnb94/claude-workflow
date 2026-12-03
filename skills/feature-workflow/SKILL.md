@@ -363,9 +363,9 @@ Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã g
    cuối. Trạng thái B6 chỉ ghi vào `06-evidence.md` và báo cáo cuối, không ghi vào `01-requirements.md`;
    file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` ghi theo bước 6 của B3 (kể cả khi hỏi ở
    B4, `Làm tiếp` hay `Vòng sửa`).
-5. Review lần sửa: commit của vòng sửa có sau B4 nên reviewer chưa thấy. Khi có ít nhất một commit sửa
-   hoặc `05-verify.md` có dòng `Mốc sửa từ run cũ`: spawn một `fw-4-review` mới, truyền như bước 1 của
-   B4 nhưng `BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md` và `06-evidence.md`, kể cả
+5. Review lần sửa: commit của vòng sửa có sau B4 nên reviewer chưa thấy. Khi B5 có ít nhất một commit
+   sửa hoặc `05-verify.md` có dòng `Mốc sửa từ run cũ`: spawn một `fw-4-review` mới, truyền như bước 1
+   của B4 nhưng `BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md`, kể cả
    `Mốc sửa từ run cũ`), để reviewer chỉ xem các commit sửa. Ghi kết quả vào `### Review lần sửa` trong
    `06-evidence.md`. Không sửa tiếp các phát hiện này, vì không có vòng review thứ 3: còn Blocker hoặc
    Major thì không báo xong, dừng và báo người dùng kèm các phát hiện đó; Minor vào "Minor đã bỏ qua"
