@@ -347,8 +347,8 @@ Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã g
    mới nhất đỏ), không lấy bằng chứng trên code chưa qua build và test.
 2. `01-requirements.md` không có trường `UI` (run cũ): hỏi người dùng giá trị `UI` theo định dạng của B1, ghi
    `UI: <giá trị>` vào `06-evidence.md` thay trường đó (đã có thì dùng lại), không sửa `01-requirements.md`.
-   Trường `UI` của `01-requirements.md` là `UI: không`: không spawn agent, ghi lần chạy vào `06-evidence.md`
-   với `HEAD` và trạng thái `không có UI`, rồi sang bước 5.
+   `UI` (trong `01-requirements.md` hoặc ghi ở bước này) là `UI: không`: không spawn agent, ghi lần chạy
+   vào `06-evidence.md` với `HEAD` và trạng thái `không có UI`, rồi sang bước 5.
 3. Có UI: spawn một agent `fw-6-evidence` mới (trong plugin: `workflow:fw-6-evidence`), không dùng
    `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `BASE`,
    `EVIDENCE_DIR` = `DIR/evidence/`, `UI` nếu lấy ở bước 2. Session chính không tự quay hay chụp, chỉ chép

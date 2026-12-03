@@ -1105,7 +1105,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             'không dùng `subagent_type: "fork"`',
             "`EVIDENCE_DIR` = `DIR/evidence/`",
             "Session chính không tự quay hay chụp, chỉ chép kết quả agent trả",
-            "Trường `UI` của `01-requirements.md` là `UI: không`: không spawn agent",
+            "`UI` (trong `01-requirements.md` hoặc ghi ở bước này) là `UI: không`: không spawn agent",
             "trạng thái `không có UI`",
             "`video: <file>`, `chỉ có ảnh: <lý do>` hoặc `chưa kiểm: <lý do>`",
             "thì ghi `chưa kiểm: không có file bằng chứng`",
@@ -1195,6 +1195,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, flat)
         self.assertLess(flat.index("hỏi người dùng giá trị `UI`"), flat.index("`UI: không`: không spawn agent"))
+        skip = next(item for item in re.split(r"\n\d\. ", section) if "`UI: <giá trị>`" in item)
+        self.assertIn("(trong `01-requirements.md` hoặc ghi ở bước này) là `UI: không`: không spawn agent", " ".join(skip.split()))
         spawn = next(item for item in re.split(r"\n\d\. ", section) if "`fw-6-evidence` mới" in item)
         self.assertIn("`UI` nếu lấy ở bước 2", " ".join(spawn.split()))
 
