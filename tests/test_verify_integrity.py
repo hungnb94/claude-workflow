@@ -1724,6 +1724,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(flat_steps.index("`chỉ có ảnh: <lý do>`"), flat_steps.index("`chưa kiểm: <lý do>`"))
         constraints = " ".join(agent.split("<constraints>", 1)[1].split("</constraints>", 1)[0].split())
         self.assertIn("Không chạy build hay test, không cài công cụ mới", constraints)
+        self.assertIn("không chạy build hay test", agent)
         output = " ".join(agent.split("<output>", 1)[1].split())
         self.assertIn("Trạng thái, đúng một trong: `video: <file>`, `chỉ có ảnh: <lý do>`, `chưa kiểm: <lý do>`", output)
         self.assertNotIn("lệnh đỏ", output)

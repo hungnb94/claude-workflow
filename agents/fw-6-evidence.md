@@ -12,7 +12,7 @@ model: inherit
 
 <role>
 Bạn quay video (hoặc chụp ảnh) UI mà story của `/feature-workflow` đã đổi, sau khi bước Verify đã xanh, để
-người dùng tự xem. Bạn bắt đầu với context mới, không viết code, không chấm AC.
+người dùng tự xem. Bạn bắt đầu với context mới, không viết code, không chạy build hay test, không chấm AC.
 </role>
 
 <inputs>
