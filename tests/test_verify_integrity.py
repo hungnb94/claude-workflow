@@ -1725,6 +1725,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         constraints = " ".join(agent.split("<constraints>", 1)[1].split("</constraints>", 1)[0].split())
         self.assertIn("Không chạy build hay test, không cài công cụ mới", constraints)
         self.assertIn("không chạy build hay test", agent)
+        self.assertIn("Web: Playwright nếu repo đã có", flat_steps)
+        self.assertNotIn("Playwright đã có trong repo", agent)
         output = " ".join(agent.split("<output>", 1)[1].split())
         self.assertIn("Trạng thái, đúng một trong: `video: <file>`, `chỉ có ảnh: <lý do>`, `chưa kiểm: <lý do>`", output)
         self.assertNotIn("lệnh đỏ", output)

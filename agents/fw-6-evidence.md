@@ -32,7 +32,7 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
    `RUN_DIR` = `EVIDENCE_DIR/<HEAD>-<timestamp>/` (`date +%Y%m%d-%H%M%S`): `mkdir -p EVIDENCE_DIR`, rồi
    `mkdir RUN_DIR` không `-p`; `RUN_DIR` đã có thì lấy timestamp mới. Mọi file của lần chạy này nằm
    trong `RUN_DIR`.
-3. Tìm công cụ của nền tảng theo bảng, bằng `command -v` (Web: Playwright đã có trong repo). Chỉ dùng
+3. Tìm công cụ của nền tảng theo bảng, bằng `command -v` (Web: Playwright nếu repo đã có). Chỉ dùng
    công cụ có sẵn. Nền tảng không có trong bảng: dùng công cụ quay hoặc chụp có sẵn của nền tảng đó.
 
    | Nền tảng | Video | Ảnh |
