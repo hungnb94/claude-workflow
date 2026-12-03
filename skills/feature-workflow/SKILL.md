@@ -345,11 +345,14 @@ Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã g
 1. Chỉ chạy khi lần chạy mới nhất trong `05-verify.md` không có lệnh đỏ và có `HEAD` bằng
    `git rev-parse --short HEAD`. Không thì làm B5 trước (chạy lại, hoặc sửa theo `Vòng sửa` nếu lần chạy
    mới nhất đỏ), không lấy bằng chứng trên code chưa qua build và test.
-2. Trường `UI` của `01-requirements.md` là `UI: không`: không spawn agent, ghi lần chạy vào
-   `06-evidence.md` với `HEAD` và trạng thái `không có UI`, rồi sang bước 5.
+2. `01-requirements.md` không có trường `UI` (run cũ): hỏi người dùng giá trị `UI` theo định dạng của B1, ghi
+   `UI: <giá trị>` vào `06-evidence.md` thay trường đó (đã có thì dùng lại), không sửa `01-requirements.md`.
+   Trường `UI` của `01-requirements.md` là `UI: không`: không spawn agent, ghi lần chạy vào `06-evidence.md`
+   với `HEAD` và trạng thái `không có UI`, rồi sang bước 5.
 3. Có UI: spawn một agent `fw-6-evidence` mới (trong plugin: `workflow:fw-6-evidence`), không dùng
-   `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `BASE`
-   và `EVIDENCE_DIR` = `DIR/evidence/`. Session chính không tự quay hay chụp, chỉ chép kết quả agent trả.
+   `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `BASE`,
+   `EVIDENCE_DIR` = `DIR/evidence/`, `UI` nếu lấy ở bước 2. Session chính không tự quay hay chụp, chỉ chép
+   kết quả agent trả.
    Agent trả `lỗi`: xử lý theo `Vòng sửa`.
 4. Ghi lần chạy vào `06-evidence.md`: `HEAD` lúc chạy, `RUN_DIR` agent trả, trạng thái chép nguyên
    (`video: <file>`, `chỉ có ảnh: <lý do>` hoặc `chưa kiểm: <lý do>`) và các file. File không nằm trong

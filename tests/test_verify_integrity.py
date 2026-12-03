@@ -1126,16 +1126,16 @@ class TestVerifyIntegrity(unittest.TestCase):
         for name, step in (("fw-6-evidence", section), ("fw-5-verify", verify_step)):
             agent_text = read("agents", f"{name}.md")
             agent_inputs = agent_text.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
-            agent_declared = set(re.findall(r"^- `([A-Z_]+)`:", agent_inputs, flags=re.MULTILINE))
+            agent_declared = set(re.findall(r"^- `([A-Z_]+)`(?: \(tuỳ chọn\))?:", agent_inputs, flags=re.MULTILINE))
             spawn = next(item for item in re.split(r"\n\d\. ", step) if f"`{name}` mới" in item)
-            passed = set(re.findall(r"`([A-Z_]{3,})`", spawn)) - {"HEAD"}
+            passed = set(re.findall(r"`([A-Z_]{2,})`", spawn)) - {"HEAD"}
             with self.subTest(agent=name):
                 self.assertEqual(passed, agent_declared)
 
         agent = read("agents", "fw-6-evidence.md")
         inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
-        declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
-        self.assertEqual(declared, {"REQUIREMENTS", "BASE", "EVIDENCE_DIR"})
+        declared = set(re.findall(r"^- `([A-Z_]+)`(?: \(tuỳ chọn\))?:", inputs, flags=re.MULTILINE))
+        self.assertEqual(declared, {"REQUIREMENTS", "BASE", "EVIDENCE_DIR", "UI"})
         for name in declared:
             with self.subTest(input=name):
                 self.assertIn(f"`{name}`", section)
@@ -1180,6 +1180,30 @@ class TestVerifyIntegrity(unittest.TestCase):
             if "01-requirements.md" in sentence and re.search(r"(?i)trạng thái (AC|B6)", sentence):
                 with self.subTest(sentence=sentence):
                     self.assertIn("không ghi vào `01-requirements.md`", sentence)
+
+    def test_feature_workflow_b6_asks_ui_when_requirements_lack_it(self):
+        """Verify B6 asks for the UI value of an old run whose 01-requirements.md has no UI field, records it in 06-evidence.md instead of 01, and passes it to fw-6-evidence as an optional override."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        section = body.split("\n## B6. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
+        flat = " ".join(section.split())
+        for token in (
+            "`01-requirements.md` không có trường `UI`",
+            "hỏi người dùng giá trị `UI` theo định dạng của B1",
+            "ghi `UI: <giá trị>` vào `06-evidence.md`",
+            "không sửa `01-requirements.md`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, flat)
+        self.assertLess(flat.index("hỏi người dùng giá trị `UI`"), flat.index("`UI: không`: không spawn agent"))
+        spawn = next(item for item in re.split(r"\n\d\. ", section) if "`fw-6-evidence` mới" in item)
+        self.assertIn("`UI` nếu lấy ở bước 2", " ".join(spawn.split()))
+
+        agent = read("agents", "fw-6-evidence.md")
+        inputs = " ".join(agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0].split())
+        self.assertIn("- `UI` (tuỳ chọn):", inputs)
+        self.assertIn("dùng thay trường `UI` của `REQUIREMENTS`", inputs)
+        steps = " ".join(agent.split("<steps>", 1)[1].split("</steps>", 1)[0].split())
+        self.assertIn("hoặc input `UI` nếu có", steps)
 
     def test_readme_names_verify_and_evidence_agents_in_each_feature_workflow_part(self):
         """Verify README names fw-5-verify and fw-6-evidence in the overview, diagram, One Writer principle, agent table, and tree."""

@@ -19,12 +19,13 @@ người dùng tự xem. Bạn bắt đầu với context mới, không viết c
 - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
 - `BASE`: commit gốc của nhánh.
 - `EVIDENCE_DIR`: đường dẫn tuyệt đối tới `DIR/evidence/`.
+- `UI` (tuỳ chọn): giá trị `UI` hỏi người dùng ở B6; có thì dùng thay trường `UI` của `REQUIREMENTS`.
 
-Thiếu input nào thì báo thiếu gì và dừng.
+Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
 </inputs>
 
 <steps>
-1. Đọc trường `UI` (nền tảng, màn hình hay luồng đổi, cách mở tới đó) và các AC trong `REQUIREMENTS`.
+1. Đọc các AC và trường `UI` (nền tảng, luồng đổi, cách mở tới đó) trong `REQUIREMENTS`, hoặc input `UI` nếu có.
    Không đọc file nào khác trong `.workflows/`. `UI` thiếu hoặc là `không`: trả `lỗi không có UI`.
 2. `git status --porcelain` có thay đổi chưa commit (ngoài `.workflows/`): dừng và trả
    `lỗi working tree bẩn`. Ghi `HEAD` = `git rev-parse --short HEAD`. Tạo thư mục mới
