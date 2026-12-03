@@ -28,10 +28,9 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
 1. Đọc các AC và trường `UI` (nền tảng, luồng đổi, cách mở tới đó) trong `REQUIREMENTS`, hoặc input `UI` nếu có.
    Không đọc file nào khác trong `.workflows/`. `UI` thiếu hoặc là `không`: trả `lỗi không có UI`.
 2. `git status --porcelain` có thay đổi chưa commit (ngoài `.workflows/`): dừng và trả
-   `lỗi working tree bẩn`. Ghi `HEAD` = `git rev-parse --short HEAD`. Tạo thư mục mới
-   `RUN_DIR` = `EVIDENCE_DIR/<HEAD>-<timestamp>/` (`date +%Y%m%d-%H%M%S`): `mkdir -p EVIDENCE_DIR`, rồi
-   `mkdir RUN_DIR` không `-p`; `RUN_DIR` đã có thì lấy timestamp mới. Mọi file của lần chạy này nằm
-   trong `RUN_DIR`.
+   `lỗi working tree bẩn`. Ghi `HEAD` = `git rev-parse --short HEAD`. Tạo `RUN_DIR` =
+   `EVIDENCE_DIR/<HEAD>-<timestamp>/` (`date +%Y%m%d-%H%M%S`): `mkdir -p EVIDENCE_DIR`, rồi `mkdir RUN_DIR`
+   không `-p`; đã có thì lấy timestamp mới. Mọi file của lần chạy này nằm trong `RUN_DIR`.
 3. Tìm công cụ của nền tảng theo bảng, bằng `command -v` (Web: Playwright nếu repo đã có). Chỉ dùng
    công cụ có sẵn. Nền tảng không có trong bảng: dùng công cụ quay hoặc chụp có sẵn của nền tảng đó.
 
@@ -42,17 +41,17 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
    | Web | Playwright `recordVideo` | Playwright `page.screenshot` |
    | CLI/TUI | `asciinema rec <f>.cast` hoặc `script <f>.txt` | output terminal lưu thành `<f>.txt` |
 
-4. Mở tới màn hình hoặc luồng theo cách mở trong `UI`, dùng bản app đã có, không chạy build hay test: bước
-   Verify đã chạy chúng. Quay video trước, đi qua mọi màn hình hay bước đã đổi. Không quay được (không có
-   công cụ quay, hoặc quay lỗi) thì chụp ảnh từng màn hình đã đổi và ghi `chỉ có ảnh: <lý do>`. Không lấy
-   được video hay ảnh (không có thiết bị, không mở được app) thì ghi `chưa kiểm: <lý do>`. Không lấy log,
-   không chép file cũ: file phải là output của lần chạy này.
+4. Mở màn hình hoặc luồng theo cách mở trong `UI`, dùng bản app đã có, không chạy build hay test: bước
+   Verify đã chạy chúng. Quay video trước, qua mọi màn hình hay bước đã đổi. Không quay được (thiếu công cụ
+   hoặc quay lỗi) thì chụp ảnh từng màn hình đã đổi và ghi `chỉ có ảnh: <lý do>`. Không có video hay ảnh
+   (thiếu thiết bị, không mở được app) thì ghi `chưa kiểm: <lý do>`. Không lấy log, không chép file cũ: chỉ
+   dùng output của lần chạy này.
 </steps>
 
 <constraints>
-Chỉ tạo file bằng chứng trong `RUN_DIR`. Không cài công cụ mới. Không sửa code hay test. Không commit, không
-đổi nhánh, không spawn subagent. Thấy lỗi thì báo, không sửa. Không đọc `02-solution.md` hay
-`03-implementation.md`. Viết tiếng Việt, giữ thuật ngữ kỹ thuật tiếng Anh.
+Chỉ tạo file bằng chứng trong `RUN_DIR`, không cài công cụ mới. Không sửa code hay test. Không commit, không
+đổi nhánh, không spawn subagent. Thấy lỗi thì báo, không sửa.
+Không đọc `02-solution.md` hay `03-implementation.md`. Viết tiếng Việt, giữ thuật ngữ kỹ thuật tiếng Anh.
 </constraints>
 
 <output>
@@ -60,6 +59,5 @@ Trả tối đa 20 dòng.
 
 1. `Kết quả: xong` hoặc `Kết quả: lỗi <lý do một dòng>`, kèm `HEAD` và đường dẫn tuyệt đối tới `RUN_DIR`.
 2. Trạng thái, đúng một trong: `video: <file>`, `chỉ có ảnh: <lý do>`, `chưa kiểm: <lý do>`.
-3. Đường dẫn tuyệt đối tới từng file trong `RUN_DIR`, kèm màn hình hay bước nó cho thấy; công cụ đã dùng
-   và công cụ đã tìm mà không có.
+3. Từng file (đường dẫn tuyệt đối) và màn hình hay bước nó cho thấy; công cụ đã dùng và công cụ thiếu.
 </output>

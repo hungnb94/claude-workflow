@@ -343,33 +343,30 @@ Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã g
 **Vào:** `05-verify.md`.
 
 1. Chỉ chạy khi lần chạy mới nhất trong `05-verify.md` không có lệnh đỏ và có `HEAD` bằng
-   `git rev-parse --short HEAD`. Không thì làm B5 trước (chạy lại, hoặc sửa theo `Vòng sửa` nếu lần chạy
-   mới nhất đỏ), không lấy bằng chứng trên code chưa qua build và test.
-2. `01-requirements.md` không có trường `UI` (run cũ): hỏi người dùng giá trị `UI` theo định dạng của B1, ghi
-   `UI: <giá trị>` vào `06-evidence.md` thay trường đó (đã có thì dùng lại), không sửa `01-requirements.md`.
-   `UI` (trong `01-requirements.md` hoặc ghi ở bước này) là `UI: không`: không spawn agent, ghi lần chạy
-   vào `06-evidence.md` với `HEAD` và trạng thái `không có UI`, rồi sang bước 5.
-3. Có UI: spawn một agent `fw-6-evidence` mới (trong plugin: `workflow:fw-6-evidence`), không dùng
-   `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `BASE`,
-   `EVIDENCE_DIR` = `DIR/evidence/`, `UI` nếu lấy ở bước 2. Session chính không tự quay hay chụp, chỉ chép
-   kết quả agent trả. Agent trả `lỗi working tree bẩn`: liệt kê thay đổi, đề nghị người dùng stash hoặc bỏ,
-   không commit chúng, chạy lại bằng agent mới khi working tree đã sạch. `lỗi không có UI`: hỏi người dùng
-   giá trị `UI` như bước 2 rồi làm lại từ bước 2. Lỗi khác: chạy lại một lần bằng agent mới; vẫn lỗi thì ghi
-   lỗi vào `06-evidence.md`, dừng và báo người dùng.
-4. Ghi lần chạy vào `06-evidence.md`: `HEAD` lúc chạy, `RUN_DIR` agent trả, trạng thái chép nguyên
-   (`video: <file>`, `chỉ có ảnh: <lý do>` hoặc `chưa kiểm: <lý do>`) và các file. File không nằm trong
-   `RUN_DIR` của lần chạy này (kiểm bằng `ls`) thì không tính; không còn file nào thì ghi
-   `chưa kiểm: không có file bằng chứng`. `chưa kiểm` không chặn và không mở vòng sửa, chỉ đổi lời báo
-   cuối. Trạng thái B6 chỉ ghi vào `06-evidence.md` và báo cáo cuối, không ghi vào `01-requirements.md`;
-   file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` ghi theo bước 6 của B3 (kể cả khi hỏi ở
-   B4, `Làm tiếp` hay `Vòng sửa`).
-5. Review lần sửa: commit của vòng sửa có sau B4 nên reviewer chưa thấy. Khi B5 có ít nhất một commit
-   sửa hoặc `05-verify.md` có dòng `Mốc sửa từ run cũ`: spawn một `fw-4-review` mới, truyền như bước 1
-   của B4 nhưng `BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md`, kể cả
-   `Mốc sửa từ run cũ`), để reviewer chỉ xem các commit sửa. Ghi kết quả vào `### Review lần sửa` trong
-   `06-evidence.md`. Không sửa tiếp các phát hiện này, vì không có vòng review thứ 3: còn Blocker hoặc
-   Major thì không báo xong, dừng và báo người dùng kèm các phát hiện đó; Minor vào "Minor đã bỏ qua"
-   của `Báo cáo cuối`. Không có commit sửa nào thì không spawn.
+   `git rev-parse --short HEAD`. Không thì làm B5 trước (chạy lại, hoặc sửa theo `Vòng sửa` nếu đỏ), không
+   lấy bằng chứng trên code chưa qua build và test.
+2. `01-requirements.md` không có trường `UI` (run cũ): hỏi người dùng giá trị `UI` theo định dạng của B1,
+   ghi `UI: <giá trị>` vào `06-evidence.md` thay trường đó (đã có thì dùng lại), không sửa
+   `01-requirements.md`. `UI` (trong `01-requirements.md` hoặc ghi ở bước này) là `UI: không`: không spawn
+   agent, ghi lần chạy vào `06-evidence.md` với `HEAD` và trạng thái `không có UI`, rồi sang bước 5.
+3. Có UI: spawn một `fw-6-evidence` mới (trong plugin: `workflow:fw-6-evidence`), không dùng
+   `subagent_type: "fork"`, truyền `REQUIREMENTS`, `BASE`, `EVIDENCE_DIR` = `DIR/evidence/`, `UI` nếu lấy ở
+   bước 2. Session chính không tự quay hay chụp, chỉ chép kết quả agent trả. `lỗi working tree bẩn`: liệt kê
+   thay đổi, đề nghị stash hoặc bỏ (không commit), chạy agent mới khi đã sạch. `lỗi không có UI`: hỏi `UI`
+   như bước 2 rồi làm lại bước 2. Lỗi khác: thử lại một lần bằng agent mới; vẫn lỗi thì ghi vào
+   `06-evidence.md`, dừng, báo người dùng.
+4. Ghi lần chạy vào `06-evidence.md`: `HEAD`, `RUN_DIR` agent trả, trạng thái chép nguyên (`video: <file>`,
+   `chỉ có ảnh: <lý do>` hoặc `chưa kiểm: <lý do>`) và các file. File không nằm trong `RUN_DIR` của lần chạy
+   này (kiểm bằng `ls`) thì bỏ; không còn file nào thì ghi `chưa kiểm: không có file bằng chứng`.
+   `chưa kiểm` không chặn và không mở vòng sửa, chỉ đổi lời báo cuối. Trạng thái B6 chỉ ghi vào
+   `06-evidence.md` và báo cáo cuối, không ghi vào `01-requirements.md`; file đó không đổi sau B1, trừ dòng
+   `Sửa tại chỗ được đồng ý` của bước 6 B3 (kể cả khi hỏi ở B4, `Làm tiếp` hay `Vòng sửa`).
+5. Review lần sửa: commit sửa có sau B4, reviewer chưa thấy. Khi B5 có ít nhất một commit sửa hoặc
+   `05-verify.md` có dòng `Mốc sửa từ run cũ`: spawn một `fw-4-review` mới, truyền như bước 1 B4 nhưng
+   `BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md`, kể cả `Mốc sửa từ run cũ`), để chỉ
+   review các commit sửa. Ghi kết quả vào `### Review lần sửa` trong `06-evidence.md`. Không sửa tiếp các
+   phát hiện này, vì không có vòng review thứ 3: còn Blocker hoặc Major thì không báo xong, dừng, báo người
+   dùng kèm chúng; Minor vào "Minor đã bỏ qua" của `Báo cáo cuối`. Không có commit sửa nào thì không spawn.
 
 **Ra:** `06-evidence.md` gồm: các lần chạy (`HEAD`, `RUN_DIR` nếu có, trạng thái B6, các file) và
 `### Review lần sửa` nếu có. Ghi `Trạng thái: xong` khi đã ghi lần chạy và `Review lần sửa` nếu cần.

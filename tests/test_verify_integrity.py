@@ -1142,7 +1142,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         output = agent.split("<output>", 1)[1]
         self.assertIn("đường dẫn tuyệt đối tới `RUN_DIR`", output)
         self.assertNotIn("`EVIDENCE_DIR/<HEAD>/`", agent)
-        self.assertIn("`mkdir -p EVIDENCE_DIR`, rồi\n   `mkdir RUN_DIR` không `-p`", agent)
+        self.assertIn("`mkdir -p EVIDENCE_DIR`, rồi `mkdir RUN_DIR` không `-p`", " ".join(agent.split()))
         self.assertNotIn("bảng AC", agent)
         self.assertIn("Trạng thái, đúng một trong", output)
         self.assertIn("chỉ chạy lại bằng agent mới khi working tree đã sạch", fix_loop)
@@ -1171,7 +1171,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         section = " ".join(body.split("\n## B6. Bằng chứng\n", 1)[1].split("\n## ", 1)[0].split())
         rule = (
             "Trạng thái B6 chỉ ghi vào `06-evidence.md` và báo cáo cuối, không ghi vào `01-requirements.md`; "
-            "file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` ghi theo bước 6 của B3 (kể cả khi "
+            "file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` của bước 6 B3 (kể cả khi "
             "hỏi ở B4, `Làm tiếp` hay `Vòng sửa`)."
         )
         self.assertIn(rule, section)
@@ -1214,10 +1214,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("xử lý theo `Vòng sửa`", section)
         spawn = " ".join(next(item for item in re.split(r"\n\d\. ", section) if "`fw-6-evidence` mới" in item).split())
         for token in (
-            "Agent trả `lỗi working tree bẩn`: liệt kê thay đổi, đề nghị người dùng stash hoặc bỏ, không commit chúng",
-            "chạy lại bằng agent mới khi working tree đã sạch",
-            "`lỗi không có UI`: hỏi người dùng giá trị `UI` như bước 2 rồi làm lại từ bước 2",
-            "Lỗi khác: chạy lại một lần bằng agent mới; vẫn lỗi thì ghi lỗi vào `06-evidence.md`, dừng và báo người dùng",
+            "`lỗi working tree bẩn`: liệt kê thay đổi, đề nghị stash hoặc bỏ (không commit)",
+            "chạy agent mới khi đã sạch",
+            "`lỗi không có UI`: hỏi `UI` như bước 2 rồi làm lại bước 2",
+            "Lỗi khác: thử lại một lần bằng agent mới; vẫn lỗi thì ghi vào `06-evidence.md`, dừng, báo người dùng",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, spawn)
@@ -1679,12 +1679,12 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, inputs)
 
-        steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
-        for token in ("Không đọc file nào khác trong `.workflows/`", "`git rev-parse --short HEAD`", "`RUN_DIR` = `EVIDENCE_DIR/<HEAD>-<timestamp>/`", "`mkdir RUN_DIR` không `-p`", "Mọi file của lần chạy này nằm\n   trong `RUN_DIR`", "`command -v`", "Chỉ dùng\n   công cụ có sẵn", "Quay video trước", "`chỉ có ảnh: <lý do>`", "`chưa kiểm: <lý do>`", "không chép file cũ"):
+        steps = " ".join(agent.split("<steps>", 1)[1].split("</steps>", 1)[0].split())
+        for token in ("Không đọc file nào khác trong `.workflows/`", "`git rev-parse --short HEAD`", "`RUN_DIR` = `EVIDENCE_DIR/<HEAD>-<timestamp>/`", "`mkdir RUN_DIR` không `-p`", "Mọi file của lần chạy này nằm trong `RUN_DIR`", "`command -v`", "Chỉ dùng công cụ có sẵn", "Quay video trước", "`chỉ có ảnh: <lý do>`", "`chưa kiểm: <lý do>`", "không chép file cũ"):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
 
-        constraints = agent.split("<constraints>", 1)[1].split("</constraints>", 1)[0]
+        constraints = " ".join(agent.split("<constraints>", 1)[1].split("</constraints>", 1)[0].split())
         banned = "Không đọc `02-solution.md` hay `03-implementation.md`."
         self.assertIn(banned, constraints)
         for hidden in ("02-solution.md", "03-implementation.md"):
@@ -1725,7 +1725,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(flat_steps.index("Quay video trước"), flat_steps.index("`chỉ có ảnh: <lý do>`"))
         self.assertLess(flat_steps.index("`chỉ có ảnh: <lý do>`"), flat_steps.index("`chưa kiểm: <lý do>`"))
         constraints = " ".join(agent.split("<constraints>", 1)[1].split("</constraints>", 1)[0].split())
-        self.assertIn("Không cài công cụ mới", constraints)
+        self.assertIn("không cài công cụ mới", constraints)
         self.assertIn("không chạy build hay test", agent)
         self.assertEqual(agent.lower().count("không chạy build hay test"), 1)
         self.assertIn("Web: Playwright nếu repo đã có", flat_steps)
@@ -1733,6 +1733,15 @@ class TestVerifyIntegrity(unittest.TestCase):
         output = " ".join(agent.split("<output>", 1)[1].split())
         self.assertIn("Trạng thái, đúng một trong: `video: <file>`, `chỉ có ảnh: <lý do>`, `chưa kiểm: <lý do>`", output)
         self.assertNotIn("lệnh đỏ", output)
+
+    def test_evidence_step_stays_under_line_budget(self):
+        """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 97 lines, below the 63 + 34 baseline of the per-AC evidence step."""
+        agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
+        skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
+        lines = skill.splitlines()
+        b6 = lines.index("## Không làm") - lines.index("## B6. Bằng chứng")
+        total = len(agent.splitlines()) + b6
+        self.assertLess(total, 97)
 
     def test_feature_workflow_b6_status_set_is_shared(self):
         """Verify the B6 statuses defined by fw-6-evidence are copied verbatim by B6, Làm tiếp, and Báo cáo cuối, and that `chưa kiểm` holds back done."""
