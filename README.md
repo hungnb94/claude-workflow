@@ -2,7 +2,10 @@
 
 [![CI](https://github.com/hungnb94/claude-workflow/actions/workflows/ci.yml/badge.svg)](https://github.com/hungnb94/claude-workflow/actions/workflows/ci.yml)
 
-A Claude Code plugin (`workflow`) with a six-step feature workflow that agrees the requirements before code, scores options before choosing one, keeps every commit green, and reviews with an agent that never saw the plan. It also ships platform standards for Android and Kotlin Multiplatform, nine smaller skills for everyday work (issues, PRs, commits, research, learning), desktop notifications, and a ktlint hook.
+A Claude Code plugin (`workflow`) with a six-step feature workflow that agrees the requirements before code,
+scores options before choosing one, keeps every commit green, and reviews with an agent that never saw the plan.
+It also ships platform standards for Android and Kotlin Multiplatform, nine smaller skills for everyday work
+(issues, PRs, commits, research, learning), desktop notifications, and a ktlint hook.
 
 ## Installation
 
@@ -24,7 +27,9 @@ npx -y markdownlint-cli -c .markdownlint.json "**/*.md" --ignore ".workflows/**"
 
 ## Skills
 
-Run a skill with `/<name>`; the plugin-namespaced form `/workflow:<name>` also works. Skills marked *manual* run only when you type the command; the others can also be loaded by the model when the request fits.
+Run a skill with `/<name>`; the plugin-namespaced form `/workflow:<name>` also works.
+Skills marked *manual* run only when you type the command;
+the others can also be loaded by the model when the request fits.
 
 | Skill | What it does |
 |---|---|
@@ -49,30 +54,50 @@ Run a skill with `/<name>`; the plugin-namespaced form `/workflow:<name>` also w
 
 The workflow asks you questions in B1 and waits for you to confirm the requirements, then runs B2-B6 on its own:
 
-1. **B1 Requirements**: interviews you with question cards ([`b1-questions.md`](skills/feature-workflow/b1-questions.md)) until the acceptance criteria are measurable, and records whether the story has UI.
+1. **B1 Requirements**: interviews you with question cards
+   ([`b1-questions.md`](skills/feature-workflow/b1-questions.md)) until the acceptance criteria are measurable,
+   and records whether the story has UI.
 2. **B2 Solution**: runs Solution Brainstorm in caller mode.
-3. **B3 Code**: one fresh `fw-3-implement` codes the step table test first, one commit per row (max 3 batches for large work, one after another).
-4. **B4 Review + fix**: a blind `fw-4-review` checks the diff; one fresh `fw-3-implement` per round fixes the findings, at most 2 rounds.
-5. **B5 Verify**: a fresh `fw-5-verify` runs every build and test command once; red commands go back to `fw-3-implement`, at most 2 fix rounds. If fixes added commits, one fresh `fw-4-review` reviews just those commits after B6.
-6. **B6 Evidence**: only on a green B5 at the current `HEAD` and only when the story has UI, a fresh `fw-6-evidence` records a video (or screenshots) of the changed UI. It grades no acceptance criterion.
+3. **B3 Code**: one fresh `fw-3-implement` codes the step table test first,
+   one commit per row (max 3 batches for large work, one after another).
+4. **B4 Review + fix**: a blind `fw-4-review` checks the diff;
+   one fresh `fw-3-implement` per round fixes the findings, at most 2 rounds.
+5. **B5 Verify**: a fresh `fw-5-verify` runs every build and test command once;
+   red commands go back to `fw-3-implement`, at most 2 fix rounds.
+   If fixes added commits, one fresh `fw-4-review` reviews just those commits after B6.
+6. **B6 Evidence**: only on a green B5 at the current `HEAD` and only when the story has UI,
+   a fresh `fw-6-evidence` records a video (or screenshots) of the changed UI.
+   It grades no acceptance criterion.
 
 Principles:
 
-- **State lives in files**: each step writes one file to `.workflows/<slug>/` (`01-requirements.md` to `06-evidence.md`), and the next step starts only from that file. Run `/feature-workflow <slug>` in a fresh session to resume.
-- **Blind reviewer**: `fw-4-review` sees the requirements, the standards, and the diff, not the plan; it has no Edit or Write tool and runs no build or test command (B5 checks those).
-- **One writer at a time**: only `fw-3-implement` writes code, one fresh agent at a time; the main session writes the workflow files and reads the diff.
-- **Fresh verify and evidence agents**: B5 and B6 each run in a new context, so a passing result is never the implementer's own claim.
+- **State lives in files**: each step writes one file to `.workflows/<slug>/`
+  (`01-requirements.md` to `06-evidence.md`), and the next step starts only from that file.
+  Run `/feature-workflow <slug>` in a fresh session to resume.
+- **Blind reviewer**: `fw-4-review` sees the requirements, the standards, and the diff, not the plan;
+  it has no Edit or Write tool and runs no build or test command (B5 checks those).
+- **One writer at a time**: only `fw-3-implement` writes code, one fresh agent at a time;
+  the main session writes the workflow files and reads the diff.
+- **Fresh verify and evidence agents**: B5 and B6 each run in a new context,
+  so a passing result is never the implementer's own claim.
 - Commits stay local on `feature/<slug>`; nothing is pushed.
 
 The full rules, stop conditions, and file formats live in [`skills/feature-workflow/SKILL.md`](skills/feature-workflow/SKILL.md).
 
 ## Long-term first
 
-Feature Workflow and Solution Brainstorm prefer the durable option that follows the standards over one that copies whatever the repo already does:
+Feature Workflow and Solution Brainstorm prefer the durable option that follows the standards
+over one that copies whatever the repo already does:
 
-- **Source priority**: written project rules (CLAUDE.md, AGENTS.md, docs/adr), then platform standards, then general best practice; a pattern found only in code comes last ([`standards-lookup.md`](skills/solution-brainstorm/standards-lookup.md)).
-- **Weighted score**: Extensibility and Maintainability count double, for a weighted total out of 45 ([`## Weights` in `templates.md`](skills/solution-brainstorm/templates.md)); B3 picks among options that score at least 4 on both.
-- **Touched legacy code**: characterization tests first, then a separate `refactor` commit, using the cost ladder in [`legacy-techniques.md`](skills/solution-brainstorm/legacy-techniques.md). Untouched files are listed as follow-up work, not migrated.
+- **Source priority**: written project rules (CLAUDE.md, AGENTS.md, docs/adr),
+  then platform standards, then general best practice;
+  a pattern found only in code comes last ([`standards-lookup.md`](skills/solution-brainstorm/standards-lookup.md)).
+- **Weighted score**: Extensibility and Maintainability count double,
+  for a weighted total out of 45 ([`## Weights` in `templates.md`](skills/solution-brainstorm/templates.md));
+  B3 picks among options that score at least 4 on both.
+- **Touched legacy code**: characterization tests first, then a separate `refactor` commit,
+  using the cost ladder in [`legacy-techniques.md`](skills/solution-brainstorm/legacy-techniques.md).
+  Untouched files are listed as follow-up work, not migrated.
 
 ## Usage
 
@@ -85,13 +110,23 @@ Each skill takes its input as an argument, for example:
 /grounded-answer docs/ "<question>"
 ```
 
-Platform standards are detected from [`platforms.md`](skills/solution-brainstorm/platforms.md). To support a new platform, add a standards skill and point its **Standards** line in `platforms.md` to it.
+Platform standards are detected from [`platforms.md`](skills/solution-brainstorm/platforms.md).
+To support a new platform, add a standards skill and point its **Standards** line in `platforms.md` to it.
 
 ## Hooks
 
-**Desktop notifications** (macOS and Linux, on by default): [`hooks/notify.sh`](hooks/notify.sh) alerts you when Claude finishes, asks a question, or needs permission. Turn it off with `export CLAUDE_WORKFLOW_NOTIFY=0`. On macOS it uses `terminal-notifier` when installed (clicking an alert returns to the Terminal.app or iTerm2 tab), otherwise `osascript`; on Linux, `notify-send`. `jq` is optional and adds the question text to the alert.
+**Desktop notifications** (macOS and Linux, on by default):
+[`hooks/notify.sh`](hooks/notify.sh) alerts you when Claude finishes, asks a question, or needs permission.
+Turn it off with `export CLAUDE_WORKFLOW_NOTIFY=0`.
+On macOS it uses `terminal-notifier` when installed (clicking an alert returns to the Terminal.app or iTerm2 tab),
+otherwise `osascript`; on Linux, `notify-send`.
+`jq` is optional and adds the question text to the alert.
 
-**Kotlin formatting**: after Claude writes a `.kt` or `.kts` file, [`hooks/ktlint-format.sh`](hooks/ktlint-format.sh) runs `ktlint --format` on it with your `.editorconfig` (`brew install ktlint jq`, or an executable `./ktlint` at the project root). Violations ktlint cannot fix are sent back to Claude; without ktlint or jq the hook does nothing. It is always on, so a project that uses another formatter may see noisy diffs.
+**Kotlin formatting**: after Claude writes a `.kt` or `.kts` file,
+[`hooks/ktlint-format.sh`](hooks/ktlint-format.sh) runs `ktlint --format` on it with your `.editorconfig`
+(`brew install ktlint jq`, or an executable `./ktlint` at the project root).
+Violations ktlint cannot fix are sent back to Claude; without ktlint or jq the hook does nothing.
+It is always on, so a project that uses another formatter may see noisy diffs.
 
 ## Subagents
 
@@ -126,9 +161,12 @@ python3 scripts/bump-version.py --pr-title "feat: add new skill"      # suggest 
 python3 scripts/bump-version.py --bump-type minor --write-manifests  # write plugin.json and marketplace.json
 ```
 
-- **Suggested bump** (Conventional Commits): `!` or `BREAKING CHANGE:` is major, `feat` is minor, `fix`/`perf`/`refactor`/`revert` is patch, other types need no release; the `skip-release` label skips it.
-- **PR version gate**: [`version-check.yml`](.github/workflows/version-check.yml) runs `bump-version.py --check` and fails when the manifests differ, the version skips or goes backward, or a releasable PR is not bumped.
-- **Release pipeline**: [`release.yml`](.github/workflows/release.yml) runs on every push to `main`; if tag `v$VERSION` is new, it runs `verify-integrity.py --check-tag`, tags the commit, and publishes a GitHub Release.
+- **Suggested bump** (Conventional Commits): `!` or `BREAKING CHANGE:` is major, `feat` is minor,
+  `fix`/`perf`/`refactor`/`revert` is patch, other types need no release; the `skip-release` label skips it.
+- **PR version gate**: [`version-check.yml`](.github/workflows/version-check.yml) runs `bump-version.py --check`
+  and fails when the manifests differ, the version skips or goes backward, or a releasable PR is not bumped.
+- **Release pipeline**: [`release.yml`](.github/workflows/release.yml) runs on every push to `main`;
+  if tag `v$VERSION` is new, it runs `verify-integrity.py --check-tag`, tags the commit, and publishes a GitHub Release.
 
 ## License
 
