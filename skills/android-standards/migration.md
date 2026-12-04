@@ -8,8 +8,9 @@ hoặc chạm màn hình có text field value-based (mục cuối).
 - Nguyên tắc strangler/boy-scout: chỉ migrate phần đang chạm trong task,
   không thêm code theo pattern cũ, không big-bang rewrite. [9]
 - Đơn vị migrate là file/class/package, không phải cả module một lúc. [8,9]
-- Viết/giữ test trước khi convert, dùng test hiện có làm lưới an toàn; mỗi bước convert phải build và test xanh trước
-  khi sang bước tiếp theo, tách commit riêng cho bước convert tự động (J2K) và phần chỉnh tay để dễ review. [9]
+- Viết/giữ test trước khi convert, dùng test hiện có làm lưới an toàn;
+  mỗi bước convert phải build và test xanh trước khi sang bước tiếp theo,
+  tách commit riêng cho bước convert tự động (J2K) và phần chỉnh tay để dễ review. [9]
 - Thứ tự gợi ý khi không có ràng buộc khác: model/utility lá -> data source/repository -> ViewModel -> UI. [9]
 - Giữ API cho caller Java còn lại bằng `@JvmStatic`, `@JvmOverloads`, `@file:JvmName`, `@Throws` khi cần;
   bật Kotlin Interoperability lint check của Android Studio để phát hiện điểm ma sát sớm. [8]
