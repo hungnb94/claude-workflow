@@ -33,8 +33,10 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
    không `-p`; đã có thì lấy timestamp mới. Mọi file của lần chạy này nằm trong `RUN_DIR`.
 3. Tìm công cụ của nền tảng theo danh sách dưới, bằng `command -v` (Web: Playwright nếu repo đã có). Chỉ dùng
    công cụ có sẵn. Nền tảng không có trong danh sách: dùng công cụ quay hoặc chụp có sẵn của nền tảng đó.
-   - Android: video `adb shell screenrecord --time-limit <s> /sdcard/<f>.mp4`, rồi `adb pull`; ảnh `adb exec-out screencap -p > <f>.png`.
-   - iOS simulator: video `xcrun simctl io booted recordVideo <f>.mp4`, dừng bằng SIGINT; ảnh `xcrun simctl io booted screenshot <f>.png`.
+   - Android: video `adb shell screenrecord --time-limit <s> /sdcard/<f>.mp4`, rồi `adb pull`;
+     ảnh `adb exec-out screencap -p > <f>.png`.
+   - iOS simulator: video `xcrun simctl io booted recordVideo <f>.mp4`, dừng bằng SIGINT;
+     ảnh `xcrun simctl io booted screenshot <f>.png`.
    - Web: video Playwright `recordVideo`; ảnh Playwright `page.screenshot`.
    - CLI/TUI: video `asciinema rec <f>.cast` hoặc `script <f>.txt`; ảnh là output terminal lưu thành `<f>.txt`.
 4. Mở màn hình hoặc luồng theo cách mở trong `UI`, dùng bản app đã có, không chạy build hay test: bước
