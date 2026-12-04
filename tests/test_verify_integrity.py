@@ -518,7 +518,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Không dựng abstraction mới khi <2 consumer", text.split("\n## Quy ước chung\n", 1)[1])
 
         brainstorm = read("skills", "solution-brainstorm", "SKILL.md")
-        converge = brainstorm.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0]
+        converge = flat(brainstorm.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0])
         self.assertIn("writes characterization tests for the touched part first", converge)
         self.assertIn("in its own `refactor` commit before the feature commit (`## Code cũ bị chạm` in `legacy-techniques.md`)", converge)
         self.assertIn("only when the user agreed to it (`/feature-workflow` B1, or Step 3 here)", converge)
@@ -986,7 +986,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Total is the weighted sum of the option's scores by `## Weights`, out of 45.", templates)
         self.assertIn("1. Fit with written rules and standards\n", criteria)
         rubric = templates.split("\n## Judge rubric\n", 1)[1].split("\n## ", 1)[0]
-        self.assertIn("- **Fit**: 5 = follows every written project rule (CLAUDE.md, AGENTS.md, docs/adr) and the platform standards in the brief", rubric)
+        self.assertIn("- **Fit**: 5 = follows every written project rule (CLAUDE.md, AGENTS.md, docs/adr) and the platform standards in the brief", flat(rubric))
         self.assertIn("A pattern found only in the existing code is not a convention: leaving it for the standards does not lower Fit.", rubric)
         self.assertIn("- Breaks written rule: <the written project rule (CLAUDE.md, AGENTS.md, docs/adr) it goes against, or none>", templates)
         self.assertEqual(templates.count("**Trade-off:** <only if it goes against a written project rule (CLAUDE.md, AGENTS.md, docs/adr): which rule it breaks>"), 2)
@@ -1519,7 +1519,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify README has a Long-term first section before Usage that links the source files for the order, weights, and legacy rule."""
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         self.assertIn("\n## Long-term first\n", readme)
-        section = readme.split("\n## Long-term first\n", 1)[1].split("\n## ", 1)[0]
+        section = flat(readme.split("\n## Long-term first\n", 1)[1].split("\n## ", 1)[0])
         for token in (
             "written project rules (CLAUDE.md, AGENTS.md, docs/adr), then platform standards, then general best practice",
             "(skills/solution-brainstorm/standards-lookup.md)",
@@ -2021,7 +2021,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             self.assertRegex(counts, rf"(?m)^- {key}: ", key)
         for key in ("Lesson lines", "Appendix", "Examples", "Self-check questions"):
             self.assertNotRegex(counts, rf"(?m)^- {key}: ", key)
-        file_name = re.search(r"(?m)^- File name: (.*)$", counts).group(1)
+        file_name = flat(re.search(r"(?m)^- File name: (.*(?:\n  .*)*)", counts).group(1))
         self.assertIn("-sources", file_name)
         self.assertNotIn("-answers", file_name)
         kept = int(re.search(r"(?m)^- Kept: (\d+)$", counts).group(1))

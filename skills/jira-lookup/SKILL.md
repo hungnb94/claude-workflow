@@ -5,13 +5,19 @@ description: Fetch Jira work item details (summary, description, status, parent,
 
 # Jira lookup via acli
 
-Requires the Atlassian CLI `acli` on `PATH`, logged in to the user's Jira site (`acli jira auth status` shows the site and account).
-A key looks like `[A-Z][A-Z0-9_]+-\d+`. Strings such as `UTF-8`, `SHA-256`, or `ISO-8601` match the pattern but are not Jira keys; do not look them up.
+Requires the Atlassian CLI `acli` on `PATH`,
+logged in to the user's Jira site (`acli jira auth status` shows the site and account).
+A key looks like `[A-Z][A-Z0-9_]+-\d+`.
+Strings such as `UTF-8`, `SHA-256`, or `ISO-8601` match the pattern but are not Jira keys; do not look them up.
 
 ## When the user gives a Jira key or URL
 
 1. Extract the key (from `https://<site>.atlassian.net/browse/PROJ-123` take `PROJ-123`).
-2. Fetch the item in two calls. The plain text output shows only key, type, summary, status, assignee, and description; it silently drops every other field, even ones named in `--fields`. In `--json` the description is Atlassian Document Format, which is hard to read. So read the text in plain mode and the relations in JSON:
+2. Fetch the item in two calls.
+   The plain text output shows only key, type, summary, status, assignee, and description;
+   it silently drops every other field, even ones named in `--fields`.
+   In `--json` the description is Atlassian Document Format, which is hard to read.
+   So read the text in plain mode and the relations in JSON:
 
    ```bash
    acli jira workitem view PROJ-123
@@ -24,9 +30,13 @@ A key looks like `[A-Z][A-Z0-9_]+-\d+`. Strings such as `UTF-8`, `SHA-256`, or `
    acli jira workitem comment list --key PROJ-123 --order +created --limit 1000
    ```
 
-   The default `--limit` is 50, and `--paginate` does not fetch past `--limit`, so always pass a large `--limit`. If the output's `total` is larger than the number of comments shown, tell the user that some comments are missing.
+   The default `--limit` is 50, and `--paginate` does not fetch past `--limit`, so always pass a large `--limit`.
+   If the output's `total` is larger than the number of comments shown, tell the user that some comments are missing.
 
-   The table output is very wide. If it is hard to read, use `--json` and extract only the author and body text (both are plain strings in this output). The JSON may contain one object per page, and `.comments[]` reads all of them:
+   The table output is very wide.
+   If it is hard to read, use `--json` and extract only the author
+   and body text (both are plain strings in this output).
+   The JSON may contain one object per page, and `.comments[]` reads all of them:
    `acli jira workitem comment list --key PROJ-123 --limit 1000 --json | jq -r '.comments[] | "[\(.id)] \(.author): \(.body)\n"'`
 
 4. List attachments every time. Files such as stack traces are often attached without being mentioned in the description:
@@ -37,9 +47,14 @@ A key looks like `[A-Z][A-Z0-9_]+-\d+`. Strings such as `UTF-8`, `SHA-256`, or `
 
    acli cannot download attachment content. Tell the user which files exist and ask them to share the ones that matter.
 
-5. Follow references when relevant: parent story (`parent`), "Cloned from X", linked issues in `issuelinks`, or keys mentioned in description/comments. View them with the same `view` command, but only the ones that change the understanding of the task (do not crawl everything).
+5. Follow references when relevant: parent story (`parent`), "Cloned from X", linked issues in `issuelinks`,
+   or keys mentioned in description/comments.
+   View them with the same `view` command,
+   but only the ones that change the understanding of the task (do not crawl everything).
 
-6. Summarize for the user before coding: type, status, goal, acceptance criteria / expected behavior, repro steps (for bugs), scope limits stated in comments, related tickets. Then continue with the actual task.
+6. Summarize for the user before coding: type, status, goal, acceptance criteria / expected behavior,
+   repro steps (for bugs), scope limits stated in comments, related tickets.
+   Then continue with the actual task.
 
 ## Other useful read commands
 

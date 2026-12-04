@@ -1,6 +1,8 @@
 # Templates
 
-Read at Steps 4-6 and by the brainstorm subagents. The counts, criteria, and weights below are the only ones. Change a count, a criterion, or a weight here, not in `SKILL.md`.
+Read at Steps 4-6 and by the brainstorm subagents.
+The counts, criteria, and weights below are the only ones.
+Change a count, a criterion, or a weight here, not in `SKILL.md`.
 
 ## Counts
 
@@ -13,11 +15,23 @@ Read at Steps 4-6 and by the brainstorm subagents. The counts, criteria, and wei
 - Judge agents: 1
 - Judge orderings: 2
 
-**Generators** times **Options per generator** equals **Options**: each generator fills its share of the rows. Each judge reads the kept options in as many orders as **Judge orderings**. The first order is label order, `O1` first. The second order reverses the first; any later order is a new shuffle.
+**Generators** times **Options per generator** equals **Options**: each generator fills its share of the rows.
+Each judge reads the kept options in as many orders as **Judge orderings**.
+The first order is label order, `O1` first.
+The second order reverses the first; any later order is a new shuffle.
 
-Sort the kept options by investment and label them A, B, C and so on. A is the cheapest Low option and the last one is the most durable High option. Keep at least **Min per level** options at each of Low, Mid and High. If a level has fewer fitting options than **Min per level**, fill it with the closest ones and say why in each one's Reason cell. Always keep at least one option that follows the platform standards, even when the existing code does not.
+Sort the kept options by investment and label them A, B, C and so on.
+A is the cheapest Low option and the last one is the most durable High option.
+Keep at least **Min per level** options at each of Low, Mid and High.
+If a level has fewer fitting options than **Min per level**,
+fill it with the closest ones and say why in each one's Reason cell.
+Always keep at least one option that follows the platform standards, even when the existing code does not.
 
-Rank the kept options by averaged judge Total, highest first; on a tie, use the tie rule in `## Weights`. The first **Detailed** of them are the top options, marked `⭐ top 1`, `⭐ top 2` and so on in rank order. The recommended option is always a top option: if the rank leaves it out, it takes the last top place and its marker. Top options get the full block in part 5; every other kept option gets the short block. The marker never changes the label order of parts 4 and 5.
+Rank the kept options by averaged judge Total, highest first; on a tie, use the tie rule in `## Weights`.
+The first **Detailed** of them are the top options, marked `⭐ top 1`, `⭐ top 2` and so on in rank order.
+The recommended option is always a top option: if the rank leaves it out, it takes the last top place and its marker.
+Top options get the full block in part 5; every other kept option gets the short block.
+The marker never changes the label order of parts 4 and 5.
 
 ## Criteria
 
@@ -29,7 +43,8 @@ Score each option 1-5 per criterion. 5 is always the best end.
 4. Extensibility without over-engineering
 5. Risk and migration cost (5 = lowest)
 6. Performance and operations
-7. Maintainability (SRP, cohesion, coupling): 5 = every touched class and function keeps one reason to change and uses the narrowest owner
+7. Maintainability (SRP, cohesion, coupling):
+   5 = every touched class and function keeps one reason to change and uses the narrowest owner
 
 ## Weights
 
@@ -39,13 +54,17 @@ Score each option 1-5 per criterion. 5 is always the best end.
 | 7 | Maintainability | 2 |
 | others | | 1 |
 
-- Total = sum of score x weight, out of 45 (5 x 9). A durable design costs less than fixing a weak base later, so #4 and #7 count double; Effort and Risk still count.
+- Total = sum of score x weight, out of 45 (5 x 9).
+  A durable design costs less than fixing a weak base later, so #4 and #7 count double; Effort and Risk still count.
 - Tie: the higher #4 + #7 goes first, then the higher investment, then the earlier label.
-- Cap: an option that copies a pattern the standards name as an anti-pattern or outdated scores #1 ≤ 2 and #7 ≤ 2, even when the existing code uses that pattern.
+- Cap: an option that copies a pattern the standards name as an anti-pattern or outdated scores #1 ≤ 2 and #7 ≤ 2,
+  even when the existing code uses that pattern.
 
 ## Option card
 
-Generators write each option in this shape and the judge reads it. Each field is one line; How it works is at most 3 sentences. Equal-length cards keep a long card from winning on length alone.
+Generators write each option in this shape and the judge reads it.
+Each field is one line; How it works is at most 3 sentences.
+Equal-length cards keep a long card from winning on length alone.
 
 ```markdown
 #### <n>. <Name> (<main pattern>)
@@ -60,13 +79,19 @@ Generators write each option in this shape and the judge reads it. Each field is
 
 What 5 and 1 mean for each criterion. Score in between by how close the card is to each end.
 
-- **Fit**: 5 = follows every written project rule (CLAUDE.md, AGENTS.md, docs/adr) and the platform standards in the brief; 1 = breaks a written project rule without a stated reason. A pattern found only in the existing code is not a convention: leaving it for the standards does not lower Fit.
+- **Fit**: 5 = follows every written project rule (CLAUDE.md, AGENTS.md, docs/adr)
+  and the platform standards in the brief; 1 = breaks a written project rule without a stated reason.
+  A pattern found only in the existing code is not a convention: leaving it for the standards does not lower Fit.
 - **Testability**: 5 = the new behavior is testable with the current test setup; 1 = needs a large new harness first.
 - **Effort**: 5 = a few files in one module; 1 = many modules or a data migration.
-- **Extensibility**: 5 = the next similar change adds code without editing this one, and nothing is built for needs that do not exist yet; 1 = every similar change edits it again, or it adds layers nothing uses.
+- **Extensibility**: 5 = the next similar change adds code without editing this one,
+  and nothing is built for needs that do not exist yet; 1 = every similar change edits it again,
+  or it adds layers nothing uses.
 - **Risk**: 5 = easy to revert, no change to data or a public API; 1 = a one-way change to data or a public API.
-- **Performance and operations**: 5 = no new runtime cost and nothing new to run; 1 = a measurable cost on a hot path, or new infrastructure to operate.
-- **Maintainability**: 5 = every touched class and function keeps one reason to change and uses the narrowest owner; 1 = adds a responsibility to a class that already mixes them.
+- **Performance and operations**: 5 = no new runtime cost and nothing new to run; 1 = a measurable cost on a hot path,
+  or new infrastructure to operate.
+- **Maintainability**: 5 = every touched class and function keeps one reason to change and uses the narrowest owner;
+  1 = adds a responsibility to a class that already mixes them.
 
 ## Output
 
@@ -74,7 +99,10 @@ Write in the user's language. Keep technical terms in English. Use these parts i
 
 ### 1. Context
 
-Two or three lines: the task, the detected platform and the paths of its standards, the architecture you found, and any project convention that shaped the options. Then one line naming the lenses the generators used, and any generator or judge that failed and what you did instead. Then one bullet per SRP hit and per owner scope dependency from Step 1, if any.
+Two or three lines: the task, the detected platform and the paths of its standards, the architecture you found,
+and any project convention that shaped the options.
+Then one line naming the lenses the generators used, and any generator or judge that failed and what you did instead.
+Then one bullet per SRP hit and per owner scope dependency from Step 1, if any.
 
 ### 2. Assumptions
 
@@ -82,23 +110,36 @@ Only if the user said to just go, or a caller is set. One bullet per assumption.
 
 ### 3. All options
 
-Always one row per option, as many rows as **Options** in Counts. One or two lines per row. Rows follow the generators in lens order. Put the whole part inside `<details>` with the summary `All <Options> options`, and leave a blank line after the summary so the table renders.
+Always one row per option, as many rows as **Options** in Counts.
+One or two lines per row.
+Rows follow the generators in lens order.
+Put the whole part inside `<details>` with the summary `All <Options> options`,
+and leave a blank line after the summary so the table renders.
 
 | # | Option (main pattern) | Lens | Investment | Verdict | Reason |
 |---|---|---|---|---|---|
 | 1 | Name (pattern) | conventions | Low / Mid / High | Kept / Dropped / Merged into #n | Why, tied to this project |
 
-As many rows as **Kept** in Counts are `Kept`, following the investment rule in Counts. Use `Merged into #n` only when a row shares the main pattern of an earlier row #n.
+As many rows as **Kept** in Counts are `Kept`, following the investment rule in Counts.
+Use `Merged into #n` only when a row shares the main pattern of an earlier row #n.
 
 ### 4. Kept options
 
-Only the kept options, one row each in label order. Put each top option's marker from Counts after its label, like `C ⭐ top 1`. One sentence per How it works cell and one phrase per When to choose cell. Total is the option's Total from the score table below.
+Only the kept options, one row each in label order.
+Put each top option's marker from Counts after its label, like `C ⭐ top 1`.
+One sentence per How it works cell and one phrase per When to choose cell.
+Total is the option's Total from the score table below.
 
 | Label | Option (main pattern) | Investment | How it works | When to choose | Total |
 |---|---|---|---|---|---|
 | <label> | Name (pattern) | Low / Mid / High | One sentence | One phrase | <Total>/45 |
 
-Right below that table, put the scores by criterion inside `<details>` with the summary `Scores by criterion`, and leave a blank line after the summary so the table renders. One column per kept option in label order; keep its column count equal to **Kept**. One row per criterion, in the order of the Criteria list, then a bold Total row. Each score is the judge score averaged over every ordering of every judge. Total is the weighted sum of the option's scores by `## Weights`, out of 45.
+Right below that table, put the scores by criterion inside `<details>` with the summary `Scores by criterion`,
+and leave a blank line after the summary so the table renders.
+One column per kept option in label order; keep its column count equal to **Kept**.
+One row per criterion, in the order of the Criteria list, then a bold Total row.
+Each score is the judge score averaged over every ordering of every judge.
+Total is the weighted sum of the option's scores by `## Weights`, out of 45.
 
 | Criterion | A (Low) | B | C | D | E | F | G | H | I (High) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -108,7 +149,10 @@ Right below that table, put the scores by criterion inside `<details>` with the 
 
 ### 5. Kept options in detail
 
-One block per kept option, in label order. Every heading ends with the option's Total in parentheses, so the reader never scrolls back to the scores. A top option (Counts) uses the full block, with its marker after the label; every other kept option uses the short block.
+One block per kept option, in label order.
+Every heading ends with the option's Total in parentheses, so the reader never scrolls back to the scores.
+A top option (Counts) uses the full block, with its marker after the label;
+every other kept option uses the short block.
 
 Full block, for a top option:
 

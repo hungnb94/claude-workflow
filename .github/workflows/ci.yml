@@ -37,7 +37,7 @@ jobs:
           pip install pyyaml
 
       - name: Lint Markdown documentation
-        run: markdownlint -c .markdownlint.json "**/*.md" --ignore ".workflows/**" --ignore "node_modules/**"
+        run: markdownlint -c .markdownlint.json "**/*.md" --ignore ".workflows/**" --ignore "node_modules/**" --ignore "docs/research/**"
 
       - name: Verify JSON syntax
         run: |

@@ -1,13 +1,17 @@
 # Evidence Domains
 
-Read by `distill-expertise` at Step 1. A domain type is a row. To support a new kind of topic, add a row; do not add rules to `SKILL.md`.
+Read by `distill-expertise` at Step 1.
+A domain type is a row.
+To support a new kind of topic, add a row; do not add rules to `SKILL.md`.
 
 - **Signals**: words or themes in the topic that pick this row.
 - **Student evidence**: what proves that the people a teacher taught got results.
 - **Proxy when none**: what to use when there are no students in the usual sense.
-- **Freshness limit**: sources older than this get the `Possibly outdated` label. `Durable` means there is no limit, but the newest source still wins.
+- **Freshness limit**: sources older than this get the `Possibly outdated` label.
+  `Durable` means there is no limit, but the newest source still wins.
 - **Apply form**: the shape of the Apply part of the report.
-- **Source material form**: what a principle's Source material part copies verbatim from the sources for this domain, with a link and date on each item.
+- **Source material form**: what a principle's Source material part copies verbatim from the sources for this domain,
+  with a link and date on each item.
 
 | Domain type | Signals | Student evidence | Proxy when none | Freshness limit | Apply form | Source material form |
 |---|---|---|---|---|---|---|

@@ -13,18 +13,32 @@ Read by `android-standards` khi cần nguồn của một luật. Số thứ t�
 9. Martin Fowler - Strangler Fig pattern for mobile apps - [martinfowler.com/articles/strangler-fig-mobile-apps.html](https://martinfowler.com/articles/strangler-fig-mobile-apps.html)
 10. Kotlin null safety - [kotlinlang.org/docs/null-safety.html](https://kotlinlang.org/docs/null-safety.html)
 11. Now in Android (Google reference app) - [github.com/android/nowinandroid](https://github.com/android/nowinandroid)
-12. Manuel Vivo (Android DevRel) - "A safer way to collect flows from Android UIs" - loạt bài coroutines/Flow trên Android Developers Medium.
+12. Manuel Vivo (Android DevRel) - "A safer way to collect flows from Android UIs" -
+    loạt bài coroutines/Flow trên Android Developers Medium.
 13. Marcin Moskała - *Effective Kotlin* (kt.academy) - "Item 1: Limit mutability".
 14. droidcon - "SOLID principles in practice: the clean architecture" (droidcon.com).
 15. Robert C. Martin - *Clean Code* (2008), ch.10 "Classes" - mô tả class ngắn gọn không dùng "and/or/if/but"; SRP.
 16. Kent Beck - *Test-Driven Development: By Example* (2002) - Red/Green/Refactor.
 17. Sandi Metz - "The Wrong Abstraction" (2016); Martin Fowler - *Refactoring* - rule of three.
 18. Ian Cooper - "TDD, Where Did It All Go Wrong" (NDC/DevTernity) - test hành vi qua API công khai, không test từng class.
-19. UI state production - sự kiện dùng `MutableStateFlow` + `update`, stream dùng `combine` + `stateIn`, không launch coroutine cập nhật Compose state trong `init` - [developer.android.com/topic/architecture/ui-layer/state-production](https://developer.android.com/topic/architecture/ui-layer/state-production)
+19. UI state production - sự kiện dùng `MutableStateFlow` + `update`, stream dùng `combine` + `stateIn`,
+    không launch coroutine cập nhật Compose state trong `init` -
+    [developer.android.com/topic/architecture/ui-layer/state-production](https://developer.android.com/topic/architecture/ui-layer/state-production)
 20. Orbit MVI - Compose TextField (submit đọc thẳng `TextFieldState`, `debounce` + `collectLatest`) - [github.com/orbit-mvi/orbit-mvi/blob/main/website/docs/Compose/index.md](https://github.com/orbit-mvi/orbit-mvi/blob/main/website/docs/Compose/index.md)
 21. Migrate to state-based text fields - [developer.android.com/develop/ui/compose/text/migrate-state-based](https://developer.android.com/develop/ui/compose/text/migrate-state-based)
 22. `TextFieldState` API reference (`onTextChanged`, `Saver`) - [developer.android.com/reference/kotlin/androidx/compose/foundation/text/input/TextFieldState](https://developer.android.com/reference/kotlin/androidx/compose/foundation/text/input/TextFieldState)
-23. Compose Foundation release notes (1.13.0-alpha03 deprecate text field value-based, 1.14.0-alpha01 thêm `onTextChanged`) - [developer.android.com/jetpack/androidx/releases/compose-foundation](https://developer.android.com/jetpack/androidx/releases/compose-foundation)
-24. Saved State module for ViewModel - [developer.android.com/topic/libraries/architecture/viewmodel/viewmodel-savedstate](https://developer.android.com/topic/libraries/architecture/viewmodel/viewmodel-savedstate); `SavedStateHandle.saveable` (`@SavedStateHandleSaveableApi`, `lifecycle-viewmodel-compose`) - [developer.android.com/reference/kotlin/androidx/lifecycle/viewmodel/compose/package-summary](https://developer.android.com/reference/kotlin/androidx/lifecycle/viewmodel/compose/package-summary); Lifecycle release notes, Lifecycle 2.11.1 (stable, 2026-11-18) - [developer.android.com/jetpack/androidx/releases/lifecycle](https://developer.android.com/jetpack/androidx/releases/lifecycle). Đối chiếu ngày 2026-12-01: `SavedStateHandle.saveable` vẫn mang `@SavedStateHandleSaveableApi` trong API reference của `lifecycle-viewmodel-compose`.
+23. Compose Foundation release notes
+    (1.13.0-alpha03 deprecate text field value-based, 1.14.0-alpha01 thêm `onTextChanged`) -
+    [developer.android.com/jetpack/androidx/releases/compose-foundation](https://developer.android.com/jetpack/androidx/releases/compose-foundation)
+24. Saved State module for ViewModel -
+    [developer.android.com/topic/libraries/architecture/viewmodel/viewmodel-savedstate](https://developer.android.com/topic/libraries/architecture/viewmodel/viewmodel-savedstate);
+    `SavedStateHandle.saveable` (`@SavedStateHandleSaveableApi`, `lifecycle-viewmodel-compose`) -
+    [developer.android.com/reference/kotlin/androidx/lifecycle/viewmodel/compose/package-summary](https://developer.android.com/reference/kotlin/androidx/lifecycle/viewmodel/compose/package-summary);
+    Lifecycle release notes, Lifecycle 2.11.1 (stable, 2026-11-18) -
+    [developer.android.com/jetpack/androidx/releases/lifecycle](https://developer.android.com/jetpack/androidx/releases/lifecycle).
+    Đối chiếu ngày 2026-12-01: `SavedStateHandle.saveable` vẫn mang `@SavedStateHandleSaveableApi`
+    trong API reference của `lifecycle-viewmodel-compose`.
 25. Molecule issue #63 - presenter dùng chung iOS/Android giữ text ở UI - [github.com/cashapp/molecule/issues/63](https://github.com/cashapp/molecule/issues/63)
-26. Zach Klippenstein - "Introduction to the Compose Snapshot system" (2021) - Compose runtime gửi `sendApplyNotifications` trước mỗi frame - [blog.zachklipp.com/introduction-to-the-compose-snapshot-system](https://blog.zachklipp.com/introduction-to-the-compose-snapshot-system/)
+26. Zach Klippenstein - "Introduction to the Compose Snapshot system" (2021) -
+    Compose runtime gửi `sendApplyNotifications` trước mỗi frame -
+    [blog.zachklipp.com/introduction-to-the-compose-snapshot-system](https://blog.zachklipp.com/introduction-to-the-compose-snapshot-system/)
