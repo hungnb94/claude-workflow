@@ -114,8 +114,8 @@ rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì
   thấp hơn dùng đường `snapshotFlow` (collect `snapshotFlow { state.text }` rồi `update`).
   Các luật khác chỉ gọi tên hai đường này. [22,23]
 - `onTextChanged` không sửa chính state đó (ném `IllegalStateException`) và không làm việc async.
-  Việc async theo text
-  (search, validate remote) dùng `snapshotFlow { state.text }` + `debounce` + `collectLatest`. [20,22]
+  Việc async theo text (search, validate remote)
+  dùng `snapshotFlow { state.text }` + `debounce` + `collectLatest`. [20,22]
 - Không start collector `snapshotFlow` (của đường `snapshotFlow` hay của việc async) trong `init` của ViewModel:
   Google không cho launch việc async trong `init`/constructor (rò object chưa khởi tạo xong),
   và với ViewModel giữ Compose/snapshot state như `TextFieldState`,

@@ -50,6 +50,6 @@ fun collectForJava(owner: LifecycleOwner, flow: Flow<Data>, callback: JavaCallba
 
 ## Text field value-based -> `TextFieldState`
 
-- Chuyển `TextField`/`BasicTextField` value-based
-  (`value` + `onValueChange`) sang `TextFieldState` chỉ trên màn hình task đang sửa, không migrate màn hình khác;
+- Chuyển `TextField`/`BasicTextField` value-based (`value` + `onValueChange`) sang `TextFieldState`
+  chỉ trên màn hình task đang sửa, không migrate màn hình khác;
   trước khi chuyển, giữ cập nhật state đồng bộ, không suspend. [21]

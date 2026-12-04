@@ -10,9 +10,9 @@ Learn a topic from the people who are proven in it.
 A good teacher has two proofs: their own results, and the results of the people they taught.
 Someone who did well but whose students mostly failed is not a source to learn from.
 The goal is knowledge to apply at work and in life, written as a reference document, not as lessons:
-each principle keeps the original knowledge verbatim (code, prompts, configuration, quotes, numbers) with a link
-and date to read the full source, then explains why it works, the thresholds, when not to use it,
-the pitfalls, and how to apply it.
+each principle keeps the original knowledge verbatim (code, prompts, configuration, quotes, numbers)
+with a link and date to read the full source,
+then explains why it works, the thresholds, when not to use it, the pitfalls, and how to apply it.
 Never describe code in words in place of the code.
 Finding the teachers is only the filter, so the report says little about them.
 
@@ -111,8 +111,8 @@ and disagreement is attached to the principle it belongs to.
    including the vote table by principle.
 3. Write the main file by its template.
    Take each principle's footer label from the vote table, so the two files agree.
-   The **Source material** part of each principle copies the originals
-   in the Source material form of the domain row from Step 1
+   The **Source material** part of each principle
+   copies the originals in the Source material form of the domain row from Step 1
    and follows the **Source material rules** in `templates.md`.
    The **Apply** part follows the Apply form of the same row.
 4. Run the **Self-check** in `templates.md` and fix every failed item in both files.
