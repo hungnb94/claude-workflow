@@ -5,7 +5,9 @@ description: Write, improve, or split Jira and GitHub issues (user story, featur
 
 # Issue Writing
 
-This skill helps you draft the text of an issue. The user copies the text into Jira or GitHub. The skill does not create real issues.
+This skill helps you draft the text of an issue.
+The user copies the text into Jira or GitHub.
+The skill does not create real issues.
 
 Write in plain English. Use short sentences.
 
@@ -81,8 +83,11 @@ Acceptance criteria (AC) are checks that show the work is done. Each line must p
 
 ### Definition of Ready and Done
 
-- Definition of Ready (DoR) means the issue is clear enough to start. It is a common practice. It is not part of the Scrum Guide.
-- A short DoR check: the goal is clear, AC are written, dependencies are known, the issue is small enough, no blocking question is open.
+- Definition of Ready (DoR) means the issue is clear enough to start.
+  It is a common practice.
+  It is not part of the Scrum Guide.
+- A short DoR check: the goal is clear, AC are written, dependencies are known,
+  the issue is small enough, no blocking question is open.
 - Definition of Done (DoD) is the quality bar the team agreed on. The Scrum Guide defines it.
 - Use the team's DoD only. Do not invent one. If the team has none, do not add a DoD section.
 
@@ -114,7 +119,11 @@ Do not split into "frontend" and "backend" unless the team asks for it.
 - Give the shortest steps that show the bug.
 - Keep expected and actual results apart.
 - Give exact versions. Do not write "latest".
-- Severity is the impact of the bug. Priority is the order of fixing. Use the team's scales. If there are none, suggest Critical, Major, Minor, Trivial for severity. This is a common convention.
+- Severity is the impact of the bug.
+  Priority is the order of fixing.
+  Use the team's scales.
+  If there are none, suggest Critical, Major, Minor, Trivial for severity.
+  This is a common convention.
 - Write one bug per issue.
 - Add what the reporter already tried, if known.
 
@@ -153,7 +162,10 @@ Never invent versions, numbers, names, dates, steps, error text, IDs, or URLs.
 
 ### Vague input
 
-Example: "login is broken". Say in one sentence what you understood. Ask the blocking questions. If the user does not want to answer, draft the issue with `TBD` fields and list your assumptions under "Assumptions".
+Example: "login is broken".
+Say in one sentence what you understood.
+Ask the blocking questions.
+If the user does not want to answer, draft the issue with `TBD` fields and list your assumptions under "Assumptions".
 
 ### Input too big (epic)
 
@@ -199,9 +211,13 @@ For each issue, give:
 
 - A line `Type: <type>`.
 - A line `Title: <title>`.
-- The body inside one fenced block marked `markdown`, so the user can copy it. Open the block with four backticks (````markdown) and close it with four backticks, so code blocks inside the body (logs, errors) do not end it early.
+- The body inside one fenced block marked `markdown`, so the user can copy it.
+  Open the block with four backticks (````markdown) and close it with four backticks,
+  so code blocks inside the body (logs, errors) do not end it early.
 
-Open questions go in each issue's own "Open questions" section, not after all issues. After all issues, add "Assumptions" if there are any. Do not add long comments.
+Open questions go in each issue's own "Open questions" section, not after all issues.
+After all issues, add "Assumptions" if there are any.
+Do not add long comments.
 
 ## Final checklist
 
@@ -220,4 +236,6 @@ Before you return the issue, check:
 
 ## Sources
 
-The rules come from Atlassian, GitHub Docs, Agile Alliance (INVEST), Cucumber (Gherkin), the Scrum Guide, and Simon Tatham's bug report guide. See `references.md` for links.
+The rules come from Atlassian, GitHub Docs, Agile Alliance (INVEST), Cucumber (Gherkin), the Scrum Guide,
+and Simon Tatham's bug report guide.
+See `references.md` for links.

@@ -71,6 +71,11 @@ These are design decisions, not quotes from a source.
 - The metaphor version is 100 to 200 words. This is the user's choice, not a standard.
 - The metaphor mapping check and the "where the comparison stops" line are a skill design.
 - The skill drafts text only. It posts a comment only on an explicit request. This is a safety choice.
-- Keep two versions, not one layered comment. The two readers have different needs (Diátaxis), and one facts table keeps the versions consistent. No strong evidence for one layered comment was found on 2026-10-29.
-- The output is always English. This is a design choice for international reviewers and stable headings. Chat outside the copy blocks follows the user's language.
-- Broken invariant, "Safety net, not the fix", "Suggested checks for QA", and the banned phrases ("should pass", "will be tested", "CI will check") are skill design, not quotes.
+- Keep two versions, not one layered comment.
+  The two readers have different needs (Diátaxis), and one facts table keeps the versions consistent.
+  No strong evidence for one layered comment was found on 2026-10-29.
+- The output is always English.
+  This is a design choice for international reviewers and stable headings.
+  Chat outside the copy blocks follows the user's language.
+- Broken invariant, "Safety net, not the fix", "Suggested checks for QA",
+  and the banned phrases ("should pass", "will be tested", "CI will check") are skill design, not quotes.

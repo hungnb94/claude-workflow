@@ -1,35 +1,58 @@
 # Catalog kỹ thuật legacy / incremental refactoring
 
-Nguồn duy nhất cho cách xử lý code cũ bị chạm, thang chi phí, Kiểm tra SRP, Kiểm tra phạm vi owner và định nghĩa kỹ thuật. Đọc khi code đích là legacy
-chưa test (không có test bao phủ, hoặc không khởi tạo được trong test), hoặc khi cần Kiểm tra SRP/phạm vi owner. Đây là heuristic tổng hợp từ Feathers,
-Fowler, Hammant, Ellnestam/Brolund, không phải quy tắc chuẩn ngành.
+Nguồn duy nhất cho cách xử lý code cũ bị chạm, thang chi phí, Kiểm tra SRP,
+Kiểm tra phạm vi owner và định nghĩa kỹ thuật.
+Đọc khi code đích là legacy chưa test (không có test bao phủ, hoặc không khởi tạo được trong test),
+hoặc khi cần Kiểm tra SRP/phạm vi owner.
+Đây là heuristic tổng hợp từ Feathers, Fowler, Hammant, Ellnestam/Brolund, không phải quy tắc chuẩn ngành.
 
 Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính năng; task refactor thuần
 (ví dụ phương án refactor của `/solution-brainstorm`) chỉ dùng mục `Mũ: chung`.
 
 ## Code cũ bị chạm
 
-- Phạm vi: code mà task sửa (không tính code chỉ đọc/gọi tới) đang lệch chuẩn hoặc lẫn trách nhiệm. Sửa một base kém về sau tốn hơn làm đúng ngay khi chạm tới.
+- Phạm vi: code mà task sửa (không tính code chỉ đọc/gọi tới) đang lệch chuẩn hoặc lẫn trách nhiệm.
+  Sửa một base kém về sau tốn hơn làm đúng ngay khi chạm tới.
 - Chưa có test: viết characterization test cho phần chạm tới trước, chốt hành vi hiện tại.
-- Rồi refactor phần chạm tới về chuẩn thành commit `refactor` riêng, trước commit tính năng; commit tính năng chỉ thêm hành vi lên phần đã refactor.
-- Sửa tại chỗ tối thiểu (không refactor) chỉ khi người dùng đồng ý ở B1 của `/feature-workflow`, tức `Các quyết định` của `01-requirements.md` có dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>` phủ phần chạm tới (chạy riêng `/solution-brainstorm` thì hỏi ở Step 3); ghi nợ như cũ: `nợ SRP` theo mục Kiểm tra SRP, `nợ chưa test` theo mục Test đầy đủ cho code mới.
-- Phần chạm tới không đưa được vào harness: không refactor nó, ghi `nợ chưa test: <symbol>`. Chạy riêng `/solution-brainstorm` thì hỏi người dùng ở Step 3. Trong `/feature-workflow`, `fw-3-implement` không hỏi được người dùng: có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu; không có thì ghi `<#> hỏng không đưa được vào harness: <file hoặc vùng>` cho mục đó; session chính hỏi người dùng, đồng ý thì ghi dòng `Sửa tại chỗ được đồng ý` vào `01-requirements.md` rồi chạy lại mục đó (bước 6 của B3).
-- Phần lệch chuẩn ngoài phạm vi chạm tới không refactor; ghi vào `Đề xuất refactor tiếp` (trong `/feature-workflow`: `fw-3-implement` ghi vào `Việc phát sinh` kèm danh sách file, không ghi hai nơi).
+- Rồi refactor phần chạm tới về chuẩn thành commit `refactor` riêng, trước commit tính năng;
+  commit tính năng chỉ thêm hành vi lên phần đã refactor.
+- Sửa tại chỗ tối thiểu (không refactor) chỉ khi người dùng đồng ý ở B1 của `/feature-workflow`,
+  tức `Các quyết định` của `01-requirements.md` có dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>` phủ phần chạm tới
+  (chạy riêng `/solution-brainstorm` thì hỏi ở Step 3); ghi nợ như cũ: `nợ SRP` theo mục Kiểm tra SRP,
+  `nợ chưa test` theo mục Test đầy đủ cho code mới.
+- Phần chạm tới không đưa được vào harness: không refactor nó, ghi `nợ chưa test: <symbol>`.
+  Chạy riêng `/solution-brainstorm` thì hỏi người dùng ở Step 3.
+  Trong `/feature-workflow`, `fw-3-implement` không hỏi được người dùng:
+  có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu;
+  không có thì ghi `<#> hỏng không đưa được vào harness: <file hoặc vùng>` cho mục đó; session chính hỏi người dùng,
+  đồng ý thì ghi dòng `Sửa tại chỗ được đồng ý` vào `01-requirements.md` rồi chạy lại mục đó (bước 6 của B3).
+- Phần lệch chuẩn ngoài phạm vi chạm tới không refactor; ghi vào `Đề xuất refactor tiếp`
+  (trong `/feature-workflow`: `fw-3-implement` ghi vào `Việc phát sinh` kèm danh sách file, không ghi hai nơi).
 - Luật không dựng abstraction mới khi <2 consumer (mục Quy ước chung) vẫn giữ: refactor về chuẩn không phải lý do dựng abstraction.
 
 ## Kiểm tra SRP
 
-- Phạm vi: class/module và function mà task sửa hoặc thêm code vào, có test hay chưa (không tính code chỉ đọc/gọi tới). Đích lẫn trách nhiệm khi có ≥2 lý do thay đổi độc lập; ranh giới YAGNI: không tính helper private nhỏ dùng state, không tách chỉ vì file dài.
-- Quy tắc cứng: không đặt trách nhiệm MỚI vào đích; trách nhiệm mới ở class mới (Sprout Class/Wrap Class, không Sprout/Wrap Method).
-- Task sửa logic trong vùng lẫn: đích chưa có lưới test thì viết characterization test trước (mục Code cũ bị chạm); rồi Extract Method/Class (Fowler) phần chạm tới ở commit `refactor` riêng trước commit tính năng, code tách ra có unit test happy/edge/error, rồi mới sửa ở code mới.
-- Sửa tại chỗ tối thiểu chỉ khi người dùng đồng ý ở B1 (dòng `Sửa tại chỗ được đồng ý` như mục Code cũ bị chạm; ví dụ phần tách vượt ngân sách story): ghi `nợ SRP: <đích> - <lý do không tách>`. Không Extract Class bằng tay trên code chưa có characterization test.
+- Phạm vi: class/module và function mà task sửa hoặc thêm code vào, có test hay chưa (không tính code chỉ đọc/gọi tới).
+  Đích lẫn trách nhiệm khi có ≥2 lý do thay đổi độc lập; ranh giới YAGNI:
+  không tính helper private nhỏ dùng state, không tách chỉ vì file dài.
+- Quy tắc cứng: không đặt trách nhiệm MỚI vào đích;
+  trách nhiệm mới ở class mới (Sprout Class/Wrap Class, không Sprout/Wrap Method).
+- Task sửa logic trong vùng lẫn: đích chưa có lưới test thì viết characterization test trước (mục Code cũ bị chạm);
+  rồi Extract Method/Class (Fowler) phần chạm tới ở commit `refactor` riêng trước commit tính năng,
+  code tách ra có unit test happy/edge/error, rồi mới sửa ở code mới.
+- Sửa tại chỗ tối thiểu chỉ khi người dùng đồng ý ở B1 (dòng `Sửa tại chỗ được đồng ý` như mục Code cũ bị chạm;
+  ví dụ phần tách vượt ngân sách story): ghi `nợ SRP: <đích> - <lý do không tách>`.
+  Không Extract Class bằng tay trên code chưa có characterization test.
 - Chỉ tách trách nhiệm task chạm tới; trách nhiệm còn lại ghi vào `Đề xuất refactor tiếp` (trách nhiệm, file:line, kỹ thuật).
 
 ## Kiểm tra phạm vi owner
 
-- Phạm vi: phụ thuộc vòng đời/đăng ký mà task thêm hoặc đổi chỗ gắn (lifecycle owner, listener host, scope, Context). Liệt kê owner ứng viên từ hẹp tới rộng, kèm nguyên nhân gắn đích với từng owner.
-- Quy tắc cứng: dùng owner hẹp nhất dừng đúng lúc và đúng nguyên nhân đích phải dừng, do caller truyền vào; đích không nhận object rộng hơn rồi tự lấy owner ra.
-- Hành vi hôm nay giống nhau không phải hòa: owner hẹp hơn thắng. Owner rộng hơn phải ghi `Lý do scope rộng hơn`; "ít phải truyền thêm" không phải lý do.
+- Phạm vi: phụ thuộc vòng đời/đăng ký mà task thêm hoặc đổi chỗ gắn (lifecycle owner, listener host, scope, Context).
+  Liệt kê owner ứng viên từ hẹp tới rộng, kèm nguyên nhân gắn đích với từng owner.
+- Quy tắc cứng: dùng owner hẹp nhất dừng đúng lúc và đúng nguyên nhân đích phải dừng, do caller truyền vào;
+  đích không nhận object rộng hơn rồi tự lấy owner ra.
+- Hành vi hôm nay giống nhau không phải hòa: owner hẹp hơn thắng.
+  Owner rộng hơn phải ghi `Lý do scope rộng hơn`; "ít phải truyền thêm" không phải lý do.
 
 ## Thang chi phí
 
@@ -66,7 +89,8 @@ Thứ tự chi phí trong bậc 1 của fw: Sprout Method < Sprout Class < Wrap 
 - Mũ: feature
 - Khi dùng: hành vi mới độc lập và class cũ khởi tạo được trong test.
 - Khi leo bậc: phải sửa logic đang có, hoặc class cũ không khởi tạo được (sang Sprout Class).
-- Các bước: viết test fail cho method mới (happy/edge/error); viết method mới dùng bảng tra thay vì nhánh; chèn MỘT lời gọi không điều kiện trong method cũ.
+- Các bước: viết test fail cho method mới (happy/edge/error); viết method mới dùng bảng tra thay vì nhánh;
+  chèn MỘT lời gọi không điều kiện trong method cũ.
 - Test bắt buộc: unit test happy/edge/error cho method mới; characterization test cho điểm gọi nếu đưa vào harness được.
 - Nợ còn lại: code cũ vẫn chưa test.
 
@@ -149,9 +173,11 @@ Test: `test_tax_for_known_region`, `test_tax_for_zero_amount`, `test_tax_for_unk
 
 - Bậc: 3
 - Mũ: chung
-- Khi dùng: thay thành phần có ≥2 consumer, đường cũ/mới cùng tồn tại qua nhiều commit. Parallel Change (expand, migrate, contract) là biến thể nhỏ.
+- Khi dùng: thay thành phần có ≥2 consumer, đường cũ/mới cùng tồn tại qua nhiều commit.
+  Parallel Change (expand, migrate, contract) là biến thể nhỏ.
 - Khi leo bậc: thay cả hệ thống con qua ranh giới ngoài (sang Strangler Fig).
-- Các bước: dựng abstraction trên đường cũ; chuyển từng consumer sang abstraction; thêm đường mới sau abstraction; chuyển hẳn rồi xoá đường cũ.
+- Các bước: dựng abstraction trên đường cũ; chuyển từng consumer sang abstraction;
+  thêm đường mới sau abstraction; chuyển hẳn rồi xoá đường cũ.
 - Test bắt buộc: characterization test đường cũ; unit test happy/edge/error đường mới; mỗi bước giữ test xanh.
 - Nợ còn lại: hai đường cùng tồn tại cho tới bước xoá.
 
@@ -169,8 +195,13 @@ Test: `test_tax_for_known_region`, `test_tax_for_zero_amount`, `test_tax_for_unk
 
 - Bậc: lớp phủ
 - Mũ: chung
-- Khi dùng: một bước làm vỡ nhiều chỗ ngoài vùng dự kiến. Quy trình: đặt goal, thử đổi ngây thơ, nếu vỡ (build/test đỏ ngoài dự kiến) thì revert toàn bộ lần thử và ghi prerequisite làm node con, lặp lại, làm từ lá về goal, mỗi lá xanh.
+- Khi dùng: một bước làm vỡ nhiều chỗ ngoài vùng dự kiến.
+  Quy trình: đặt goal, thử đổi ngây thơ, nếu vỡ (build/test đỏ ngoài dự kiến) thì revert toàn bộ lần thử
+  và ghi prerequisite làm node con, lặp lại, làm từ lá về goal, mỗi lá xanh.
 - Khi leo bậc: không áp dụng, Mikado đi kèm bậc đã chọn.
-- Các bước: ghi graph dạng checklist lồng `- [ ] Goal` / `- [ ] Prereq` / `- [x] ... (xanh)`; revert theo cách hoàn tác của workflow; fw ghi graph ở `04-plan.md` mục `### Mikado graph`; graph phát hiện thêm khi thực thi ghi ở output impl.
-- Test bắt buộc: mỗi lá xanh trước khi sang lá kế; review kiểm qua diff không còn sửa dở của lần thử hỏng (call site nửa cũ nửa mới, code chết, TODO tạm).
+- Các bước: ghi graph dạng checklist lồng `- [ ] Goal` / `- [ ] Prereq` / `- [x] ... (xanh)`;
+  revert theo cách hoàn tác của workflow; fw ghi graph ở `04-plan.md` mục `### Mikado graph`;
+  graph phát hiện thêm khi thực thi ghi ở output impl.
+- Test bắt buộc: mỗi lá xanh trước khi sang lá kế;
+  review kiểm qua diff không còn sửa dở của lần thử hỏng (call site nửa cũ nửa mới, code chết, TODO tạm).
 - Nợ còn lại: không có nếu mọi lá xanh.

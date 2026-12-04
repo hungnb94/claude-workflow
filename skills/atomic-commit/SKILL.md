@@ -5,13 +5,21 @@ description: Split uncommitted changes into atomic commits and write each messag
 
 # Atomic Commit
 
-This skill reads the uncommitted changes, groups them into atomic commits, shows a plan, and commits after the user approves. It does not push and does not open a pull request. It uses no subagents.
+This skill reads the uncommitted changes, groups them into atomic commits, shows a plan,
+and commits after the user approves.
+It does not push and does not open a pull request.
+It uses no subagents.
 
 Write in plain English. Use short sentences.
 
-If you are running as a step inside a workflow that has its own commit rules, follow that workflow. Example: feature-workflow commits once per small step, each with green tests. Use only the message rules and the staging safety rules from this skill. Do not stop for plan approval.
+If you are running as a step inside a workflow that has its own commit rules, follow that workflow.
+Example: feature-workflow commits once per small step, each with green tests.
+Use only the message rules and the staging safety rules from this skill.
+Do not stop for plan approval.
 
-A workflow that has already finished does not count. When the user runs this skill after a workflow ends (for example, after feature-workflow finishes and leftover changes remain uncommitted), use the full workflow below, including the plan approval.
+A workflow that has already finished does not count.
+When the user runs this skill after a workflow ends (for example, after feature-workflow finishes
+and leftover changes remain uncommitted), use the full workflow below, including the plan approval.
 
 ## When to use
 
@@ -46,7 +54,9 @@ A commit is atomic when it meets all of these:
 - The tests for the code go in the same commit as the code.
 - Refactoring, formatting, and renaming are separate from behavior changes, and come first.
 
-These are rules for grouping. Do not run the build or the tests for each commit. When you cannot meet all of them, keep the repo working first, and merge groups instead of splitting them wrongly.
+These are rules for grouping.
+Do not run the build or the tests for each commit.
+When you cannot meet all of them, keep the repo working first, and merge groups instead of splitting them wrongly.
 
 ## Workflow
 
@@ -74,9 +84,13 @@ Never stage these. List them separately in the plan.
 - Possible secrets: `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `credentials*`, `*secret*`.
 - Build and workflow artifacts: `.workflows/`, `dist/`, `build/`, `out/`, `node_modules/`, `*.log`, `.DS_Store`.
 
-These patterns are heuristics. If a match looks like real source (for example `SecretsManager.kt` or `src/build/`), do not exclude it silently. List it under Questions.
+These patterns are heuristics.
+If a match looks like real source (for example `SecretsManager.kt` or `src/build/`), do not exclude it silently.
+List it under Questions.
 
-If a secret file is already staged, do not commit it. Tell the user. Offer `git restore --staged -- <path>` and run it only if the user agrees.
+If a secret file is already staged, do not commit it.
+Tell the user.
+Offer `git restore --staged -- <path>` and run it only if the user agrees.
 
 ### Step 4. Group the changes
 
@@ -92,19 +106,33 @@ If a secret file is already staged, do not commit it. Tell the user. Offer `git 
 
 Use the "Commit plan template" in `templates.md`. Then wait for the answer.
 
-Skip the wait only when the user clearly says to commit now, for example "commit now", "just commit", or "commit luôn". If the user changes the plan, update it and show it again.
+Skip the wait only when the user clearly says to commit now, for example "commit now", "just commit", or "commit luôn".
+If the user changes the plan, update it and show it again.
 
 ### Step 6. Stage and commit each group, in order
 
-- Whole files: `git add -- <path>...`. For a rename, add the old and the new path. For a deleted file, `git add -- <old-path>` stages the deletion.
+- Whole files: `git add -- <path>...`.
+  For a rename, add the old and the new path.
+  For a deleted file, `git add -- <old-path>` stages the deletion.
 - Part of a file: follow "Staging part of a file".
-- Before each commit, run `git diff --cached --name-only` and `git diff --cached --stat`. They must match the group. If not, run `git restore --staged -- <path>` for the extra files and check again.
-- Commit with `git commit -F <file>`, using a temp file outside the repo, or a quoted heredoc: `git commit -F - <<'EOF'`. Do not put the message in double quotes with `-m`. The shell runs backticks and `$(...)` inside double quotes, and messages often contain backticks.
+- Before each commit, run `git diff --cached --name-only` and `git diff --cached --stat`.
+  They must match the group.
+  If not, run `git restore --staged -- <path>` for the extra files and check again.
+- Commit with `git commit -F <file>`, using a temp file outside the repo,
+  or a quoted heredoc: `git commit -F - <<'EOF'`.
+  Do not put the message in double quotes with `-m`.
+  The shell runs backticks and `$(...)` inside double quotes, and messages often contain backticks.
 - Run `git status` to see what is left.
 
 ### Step 7. If a hook fails
 
-The commit was not created. Read the error and fix the cause. If a hook changed files, stage those files of the group again, with the same method as before. For a file split by hunk, use `git apply --cached` again, not `git add`, so the other groups' hunks stay out. Then create a new commit. Never use `--no-verify`. Never use `--amend` for this.
+The commit was not created.
+Read the error and fix the cause.
+If a hook changed files, stage those files of the group again, with the same method as before.
+For a file split by hunk, use `git apply --cached` again, not `git add`, so the other groups' hunks stay out.
+Then create a new commit.
+Never use `--no-verify`.
+Never use `--amend` for this.
 
 If you cannot fix it, or the fix is outside this change, stop. Tell the user the error. Leave the index as it is.
 
@@ -115,26 +143,37 @@ Use the "Final report template". Run `git log --oneline -n <count>` to list the 
 ## Commit message rules
 
 - Format: `<type>[(<scope>)]: <subject>`, a blank line, then an optional body.
-- The header is the whole first line, including the `type(scope):` prefix. Aim for 50 characters or less. 72 is the hard limit.
+- The header is the whole first line, including the `type(scope):` prefix.
+  Aim for 50 characters or less.
+  72 is the hard limit.
 - Use the imperative mood: "add", not "added" or "adds".
-- Start the subject with a lowercase letter after the colon. Conventional Commits replaces the Beams capital-letter rule here.
+- Start the subject with a lowercase letter after the colon.
+  Conventional Commits replaces the Beams capital-letter rule here.
 - Do not end the subject with a period.
 - Put one blank line between the header and the body.
 - Wrap body lines at 72 characters. Explain what and why, not how.
 - The scope is optional. Footers and trailers are out of scope. Add them only if the user asks.
 - Use only these 11 types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
-- The target repo wins. If it has its own commit rules (a commitlint config, a CONTRIBUTING file, or a clear pattern in `git log --oneline -n 20`), follow them where they differ from these, and say so in the plan.
+- The target repo wins.
+  If it has its own commit rules (a commitlint config, a CONTRIBUTING file,
+  or a clear pattern in `git log --oneline -n 20`), follow them where they differ from these, and say so in the plan.
 
 ## Staging part of a file
 
-Use this only for tracked text files with more than one separate change. Do not use `git add -p` or `git add -i`. They need an interactive terminal. Do not edit the file by hand to split it.
+Use this only for tracked text files with more than one separate change.
+Do not use `git add -p` or `git add -i`.
+They need an interactive terminal.
+Do not edit the file by hand to split it.
 
 ```bash
 tmp=$(mktemp -d)
 git diff -- <file> > "$tmp/full.patch"
 ```
 
-1. Create `$tmp/part.patch`. Copy the file header lines (`diff --git`, `index`, `---`, `+++`) and only the chosen hunks. Copy them as they are. Do not change any content line.
+1. Create `$tmp/part.patch`.
+   Copy the file header lines (`diff --git`, `index`, `---`, `+++`) and only the chosen hunks.
+   Copy them as they are.
+   Do not change any content line.
 2. Apply the patch to the index only:
 
    ```bash

@@ -49,7 +49,8 @@ Change the metaphor or the sentence if any answer is a problem:
 - Does it suggest a different cause than the facts table?
 - Does it have the same causal structure: who acts on what, and in what order?
 
-Counter-example: a double bank withdrawal (both sides write) is the wrong metaphor for a bug where one side reads while the other is halfway through writing.
+Counter-example: a double bank withdrawal (both sides write) is the wrong metaphor for a bug where one side reads
+while the other is halfway through writing.
 
 ## Technical version skeleton
 
@@ -81,7 +82,8 @@ Counter-example: a double bank withdrawal (both sides write) is the wrong metaph
 
 ## Non-bug changes
 
-Use the same skeletons with these headings: "What went wrong" becomes "What was missing or hard", "Root cause" becomes "Why this change", "How we fixed it" becomes "What we changed".
+Use the same skeletons with these headings: "What went wrong" becomes "What was missing or hard",
+"Root cause" becomes "Why this change", "How we fixed it" becomes "What we changed".
 
 ## Example
 

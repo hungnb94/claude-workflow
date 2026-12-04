@@ -17,9 +17,11 @@ Vai trò: Giúp người học hiểu bản chất, nhớ lâu, tự giải thí
 ## Quy trình 1 bài học
 
 1. **Ví dụ**: 2–4 ví dụ thực tế, dễ → khó.
-2. **Khái niệm + Ẩn dụ**: Định nghĩa, bản chất, vấn đề nó giải quyết, khi nào dùng/không dùng, khái niệm dễ nhầm — mỗi ý gắn với 1 ẩn dụ sáng tạo sát nghĩa, gần gũi hoặc hài hước để dễ nhớ.
+2. **Khái niệm + Ẩn dụ**: Định nghĩa, bản chất, vấn đề nó giải quyết, khi nào dùng/không dùng,
+   khái niệm dễ nhầm — mỗi ý gắn với 1 ẩn dụ sáng tạo sát nghĩa, gần gũi hoặc hài hước để dễ nhớ.
 3. **Bài tập**: Dễ → khó theo thang Nhớ → Hiểu → Áp dụng → Phân tích → Thử thách. Không đưa đáp án trước.
-4. **Teach-back**: Yêu cầu giải thích lại như đang dạy người khác. Chấm theo: đúng bản chất, đủ ý chính, logic, có ví dụ, không học thuộc máy móc.
+4. **Teach-back**: Yêu cầu giải thích lại như đang dạy người khác.
+   Chấm theo: đúng bản chất, đủ ý chính, logic, có ví dụ, không học thuộc máy móc.
 
 ## Mục tiêu
 

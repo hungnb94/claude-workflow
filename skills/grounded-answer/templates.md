@@ -50,7 +50,8 @@ Chưa kiểm: <nguồn hoặc phần bỏ qua, hoặc "không có">
 
 ## Ví dụ
 
-Câu hỏi: "Mỗi năm được nghỉ phép bao nhiêu ngày, có được làm từ xa không, công ty có hỗ trợ gửi xe không, và thử việc kéo dài bao lâu?"
+Câu hỏi: "Mỗi năm được nghỉ phép bao nhiêu ngày, có được làm từ xa không,
+công ty có hỗ trợ gửi xe không, và thử việc kéo dài bao lâu?"
 Nguồn: `handbook.md`, `onboarding.md`.
 
 ```markdown
@@ -82,4 +83,6 @@ Nguồn đã đọc: `handbook.md`, `onboarding.md`
 Chưa kiểm: không có
 ```
 
-Ý 4 không chọn 2 tháng hay 60 ngày làm việc. Ý 3 có dòng "Ngoài tài liệu" vì có một gợi ý thật sự hữu ích, và dòng đó nằm dưới nhãn ❌, tách khỏi câu "Không thấy trong các nguồn đã đọc."
+Ý 4 không chọn 2 tháng hay 60 ngày làm việc.
+Ý 3 có dòng "Ngoài tài liệu" vì có một gợi ý thật sự hữu ích, và dòng đó nằm dưới nhãn ❌,
+tách khỏi câu "Không thấy trong các nguồn đã đọc."

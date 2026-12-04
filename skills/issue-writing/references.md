@@ -70,4 +70,6 @@ These are design decisions, not quotes from a source.
 - Use `TBD` plus an open question instead of guessing. This protects against invented details.
 - Keep titles under about 70 characters. This is a rule of thumb.
 - Use the severity scale Critical, Major, Minor, Trivial. This is a common convention. Teams often use their own scale.
-- The 3C idea (Card, Conversation, Confirmation, by Ron Jeffries) is behind "keep stories short and list open questions". No direct link is given because it was not checked.
+- The 3C idea (Card, Conversation, Confirmation,
+  by Ron Jeffries) is behind "keep stories short and list open questions".
+  No direct link is given because it was not checked.

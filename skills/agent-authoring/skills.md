@@ -15,17 +15,24 @@ Read by `agent-authoring` when the task writes or changes a skill.
 
 ## Before you write
 
-- Do the task once with the agent, without a skill. Note what you had to repeat or correct. That list is the skill. Do not ask the agent to invent a skill from nothing. (C2)
+- Do the task once with the agent, without a skill.
+  Note what you had to repeat or correct.
+  That list is the skill.
+  Do not ask the agent to invent a skill from nothing. (C2)
 - A constraint a regex, a schema, or a script can check is not a skill. Make it a hook or a CI check (`hooks.md`). (P2)
 - Check whether an existing skill already covers it. Extend that one instead of adding a near copy.
 
 ## Folder and files
 
-- One folder per skill: `SKILL.md` plus reference files next to it. In a project the folder is `.claude/skills/<name>/`; in a plugin it is `skills/<name>/`. Follow the layout the repo already uses.
+- One folder per skill: `SKILL.md` plus reference files next to it.
+  In a project the folder is `.claude/skills/<name>/`; in a plugin it is `skills/<name>/`.
+  Follow the layout the repo already uses.
 - Name the folder in lowercase with hyphens. Use the naming pattern of the skills already in the repo.
-- Link every reference file straight from `SKILL.md`, and say when to read it. Never chain references (`SKILL.md` -> `a.md` -> `b.md`): the agent often reads only part of a nested file. (P5)
+- Link every reference file straight from `SKILL.md`, and say when to read it.
+  Never chain references (`SKILL.md` -> `a.md` -> `b.md`): the agent often reads only part of a nested file. (P5)
 - Keep numbers, thresholds, and templates in one reference file, so a change happens in one place.
-- Say whether a script is to be run or to be read. Refer to files next to the skill with `${CLAUDE_SKILL_DIR}`, or in a plugin with `${CLAUDE_PLUGIN_ROOT}`.
+- Say whether a script is to be run or to be read.
+  Refer to files next to the skill with `${CLAUDE_SKILL_DIR}`, or in a plugin with `${CLAUDE_PLUGIN_ROOT}`.
 
 ## Frontmatter
 
@@ -39,13 +46,16 @@ Read by `agent-authoring` when the task writes or changes a skill.
 | `allowed-tools` | The skill always needs a few tools and prompting for them adds nothing. Keep the list short. |
 | `context: fork` | The skill does noisy work whose result can be a short summary. Not for skills that must see the conversation. |
 
-Unknown fields are ignored without an error, so spell field names exactly. Outside Claude Code (Skills API, claude.ai) only `name`, `description`, `license`, `compatibility`, `metadata`, and `allowed-tools` are allowed.
+Unknown fields are ignored without an error, so spell field names exactly.
+Outside Claude Code (Skills API, claude.ai) only `name`, `description`, `license`, `compatibility`, `metadata`,
+and `allowed-tools` are allowed.
 
 ## Description
 
 The description sits in the system prompt of every session. It is the only text the agent reads to choose a skill. (P6)
 
-- Say what the skill does and when to use it: "Use when ...". Add the words users actually type, in every language they use.
+- Say what the skill does and when to use it: "Use when ...".
+  Add the words users actually type, in every language they use.
 - Add "Do not use ..." for the nearest wrong matches.
 - Write in the third person.
 - Do not list the steps. When the description summarizes the workflow, the agent follows the summary and skips the body.
@@ -53,7 +63,8 @@ The description sits in the system prompt of every session. It is the only text 
 
 ## Body
 
-- Keep `SKILL.md` under 500 lines. Move details into reference files, and give a reference file over 100 lines a contents list at the top. (P5)
+- Keep `SKILL.md` under 500 lines.
+  Move details into reference files, and give a reference file over 100 lines a contents list at the top. (P5)
 - Write plain, short sentences. Explain why when a rule is not obvious; do not shout. (P2)
 - Say what to do when input is missing: ask, do not guess. With `$ARGUMENTS`, check for an empty value first.
 - Say what the skill must not do (edit files, push, post) when the user could expect it.
@@ -63,12 +74,16 @@ The description sits in the system prompt of every session. It is the only text 
 
 A skill that must hold under pressure (write the test first, verify before saying done):
 
-- Pressure-test it: give the agent a reason to skip the rule ("10 minutes to the demo") and run several times without and with the skill. (C2)
-- Add a table of excuses the agent gave and the answer to each, taken from the real runs. Only add it when the runs show the agent breaking the rule. (P4)
+- Pressure-test it: give the agent a reason to skip the rule ("10 minutes to the demo")
+  and run several times without and with the skill. (C2)
+- Add a table of excuses the agent gave and the answer to each, taken from the real runs.
+  Only add it when the runs show the agent breaking the rule. (P4)
 
 ## Check
 
-- Write at least 3 test scenarios, each with binary expected behaviors (pass/fail per item, no 1-5 score). Run them without the skill first, then with it. Keep only text that raises the pass count. (C2, L1)
+- Write at least 3 test scenarios, each with binary expected behaviors (pass/fail per item, no 1-5 score).
+  Run them without the skill first, then with it.
+  Keep only text that raises the pass count. (C2, L1)
 - Run them in a fresh session or subagent, not in the session that wrote the skill.
 - Run the repo's own checks (in a plugin: `claude plugin validate`).
 - `wc -l SKILL.md` is under the limit.

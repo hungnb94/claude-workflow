@@ -1,6 +1,9 @@
 # Issue Templates
 
-Pick the template that matches the issue type. Fill every Required field. Drop Optional fields that have no data. Do not leave them empty.
+Pick the template that matches the issue type.
+Fill every Required field.
+Drop Optional fields that have no data.
+Do not leave them empty.
 
 If a Required field is unknown, write `TBD` and add a question to "Open questions".
 
@@ -8,7 +11,9 @@ Each template has two parts. The field table explains each field. The skeleton i
 
 ## User Story / Feature
 
-Use for new value for a user. The "As a, I want, so that" form is a recommendation. Two plain sentences with the same meaning are fine.
+Use for new value for a user.
+The "As a, I want, so that" form is a recommendation.
+Two plain sentences with the same meaning are fine.
 
 ### Story fields
 
@@ -176,7 +181,9 @@ Use for technical or maintenance work with no new user behavior.
 
 ## Spike / Research
 
-Use when a question must be answered before work can be planned. A spike is time-boxed research. Its output is knowledge or a decision, not production code.
+Use when a question must be answered before work can be planned.
+A spike is time-boxed research.
+Its output is knowledge or a decision, not production code.
 
 ### Spike fields
 
