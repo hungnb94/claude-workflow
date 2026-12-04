@@ -132,8 +132,7 @@ class IosClock : Clock { override fun nowMillis() = NSDate().timeIntervalSince19
 ## 6. Testing multiplatform
 
 - Đặt test dùng chung ở `commonTest` với `kotlin.test`;
-  mỗi target vẫn giữ test source set riêng (`androidUnitTest`, `iosTest`...)
-  cho phần không share được. [16]
+  mỗi target vẫn giữ test source set riêng (`androidUnitTest`, `iosTest`...) cho phần không share được. [16]
 - Chạy toàn bộ test multiplatform bằng `./gradlew allTests`, hoặc chỉ một target cụ thể bằng task `<target>Test`
   (ví dụ `iosSimulatorArm64Test`) khi cần lặp nhanh trên một platform. [16]
 - Ưu tiên fake implement interface (khớp mục 2) hơn mock framework chỉ chạy trên JVM,
