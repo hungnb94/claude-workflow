@@ -1999,6 +1999,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         report = flat(body.split("\n## Báo cáo cuối\n", 1)[1])
         self.assertIn("\"Phát hiện bị bác\" (các dòng trong mục `## Phát hiện bị bác` của mọi `04-review-<n>.md`, kèm bằng chứng bác, để người dùng tự xem lại)", report)
+        self.assertIn("Blocker hoặc Major còn lại (không tính phát hiện bị bác)", report)
 
     def test_feature_workflow_b4_keeps_reviewer_numbers(self):
         """Verify B4 passes findings with the reviewer's numbers and the Minor table keeps those numbers instead of renumbering from 1."""
