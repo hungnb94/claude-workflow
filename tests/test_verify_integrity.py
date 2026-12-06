@@ -2055,6 +2055,19 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, resume_b4)
         self.assertLess(resume_b4.index("chưa có verdict"), resume_b4.index("Commit sửa chưa ghi vào file đó"))
 
+    def test_feature_workflow_resume_skips_findings_already_fixed_without_verdict(self):
+        """Verify resume does not send findings of an old run that already have a fix status to the checker, so a fixed finding is never listed as rejected."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume_b4 = flat(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0])
+        for token in (
+            "chỉ cho các phát hiện chưa có verdict và chưa ghi trạng thái sửa (`xong`, `hỏng`, `không sửa`)",
+            "Phát hiện đã ghi trạng thái sửa mà không có verdict (run cũ) giữ nguyên trạng thái, không kiểm"
+            " và không vào `## Phát hiện bị bác`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, resume_b4)
+
     def test_feature_workflow_resume_round_two_skips_rejected_findings(self):
         """Verify resuming after B4 starts round 2 only for Blocker or Major findings that were not rejected, as B4 step 4 does."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
