@@ -335,6 +335,71 @@ class TestVerifyIntegrity(unittest.TestCase):
         (self.repo_root / "agents" / "zzz-1-spec.md").write_text(folded_agent, encoding="utf-8")
         self.assertTrue(vi.check_token_budgets(self.repo_root, max_words=40))
 
+    def _write_skill(self, name, frontmatter_lines):
+        skill_dir = self.repo_root / "skills" / name
+        skill_dir.mkdir(parents=True, exist_ok=True)
+        content = "---\n" + "".join(f"{line}\n" for line in frontmatter_lines) + "---\nBody\n"
+        (skill_dir / "SKILL.md").write_text(content, encoding="utf-8")
+
+    def test_skill_description_budget_pass(self):
+        self._write_skill("short-skill", ["name: short-skill", "description: " + "a" * 400])
+        self.assertTrue(vi.check_skill_description_budget(self.repo_root, max_chars=400))
+
+    def test_skill_description_budget_fail_too_long(self):
+        self._write_skill("long-skill", ["name: long-skill", "description: " + "ă" * 401])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            result = vi.check_skill_description_budget(self.repo_root, max_chars=400)
+        self.assertFalse(result)
+        fail_lines = [line for line in out.getvalue().splitlines() if line.startswith("[FAIL]")]
+        self.assertEqual(len(fail_lines), 1)
+        self.assertIn(str(Path("skills") / "long-skill" / "SKILL.md"), fail_lines[0])
+        self.assertIn("401", fail_lines[0])
+
+    def test_skill_description_budget_skips_manual_skill(self):
+        self._write_skill(
+            "manual-skill",
+            ["name: manual-skill", "description: " + "a" * 500, "disable-model-invocation: true"],
+        )
+        self.assertTrue(vi.check_skill_description_budget(self.repo_root, max_chars=400))
+
+    def test_skill_description_budget_folded_scalar(self):
+        self._write_skill(
+            "folded-skill",
+            ["name: folded-skill", "description: >", "  " + "a" * 250, "  " + "b" * 149],
+        )
+        self.assertTrue(vi.check_skill_description_budget(self.repo_root, max_chars=400))
+
+        self._write_skill(
+            "folded-skill",
+            ["name: folded-skill", "description: >", "  " + "a" * 250, "  " + "b" * 150],
+        )
+        self.assertFalse(vi.check_skill_description_budget(self.repo_root, max_chars=400))
+
+    def _skill_budget_fail_lines(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            result = vi.check_skill_description_budget(self.repo_root, max_chars=400)
+        self.assertFalse(result)
+        return [line for line in out.getvalue().splitlines() if line.startswith("[FAIL]")]
+
+    def test_skill_description_budget_fail_missing_description(self):
+        self._write_skill("bare-skill", ["name: bare-skill"])
+        fail_lines = self._skill_budget_fail_lines()
+        self.assertEqual(len(fail_lines), 1)
+        self.assertIn(str(Path("skills") / "bare-skill" / "SKILL.md"), fail_lines[0])
+        self.assertIn("missing 'description'", fail_lines[0])
+
+    def test_skill_description_budget_fail_list_description(self):
+        self._write_skill("list-skill", ["name: list-skill", "description:", "  - one", "  - two"])
+        fail_lines = self._skill_budget_fail_lines()
+        self.assertEqual(len(fail_lines), 1)
+        self.assertIn(str(Path("skills") / "list-skill" / "SKILL.md"), fail_lines[0])
+        self.assertIn("description is not a string", fail_lines[0])
+
+    def test_skill_description_budget_real_codebase(self):
+        self.assertTrue(vi.check_skill_description_budget(ROOT_DIR, max_chars=400))
+
     def test_real_codebase(self):
         # Validate that the actual real codebase passes all checks
         self.assertTrue(vi.check_version_sync(ROOT_DIR))
@@ -921,10 +986,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn('never `subagent_type: "fork"`', skill)
 
         description = vi.parse_frontmatter(skill)["description"]
-        for text in (description, readme):
-            self.assertIn(f"lists {options} options", text)
-            self.assertIn(f"narrows them to {kept}", text)
-            self.assertIn(f"details the top {detailed}", text)
+        for phrase in (
+            f"lists {options} options",
+            f"narrows them to {kept}",
+            f"details the top {detailed}",
+        ):
+            self.assertIn(phrase, readme)
+            self.assertNotIn(phrase, description)
 
         scores = templates.split("### 4.", 1)[1].split("### 5.", 1)[0]
         header = next(line for line in scores.splitlines() if line.startswith("| Criterion"))

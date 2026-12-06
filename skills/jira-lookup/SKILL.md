@@ -1,6 +1,6 @@
 ---
 name: jira-lookup
-description: Fetch Jira work item details (summary, description, status, parent, links, comments, attachments) with the Atlassian CLI `acli` before working on a task. Use whenever the user mentions a Jira key like PROJ-123 in a ticket context, or pastes a <site>.atlassian.net/browse/... link, or says "làm task jira", "đọc ticket", "xem task". Read-only by default; do not comment, transition, assign, or edit unless the user asks.
+description: Reads a Jira work item with its links, comments, and attachments through the Atlassian CLI `acli` before work starts. Use when the user mentions a Jira key like PROJ-123 in a ticket context, pastes a <site>.atlassian.net/browse/... link, or says "làm task jira", "đọc ticket", "xem task". Do not use to comment, transition, assign, or edit an item unless the user asks.
 ---
 
 # Jira lookup via acli

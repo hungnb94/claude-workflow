@@ -1,6 +1,6 @@
 ---
 name: android-standards
-description: Android and Kotlin coding standards (coroutines, Flow, SOLID, Clean Architecture, MVVM and UDF, Hilt, Compose state, testing, Java to Kotlin migration). Use when writing, reviewing, or planning Android app code in Kotlin or Java, when the user asks for "chuẩn Android" or Android best practice, or when a workflow names it as the platform standards. Do not use for shared code in a Kotlin Multiplatform project (use kmp-standards) or for non-Android projects.
+description: Android and Kotlin coding standards for coroutines, Flow, Clean Architecture, MVVM, Hilt, Compose, testing, and Java to Kotlin migration. Use when writing, reviewing, or planning Android code in Kotlin or Java, when the user asks for "chuẩn Android" or Android best practice, or when a workflow names it as platform standards. Do not use for shared KMP code (use kmp-standards) or non-Android code.
 ---
 
 # Chuẩn Android/Kotlin
