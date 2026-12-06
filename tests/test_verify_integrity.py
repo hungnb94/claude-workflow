@@ -603,7 +603,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(len(description), 1024)
 
         fw_agents = sorted(f.stem for f in (ROOT_DIR / "agents").glob("fw-*.md"))
-        self.assertEqual(fw_agents, ["fw-3-implement", "fw-4-review", "fw-5-verify", "fw-6-evidence"])
+        self.assertEqual(fw_agents, ["fw-3-implement", "fw-4-review", "fw-4-review-check", "fw-5-verify", "fw-6-evidence"])
         self.assertIn("`fw-4-review`", body)
         reviewer = read("agents", "fw-4-review.md")
         tools = vi.parse_frontmatter(reviewer)["tools"]
@@ -1897,6 +1897,49 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("\n   ## Minor\n", "| # | file:line | Vấn đề | Trạng thái |", "Trạng thái Minor: `xong <commit>`, `hỏng <lý do>`, `không sửa: <lý do>`."):
             with self.subTest(token=token):
                 self.assertIn(token, out)
+
+    def test_finding_checker_is_read_only_and_cites_evidence(self):
+        """Verify fw-4-review-check is a blind, read-only, static checker that returns one verdict with checkable evidence per finding."""
+        checker = read("agents", "fw-4-review-check.md")
+        frontmatter = vi.parse_frontmatter(checker)
+        self.assertEqual(frontmatter["name"], "fw-4-review-check")
+        self.assertEqual(frontmatter["model"], "opus")
+        self.assertTrue(frontmatter["description"].startswith("Finding Checker - "))
+        tools = frontmatter["tools"]
+        for tool in ("Read", "Grep", "Glob", "Bash"):
+            self.assertIn(tool, tools)
+        for tool in ("Edit", "Write"):
+            self.assertNotIn(tool, tools)
+        inputs = checker.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
+        for name in ("`REQUIREMENTS`", "`BASE`", "`STANDARDS`", "`FINDINGS`"):
+            with self.subTest(input=name):
+                self.assertIn(name, inputs)
+        self.assertIn("không có gợi ý sửa", inputs)
+        self.assertIn("Thiếu input nào thì báo thiếu gì và dừng", inputs)
+        steps = flat(checker.split("<steps>", 1)[1].split("</steps>", 1)[0])
+        for token in (
+            "Không đọc file nào khác trong `.workflows/`",
+            "`Các quyết định`",
+            "CLAUDE.md, AGENTS.md, docs/adr",
+            "Luật dự án thắng chuẩn",
+            "tìm bằng chứng bác trước",
+            "`xác nhận`",
+            "`chưa rõ`",
+            "`bác`",
+            "file:line, đường gọi `a() file:line → b() file:line`, hoặc `input → output`",
+            "thiếu bằng chứng thì verdict là `chưa rõ`",
+            "Mức không đổi verdict",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, steps)
+        constraints = flat(checker.split("<constraints>", 1)[1].split("</constraints>", 1)[0])
+        for token in ("không chạy lệnh build hay test nào", "Không sửa file", "Không spawn subagent"):
+            with self.subTest(token=token):
+                self.assertIn(token, constraints)
+        output = flat(checker.split("<output>", 1)[1].split("</output>", 1)[0])
+        for token in ("tối đa 40 dòng", "`xác nhận=<n> chưa rõ=<n> bác=<n>`", "`| # | Verdict | Bằng chứng |`", "giữ nguyên số `#` reviewer đặt"):
+            with self.subTest(token=token):
+                self.assertIn(token, output)
 
     def test_feature_workflow_b4_keeps_reviewer_numbers(self):
         """Verify B4 passes findings with the reviewer's numbers and the Minor table keeps those numbers instead of renumbering from 1."""
