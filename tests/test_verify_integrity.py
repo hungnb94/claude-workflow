@@ -2080,6 +2080,17 @@ class TestVerifyIntegrity(unittest.TestCase):
         resume_b4 = flat(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0])
         self.assertIn("Các phát hiện còn lại chưa ghi gì và không bị bác", resume_b4)
 
+    def test_feature_workflow_resume_copies_unlisted_rejected_findings(self):
+        """Verify resume copies `bác` verdicts missing from `## Phát hiện bị bác` after a break between the two writes, so the final report lists them."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume_b4 = flat(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0])
+        self.assertIn(
+            "Dòng `bác` trong `## Verdict` mà chưa có trong `## Phát hiện bị bác` (bị ngắt giữa hai lần ghi ở"
+            " bước 2 của B4) thì chép sang theo khung ở bước 2 của B4",
+            resume_b4,
+        )
+
     def test_feature_workflow_resume_round_two_skips_rejected_findings(self):
         """Verify resuming after B4 starts round 2 only for Blocker or Major findings that were not rejected, as B4 step 4 does."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]

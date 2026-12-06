@@ -75,7 +75,9 @@ Khi người dùng chọn làm tiếp:
    danh sách rỗng thì không spawn; verdict đã ghi giữ nguyên, không chạy lại reviewer. Phát hiện chưa
    có verdict là phát hiện chưa có dòng trong mục `## Verdict`. Phát hiện đã ghi trạng thái sửa mà
    không có verdict (run cũ) giữ nguyên trạng thái, không kiểm và không vào `## Phát hiện bị bác`.
-   Phát hiện `bác` không bao giờ giao cho `fw-3-implement`.
+   Phát hiện `bác` không bao giờ giao cho `fw-3-implement`. Dòng `bác` trong `## Verdict` mà chưa có
+   trong `## Phát hiện bị bác` (bị ngắt giữa hai lần ghi ở bước 2 của B4) thì chép sang theo khung ở
+   bước 2 của B4.
    Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng (lý do
    `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3); Minor `hỏng` vào "Minor đã bỏ qua"
    của `Báo cáo cuối`, không hỏi. Các phát hiện còn lại chưa ghi gì và không bị bác (bị ngắt giữa
