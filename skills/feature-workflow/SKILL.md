@@ -66,7 +66,11 @@ Khi người dùng chọn làm tiếp:
    `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3. Các dòng `chưa` còn lại giao cho
    `fw-3-implement` mới theo bước 5 của B3, giữ lô đã ghi, mỗi lô một agent. Mọi dòng đã `xong` thì chạy
    bước 7 của B3; các lô sửa diff đã ghi trong `Số lô` được tính vào giới hạn 2 lần sửa của bước đó.
-5. Đang ở B4: đọc `04-review-<n>.md` mới nhất và `git log --oneline BASE..HEAD`. Commit sửa chưa ghi vào
+5. Đang ở B4: đọc `04-review-<n>.md` mới nhất và `git log --oneline BASE..HEAD`. Trước các luật dưới
+   đây: `04-review-<n>.md` mới nhất có phát hiện mà chưa có verdict (bị ngắt giữa reviewer và kiểm phát
+   hiện) thì kiểm như bước 2 của B4 bằng một `fw-4-review-check` mới, chỉ cho các phát hiện chưa có
+   verdict; verdict đã ghi giữ nguyên, không chạy lại reviewer. Phát hiện `bác` không bao giờ giao cho
+   `fw-3-implement`. Commit sửa chưa ghi vào
    file đó: ghi `xong <commit>` vào phát hiện tương ứng trước, để không sửa một phát hiện hai lần.
    Commit `refactor` mà sau nó chưa có commit sửa của cùng phát hiện thì chưa tính `xong`.
    Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng (lý do
