@@ -6,9 +6,10 @@ Validates:
 2. Subagent references between skills and agents/.
 3. Least-privilege tool isolation for review and verify subagents (no Edit or Write tool).
 4. Token budget guardrails for subagent frontmatter descriptions (<= 40 words).
-5. Hook configuration: hooks/hooks.json is valid and its scripts exist and are executable.
-6. Shared reference files that skills/agents point to actually exist.
-7. No GitHub Actions workflow is triggered by pull_request_target.
+5. Size budget for model-invocable skill descriptions (<= 400 characters).
+6. Hook configuration: hooks/hooks.json is valid and its scripts exist and are executable.
+7. Shared reference files that skills/agents point to actually exist.
+8. No GitHub Actions workflow is triggered by pull_request_target.
 
 Usage:
   python3 scripts/verify-integrity.py
@@ -356,6 +357,37 @@ def check_token_budgets(repo_root: Path, max_words: int = 40) -> bool:
     return all_valid
 
 
+def check_skill_description_budget(repo_root: Path, max_chars: int = 400) -> bool:
+    """
+    Check that every model-invocable skill description fits in max_chars
+    Unicode characters. Skills with disable-model-invocation: true are
+    skipped because their description is not loaded into the session.
+    """
+    print(f"[INFO] Running Skill Description Budget Check (limit: {max_chars} chars)...")
+    all_valid = True
+    for skill_file in sorted((repo_root / "skills").glob("*/SKILL.md")):
+        skill_rel = skill_file.relative_to(repo_root)
+        try:
+            content = skill_file.read_text(encoding="utf-8")
+        except Exception as e:
+            print(f"[FAIL] Could not read {skill_rel}: {e}")
+            all_valid = False
+            continue
+
+        fm = parse_frontmatter(content)
+        if str(fm.get("disable-model-invocation", "")).lower() == "true":
+            print(f"[SKIP] {skill_rel}: disable-model-invocation")
+            continue
+
+        length = len(fm.get("description", ""))
+        if length > max_chars:
+            print(f"[FAIL] {skill_rel}: description {length} chars > {max_chars} chars max")
+            all_valid = False
+        else:
+            print(f"[PASS] {skill_rel}: {length}/{max_chars} chars")
+    return all_valid
+
+
 def check_hooks(repo_root: Path) -> bool:
     """
     Check that hooks/hooks.json is well-formed and that every script it
@@ -525,6 +557,7 @@ def main():
         ("Subagent References", lambda: check_agent_references(repo_root)),
         ("Least Privilege Tool Isolation", lambda: check_read_only_tool_isolation(repo_root)),
         ("Token Budget Guardrails", lambda: check_token_budgets(repo_root)),
+        ("Skill Description Budget", lambda: check_skill_description_budget(repo_root)),
         ("Hook Configuration", lambda: check_hooks(repo_root)),
         ("Shared Catalog References", lambda: check_catalog_references(repo_root)),
         ("Workflow Triggers", lambda: check_workflow_triggers(repo_root)),
