@@ -2069,6 +2069,17 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, resume_b4)
 
+    def test_feature_workflow_out_of_diff_minor_skips_rejected_findings(self):
+        """Verify B4 and its resume mark only non-rejected Minor findings `không sửa: ngoài diff`, so a rejected Minor is not also listed as skipped."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        fix_step = flat(body.split("\n## B4.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0])
+        self.assertIn(
+            "Trong các phát hiện không bị bác, Minor có file ngoài danh sách đó ghi `không sửa: ngoài diff`", fix_step
+        )
+        resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume_b4 = flat(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0])
+        self.assertIn("Các phát hiện còn lại chưa ghi gì và không bị bác", resume_b4)
+
     def test_feature_workflow_resume_round_two_skips_rejected_findings(self):
         """Verify resuming after B4 starts round 2 only for Blocker or Major findings that were not rejected, as B4 step 4 does."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]

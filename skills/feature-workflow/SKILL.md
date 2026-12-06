@@ -78,8 +78,8 @@ Khi người dùng chọn làm tiếp:
    Phát hiện `bác` không bao giờ giao cho `fw-3-implement`.
    Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng (lý do
    `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3); Minor `hỏng` vào "Minor đã bỏ qua"
-   của `Báo cáo cuối`, không hỏi. Các phát hiện còn lại chưa ghi gì (bị ngắt giữa bước 2 và bước 3 của
-   B4, hoặc lúc agent đang sửa) thì xử lý như bước 3 của B4: Minor có file ngoài
+   của `Báo cáo cuối`, không hỏi. Các phát hiện còn lại chưa ghi gì và không bị bác (bị ngắt giữa
+   bước 2 và bước 3 của B4, hoặc lúc agent đang sửa) thì xử lý như bước 3 của B4: Minor có file ngoài
    `git diff --name-only BASE..HEAD` ghi `không sửa: ngoài diff`, phần còn lại
    giao cho một `fw-3-implement` mới.
 6. File Ra `01` tới `04` đều `xong` và chưa có `05-verify.md`: vòng review mới nhất là vòng 1 và có
@@ -309,7 +309,8 @@ commit (`git log --oneline BASE..HEAD`).
    đó có file nằm trong `git diff --name-only BASE..HEAD` (file story đã chạm), chỉ khi danh sách đó
    không rỗng (rỗng thì không spawn),
    truyền như bước 5 của B3 với `STEP` là danh sách các phát hiện đó (mỗi mục kèm số `#` reviewer đặt,
-   file:line, vấn đề, gợi ý sửa), dòng đầu `LOẠI: phát hiện`; không đánh số lại. Minor có file ngoài
+   file:line, vấn đề, gợi ý sửa), dòng đầu `LOẠI: phát hiện`; không đánh số lại.
+   Trong các phát hiện không bị bác, Minor có file ngoài
    danh sách đó ghi `không sửa: ngoài diff` vào mục `## Minor` của `04-review-<n>.md`.
    Agent sửa mỗi phát hiện bằng một commit mới, test của phát hiện xanh. Agent trả về thì
    ghi ngay vào `04-review-<n>.md` từng phát hiện theo đúng dòng agent trả:
