@@ -69,7 +69,8 @@ Khi người dùng chọn làm tiếp:
 5. Đang ở B4: đọc `04-review-<n>.md` mới nhất và `git log --oneline BASE..HEAD`. Trước các luật dưới
    đây: `04-review-<n>.md` mới nhất có phát hiện mà chưa có verdict (bị ngắt giữa reviewer và kiểm phát
    hiện) thì kiểm như bước 2 của B4 bằng một `fw-4-review-check` mới, chỉ cho các phát hiện chưa có
-   verdict; verdict đã ghi giữ nguyên, không chạy lại reviewer. Phát hiện `bác` không bao giờ giao cho
+   verdict; verdict đã ghi giữ nguyên, không chạy lại reviewer. Phát hiện chưa có verdict là phát hiện
+   chưa có dòng trong mục `## Verdict`. Phát hiện `bác` không bao giờ giao cho
    `fw-3-implement`. Commit sửa chưa ghi vào
    file đó: ghi `xong <commit>` vào phát hiện tương ứng trước, để không sửa một phát hiện hai lần.
    Commit `refactor` mà sau nó chưa có commit sửa của cùng phát hiện thì chưa tính `xong`.
@@ -292,11 +293,12 @@ commit (`git log --oneline BASE..HEAD`).
    Truyền `REQUIREMENTS`, `BASE`, `COMMENT_POLICY`, `STANDARDS` như bước 1, và `FINDINGS` là bảng phát
    hiện của vòng (cột `#`, `Mức`, `file:line`, `Vấn đề`; bỏ gợi ý sửa). Không truyền `02-solution.md` hay
    `03-implementation.md`.
-   Ghi verdict và bằng chứng của mỗi phát hiện vào `04-review-<n>.md` ngay khi agent trả về, trước khi
-   sửa. Đếm verdict từ bảng, không từ dòng tổng. Verdict `xác nhận` hay `bác` mà bằng chứng không có
-   file:line, đường gọi hay `input → output` thì hạ thành `chưa rõ`. Phát hiện không có dòng verdict là
-   `chưa rõ`. Agent trả `lỗi`: chạy lại một lần bằng agent mới; vẫn lỗi thì mọi phát hiện chưa có verdict
-   là `chưa rõ`, ghi lý do vào file. Phát hiện `bác` chép vào mục `## Phát hiện bị bác` của
+   Ghi verdict và bằng chứng của mỗi phát hiện vào mục `## Verdict` của `04-review-<n>.md` theo khung ở
+   **Ra**, ngay khi agent trả về, trước khi sửa. Đếm verdict từ bảng, không từ dòng tổng. Verdict
+   `xác nhận` hay `bác` mà bằng chứng không có file:line, đường gọi hay `input → output` thì hạ thành
+   `chưa rõ`. Phát hiện không có dòng verdict là `chưa rõ`. Agent trả `lỗi`: chạy lại một lần bằng agent
+   mới; vẫn lỗi thì mọi phát hiện chưa có verdict là `chưa rõ`, ghi lý do vào file. Sau bước này mỗi phát
+   hiện có đúng một dòng trong `## Verdict`, kể cả dòng hạ thành `chưa rõ`. Phát hiện `bác` chép vào mục `## Phát hiện bị bác` của
    `04-review-<n>.md` theo khung `| # | Mức | file:line | Vấn đề | Bằng chứng bác |`.
 3. Chỉ phát hiện `xác nhận` hoặc `chưa rõ` vào `STEP`; phát hiện `bác` không bao giờ giao cho
    `fw-3-implement`.
@@ -320,12 +322,18 @@ commit (`git log --oneline BASE..HEAD`).
 4. Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major không bị bác. Không có vòng 3: còn Blocker hoặc Major
    sau vòng 2 (trừ phát hiện bị bác) thì báo người dùng.
 
-**Ra:** `04-review-<n>.md` gồm: các phát hiện của reviewer, verdict và bằng chứng của mỗi phát hiện, mục
-`## Phát hiện bị bác`, và với mỗi phát hiện không bị bác: đã sửa (commit nào), `hỏng` (lý do) hay không sửa
-(lý do); Minor ghi trong mục `## Minor` theo khung, cột `#` giữ đúng số
+**Ra:** `04-review-<n>.md` gồm: các phát hiện của reviewer, verdict và bằng chứng của mỗi phát hiện trong
+mục `## Verdict` theo khung dưới, mục `## Phát hiện bị bác`, và với mỗi phát hiện không bị bác: đã sửa
+(commit nào), `hỏng` (lý do) hay không sửa (lý do); Minor ghi trong mục `## Minor` theo khung, cột `#` giữ đúng số
 `#` reviewer đặt (cũng là số trong `STEP`):
 
    ```markdown
+   ## Verdict
+
+   | # | Verdict | Bằng chứng |
+   |---|---|---|
+   | <# của reviewer> | <xác nhận, chưa rõ hoặc bác> | <file:line, đường gọi hoặc input → output> |
+
    ## Minor
 
    | # | file:line | Vấn đề | Trạng thái |

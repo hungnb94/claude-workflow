@@ -1975,6 +1975,25 @@ class TestVerifyIntegrity(unittest.TestCase):
         fix_review = body.split("\n## B6. Bằng chứng\n", 1)[1].split("\n5. Review lần sửa:", 1)[1].split("**Ra:**", 1)[0]
         self.assertNotIn("fw-4-review-check", fix_review)
 
+    def test_feature_workflow_b4_records_verdicts_in_fixed_table(self):
+        """Verify B4 writes every verdict into a fixed `## Verdict` table and resume detects missing verdicts from that table."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        b4 = body.split("## B4.", 1)[1].split("\n## ", 1)[0]
+        check = flat(b4.split("\n2. ", 1)[1].split("\n3. ", 1)[0])
+        self.assertIn("vào mục `## Verdict` của `04-review-<n>.md` theo khung ở **Ra**", check)
+        self.assertIn("mỗi phát hiện có đúng một dòng trong `## Verdict`", check)
+        out = b4.split("**Ra:**", 1)[1]
+        for token in (
+            "\n   ## Verdict\n",
+            "| # | Verdict | Bằng chứng |",
+            "| <# của reviewer> | <xác nhận, chưa rõ hoặc bác> | <file:line, đường gọi hoặc input → output> |",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, out)
+        resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume_b4 = flat(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0])
+        self.assertIn("Phát hiện chưa có verdict là phát hiện chưa có dòng trong mục `## Verdict`", resume_b4)
+
     def test_final_report_lists_rejected_findings(self):
         """Verify the final report lists every rejected finding with its evidence so the user can review it."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
