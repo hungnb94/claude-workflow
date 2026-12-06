@@ -1,6 +1,6 @@
 ---
 name: solution-brainstorm
-description: Brainstorm solutions for a coding task. Reads the codebase, detects the platform and architecture, lists 18 options from generator subagents that each read a different knowledge lens, narrows them to 9 (sorted from Low to High investment), has a blind judge subagent score them on a fixed table, details the top 3, then recommends one and asks the user to choose. Use when the user explicitly asks for options, approaches, or trade-offs before coding, such as "what are the ways to", "how should I solve", "compare approaches", or "brainstorm solutions". Do not use for plain implement, fix, or review requests, or to write implementation code or edit files.
+description: Brainstorms solution options for a coding task, compares their trade-offs, and recommends one for the user to choose. Use when the user asks for options, approaches, or trade-offs before coding, such as "what are the ways to", "how should I solve", "compare approaches", or "brainstorm solutions". Do not use for plain implement, fix, or review requests, or to write code or edit files.
 ---
 
 # Solution Brainstorm
