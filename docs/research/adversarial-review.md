@@ -104,6 +104,9 @@ Do not apply P2 by default.
 - The judge is a model. On the 8 rejections it saw the verifier's reasoning and may have been anchored.
   Findings the verifier confirmed were not re-checked.
 - The baseline was not re-run on the real reviews, so the cost ratio comes from the seeded diffs.
+- The shipped agent (`agents/fw-4-review-check.md`) differs from the measured prompt in two points drawn from the
+  results: it reads the project rules and the decisions section of the requirements, and it adds two reasons to
+  reject (the project rules allow it; the issue existed before the diff). These two points were not measured again.
 
 ## Next steps
 
