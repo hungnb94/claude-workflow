@@ -2074,6 +2074,25 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, readme)
 
+    def test_readme_describes_b4_finding_check(self):
+        """Verify README's B4 step and Subagents table describe fw-4-review-check, its verdicts, the rejected findings, and the research report."""
+        readme = read("README.md")
+        feature = flat(readme.split("\n## Feature Workflow\n", 1)[1].split("\n## ", 1)[0])
+        b4 = feature.split("**B4 ", 1)[1].split("**B5 ", 1)[0]
+        for token in (
+            "a fresh `fw-4-review-check` tries to disprove each finding",
+            "only when the reviewer has at least one finding",
+            "confirm, unclear, or reject with checkable evidence",
+            "a verdict without evidence counts as unclear",
+            "Rejected findings never reach `fw-3-implement`",
+            "listed with their evidence in the final report",
+            "[`docs/research/adversarial-review.md`](docs/research/adversarial-review.md)",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, b4)
+        table = readme.split("\n## Subagents\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("\n| [`fw-4-review-check`](agents/fw-4-review-check.md) | B4 | Opus | Read, Grep, Glob, Bash |", table)
+
     def test_readme_names_implementer_fixes_in_subagent_table(self):
         """Verify README's fw-3-implement row says it serves B3, B4, and B5 and runs each item's own test."""
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
