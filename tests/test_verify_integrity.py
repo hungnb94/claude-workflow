@@ -1974,6 +1974,12 @@ class TestVerifyIntegrity(unittest.TestCase):
         fix_review = body.split("\n## B6. Bằng chứng\n", 1)[1].split("\n5. Review lần sửa:", 1)[1].split("**Ra:**", 1)[0]
         self.assertNotIn("fw-4-review-check", fix_review)
 
+    def test_final_report_lists_rejected_findings(self):
+        """Verify the final report lists every rejected finding with its evidence so the user can review it."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        report = flat(body.split("\n## Báo cáo cuối\n", 1)[1])
+        self.assertIn("\"Phát hiện bị bác\" (các dòng trong mục `## Phát hiện bị bác` của mọi `04-review-<n>.md`, kèm bằng chứng bác, để người dùng tự xem lại)", report)
+
     def test_feature_workflow_b4_keeps_reviewer_numbers(self):
         """Verify B4 passes findings with the reviewer's numbers and the Minor table keeps those numbers instead of renumbering from 1."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]

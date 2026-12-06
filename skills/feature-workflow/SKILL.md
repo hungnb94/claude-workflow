@@ -402,6 +402,7 @@ và exit code của lần chạy B5 mới nhất (từ `05-verify.md`), trạng 
 sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và kết quả
 `### Review lần sửa`, Blocker hoặc Major còn lại, Minor đã bỏ qua
 (các dòng `hỏng` và `không sửa` trong mục `## Minor` của các `04-review-<n>.md`, và Minor của
-`### Review lần sửa`), `Việc phát sinh`,
+`### Review lần sửa`), "Phát hiện bị bác" (các dòng trong mục `## Phát hiện bị bác` của mọi
+`04-review-<n>.md`, kèm bằng chứng bác, để người dùng tự xem lại), `Việc phát sinh`,
 đường dẫn `DIR`, và lệnh `git push -u origin <nhánh>` để họ tự push.
 Trạng thái B6 là `chưa kiểm: <lý do>` thì báo "chờ kiểm UI" kèm lý do, không báo xong.
