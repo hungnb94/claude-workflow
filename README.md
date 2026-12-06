@@ -65,7 +65,6 @@ The workflow asks you questions in B1 and waits for you to confirm the requireme
    and gives it confirm, unclear, or reject with checkable evidence (a verdict without evidence counts as unclear);
    one fresh `fw-3-implement` per round fixes the findings, at most 2 rounds.
    Rejected findings never reach `fw-3-implement`; they are listed with their evidence in the final report.
-   Why: [`docs/research/adversarial-review.md`](docs/research/adversarial-review.md).
 5. **B5 Verify**: a fresh `fw-5-verify` runs every build and test command once;
    red commands go back to `fw-3-implement`, at most 2 fix rounds.
    If fixes added commits, one fresh `fw-4-review` reviews just those commits after B6.

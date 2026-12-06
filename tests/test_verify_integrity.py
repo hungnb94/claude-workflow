@@ -2153,7 +2153,6 @@ class TestVerifyIntegrity(unittest.TestCase):
             "a verdict without evidence counts as unclear",
             "Rejected findings never reach `fw-3-implement`",
             "listed with their evidence in the final report",
-            "[`docs/research/adversarial-review.md`](docs/research/adversarial-review.md)",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, b4)
