@@ -60,7 +60,8 @@ Not measured: several reviewers plus a judge (ruled out on paper, see below).
   section of the requirements.
 - One verifier wrote a summary line that disagreed with its table (`reject=2`, table had 1).
   The main session must count verdicts from the table, not the summary.
-- The verifier also stopped a bad fix: a Minor finding whose suggested fix would have hidden the main bug.
+- The verifier also warned against a bad fix. Its findings had no suggested fixes (as in the shipped agent),
+  yet it worked out on its own that fixing one Minor finding would have hidden the main bug.
 
 ## Why the others were rejected
 
