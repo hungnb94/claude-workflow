@@ -300,7 +300,8 @@ commit (`git log --oneline BASE..HEAD`).
    `xác nhận` hay `bác` mà bằng chứng không có file:line, đường gọi hay `input → output` thì hạ thành
    `chưa rõ`. Phát hiện không có dòng verdict là `chưa rõ`. Agent trả `lỗi`: chạy lại một lần bằng agent
    mới; vẫn lỗi thì mọi phát hiện chưa có verdict là `chưa rõ`, ghi lý do vào file. Sau bước này mỗi phát
-   hiện có đúng một dòng trong `## Verdict`, kể cả dòng hạ thành `chưa rõ`. Phát hiện `bác` chép vào mục `## Phát hiện bị bác` của
+   hiện có đúng một dòng trong `## Verdict`, kể cả dòng hạ thành `chưa rõ`.
+   Phát hiện `bác` chép vào mục `## Phát hiện bị bác` của
    `04-review-<n>.md` theo khung `| # | Mức | file:line | Vấn đề | Bằng chứng bác |`.
 3. Chỉ phát hiện `xác nhận` hoặc `chưa rõ` vào `STEP`; phát hiện `bác` không bao giờ giao cho
    `fw-3-implement`.
