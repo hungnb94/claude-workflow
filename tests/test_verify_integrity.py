@@ -603,7 +603,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(len(description), 1024)
 
         fw_agents = sorted(f.stem for f in (ROOT_DIR / "agents").glob("fw-*.md"))
-        self.assertEqual(fw_agents, ["fw-3-implement", "fw-4-review", "fw-5-verify", "fw-6-evidence"])
+        self.assertEqual(fw_agents, ["fw-3-implement", "fw-4-review", "fw-4-review-check", "fw-5-verify", "fw-6-evidence"])
         self.assertIn("`fw-4-review`", body)
         reviewer = read("agents", "fw-4-review.md")
         tools = vi.parse_frontmatter(reviewer)["tools"]
@@ -1898,6 +1898,109 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, out)
 
+    def test_finding_checker_is_read_only_and_cites_evidence(self):
+        """Verify fw-4-review-check is a blind, read-only, static checker that returns one verdict with checkable evidence per finding."""
+        checker = read("agents", "fw-4-review-check.md")
+        frontmatter = vi.parse_frontmatter(checker)
+        self.assertEqual(frontmatter["name"], "fw-4-review-check")
+        self.assertEqual(frontmatter["model"], "opus")
+        self.assertTrue(frontmatter["description"].startswith("Finding Checker - "))
+        tools = frontmatter["tools"]
+        for tool in ("Read", "Grep", "Glob", "Bash"):
+            self.assertIn(tool, tools)
+        for tool in ("Edit", "Write"):
+            self.assertNotIn(tool, tools)
+        inputs = checker.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
+        for name in ("`REQUIREMENTS`", "`BASE`", "`COMMENT_POLICY`", "`STANDARDS`", "`FINDINGS`"):
+            with self.subTest(input=name):
+                self.assertIn(name, inputs)
+        self.assertIn("không có gợi ý sửa", inputs)
+        self.assertIn("Thiếu input nào thì báo thiếu gì và dừng", inputs)
+        steps = flat(checker.split("<steps>", 1)[1].split("</steps>", 1)[0])
+        for token in (
+            "Không đọc file nào khác trong `.workflows/`",
+            "`COMMENT_POLICY`",
+            "`Các quyết định`",
+            "CLAUDE.md, AGENTS.md, docs/adr",
+            "Luật dự án thắng chuẩn",
+            "tìm bằng chứng bác trước",
+            "`xác nhận`",
+            "`chưa rõ`",
+            "`bác`",
+            "file:line, đường gọi `a() file:line → b() file:line`, hoặc `input → output`",
+            "thiếu bằng chứng thì verdict là `chưa rõ`",
+            "Mức không đổi verdict",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, steps)
+        constraints = flat(checker.split("<constraints>", 1)[1].split("</constraints>", 1)[0])
+        for token in ("không chạy lệnh build hay test nào", "Không sửa file", "Không spawn subagent"):
+            with self.subTest(token=token):
+                self.assertIn(token, constraints)
+        output = flat(checker.split("<output>", 1)[1].split("</output>", 1)[0])
+        for token in ("tối đa 40 dòng", "`xác nhận=<n> chưa rõ=<n> bác=<n>`", "`| # | Verdict | Bằng chứng |`", "giữ nguyên số `#` reviewer đặt"):
+            with self.subTest(token=token):
+                self.assertIn(token, output)
+
+    def test_feature_workflow_b4_checks_findings_before_fixing(self):
+        """Verify B4 runs fw-4-review-check only when there are findings, downgrades verdicts without evidence, sends only confirmed or unclear findings to the fixer, and lists rejected ones."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        b4 = body.split("## B4.", 1)[1].split("\n## ", 1)[0]
+        check = flat(b4.split("\n2. ", 1)[1].split("\n3. ", 1)[0])
+        for token in (
+            "Reviewer có ≥ 1 phát hiện thì spawn một `fw-4-review-check` mới (trong plugin: `workflow:fw-4-review-check`)",
+            'không dùng `subagent_type: "fork"`',
+            "`REQUIREMENTS`, `BASE`, `COMMENT_POLICY`, `STANDARDS` như bước 1",
+            "`FINDINGS` là bảng phát hiện của vòng (cột `#`, `Mức`, `file:line`, `Vấn đề`; bỏ gợi ý sửa)",
+            "Không truyền `02-solution.md` hay `03-implementation.md`",
+            "0 phát hiện thì không spawn",
+            "ngay khi agent trả về, trước khi sửa",
+            "Đếm verdict từ bảng, không từ dòng tổng",
+            "không có file:line, đường gọi hay `input → output` thì hạ thành `chưa rõ`",
+            "Phát hiện không có dòng verdict là `chưa rõ`",
+            "chạy lại một lần bằng agent mới; vẫn lỗi thì mọi phát hiện chưa có verdict là `chưa rõ`",
+            "`## Phát hiện bị bác`",
+            "| # | Mức | file:line | Vấn đề | Bằng chứng bác |",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, check)
+        fix_step = flat(b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0])
+        self.assertIn("Chỉ phát hiện `xác nhận` hoặc `chưa rõ` vào `STEP`; phát hiện `bác` không bao giờ giao cho `fw-3-implement`", fix_step)
+        round_two = flat(b4.split("\n4. ", 1)[1].split("**Ra:**", 1)[0])
+        self.assertIn("Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major không bị bác", round_two)
+        self.assertIn("trừ phát hiện bị bác", round_two)
+        out = flat(b4.split("**Ra:**", 1)[1])
+        self.assertIn("verdict và bằng chứng của mỗi phát hiện", out)
+        self.assertIn("mục `## Phát hiện bị bác`", out)
+        fix_review = body.split("\n## B6. Bằng chứng\n", 1)[1].split("\n5. Review lần sửa:", 1)[1].split("**Ra:**", 1)[0]
+        self.assertNotIn("fw-4-review-check", fix_review)
+
+    def test_feature_workflow_b4_records_verdicts_in_fixed_table(self):
+        """Verify B4 writes every verdict into a fixed `## Verdict` table and resume detects missing verdicts from that table."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        b4 = body.split("## B4.", 1)[1].split("\n## ", 1)[0]
+        check = flat(b4.split("\n2. ", 1)[1].split("\n3. ", 1)[0])
+        self.assertIn("vào mục `## Verdict` của `04-review-<n>.md` theo khung ở **Ra**", check)
+        self.assertIn("mỗi phát hiện có đúng một dòng trong `## Verdict`", check)
+        out = b4.split("**Ra:**", 1)[1]
+        for token in (
+            "\n   ## Verdict\n",
+            "| # | Verdict | Bằng chứng |",
+            "| <# của reviewer> | <xác nhận, chưa rõ hoặc bác> | <file:line, đường gọi hoặc input → output> |",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, out)
+        resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume_b4 = flat(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0])
+        self.assertIn("Phát hiện chưa có verdict là phát hiện chưa có dòng trong mục `## Verdict`", resume_b4)
+
+    def test_final_report_lists_rejected_findings(self):
+        """Verify the final report lists every rejected finding with its evidence so the user can review it."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        report = flat(body.split("\n## Báo cáo cuối\n", 1)[1])
+        self.assertIn("\"Phát hiện bị bác\" (các dòng trong mục `## Phát hiện bị bác` của mọi `04-review-<n>.md`, kèm bằng chứng bác, để người dùng tự xem lại)", report)
+        self.assertIn("Blocker hoặc Major còn lại (không tính phát hiện bị bác)", report)
+
     def test_feature_workflow_b4_keeps_reviewer_numbers(self):
         """Verify B4 passes findings with the reviewer's numbers and the Minor table keeps those numbers instead of renumbering from 1."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
@@ -1937,6 +2040,68 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, final)
 
+    def test_feature_workflow_resume_checks_findings_without_verdict(self):
+        """Verify resuming B4 after a break between the reviewer and the finding checker keeps recorded verdicts and checks only the rest with a fresh agent, after recording unrecorded fix commits so a fixed finding is never sent to the checker."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume_b4 = flat(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0])
+        for token in (
+            "`04-review-<n>.md` mới nhất có phát hiện mà chưa có verdict (bị ngắt giữa reviewer và kiểm phát hiện)",
+            "kiểm như bước 2 của B4 bằng một `fw-4-review-check` mới, chỉ cho các phát hiện chưa có verdict",
+            "verdict đã ghi giữ nguyên",
+            "không chạy lại reviewer",
+            "Phát hiện `bác` không bao giờ giao cho `fw-3-implement`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, resume_b4)
+        self.assertLess(resume_b4.index("Commit sửa chưa ghi vào file đó"), resume_b4.index("chưa có verdict"))
+
+    def test_feature_workflow_resume_skips_findings_already_fixed_without_verdict(self):
+        """Verify resume does not send findings of an old run that already have a fix status to the checker, so a fixed finding is never listed as rejected."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume_b4 = flat(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0])
+        for token in (
+            "chỉ cho các phát hiện chưa có verdict và chưa ghi trạng thái sửa (`xong`, `hỏng`, `không sửa`)",
+            "Phát hiện đã ghi trạng thái sửa mà không có verdict (run cũ) giữ nguyên trạng thái, không kiểm"
+            " và không vào `## Phát hiện bị bác`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, resume_b4)
+
+    def test_feature_workflow_out_of_diff_minor_skips_rejected_findings(self):
+        """Verify B4 and its resume mark only non-rejected Minor findings `không sửa: ngoài diff`, so a rejected Minor is not also listed as skipped."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        fix_step = flat(body.split("\n## B4.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0])
+        self.assertIn(
+            "Trong các phát hiện không bị bác, Minor có file ngoài danh sách đó ghi `không sửa: ngoài diff`", fix_step
+        )
+        resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume_b4 = flat(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0])
+        self.assertIn("Các phát hiện còn lại chưa ghi gì và không bị bác", resume_b4)
+
+    def test_feature_workflow_resume_copies_unlisted_rejected_findings(self):
+        """Verify resume copies `bác` verdicts missing from `## Phát hiện bị bác` after a break between the two writes, so the final report lists them."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume_b4 = flat(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0])
+        self.assertIn(
+            "Dòng `bác` trong `## Verdict` mà chưa có trong `## Phát hiện bị bác` (bị ngắt giữa hai lần ghi ở"
+            " bước 2 của B4) thì chép sang theo khung ở bước 2 của B4",
+            resume_b4,
+        )
+
+    def test_feature_workflow_resume_round_two_skips_rejected_findings(self):
+        """Verify resuming after B4 starts round 2 only for Blocker or Major findings that were not rejected, as B4 step 4 does."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume_b5 = flat(resume.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
+        self.assertIn(
+            "vòng review mới nhất là vòng 1 và có Blocker hoặc Major không bị bác thì chạy vòng 2 của B4", resume_b5
+        )
+        review_step = flat(body.split("\n## B4.", 1)[1].split("\n## B5.", 1)[0])
+        self.assertIn("Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major không bị bác", review_step)
+
     def test_feature_workflow_resume_covers_each_fix_loop_state(self):
         """Verify resuming B5 or B6 handles an interrupted fixer, a finished fix not yet rerun, a red B5 run with no fix yet, a recorded B6 run without a report, and an old-format B6 file."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
@@ -1975,6 +2140,24 @@ class TestVerifyIntegrity(unittest.TestCase):
         for gone in ("checks each AC", "sign-off", "grade the machine", "who grades it", "waiting for checks on N ACs", "a failed AC", "one per step", "reruns every build and test command", "Footprint"):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, readme)
+
+    def test_readme_describes_b4_finding_check(self):
+        """Verify README's B4 step and Subagents table describe fw-4-review-check, its verdicts, the rejected findings, and the research report."""
+        readme = read("README.md")
+        feature = flat(readme.split("\n## Feature Workflow\n", 1)[1].split("\n## ", 1)[0])
+        b4 = feature.split("**B4 ", 1)[1].split("**B5 ", 1)[0]
+        for token in (
+            "a fresh `fw-4-review-check` tries to disprove each finding",
+            "only when the reviewer has at least one finding",
+            "confirm, unclear, or reject with checkable evidence",
+            "a verdict without evidence counts as unclear",
+            "Rejected findings never reach `fw-3-implement`",
+            "listed with their evidence in the final report",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, b4)
+        table = readme.split("\n## Subagents\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("\n| [`fw-4-review-check`](agents/fw-4-review-check.md) | B4 | Opus | Read, Grep, Glob, Bash |", table)
 
     def test_readme_names_implementer_fixes_in_subagent_table(self):
         """Verify README's fw-3-implement row says it serves B3, B4, and B5 and runs each item's own test."""
