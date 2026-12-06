@@ -80,7 +80,7 @@ Khi người dùng chọn làm tiếp:
    `git diff --name-only BASE..HEAD` ghi `không sửa: ngoài diff`, phần còn lại
    giao cho một `fw-3-implement` mới.
 6. File Ra `01` tới `04` đều `xong` và chưa có `05-verify.md`: vòng review mới nhất là vòng 1 và có
-   Blocker hoặc Major thì chạy vòng 2 của B4; còn lại chạy B5. Run cũ có mục `## Bằng chứng cuối`
+   Blocker hoặc Major không bị bác thì chạy vòng 2 của B4; còn lại chạy B5. Run cũ có mục `## Bằng chứng cuối`
    trong `04-review-<n>.md` mà không có `05-verify.md`: coi B5 chưa chạy và chạy B5 từ đầu; mục cũ đó
    không tính vào giới hạn lần sửa của B5. Mục cũ đó có lần sửa mà chưa có `### Review lần sửa`:
    trước khi chạy B5, chép mốc của lần sửa đầu trong mục cũ sang `05-verify.md` thành dòng

@@ -2035,6 +2035,17 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, resume_b4)
         self.assertLess(resume_b4.index("chưa có verdict"), resume_b4.index("Commit sửa chưa ghi vào file đó"))
 
+    def test_feature_workflow_resume_round_two_skips_rejected_findings(self):
+        """Verify resuming after B4 starts round 2 only for Blocker or Major findings that were not rejected, as B4 step 4 does."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume_b5 = flat(resume.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
+        self.assertIn(
+            "vòng review mới nhất là vòng 1 và có Blocker hoặc Major không bị bác thì chạy vòng 2 của B4", resume_b5
+        )
+        review_step = flat(body.split("\n## B4.", 1)[1].split("\n## B5.", 1)[0])
+        self.assertIn("Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major không bị bác", review_step)
+
     def test_feature_workflow_resume_covers_each_fix_loop_state(self):
         """Verify resuming B5 or B6 handles an interrupted fixer, a finished fix not yet rerun, a red B5 run with no fix yet, a recorded B6 run without a report, and an old-format B6 file."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
