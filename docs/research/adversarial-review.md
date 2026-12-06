@@ -82,9 +82,9 @@ Do not apply P2 by default.
 ## Draft design
 
 - New agent `agents/fw-4-review-check.md`: Opus, tools `Read, Grep, Glob, Bash`, no Edit or Write.
-  - Input: requirements path, `BASE`, standards, and the reviewer's findings table
-    (`#`, severity, file:line, problem; no suggested fix). It never sees the plan or the solution.
-  - It reads the requirements (with the decisions), the project rules, and the standards.
+  - Input: requirements path, `BASE`, the comment policy (`COMMENT_POLICY`), standards, and the reviewer's
+    findings table (`#`, severity, file:line, problem; no suggested fix). It never sees the plan or the solution.
+  - It reads the requirements (with the decisions), the comment policy, the project rules, and the standards.
     For each finding it looks for evidence to reject first, then evidence to confirm.
   - Evidence must be checkable: file:line, a call path `a() file:line → b() file:line`,
     or `input → output`. Without it the verdict is `unclear`. Severity never changes the verdict.
@@ -105,9 +105,11 @@ Do not apply P2 by default.
 - The judge is a model. On the 8 rejections it saw the verifier's reasoning and may have been anchored.
   Findings the verifier confirmed were not re-checked.
 - The baseline was not re-run on the real reviews, so the cost ratio comes from the seeded diffs.
-- The shipped agent (`agents/fw-4-review-check.md`) differs from the measured prompt in two points drawn from the
-  results: it reads the project rules and the decisions section of the requirements, and it adds two reasons to
-  reject (the project rules allow it; the issue existed before the diff). These two points were not measured again.
+- The shipped agent (`agents/fw-4-review-check.md`) differs from the measured prompt in three points: two drawn
+  from the results (it reads the project rules and the decisions section of the requirements, and it adds two
+  reasons to reject: the project rules allow it; the issue existed before the diff), and it reads `COMMENT_POLICY`
+  like `fw-4-review`. These three points were not measured again. The measured median was 1.95×, close to the 2×
+  limit, and the extra files the shipped agent reads may push the cost over 2×.
 
 ## Next steps
 
