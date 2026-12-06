@@ -379,7 +379,17 @@ def check_skill_description_budget(repo_root: Path, max_chars: int = 400) -> boo
             print(f"[SKIP] {skill_rel}: disable-model-invocation")
             continue
 
-        length = len(fm.get("description", ""))
+        description = fm.get("description", "")
+        if not isinstance(description, str):
+            print(f"[FAIL] {skill_rel}: description is not a string")
+            all_valid = False
+            continue
+        if not description:
+            print(f"[FAIL] {skill_rel}: missing 'description' in YAML frontmatter")
+            all_valid = False
+            continue
+
+        length = len(description)
         if length > max_chars:
             print(f"[FAIL] {skill_rel}: description {length} chars > {max_chars} chars max")
             all_valid = False

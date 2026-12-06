@@ -376,6 +376,27 @@ class TestVerifyIntegrity(unittest.TestCase):
         )
         self.assertFalse(vi.check_skill_description_budget(self.repo_root, max_chars=400))
 
+    def _skill_budget_fail_lines(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            result = vi.check_skill_description_budget(self.repo_root, max_chars=400)
+        self.assertFalse(result)
+        return [line for line in out.getvalue().splitlines() if line.startswith("[FAIL]")]
+
+    def test_skill_description_budget_fail_missing_description(self):
+        self._write_skill("bare-skill", ["name: bare-skill"])
+        fail_lines = self._skill_budget_fail_lines()
+        self.assertEqual(len(fail_lines), 1)
+        self.assertIn(str(Path("skills") / "bare-skill" / "SKILL.md"), fail_lines[0])
+        self.assertIn("missing 'description'", fail_lines[0])
+
+    def test_skill_description_budget_fail_list_description(self):
+        self._write_skill("list-skill", ["name: list-skill", "description:", "  - one", "  - two"])
+        fail_lines = self._skill_budget_fail_lines()
+        self.assertEqual(len(fail_lines), 1)
+        self.assertIn(str(Path("skills") / "list-skill" / "SKILL.md"), fail_lines[0])
+        self.assertIn("description is not a string", fail_lines[0])
+
     def test_skill_description_budget_real_codebase(self):
         self.assertTrue(vi.check_skill_description_budget(ROOT_DIR, max_chars=400))
 
