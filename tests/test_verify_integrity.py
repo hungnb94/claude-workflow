@@ -965,10 +965,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn('never `subagent_type: "fork"`', skill)
 
         description = vi.parse_frontmatter(skill)["description"]
-        for text in (description, readme):
-            self.assertIn(f"lists {options} options", text)
-            self.assertIn(f"narrows them to {kept}", text)
-            self.assertIn(f"details the top {detailed}", text)
+        for phrase in (
+            f"lists {options} options",
+            f"narrows them to {kept}",
+            f"details the top {detailed}",
+        ):
+            self.assertIn(phrase, readme)
+            self.assertNotIn(phrase, description)
 
         scores = templates.split("### 4.", 1)[1].split("### 5.", 1)[0]
         header = next(line for line in scores.splitlines() if line.startswith("| Criterion"))
