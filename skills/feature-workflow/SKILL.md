@@ -289,8 +289,8 @@ commit (`git log --oneline BASE..HEAD`).
 2. Ghi kết quả vào `04-review-<n>.md` (n là số vòng) ngay khi reviewer trả về, trước khi sửa, rồi kiểm
    phát hiện. Reviewer có ≥ 1 phát hiện thì spawn một `fw-4-review-check` mới (trong plugin:
    `workflow:fw-4-review-check`), không dùng `subagent_type: "fork"`; 0 phát hiện thì không spawn.
-   Truyền `REQUIREMENTS`, `BASE`, `STANDARDS` như bước 1, và `FINDINGS` là bảng phát hiện của vòng (cột
-   `#`, `Mức`, `file:line`, `Vấn đề`; bỏ gợi ý sửa). Không truyền `02-solution.md` hay
+   Truyền `REQUIREMENTS`, `BASE`, `COMMENT_POLICY`, `STANDARDS` như bước 1, và `FINDINGS` là bảng phát
+   hiện của vòng (cột `#`, `Mức`, `file:line`, `Vấn đề`; bỏ gợi ý sửa). Không truyền `02-solution.md` hay
    `03-implementation.md`.
    Ghi verdict và bằng chứng của mỗi phát hiện vào `04-review-<n>.md` ngay khi agent trả về, trước khi
    sửa. Đếm verdict từ bảng, không từ dòng tổng. Verdict `xác nhận` hay `bác` mà bằng chứng không có

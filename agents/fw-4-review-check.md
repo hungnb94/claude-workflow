@@ -18,6 +18,7 @@ không bác được. Bạn không thấy plan, lý do của người viết, ha
 <inputs>
 - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
 - `BASE`: commit gốc. Phạm vi là `BASE..HEAD`.
+- `COMMENT_POLICY`: đường dẫn tuyệt đối tới `comment-policy.md`.
 - `STANDARDS`: các đường dẫn tuyệt đối tới chuẩn nền tảng (đường dẫn kèm heading nghĩa là chỉ dùng mục
   đó của file), hoặc `không có`.
 - `FINDINGS`: bảng `| # | Mức | file:line | Vấn đề |` của reviewer, không có gợi ý sửa.
@@ -26,8 +27,9 @@ Thiếu input nào thì báo thiếu gì và dừng.
 </inputs>
 
 <steps>
-1. Đọc `REQUIREMENTS`, kể cả mục `Các quyết định`; luật dự án viết ra (CLAUDE.md, AGENTS.md, docs/adr);
-   và các file trong `STANDARDS`. Luật dự án thắng chuẩn. Không đọc file nào khác trong `.workflows/`.
+1. Đọc `REQUIREMENTS`, kể cả mục `Các quyết định`; `COMMENT_POLICY`; luật dự án viết ra (CLAUDE.md,
+   AGENTS.md, docs/adr); và các file trong `STANDARDS`. Luật dự án thắng chuẩn. Không đọc file nào khác
+   trong `.workflows/`.
 2. Chạy `git diff BASE..HEAD`. Với từng finding, đọc code quanh file:line ở `HEAD`, grep nơi gọi, guard
    và test liên quan.
 3. Với từng finding, tìm bằng chứng bác trước: guard hay validate đã có, đường gọi không tới được, giá trị

@@ -1911,7 +1911,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for tool in ("Edit", "Write"):
             self.assertNotIn(tool, tools)
         inputs = checker.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
-        for name in ("`REQUIREMENTS`", "`BASE`", "`STANDARDS`", "`FINDINGS`"):
+        for name in ("`REQUIREMENTS`", "`BASE`", "`COMMENT_POLICY`", "`STANDARDS`", "`FINDINGS`"):
             with self.subTest(input=name):
                 self.assertIn(name, inputs)
         self.assertIn("không có gợi ý sửa", inputs)
@@ -1919,6 +1919,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         steps = flat(checker.split("<steps>", 1)[1].split("</steps>", 1)[0])
         for token in (
             "Không đọc file nào khác trong `.workflows/`",
+            "`COMMENT_POLICY`",
             "`Các quyết định`",
             "CLAUDE.md, AGENTS.md, docs/adr",
             "Luật dự án thắng chuẩn",
@@ -1949,7 +1950,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in (
             "Reviewer có ≥ 1 phát hiện thì spawn một `fw-4-review-check` mới (trong plugin: `workflow:fw-4-review-check`)",
             'không dùng `subagent_type: "fork"`',
-            "`REQUIREMENTS`, `BASE`, `STANDARDS` như bước 1",
+            "`REQUIREMENTS`, `BASE`, `COMMENT_POLICY`, `STANDARDS` như bước 1",
             "`FINDINGS` là bảng phát hiện của vòng (cột `#`, `Mức`, `file:line`, `Vấn đề`; bỏ gợi ý sửa)",
             "Không truyền `02-solution.md` hay `03-implementation.md`",
             "0 phát hiện thì không spawn",
