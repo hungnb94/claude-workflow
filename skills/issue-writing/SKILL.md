@@ -1,6 +1,6 @@
 ---
 name: issue-writing
-description: Writes, improves, or splits the text of Jira and GitHub issues (user story, feature, bug report, task, chore, spike) from best-practice templates. Use when the user asks to write or review an issue, ticket, bug report, or story. Do not use to create issues through an API or CLI, to do the work in an issue, or to write a PRD, roadmap, sprint plan, PR description, or commit message.
+description: Writes, improves, or splits the text of Jira and GitHub issues (user story, feature, bug report, task, chore, spike) from best-practice templates. Use when the user asks to write or review an issue, ticket, bug report, or story. Do not use to create issues via an API or CLI, to do the work in an issue, or to write a PRD, roadmap, sprint plan, PR description, or commit message (use atomic-commit).
 ---
 
 # Issue Writing
