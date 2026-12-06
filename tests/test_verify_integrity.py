@@ -1941,6 +1941,39 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, output)
 
+    def test_feature_workflow_b4_checks_findings_before_fixing(self):
+        """Verify B4 runs fw-4-review-check only when there are findings, downgrades verdicts without evidence, sends only confirmed or unclear findings to the fixer, and lists rejected ones."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        b4 = body.split("## B4.", 1)[1].split("\n## ", 1)[0]
+        check = flat(b4.split("\n2. ", 1)[1].split("\n3. ", 1)[0])
+        for token in (
+            "Reviewer có ≥ 1 phát hiện thì spawn một `fw-4-review-check` mới (trong plugin: `workflow:fw-4-review-check`)",
+            'không dùng `subagent_type: "fork"`',
+            "`REQUIREMENTS`, `BASE`, `STANDARDS` như bước 1",
+            "`FINDINGS` là bảng phát hiện của vòng (cột `#`, `Mức`, `file:line`, `Vấn đề`; bỏ gợi ý sửa)",
+            "Không truyền `02-solution.md` hay `03-implementation.md`",
+            "0 phát hiện thì không spawn",
+            "ngay khi agent trả về, trước khi sửa",
+            "Đếm verdict từ bảng, không từ dòng tổng",
+            "không có file:line, đường gọi hay `input → output` thì hạ thành `chưa rõ`",
+            "Phát hiện không có dòng verdict là `chưa rõ`",
+            "chạy lại một lần bằng agent mới; vẫn lỗi thì mọi phát hiện chưa có verdict là `chưa rõ`",
+            "`## Phát hiện bị bác`",
+            "| # | Mức | file:line | Vấn đề | Bằng chứng bác |",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, check)
+        fix_step = flat(b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0])
+        self.assertIn("Chỉ phát hiện `xác nhận` hoặc `chưa rõ` vào `STEP`; phát hiện `bác` không bao giờ giao cho `fw-3-implement`", fix_step)
+        round_two = flat(b4.split("\n4. ", 1)[1].split("**Ra:**", 1)[0])
+        self.assertIn("Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major không bị bác", round_two)
+        self.assertIn("trừ phát hiện bị bác", round_two)
+        out = flat(b4.split("**Ra:**", 1)[1])
+        self.assertIn("verdict và bằng chứng của mỗi phát hiện", out)
+        self.assertIn("mục `## Phát hiện bị bác`", out)
+        fix_review = body.split("\n## B6. Bằng chứng\n", 1)[1].split("\n5. Review lần sửa:", 1)[1].split("**Ra:**", 1)[0]
+        self.assertNotIn("fw-4-review-check", fix_review)
+
     def test_feature_workflow_b4_keeps_reviewer_numbers(self):
         """Verify B4 passes findings with the reviewer's numbers and the Minor table keeps those numbers instead of renumbering from 1."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
