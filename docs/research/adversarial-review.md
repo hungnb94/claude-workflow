@@ -38,8 +38,8 @@ Not measured: several reviewers plus a judge (ruled out on paper, see below).
 | Real findings wrongly rejected (real reviews, 21) | 0 | 0 | 0 |
 | Not-real findings that reach the implementer (real reviews, 11) | 11 | 3 | 3 + 2 new not-real |
 | New real bugs found (5 high-risk real reviews) | - | 0 | +3 (1 Major, 2 Minor; 2 disputed) |
-| Median tokens per diff (seeded) | 45.2k | 87.3k (1.95×) | ≈ 197k (≈ 4.4×, estimated from attacker median 70.0k plus re-check) |
-| Median extra time per diff | - | +36 s (max +75 s) | +36 s + 130 s attacker (max 187 s) + re-check |
+| Median tokens per diff (seeded) | 45.2k | 87.3k (1.95×) | ≥ 157k (≥ 3.5×; P1 87.3k + attacker median 70.0k; re-check not run) |
+| Median time per diff (P1, P2: extra over P0) | 59.8 s (seeded, 36.0-66.8 s) | +36 s (max +75 s) | +36 s + 130 s attacker (max 187 s); re-check not run |
 | Extra subagents per round | 0 | 1 | 2-3 |
 
 - P1 on the real reviews: verifier median 50.0k tokens, about 57 s.
@@ -64,7 +64,7 @@ Not measured: several reviewers plus a judge (ruled out on paper, see below).
 
 ## Why the others were rejected
 
-- **P2 attacker by default**: found 3 more real bugs, but costs about 4.4× the baseline tokens and 2-3 extra
+- **P2 attacker by default**: found 3 more real bugs, but costs at least 3.5× the baseline tokens and 2-3 extra
   subagents, over the 2× and 2-subagent limits.
 - **Several reviewers plus a judge**: at least 2 extra reviewers and a judge per round; over both limits
   before it finds anything.
@@ -110,6 +110,6 @@ Do not apply P2 by default.
 
 ## Next steps
 
-- Opt-in attacker for high-risk diffs, for users who accept about 4× the cost.
+- Opt-in attacker for high-risk diffs, for users who accept at least 3.5× the cost.
 - Re-run the bench several times to measure variance, with bugs that are harder to see.
 - Watch P1 cost on small diffs, where it went over 2×.
