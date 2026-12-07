@@ -62,7 +62,10 @@ The workflow asks you questions in B1 and waits for you to confirm the requireme
 3. **B3 Code**: one fresh `fw-3-implement` codes the step table test first,
    one commit per row (max 3 batches for large work, one after another).
 4. **B4 Review + fix**: a blind `fw-4-review` checks the diff;
+   only when the reviewer has at least one finding, a fresh `fw-4-review-check` tries to disprove each finding
+   and gives it confirm, unclear, or reject with checkable evidence (a verdict without evidence counts as unclear);
    one fresh `fw-3-implement` per round fixes the findings, at most 2 rounds.
+   Rejected findings never reach `fw-3-implement`; they are listed with their evidence in the final report.
 5. **B5 Verify**: a fresh `fw-5-verify` runs every build and test command once;
    red commands go back to `fw-3-implement`, at most 2 fix rounds.
    If fixes added commits, one fresh `fw-4-review` reviews just those commits after B6.
@@ -135,6 +138,7 @@ It is always on, so a project that uses another formatter may see noisy diffs.
 |---|---|---|---|---|
 | [`fw-3-implement`](agents/fw-3-implement.md) | B3, B4, B5 | Inherit | Read, Edit, Write, Bash, Grep, Glob | Codes a numbered list of items (step rows, review findings, or failed checks), runs each item's own test, commits each when green |
 | [`fw-4-review`](agents/fw-4-review.md) | B4, B6 | Opus | Read, Grep, Glob, Bash | Reviews the diff against requirements and standards without the plan; reports Blocker/Major/Minor |
+| [`fw-4-review-check`](agents/fw-4-review-check.md) | B4 | Opus | Read, Grep, Glob, Bash | Tries to disprove each review finding without the plan; returns confirm, unclear, or reject with file:line, call path, or input → output evidence |
 | [`fw-5-verify`](agents/fw-5-verify.md) | B5 | Sonnet | Read, Bash | Runs every build and test command once without writing files |
 | [`fw-6-evidence`](agents/fw-6-evidence.md) | B6 | Inherit | Read, Bash, Grep, Glob, Write | Records a video or screenshots of the changed UI into `.workflows/<slug>/evidence/`; no build or test |
 | [`sb-1-generator`](agents/sb-1-generator.md) | Brainstorm | Sonnet | Read, Grep, Glob, WebSearch, WebFetch | Proposes options through one knowledge lens |

@@ -1,6 +1,6 @@
 ---
 name: kmp-standards
-description: Kotlin Multiplatform coding standards (source set and shared code layout, expect/actual, Gradle multiplatform, coroutines and Flow across targets, Android/iOS/JVM/Native performance, multiplatform tests). Use when writing, reviewing, or planning code in a Kotlin Multiplatform project, when the user asks for "chuẩn KMP" or KMP best practice, or when a workflow names it as the platform standards. Do not use for an Android-only app without the Kotlin multiplatform plugin (use android-standards).
+description: Kotlin Multiplatform (KMP) coding standards for source sets, expect/actual, Gradle, coroutines across targets, performance, and tests. Use when writing, reviewing, or planning code in a KMP project, when the user asks for "chuẩn KMP" or KMP best practice, or when a workflow names it as platform standards. Do not use for an Android-only app without the multiplatform plugin (use android-standards).
 ---
 
 # Chuẩn Kotlin Multiplatform

@@ -69,14 +69,23 @@ Khi người dùng chọn làm tiếp:
 5. Đang ở B4: đọc `04-review-<n>.md` mới nhất và `git log --oneline BASE..HEAD`. Commit sửa chưa ghi vào
    file đó: ghi `xong <commit>` vào phát hiện tương ứng trước, để không sửa một phát hiện hai lần.
    Commit `refactor` mà sau nó chưa có commit sửa của cùng phát hiện thì chưa tính `xong`.
+   Sau đó, trước các luật dưới đây: `04-review-<n>.md` mới nhất có phát hiện mà chưa có verdict (bị
+   ngắt giữa reviewer và kiểm phát hiện) thì kiểm như bước 2 của B4 bằng một `fw-4-review-check` mới,
+   chỉ cho các phát hiện chưa có verdict và chưa ghi trạng thái sửa (`xong`, `hỏng`, `không sửa`),
+   danh sách rỗng thì không spawn; verdict đã ghi giữ nguyên, không chạy lại reviewer. Phát hiện chưa
+   có verdict là phát hiện chưa có dòng trong mục `## Verdict`. Phát hiện đã ghi trạng thái sửa mà
+   không có verdict (run cũ) giữ nguyên trạng thái, không kiểm và không vào `## Phát hiện bị bác`.
+   Phát hiện `bác` không bao giờ giao cho `fw-3-implement`. Dòng `bác` trong `## Verdict` mà chưa có
+   trong `## Phát hiện bị bác` (bị ngắt giữa hai lần ghi ở bước 2 của B4) thì chép sang theo khung ở
+   bước 2 của B4.
    Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng (lý do
    `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3); Minor `hỏng` vào "Minor đã bỏ qua"
-   của `Báo cáo cuối`, không hỏi. Các phát hiện còn lại chưa ghi gì (bị ngắt giữa bước 2 và bước 3 của
-   B4, hoặc lúc agent đang sửa) thì xử lý như bước 3 của B4: Minor có file ngoài
+   của `Báo cáo cuối`, không hỏi. Các phát hiện còn lại chưa ghi gì và không bị bác (bị ngắt giữa
+   bước 2 và bước 3 của B4, hoặc lúc agent đang sửa) thì xử lý như bước 3 của B4: Minor có file ngoài
    `git diff --name-only BASE..HEAD` ghi `không sửa: ngoài diff`, phần còn lại
    giao cho một `fw-3-implement` mới.
 6. File Ra `01` tới `04` đều `xong` và chưa có `05-verify.md`: vòng review mới nhất là vòng 1 và có
-   Blocker hoặc Major thì chạy vòng 2 của B4; còn lại chạy B5. Run cũ có mục `## Bằng chứng cuối`
+   Blocker hoặc Major không bị bác thì chạy vòng 2 của B4; còn lại chạy B5. Run cũ có mục `## Bằng chứng cuối`
    trong `04-review-<n>.md` mà không có `05-verify.md`: coi B5 chưa chạy và chạy B5 từ đầu; mục cũ đó
    không tính vào giới hạn lần sửa của B5. Mục cũ đó có lần sửa mà chưa có `### Review lần sửa`:
    trước khi chạy B5, chép mốc của lần sửa đầu trong mục cũ sang `05-verify.md` thành dòng
@@ -282,12 +291,28 @@ commit (`git log --oneline BASE..HEAD`).
    `STANDARDS` (các đường dẫn trong `Chuẩn áp dụng`, hoặc `không có`). Không
    truyền `02-solution.md` hay `03-implementation.md`, không dùng `subagent_type: "fork"`: reviewer phải
    đánh giá code mà không biết ý định của người viết.
-2. Ghi kết quả vào `04-review-<n>.md` (n là số vòng) ngay khi reviewer trả về, trước khi sửa.
-3. Mỗi vòng spawn đúng một `fw-3-implement` mới cho mọi Blocker, Major của vòng đó và mọi Minor của vòng
+2. Ghi kết quả vào `04-review-<n>.md` (n là số vòng) ngay khi reviewer trả về, trước khi sửa, rồi kiểm
+   phát hiện. Reviewer có ≥ 1 phát hiện thì spawn một `fw-4-review-check` mới (trong plugin:
+   `workflow:fw-4-review-check`), không dùng `subagent_type: "fork"`; 0 phát hiện thì không spawn.
+   Truyền `REQUIREMENTS`, `BASE`, `COMMENT_POLICY`, `STANDARDS` như bước 1, và `FINDINGS` là bảng phát
+   hiện của vòng (cột `#`, `Mức`, `file:line`, `Vấn đề`; bỏ gợi ý sửa). Không truyền `02-solution.md` hay
+   `03-implementation.md`.
+   Ghi verdict và bằng chứng của mỗi phát hiện vào mục `## Verdict` của `04-review-<n>.md` theo khung ở
+   **Ra**, ngay khi agent trả về, trước khi sửa. Đếm verdict từ bảng, không từ dòng tổng. Verdict
+   `xác nhận` hay `bác` mà bằng chứng không có file:line, đường gọi hay `input → output` thì hạ thành
+   `chưa rõ`. Phát hiện không có dòng verdict là `chưa rõ`. Agent trả `lỗi`: chạy lại một lần bằng agent
+   mới; vẫn lỗi thì mọi phát hiện chưa có verdict là `chưa rõ`, ghi lý do vào file. Sau bước này mỗi phát
+   hiện có đúng một dòng trong `## Verdict`, kể cả dòng hạ thành `chưa rõ`.
+   Phát hiện `bác` chép vào mục `## Phát hiện bị bác` của
+   `04-review-<n>.md` theo khung `| # | Mức | file:line | Vấn đề | Bằng chứng bác |`.
+3. Chỉ phát hiện `xác nhận` hoặc `chưa rõ` vào `STEP`; phát hiện `bác` không bao giờ giao cho
+   `fw-3-implement`.
+   Mỗi vòng spawn đúng một `fw-3-implement` mới cho mọi Blocker, Major của vòng đó và mọi Minor của vòng
    đó có file nằm trong `git diff --name-only BASE..HEAD` (file story đã chạm), chỉ khi danh sách đó
    không rỗng (rỗng thì không spawn),
    truyền như bước 5 của B3 với `STEP` là danh sách các phát hiện đó (mỗi mục kèm số `#` reviewer đặt,
-   file:line, vấn đề, gợi ý sửa), dòng đầu `LOẠI: phát hiện`; không đánh số lại. Minor có file ngoài
+   file:line, vấn đề, gợi ý sửa), dòng đầu `LOẠI: phát hiện`; không đánh số lại.
+   Trong các phát hiện không bị bác, Minor có file ngoài
    danh sách đó ghi `không sửa: ngoài diff` vào mục `## Minor` của `04-review-<n>.md`.
    Agent sửa mỗi phát hiện bằng một commit mới, test của phát hiện xanh. Agent trả về thì
    ghi ngay vào `04-review-<n>.md` từng phát hiện theo đúng dòng agent trả:
@@ -300,14 +325,21 @@ commit (`git log --oneline BASE..HEAD`).
    của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng); diff có vấn đề thì ghi
    vào `04-review-<n>.md` và nêu trong báo cáo cuối. Vòng này không chạy B5 hay B6, và
    không thêm dòng vào `Bảng bước` của `03-implementation.md` đã xong.
-4. Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major. Không có vòng 3: còn Blocker hoặc Major sau vòng 2
-   thì báo người dùng.
+4. Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major không bị bác. Không có vòng 3: còn Blocker hoặc Major
+   sau vòng 2 (trừ phát hiện bị bác) thì báo người dùng.
 
-**Ra:** `04-review-<n>.md` gồm: các phát hiện của reviewer, và với mỗi phát hiện: đã sửa (commit nào),
-`hỏng` (lý do) hay không sửa (lý do); Minor ghi trong mục `## Minor` theo khung, cột `#` giữ đúng số
+**Ra:** `04-review-<n>.md` gồm: các phát hiện của reviewer, verdict và bằng chứng của mỗi phát hiện trong
+mục `## Verdict` theo khung dưới, mục `## Phát hiện bị bác`, và với mỗi phát hiện không bị bác: đã sửa
+(commit nào), `hỏng` (lý do) hay không sửa (lý do); Minor ghi trong mục `## Minor` theo khung, cột `#` giữ đúng số
 `#` reviewer đặt (cũng là số trong `STEP`):
 
    ```markdown
+   ## Verdict
+
+   | # | Verdict | Bằng chứng |
+   |---|---|---|
+   | <# của reviewer> | <xác nhận, chưa rõ hoặc bác> | <file:line, đường gọi hoặc input → output> |
+
    ## Minor
 
    | # | file:line | Vấn đề | Trạng thái |
@@ -382,8 +414,9 @@ Chạy sau B6, kể cả khi B4 không sửa gì, rồi báo người dùng: nh�
 và exit code của lần chạy B5 mới nhất (từ `05-verify.md`), trạng thái B6 của lần chạy B6 mới nhất (từ
 `06-evidence.md`) kèm đường dẫn tuyệt đối tới từng file video hoặc ảnh để người dùng tự xem, các commit
 sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và kết quả
-`### Review lần sửa`, Blocker hoặc Major còn lại, Minor đã bỏ qua
+`### Review lần sửa`, Blocker hoặc Major còn lại (không tính phát hiện bị bác), Minor đã bỏ qua
 (các dòng `hỏng` và `không sửa` trong mục `## Minor` của các `04-review-<n>.md`, và Minor của
-`### Review lần sửa`), `Việc phát sinh`,
+`### Review lần sửa`), "Phát hiện bị bác" (các dòng trong mục `## Phát hiện bị bác` của mọi
+`04-review-<n>.md`, kèm bằng chứng bác, để người dùng tự xem lại), `Việc phát sinh`,
 đường dẫn `DIR`, và lệnh `git push -u origin <nhánh>` để họ tự push.
 Trạng thái B6 là `chưa kiểm: <lý do>` thì báo "chờ kiểm UI" kèm lý do, không báo xong.
