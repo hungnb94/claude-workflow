@@ -25,24 +25,40 @@ The field changes fast; review these rules about every 6 months.
 ## Sources
 
 1. Anthropic - Best practices for Claude Code (2026-11). <https://code.claude.com/docs/en/best-practices>
+    Accessed 2026-11-25
 2. Anthropic - Skill authoring best practices (2026-11). <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>
+    Accessed 2026-11-25
 3. Anthropic Applied AI - Effective context engineering for AI agents (2025-09-29). <https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents>
+    Accessed 2026-11-25
 4. Boris Cherny - Claude Code tips thread (2026-01-02). <https://x.com/bcherny/status/2007179861115511237>
+    Accessed 2026-11-25
 5. Jesse Vincent - superpowers, `writing-skills` and `test-driven-development` (2026). <https://github.com/obra/superpowers>
+    Accessed 2026-11-25
 6. Kent Beck - Augmented Coding: Beyond the Vibes (2025-06-25). <https://newsletter.kentbeck.com/p/augmented-coding-beyond-the-vibes>
+    Accessed 2026-11-25
 7. Mitchell Hashimoto - My AI Adoption Journey (2026-02-05). <https://mitchellh.com/writing/my-ai-adoption-journey>
+    Accessed 2026-11-25
 8. Walden Yan - Multi-Agents: What's Actually Working (2026-04-22). <https://cognition.com/blog/multi-agents-working>
+    Accessed 2026-11-25
 9. Hamel Husain - Evals Skills for Coding Agents (2026-03-03). <https://hamelhusain.substack.com/p/evals-skills-for-coding-agents>
+    Accessed 2026-11-25
 10. Anthropic - Claude Code docs for skills, hooks, slash commands, and subagents.
     <https://code.claude.com/docs/en/skills>, <https://code.claude.com/docs/en/hooks>,
     <https://code.claude.com/docs/en/sub-agents>
+    Accessed 2026-11-25
 11. Jesse Vincent - superpowers, `verification-before-completion` (2025-10). <https://github.com/obra/superpowers/blob/main/skills/verification-before-completion/SKILL.md>
+    Accessed 2026-11-25
 12. Dex Horthy - Advanced Context Engineering for Coding Agents (2025-08):
     keep context use around 40-60%, compact progress into files.
     <https://github.com/humanlayer/advanced-context-engineering-for-coding-agents/blob/main/ace-fca.md>
+    Accessed 2026-11-26
 13. Geoffrey Huntley - Ralph Wiggum as a software engineer (2025-07-14): the more of the context window you use,
     the worse the outcomes; plan and specs live in files.
     <https://ghuntley.com/ralph/>
+    Accessed 2026-11-26
 14. Jesse Vincent - superpowers, `subagent-driven-development` (2025-2026): a fresh implementer subagent per task. <https://github.com/obra/superpowers/blob/main/skills/subagent-driven-development/SKILL.md>
+    Accessed 2026-11-26
 15. Jesse Vincent - Superpowers (2025-10-09). <https://blog.fsck.com/2025/10/09/superpowers/>
+    Accessed 2026-11-26
 16. Steve Yegge - Beads, an issue tracker that keeps agent work state outside the chat (2025-2026). <https://github.com/steveyegge/beads>
+    Accessed 2026-11-26
