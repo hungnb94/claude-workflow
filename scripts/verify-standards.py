@@ -29,6 +29,7 @@ ACCESSED = re.compile(r"\bAccessed (\d{4}-\d{2}-\d{2})\b")
 LIBRARY = re.compile(r"\bLibrary: ")
 VERSION = re.compile(r"\bVersion \d+\.\d+(\.\d+)?\b")
 SOURCE_START = re.compile(r"^(\d+)\. ")
+SOURCES_HEADING = re.compile(r"^## Sources\s*$")
 CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\](?!\()")
 PRINCIPLE_ID = re.compile(r"\(([A-Z]\d+(?:\s*,\s*[A-Z]\d+)*)\)")
 PRINCIPLE_ROW = re.compile(r"^\|\s*([A-Z]\d+)\s*\|")
@@ -43,11 +44,20 @@ class Source:
     text: str
 
 
+def _source_lines(text: str) -> list[tuple[int, str]]:
+    numbered = list(enumerate(text.splitlines(), 1))
+    heading = next((i for i, (_, line) in enumerate(numbered) if SOURCES_HEADING.match(line)), None)
+    if heading is None:
+        return numbered
+    end = next((i for i in range(heading + 1, len(numbered)) if numbered[i][1].startswith("## ")), len(numbered))
+    return numbered[heading + 1:end]
+
+
 def parse_sources(text: str) -> list[Source]:
     sources = []
     number = start = None
     lines: list[str] = []
-    for index, line in enumerate(text.splitlines(), 1):
+    for index, line in _source_lines(text):
         match = SOURCE_START.match(line)
         if match:
             if number is not None:

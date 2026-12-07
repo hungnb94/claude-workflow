@@ -45,6 +45,15 @@ class TestParseSources(unittest.TestCase):
         text = "| ID | Principle |\n|---|---|\n| C1 | Check |\n"
         self.assertEqual(vs.parse_sources(text), [])
 
+    def test_only_sources_section_is_parsed_when_present(self):
+        text = (
+            "# References\n\nSteps:\n\n1. Read the rules\n\n## Sources\n\n"
+            "1. First. Accessed 2026-11-20\n2. Second\n\n## Notes\n\n3. Not a source\n"
+        )
+        sources = vs.parse_sources(text)
+        self.assertEqual([(s.number, s.line) for s in sources], [(1, 9), (2, 10)])
+        self.assertIn("First", sources[0].text)
+
 
 class TestExtractCitations(unittest.TestCase):
 
@@ -217,6 +226,15 @@ class TestChecks(unittest.TestCase):
         self.write("good-standards/SKILL.md", "# Good\n\nRule (A1). [1]\n")
         ok, _ = self.run_check(vs.check_principles)
         self.assertTrue(ok)
+
+    def test_numbered_list_outside_sources_section_is_ignored(self):
+        self.write(
+            "good-standards/references.md",
+            "# References\n\n1. A step, not a source\n\n## Sources\n\n" + GOOD_REFERENCES.split("\n\n", 1)[1],
+        )
+        ok, out = self.run_check(vs.check_sources)
+        self.assertTrue(ok, out)
+        self.assertIn("2 source(s)", out)
 
     def test_source_without_accessed_fails(self):
         self.write("good-standards/references.md", GOOD_REFERENCES + "3. New - url (2026-11).\n")
