@@ -222,6 +222,17 @@ class TestChecks(unittest.TestCase):
         self.assertIn("skills/authoring/SKILL.md:4 cites (X9)", out)
         self.assertNotIn("SKILL.md:3", out)
 
+    def test_principle_id_with_empty_principles_table_fails_with_file_and_line(self):
+        self.write("authoring/SKILL.md", "# Authoring\n\nRule. (C1)\n")
+        self.write(
+            "authoring/references.md",
+            "# References\n\n## Principles\n\nTable moved.\n\n"
+            "## Sources\n\n1. A (2026-11). <url>\n    Accessed 2026-11-23\n",
+        )
+        ok, out = self.run_check(vs.check_principles)
+        self.assertFalse(ok)
+        self.assertIn("skills/authoring/SKILL.md:3 cites (C1)", out)
+
     def test_principle_ids_are_not_checked_without_principles_table(self):
         self.write("good-standards/SKILL.md", "# Good\n\nRule (A1). [1]\n")
         ok, _ = self.run_check(vs.check_principles)

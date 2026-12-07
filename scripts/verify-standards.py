@@ -30,6 +30,7 @@ LIBRARY = re.compile(r"\bLibrary: ")
 VERSION = re.compile(r"\bVersion \d+\.\d+(\.\d+)?\b")
 SOURCE_START = re.compile(r"^(\d+)\. ")
 SOURCES_HEADING = re.compile(r"^## Sources\s*$")
+PRINCIPLES_HEADING = re.compile(r"^## Principles\s*$", flags=re.MULTILINE)
 CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\](?!\()")
 PRINCIPLE_ID = re.compile(r"\(([A-Z]\d+(?:\s*,\s*[A-Z]\d+)*)\)")
 PRINCIPLE_ROW = re.compile(r"^\|\s*([A-Z]\d+)\s*\|")
@@ -183,9 +184,10 @@ def check_principles(repo_root: Path) -> bool:
     print("[INFO] Running Principle ID Check...")
     all_valid = True
     for skill in covered_skills(repo_root):
-        principles = parse_principles(_read(skill / "references.md"))
-        if not principles:
+        references = _read(skill / "references.md")
+        if not PRINCIPLES_HEADING.search(references):
             continue
+        principles = parse_principles(references)
         cited = 0
         skill_valid = True
         for path in _rule_files(skill):
