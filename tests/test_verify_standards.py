@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """
 Unit tests for scripts/verify-standards.py.
-The pure parser layer is tested with strings.
+The pure parser layer is tested with strings, the checks with temporary repos.
 """
 
+import contextlib
 import importlib.util
+import io
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -123,6 +128,147 @@ class TestHasContents(unittest.TestCase):
 
     def test_no_contents(self):
         self.assertFalse(vs.has_contents("# Title\n\n## A\n"))
+
+
+GOOD_REFERENCES = (
+    "# Sources\n\n"
+    "1. Docs - url.\n    Accessed 2026-11-20\n"
+    "2. Lib - url.\n    Library: com.example:lib, Version 1.2.3. Accessed 2026-11-20\n"
+)
+
+
+class TestChecks(unittest.TestCase):
+
+    def setUp(self):
+        self.repo_root = Path(tempfile.mkdtemp())
+        self.write("good-standards/SKILL.md", "# Good\n\nRule. [1]\nRule. [1,2]\n")
+        self.write("good-standards/references.md", GOOD_REFERENCES)
+
+    def tearDown(self):
+        shutil.rmtree(self.repo_root)
+
+    def write(self, rel, content):
+        path = self.repo_root / "skills" / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+
+    def run_check(self, check):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            result = check(self.repo_root)
+        return result, out.getvalue()
+
+    def run_main(self, *args):
+        return subprocess.run(
+            [sys.executable, str(ROOT_DIR / "scripts" / "verify-standards.py"), "--repo-root", str(self.repo_root), *args],
+            capture_output=True,
+            text=True,
+        )
+
+    def test_valid_repo_passes_every_check(self):
+        result = self.run_main()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("[SUMMARY]", result.stdout)
+
+    def test_citation_without_source_fails_with_file_and_line(self):
+        self.write("good-standards/migration.md", "# Migration\n\nRule. [1,4]\n")
+        ok, out = self.run_check(vs.check_citations)
+        self.assertFalse(ok)
+        self.assertIn("skills/good-standards/migration.md:3", out)
+        self.assertEqual(self.run_main().returncode, 1)
+
+    def test_citation_in_inline_code_is_ignored(self):
+        self.write("good-standards/SKILL.md", "# Good\n\nSource number `[n]` or `[9]`. [1]\n")
+        ok, _ = self.run_check(vs.check_citations)
+        self.assertTrue(ok)
+
+    def test_unknown_principle_id_fails_with_file_and_line(self):
+        self.write("authoring/SKILL.md", "# Authoring\n\nRule. (C1)\nRule. (X9)\n")
+        self.write(
+            "authoring/references.md",
+            "# References\n\n## Principles\n\n| ID | Principle |\n|---|---|\n| C1 | Check |\n\n"
+            "## Sources\n\n1. A (2026-11). <url>\n    Accessed 2026-11-23\n",
+        )
+        ok, out = self.run_check(vs.check_principles)
+        self.assertFalse(ok)
+        self.assertIn("skills/authoring/SKILL.md:4", out)
+        self.assertNotIn("SKILL.md:3", out)
+
+    def test_principle_ids_are_not_checked_without_principles_table(self):
+        self.write("good-standards/SKILL.md", "# Good\n\nRule (A1). [1]\n")
+        ok, _ = self.run_check(vs.check_principles)
+        self.assertTrue(ok)
+
+    def test_source_without_accessed_fails(self):
+        self.write("good-standards/references.md", GOOD_REFERENCES + "3. New - url (2026-11).\n")
+        ok, out = self.run_check(vs.check_sources)
+        self.assertFalse(ok)
+        self.assertIn("skills/good-standards/references.md:7", out)
+
+    def test_accessed_on_continuation_line_passes(self):
+        ok, _ = self.run_check(vs.check_sources)
+        self.assertTrue(ok)
+
+    def test_library_without_version_fails(self):
+        self.write(
+            "good-standards/references.md",
+            "1. Lib - url.\n    Library: com.example:lib. Accessed 2026-11-20\n",
+        )
+        ok, out = self.run_check(vs.check_sources)
+        self.assertFalse(ok)
+        self.assertIn("Version", out)
+
+    def test_skill_md_of_500_lines_fails(self):
+        self.write("good-standards/SKILL.md", "line\n" * 500)
+        ok, out = self.run_check(vs.check_skill_size)
+        self.assertFalse(ok)
+        self.assertIn("skills/good-standards/SKILL.md", out)
+
+    def test_skill_md_of_499_lines_passes(self):
+        self.write("good-standards/SKILL.md", "line\n" * 499)
+        ok, _ = self.run_check(vs.check_skill_size)
+        self.assertTrue(ok)
+
+    def test_long_reference_file_without_contents_fails(self):
+        self.write("good-standards/guide.md", "# Guide\n\n## A\n" + "line\n" * 100)
+        ok, out = self.run_check(vs.check_contents)
+        self.assertFalse(ok)
+        self.assertIn("skills/good-standards/guide.md", out)
+
+    def test_long_reference_file_with_contents_passes(self):
+        self.write("good-standards/guide.md", "# Guide\n\n## Contents\n\n- A\n\n## A\n" + "line\n" * 100)
+        ok, _ = self.run_check(vs.check_contents)
+        self.assertTrue(ok)
+
+    def test_long_skill_md_does_not_need_contents(self):
+        self.write("good-standards/SKILL.md", "# Good\n\n## A\n" + "line\n" * 150)
+        ok, _ = self.run_check(vs.check_contents)
+        self.assertTrue(ok)
+
+    def test_excluded_skills_are_skipped(self):
+        self.assertEqual(set(vs.EXCLUDED_SKILLS), {"atomic-commit", "issue-writing", "pr-explainer"})
+        for name in vs.EXCLUDED_SKILLS:
+            self.write(f"{name}/SKILL.md", "Rule. [7]\n")
+            self.write(f"{name}/references.md", "| # | Source |\n|---|---|\n")
+        self.assertEqual(self.run_main().returncode, 0)
+
+    def test_new_skill_with_references_is_covered(self):
+        self.write("new-standards/SKILL.md", "Rule. [3]\n")
+        self.write("new-standards/references.md", "1. A. Accessed 2026-11-20\n")
+        self.write("no-references/SKILL.md", "Rule. [3]\n")
+        self.assertEqual(
+            [skill.name for skill in vs.covered_skills(self.repo_root)],
+            ["good-standards", "new-standards"],
+        )
+        result = self.run_main()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("skills/new-standards/SKILL.md:1", result.stdout)
+
+    def test_list_skills_prints_covered_skill_names(self):
+        self.write("atomic-commit/references.md", "| # | Source |\n")
+        result = self.run_main("--list-skills")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout.split(), ["good-standards"])
 
 
 if __name__ == "__main__":
