@@ -30,7 +30,7 @@ LIBRARY = re.compile(r"\bLibrary: ")
 VERSION = re.compile(r"\bVersion \d+\.\d+(\.\d+)?\b")
 SOURCE_START = re.compile(r"^(\d+)\. ")
 CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\](?!\()")
-PRINCIPLE_ID = re.compile(r"\(([A-Z]\d+)\)")
+PRINCIPLE_ID = re.compile(r"\(([A-Z]\d+(?:\s*,\s*[A-Z]\d+)*)\)")
 PRINCIPLE_ROW = re.compile(r"^\|\s*([A-Z]\d+)\s*\|")
 INLINE_CODE = re.compile(r"`[^`]*`")
 FENCE = re.compile(r"^\s*(```|~~~)")
@@ -84,9 +84,10 @@ def extract_citations(text: str) -> list[tuple[int, int]]:
 
 def extract_principle_ids(text: str) -> list[tuple[int, str]]:
     return [
-        (index, match.group(1))
+        (index, principle.strip())
         for index, line in _prose_lines(text)
         for match in PRINCIPLE_ID.finditer(line)
+        for principle in match.group(1).split(",")
     ]
 
 

@@ -74,6 +74,13 @@ class TestPrinciples(unittest.TestCase):
         text = "Rule. (C1)\nOther (P2) and (L1).\nNot code `(X9)`.\n"
         self.assertEqual(vs.extract_principle_ids(text), [(1, "C1"), (2, "P2"), (2, "L1")])
 
+    def test_extract_principle_ids_from_id_list(self):
+        text = "Rule. (C4, P3)\nOther (C2,L1).\n"
+        self.assertEqual(
+            vs.extract_principle_ids(text),
+            [(1, "C4"), (1, "P3"), (2, "C2"), (2, "L1")],
+        )
+
     def test_parse_principles_reads_ids_from_table(self):
         text = (
             "# References\n\n## Principles\n\n| ID | Principle | Support |\n|---|---|---|\n"
