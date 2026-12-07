@@ -20,6 +20,7 @@ claude --plugin-dir .
 # Checks that CI runs
 claude plugin validate --strict .
 python3 scripts/verify-integrity.py
+python3 scripts/verify-standards.py
 python3 -m unittest discover tests
 shellcheck -s sh hooks/*.sh
 npx -y markdownlint-cli -c .markdownlint.json "**/*.md" --ignore ".workflows/**" --ignore "node_modules/**"
