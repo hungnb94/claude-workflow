@@ -27,7 +27,7 @@ MAX_LINES_WITHOUT_CONTENTS = 100
 
 ACCESSED = re.compile(r"\bAccessed (\d{4}-\d{2}-\d{2})\b")
 LIBRARY = re.compile(r"\bLibrary: ")
-VERSION = re.compile(r"\bVersion \d+\.\d+(\.\d+)?\b")
+VERSION = re.compile(r"\bVersion \d+\.\d+\.\d+\b")
 SOURCE_START = re.compile(r"^(\d+)\. ")
 SOURCES_HEADING = re.compile(r"^## Sources\s*$")
 PRINCIPLES_HEADING = re.compile(r"^## Principles\s*$", flags=re.MULTILINE)

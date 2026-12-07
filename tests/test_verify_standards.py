@@ -130,6 +130,12 @@ class TestSourceProblems(unittest.TestCase):
         text = "1. Orbit\n    Library: org.orbit-mvi:orbit-core, Version 10.0.0. Accessed 2026-11-20"
         self.assertEqual(vs.source_problems(self.source(text)), [])
 
+    def test_library_with_two_part_version_is_a_problem(self):
+        text = "1. Orbit\n    Library: org.orbit-mvi:orbit-core, Version 1.2. Accessed 2026-11-20"
+        problems = vs.source_problems(self.source(text))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("Version", problems[0])
+
     def test_version_without_library_marker_is_not_required(self):
         self.assertEqual(vs.source_problems(self.source("1. Docs. Accessed 2026-11-20")), [])
 
