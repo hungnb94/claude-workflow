@@ -114,6 +114,11 @@ class TestSourceProblems(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertIn("Accessed", problems[0])
 
+    def test_invalid_access_date_is_a_problem(self):
+        problems = vs.source_problems(self.source("1. A - url. Accessed 2026-13-45"))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("2026-13-45", problems[0])
+
     def test_publication_date_is_not_an_access_date(self):
         problems = vs.source_problems(self.source("1. Anthropic - Best practices (2026-11). <url>"))
         self.assertEqual(len(problems), 1)

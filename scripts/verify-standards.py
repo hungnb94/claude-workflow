@@ -19,6 +19,7 @@ import argparse
 import re
 import sys
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 EXCLUDED_SKILLS = ("atomic-commit", "issue-writing", "pr-explainer")
@@ -118,10 +119,21 @@ def parse_principles(text: str) -> set[str]:
     }
 
 
+def _is_valid_date(value: str) -> bool:
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
 def source_problems(source: Source) -> list[str]:
     problems = []
-    if not ACCESSED.search(source.text):
+    accessed = ACCESSED.search(source.text)
+    if not accessed:
         problems.append("missing 'Accessed YYYY-MM-DD'")
+    elif not _is_valid_date(accessed.group(1)):
+        problems.append(f"invalid access date '{accessed.group(1)}'")
     if LIBRARY.search(source.text) and not VERSION.search(source.text):
         problems.append("library source missing 'Version x.y.z'")
     return problems
