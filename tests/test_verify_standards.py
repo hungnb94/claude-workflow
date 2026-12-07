@@ -271,5 +271,16 @@ class TestChecks(unittest.TestCase):
         self.assertEqual(result.stdout.split(), ["good-standards"])
 
 
+class TestRealCodebase(unittest.TestCase):
+
+    def test_real_codebase(self):
+        result = subprocess.run(
+            [sys.executable, str(ROOT_DIR / "scripts" / "verify-standards.py"), "--repo-root", str(ROOT_DIR)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
