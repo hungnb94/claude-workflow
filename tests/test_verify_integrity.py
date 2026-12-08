@@ -1305,7 +1305,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         rule = (
             "Trạng thái B6 chỉ ghi vào `06-evidence.md` và báo cáo cuối, không ghi vào `01-requirements.md`; "
             "file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` của bước 6 B3 (kể cả khi "
-            "hỏi ở B4, `Làm tiếp` hay `Vòng sửa`)."
+            "hỏi ở B4, `Làm tiếp` hay `Vòng sửa`) và dòng `Đổi kỳ vọng được đồng ý` của "
+            "`## Đổi kỳ vọng của test có sẵn`."
         )
         self.assertIn(rule, section)
         sentences = re.split(r"(?<=[.:;])\s", body.replace("\n", " "))
@@ -2168,6 +2169,101 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("cột `#` giữ đúng số\n`#` reviewer đặt (cũng là số trong `STEP`)", out)
         self.assertIn("| <# của reviewer> | <file:line> | <vấn đề> | xong <commit> |", out)
         self.assertNotIn("| 1 | <file:line>", out)
+
+    def test_feature_workflow_checks_history_before_changing_test_expectations(self):
+        """Verify one rule section makes the main session look up git history before proposing to change an existing test's expectations, and B3 and B4 point to it."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        heading = "## Đổi kỳ vọng của test có sẵn"
+        self.assertEqual(body.count(f"\n{heading}\n"), 1)
+        rule = flat(section(body, heading))
+        for token in (
+            "assertion hay expected value của một test có sẵn, hoặc hành vi production mà test đó kiểm",
+            "`git log -S '<code hoặc literal chính>'`",
+            "`git log -L <range>:<file>`",
+            "trên code bị test và trên test",
+            "commit tìm được (hash + subject)",
+            "hành vi hiện tại có được đặt có chủ ý không",
+            '"không tìm thấy commit liên quan"',
+            "đặt có chủ ý thì đề xuất mặc định là giữ, trừ khi story nói khác",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, rule)
+        pointer = (
+            "Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>`: hỏi người dùng theo "
+            "`## Đổi kỳ vọng của test có sẵn`"
+        )
+        self.assertNotIn("Câu hỏi đề xuất đổi kỳ vọng của test có sẵn thì làm theo", flat(body))
+        b3 = section(body, "## B3. Chọn giải pháp và code")
+        b3_report = flat(b3.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
+        self.assertIn(pointer + ".", b3_report)
+        b4 = section(body, "## B4. Review và sửa")
+        b4_fix = flat(b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0])
+        self.assertIn(pointer + ", ở mọi mức kể cả Minor.", b4_fix)
+        self.assertLess(b4_fix.index("Minor `hỏng` chỉ ghi, không dừng"), b4_fix.index(pointer))
+
+    def test_feature_workflow_records_agreed_test_expectation_change(self):
+        """Verify an agreed change to an existing test's expectations is recorded in the requirements file and lets a new implementer change only that test."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        rule = flat(section(body, "## Đổi kỳ vọng của test có sẵn"))
+        for token in (
+            "Người dùng đồng ý đổi kỳ vọng thì ghi dòng `Đổi kỳ vọng được đồng ý: <test>` vào `Các quyết định` của `01-requirements.md`",
+            "ở B3 đổi dòng đó trong `Bảng bước` về `chưa` rồi làm tiếp lô đó bằng một `fw-3-implement` mới",
+            "ở B4 giao lại phát hiện đó cho một `fw-3-implement` mới",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, rule)
+        implementer = read("agents", "fw-3-implement.md")
+        steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        code = flat(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0])
+        self.assertIn(
+            "không đổi, trừ khi `Các quyết định` của `REQUIREMENTS` có dòng `Đổi kỳ vọng được đồng ý` phủ test đó "
+            "thì chỉ đổi kỳ vọng của riêng test đó",
+            code,
+        )
+
+    def test_feature_workflow_asks_on_test_expectation_hong_in_fix_loop_and_resume(self):
+        """Verify a hỏng line asking to change an existing test's expectations makes the main session ask the user in the B5 fix loop and on resume, not just rerun."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        fix_loop = flat(section(body, "## Vòng sửa"))
+        self.assertIn(
+            "Mục `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, hỏi người dùng theo "
+            "`## Đổi kỳ vọng của test có sẵn`; đồng ý thì ghi dòng đó rồi giao mục đó cho một `fw-3-implement` "
+            "mới, vẫn là lần sửa đó; không đồng ý thì dừng và báo người dùng",
+            fix_loop,
+        )
+        rule = flat(section(body, "## Đổi kỳ vọng của test có sẵn"))
+        self.assertIn(
+            "ở B5 (`Vòng sửa`) giao lại mục đó cho một `fw-3-implement` mới, vẫn là lần sửa đó", rule
+        )
+        resume = section(body, "## Làm tiếp")
+        resume_b3 = flat(resume.split("\n4. ", 1)[1].split("\n5. ", 1)[0])
+        self.assertIn(
+            "dòng `hỏng test có sẵn cần đổi kỳ vọng` thì hỏi theo `## Đổi kỳ vọng của test có sẵn`", resume_b3
+        )
+        resume_b4 = flat(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0])
+        self.assertIn(
+            "Phát hiện ghi `hỏng test có sẵn cần đổi kỳ vọng` ở mọi mức, kể cả Minor, thì hỏi theo "
+            "`## Đổi kỳ vọng của test có sẵn`",
+            resume_b4,
+        )
+
+    def test_implementer_reports_history_instead_of_changing_test_expectations(self):
+        """Verify fw-3-implement does not change an existing test's expectations to go green, and puts the git history it found into the hỏng line."""
+        implementer = read("agents", "fw-3-implement.md")
+        steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        code = flat(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0])
+        for token in (
+            "Test có sẵn đỏ vì mục mà cách sửa là đổi kỳ vọng của nó (assertion, expected value) hoặc đổi hành vi nó kiểm trái với mục: không đổi",
+            "`git log -S '<code hoặc literal chính>'` và/hoặc `git log -L <range>:<file>` trên code bị test và trên test",
+            "không commit mục, khôi phục và dừng hay làm tiếp như bước 5",
+            "`<#> hỏng test có sẵn cần đổi kỳ vọng: <test>; history: <hash> <subject>, <hash> <subject>`",
+            "tối đa 3 commit, ngăn bằng `, `",
+            "`<#> hỏng test có sẵn cần đổi kỳ vọng: <test>; history: không tìm thấy commit liên quan`",
+            "để session chính hỏi người dùng",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, code)
+        self.assertIn("Trả tối đa 30 dòng", implementer.split("<output>", 1)[1])
 
     def test_feature_workflow_resume_matches_batches_and_single_evidence(self):
         """Verify resume records commits before handing leftover rows or findings to a new implementer, and resumes the final evidence loop."""
