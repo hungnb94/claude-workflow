@@ -4,8 +4,8 @@
 
 A Claude Code plugin (`workflow`) with a six-step feature workflow that agrees the requirements before code,
 scores options before choosing one, keeps every commit green, and reviews with an agent that never saw the plan.
-It also ships platform standards for Android and Kotlin Multiplatform, nine smaller skills for everyday work
-(issues, PRs, commits, research, learning), desktop notifications, and a ktlint hook.
+It also ships platform standards for Android and Kotlin Multiplatform, ten smaller skills for everyday work
+(issues, PRs, commits, research, learning, status line), desktop notifications, and a ktlint hook.
 
 ## Installation
 
@@ -23,6 +23,8 @@ python3 scripts/verify-integrity.py
 python3 scripts/verify-standards.py
 python3 -m unittest discover tests
 shellcheck -s sh hooks/*.sh
+shellcheck -s sh skills/statusline-setup/install.sh
+shellcheck -s bash skills/statusline-setup/statusline.sh
 npx -y markdownlint-cli -c .markdownlint.json "**/*.md" --ignore ".workflows/**" --ignore "node_modules/**"
 ```
 
@@ -46,6 +48,7 @@ the others can also be loaded by the model when the request fits.
 | [`/distill-expertise`](skills/distill-expertise/SKILL.md) | *Manual.* Distills proven knowledge on a topic: searches the web for 10-12 candidates, keeps 6 teachers from at least 3 schools whose students also succeeded, and writes a sourced reference to `docs/research/`. |
 | [`/learning-coach`](skills/learning-coach/SKILL.md) | *Manual.* Teaches one concept through examples, metaphors, exercises, and a graded teach-back. |
 | [`/grounded-answer`](skills/grounded-answer/SKILL.md) | *Manual.* Answers only from the files, folder, or connector you name, labeling each point answered, uncertain, or unknown with a quote. |
+| [`/statusline-setup`](skills/statusline-setup/SKILL.md) | *Manual.* Installs a three-line status line (model, project, git, context, cost, rate limits) into `~/.claude` and points `settings.json` at it, backing up what it replaces. The project name comes from `workspace.project_dir`, so a `cd` in the Bash tool does not change it. |
 
 ## Feature Workflow
 
@@ -152,6 +155,7 @@ agents/           subagents listed above
 hooks/            hooks.json, notify.sh, focus-terminal.sh, ktlint-format.sh
 skills/           one folder per skill; solution-brainstorm/ also holds the shared
                   platforms.md, standards-lookup.md, comment-policy.md, legacy-techniques.md
+                  statusline-setup/ also holds statusline.sh and install.sh
 scripts/          bump-version.py, verify-integrity.py
 tests/            unit tests for the scripts and hooks
 ```
