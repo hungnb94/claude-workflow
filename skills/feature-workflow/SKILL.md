@@ -186,15 +186,22 @@ Story có UI khi nó đổi thứ người dùng thấy được: màn hình app
 trường `UI` khi code và story đã rõ nền tảng, màn hình hay luồng đổi và cách mở tới đó; thiếu điều nào thì
 hỏi người dùng.
 
+Khi `UI` không phải `không`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài hay
+người kiểm, B1 hỏi trong cùng vòng (mỗi câu theo `## Question card` của `b1-questions.md`): thiết bị hoặc
+emulator nào (hay có sẵn không); tài khoản test hay môi trường nào; cách đưa config hoặc feature flag cho app
+(JSON local, remote config, build flag, ...). Ghi câu trả lời vào mục `Môi trường chạy` của
+`01-requirements.md`. Không ghi secret: chỉ ghi "người dùng cung cấp lúc chạy" hoặc tên env var. Story không
+cần gì trong số đó thì ghi `Môi trường chạy: không cần`.
+
 Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận. Bản tóm tắt có
 dòng nền tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn tuyệt đối của
 nó theo bước 2 của `standards-lookup.md`. Bản tóm tắt có dòng `UI` để người dùng xác nhận cùng. Chưa xác
 nhận thì không sang B2.
 
-**Ra:** `01-requirements.md` gồm: mục tiêu; bảng AC theo khung dưới; trường `UI`; ngoài phạm vi; các quyết định
-(câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi ro bug; file hoặc
-khu vực liên quan; mục `Lệnh build và test` (mọi lệnh build, test và check của repo); ràng buộc bất biến
-người dùng nêu, nếu có; mục `Chuẩn áp dụng`
+**Ra:** `01-requirements.md` gồm: mục tiêu; bảng AC theo khung dưới; trường `UI`; mục `Môi trường chạy`;
+ngoài phạm vi; các quyết định (câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact
+và rủi ro bug; file hoặc khu vực liên quan; mục `Lệnh build và test` (mọi lệnh build, test và check của
+repo); ràng buộc bất biến người dùng nêu, nếu có; mục `Chuẩn áp dụng`
 ghi những gì `standards-lookup.md` bảo ghi (nền tảng, đường dẫn tuyệt đối tới chuẩn hoặc `không có`, thứ
 tự ưu tiên).
 
