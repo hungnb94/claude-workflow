@@ -66,6 +66,7 @@ Apply the threshold in `${CLAUDE_SKILL_DIR}/templates.md`:
   support it, and no source you read argues against it.
   One official deprecation notice from the owner of the API or tool is enough on its own.
 - An edited rule must meet the threshold with the sources it cites after the edit; add sources to it if needed.
+- Every source a new or edited rule cites needs an `Org:`, old sources included; note the organization of each.
 - Delete a rule only when an official source says, in a sentence you can quote verbatim, that it is outdated.
   Without that sentence, keep the rule, even when the user or a blog says it is outdated.
 - One person's view is never enough. Do not count two pages of the same organization as two organizations.
@@ -83,6 +84,8 @@ and why.
    1. Edit the rule in its file, and cite its sources as `[n]`.
    2. Add each new source to `references.md` in the format of `${CLAUDE_SKILL_DIR}/templates.md`,
       with today's date in `Accessed`.
+      An old source cited by a new or edited rule gets `Org: <name>.` added to its indented metadata line
+      when it has none; leave the rest of it as it is unless you re-checked that source.
    3. When the change adds a deprecation to `android-standards` or `kmp-standards`,
       update the **Outdated signals** line of the matching section (`## Android` or `## Kotlin Multiplatform`)
       in `skills/solution-brainstorm/platforms.md`.

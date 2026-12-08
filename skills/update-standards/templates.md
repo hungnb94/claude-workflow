@@ -24,7 +24,10 @@ Read by `update-standards`. The numbers below are the only ones. Change a number
 
 ## Source entry
 
-Append each new source to `references.md` with the next free number. Never renumber or rewrite an old source.
+Append each new source to `references.md` with the next free number. Never renumber an old source.
+Do not rewrite an old source, except: when a new or edited rule cites it and it has no `Org:`,
+add `Org: <name>.` at the start of its indented metadata line. Change nothing else of it
+unless you re-checked the source itself.
 
 ```markdown
 16. <Title> - <https://url>
@@ -42,7 +45,8 @@ Append each new source to `references.md` with the next free number. Never renum
     Org: Google. Official deprecation notice. Accessed 2026-12-08
 ```
 
-- When you edit an old source (new URL, new date), add its `Org:` too; the diff check fails otherwise.
+- When a new or edited rule cites an old source without `Org:`, add the `Org:` (see above);
+  the diff check fails otherwise. When you re-check an old source (new URL, new date), add its `Org:` too.
 
 ## PR description
 
