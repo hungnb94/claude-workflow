@@ -50,17 +50,21 @@ Thiếu input nào thì báo thiếu gì và dừng.
       ở file mục không chạm tới thì không tự migrate, ghi vào `Việc phát sinh` kèm danh sách file.
       Phần chạm tới không đưa được vào harness thì không hỏi người dùng: `Các quyết định` của
       `REQUIREMENTS` có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ
-      theo `legacy-techniques.md`; không có thì không commit mục, khôi phục như bước 5 và ghi
-      `<#> hỏng không đưa được vào harness: <file hoặc vùng>`, để session chính hỏi người dùng.
+      theo `legacy-techniques.md`; có dòng `Tự quyết qua brainstorm` phủ phần đó thì làm đúng phương
+      án của dòng đó trong `DESIGN`; không có dòng nào thì không commit mục, khôi phục như bước 5 và ghi
+      `<#> hỏng không đưa được vào harness: <file hoặc vùng>`, để session chính xử lý theo
+      `## Quyết định khi bị chặn` của `/feature-workflow`.
       Test có sẵn đỏ vì mục mà cách sửa là đổi kỳ vọng của nó (assertion, expected value) hoặc đổi hành
       vi nó kiểm trái với mục: không đổi, trừ khi `Các quyết định` của `REQUIREMENTS` có dòng
-      `Đổi kỳ vọng được đồng ý` phủ test đó thì chỉ đổi kỳ vọng của riêng test đó. Không có dòng đó thì
+      `Đổi kỳ vọng được đồng ý` phủ test đó thì chỉ đổi kỳ vọng của riêng test đó, hoặc có dòng
+      `Tự quyết qua brainstorm` phủ test đó thì làm đúng phương án của dòng đó trong `DESIGN`, chỉ đổi kỳ
+      vọng khi phương án đó đổi. Không có dòng nào như vậy thì
       tra history bằng `git log -S '<code hoặc literal chính>'` và/hoặc `git log -L <range>:<file>` trên
       code bị test và trên test; không commit mục, khôi phục và dừng hay làm tiếp như bước 5, ghi
       `<#> hỏng test có sẵn cần đổi kỳ vọng: <test>; history: <hash> <subject>, <hash> <subject>`
       (tối đa 3 commit, ngăn bằng `, `), không có commit nào thì ghi
       `<#> hỏng test có sẵn cần đổi kỳ vọng: <test>; history: không tìm thấy commit liên quan`, để
-      session chính hỏi người dùng.
+      session chính xử lý theo `## Quyết định khi bị chặn` của `/feature-workflow`.
    3. Chạy riêng test file của mục (lệnh của repo chạy một file test). Đỏ thì sửa rồi chạy lại. Không
       chạy lệnh kiểm nào khác (build đầy đủ, cả bộ test, lint): bước Verify chạy chúng sau, một lần.
       Mục không có hành vi mới (doc, config) hoặc repo không có test thì bỏ qua bước này và ghi
