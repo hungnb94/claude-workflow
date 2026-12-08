@@ -63,8 +63,8 @@ Khi người dùng chọn làm tiếp:
    `git log --oneline BASE..HEAD`. Commit có trên nhánh mà bảng chưa ghi: ghi `xong <commit>` vào dòng
    tương ứng trước. Commit `refactor` mà sau nó chưa có commit tính năng của cùng dòng thì chưa tính
    `xong`: dòng đó giữ `chưa`. Dòng `hỏng` thì hỏi người dùng làm lại hay dừng; dòng
-   `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3; dòng `hỏng test có sẵn cần đổi kỳ vọng`
-   thì hỏi theo `## Đổi kỳ vọng của test có sẵn`. Các dòng `chưa` còn lại giao cho
+   `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng` thì xử lý theo bước 5 của
+   `## Quyết định khi bị chặn`. Các dòng `chưa` còn lại giao cho
    `fw-3-implement` mới theo bước 5 của B3, giữ lô đã ghi, mỗi lô một agent. Mọi dòng đã `xong` thì chạy
    bước 7 của B3; các lô sửa diff đã ghi trong `Số lô` được tính vào giới hạn 2 lần sửa của bước đó.
 5. Đang ở B4: đọc `04-review-<n>.md` mới nhất và `git log --oneline BASE..HEAD`. Commit sửa chưa ghi vào
@@ -80,9 +80,10 @@ Khi người dùng chọn làm tiếp:
    trong `## Phát hiện bị bác` (bị ngắt giữa hai lần ghi ở bước 2 của B4) thì chép sang theo khung ở
    bước 2 của B4.
    Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng (lý do
-   `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3); Minor `hỏng` vào "Minor đã bỏ qua"
-   của `Báo cáo cuối`, không hỏi. Phát hiện ghi `hỏng test có sẵn cần đổi kỳ vọng` ở mọi mức, kể cả Minor,
-   thì hỏi theo `## Đổi kỳ vọng của test có sẵn`. Các phát hiện còn lại chưa ghi gì và không bị bác (bị ngắt giữa
+   `hỏng không đưa được vào harness` thì xử lý theo bước 5 của `## Quyết định khi bị chặn`);
+   Minor `hỏng` vào "Minor đã bỏ qua" của `Báo cáo cuối`, không hỏi. Phát hiện ghi
+   `hỏng test có sẵn cần đổi kỳ vọng` ở mọi mức, kể cả Minor, thì xử lý theo bước 5 của
+   `## Quyết định khi bị chặn`. Các phát hiện còn lại chưa ghi gì và không bị bác (bị ngắt giữa
    bước 2 và bước 3 của B4, hoặc lúc agent đang sửa) thì xử lý như bước 3 của B4: Minor có file ngoài
    `git diff --name-only BASE..HEAD` ghi `không sửa: ngoài diff`, phần còn lại
    giao cho một `fw-3-implement` mới.
@@ -94,7 +95,9 @@ Khi người dùng chọn làm tiếp:
    `Mốc sửa từ run cũ: <commit>`, làm mốc cho review ở bước 5 của B6.
 7. Đang ở B5 hoặc B6: đọc `05-verify.md`, `06-evidence.md` (nếu có) và `git log --oneline BASE..HEAD`.
    Các lần sửa đã ghi trong `05-verify.md` được tính vào giới hạn lần sửa của B5. Commit trên nhánh mà
-   chưa file nào ghi thì ghi vào lần sửa tương ứng trước, rồi:
+   chưa file nào ghi thì ghi vào lần sửa tương ứng trước. Lần sửa có mục `hỏng không đưa được vào harness`
+   hoặc `hỏng test có sẵn cần đổi kỳ vọng` thì xử lý theo bước 5 của `## Quyết định khi bị chặn` (vẫn là
+   lần sửa đó) trước, rồi:
    - Lần sửa bị ngắt (còn mục chưa `xong` hay `hỏng`): các mục đó giao cho một `fw-3-implement` mới,
      vẫn là lần sửa đó, rồi chạy lại B5 bằng một `fw-5-verify` mới.
    - Lần sửa đã xong mà chưa chạy lại: chạy lại B5 bằng một `fw-5-verify` mới.
@@ -123,7 +126,7 @@ quả cũ hay lời tự đánh giá không tính. File của bước là `05-ve
 - Ghi lần sửa và các dòng agent trả (`<#> xong <hash>`, `<#> hỏng <lý do>`, chép nguyên `<hash>` kể cả
   dạng `<refactor-hash>+<hash>`) vào file của bước, rồi kiểm diff của lần sửa: đọc `git diff <mốc>..HEAD`
   và kiểm như bước 7 của B3 (không test hay assertion nào bị xoá, skip hay nới lỏng, không file nào nằm
-  ngoài yêu cầu). Diff có vấn đề: ghi vào file của bước, không chạy lại, dừng và báo người dùng, không
+  ngoài yêu cầu, kể cả luật thay đổi tự quyết ở bước 7 của B3). Diff có vấn đề: ghi vào file của bước, không chạy lại, dừng và báo người dùng, không
   báo xong. Diff ổn thì chạy lại B5 bằng một `fw-5-verify` mới.
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
 - Tối đa 2 lần sửa, đếm trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm
@@ -185,6 +188,10 @@ vẫn theo luật của bước đó.
    một thay đổi. Người dùng chọn đổi kỳ vọng thì làm theo bước 5 của `## Đổi kỳ vọng của test có sẵn`;
    chọn sửa tại chỗ thì làm theo bước 6 của B3; chọn phương án khác thì giao lại như bước 3 với `DESIGN` là
    file blocker kèm heading phương án đó; không chọn phương án nào thì dừng và báo người dùng.
+5. Làm tiếp: chưa có file blocker thì làm từ bước 1; file blocker đã có mà `Các quyết định` chưa có quyết
+   định cho blocker đó thì không chạy lại brainstorm, kiểm điều kiện ở bước 3 trên file đó rồi làm bước 3
+   hoặc 4. Đã có dòng `Tự quyết qua brainstorm` cho blocker đó mà dòng, phát hiện hay mục vẫn `hỏng` thì
+   giao cho một `fw-3-implement` mới như bước 3, không hỏi lại.
 
 ## B1. Chốt yêu cầu
 
@@ -327,7 +334,9 @@ và mục `Lệnh build và test`.
    vùng đó thì ghi dòng `Sửa tại chỗ được đồng ý: <vùng>` vào `Các quyết định` của `01-requirements.md`,
    rồi giao lại như bước 3 của `## Quyết định khi bị chặn`; không chọn thì dừng.
 7. Mọi dòng đã `xong`: đọc `git log --oneline BASE..HEAD` và `git diff BASE..HEAD`, kiểm không test hay
-   assertion nào bị xoá, skip hay nới lỏng và không file nào nằm ngoài yêu cầu. B3 không chạy
+   assertion nào bị xoá, skip hay nới lỏng và không file nào nằm ngoài yêu cầu. Thay đổi theo một dòng
+   `Tự quyết qua brainstorm` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không tính là nới lỏng khi trường
+   hợp được guard vẫn bị bắt. B3 không chạy
    B5 hay B6: hai bước đó chạy một lần sau B4. Diff có vấn đề: thêm dòng vào
    `Bảng bước`, ghi vào một lô mới (số lô kế tiếp) và cập nhật `Số lô`; lô sửa này không tính vào giới
    hạn 3 lô. Ghi lô đó trong `Số lô` là lô sửa diff kèm lần sửa (ví dụ `lô 2: sửa diff lần 1`).
@@ -383,7 +392,8 @@ commit (`git log --oneline BASE..HEAD`).
    Minor `hỏng` chỉ ghi, không dừng. Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>`: xử lý theo
    `## Quyết định khi bị chặn`, ở mọi mức kể cả Minor. Agent trả `lỗi` mà
    không có dòng nào cho các phát hiện: dừng và báo người dùng như bước 6 của B3. Sửa xong thì kiểm diff
-   của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng); diff có vấn đề thì ghi
+   của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng, kể cả luật thay đổi tự quyết
+   ở bước 7 của B3); diff có vấn đề thì ghi
    vào `04-review-<n>.md` và nêu trong báo cáo cuối. Vòng này không chạy B5 hay B6, và
    không thêm dòng vào `Bảng bước` của `03-implementation.md` đã xong.
 4. Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major không bị bác. Không có vòng 3: còn Blocker hoặc Major

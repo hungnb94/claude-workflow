@@ -637,9 +637,9 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, b3_report)
         resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
         resume_b3 = " ".join(resume.split("\n4. ", 1)[1].split("\n5. ", 1)[0].split())
-        self.assertIn("dòng `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3", resume_b3)
+        self.assertIn("dòng `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng` thì xử lý theo bước 5 của `## Quyết định khi bị chặn`", resume_b3)
         resume_b4 = " ".join(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0].split())
-        self.assertIn("Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng (lý do `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3)", resume_b4)
+        self.assertIn("Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng (lý do `hỏng không đưa được vào harness` thì xử lý theo bước 5 của `## Quyết định khi bị chặn`)", resume_b4)
         b4_fix = " ".join(body.split("\n## B4.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0].split())
         self.assertIn("lý do `hỏng không đưa được vào harness` thì xử lý theo `## Quyết định khi bị chặn` trước khi hỏi", b4_fix)
         fix_loop = " ".join(body.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0].split())
@@ -2333,12 +2333,14 @@ class TestVerifyIntegrity(unittest.TestCase):
         resume = section(body, "## Làm tiếp")
         resume_b3 = flat(resume.split("\n4. ", 1)[1].split("\n5. ", 1)[0])
         self.assertIn(
-            "dòng `hỏng test có sẵn cần đổi kỳ vọng` thì hỏi theo `## Đổi kỳ vọng của test có sẵn`", resume_b3
+            "dòng `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng` thì xử lý theo "
+            "bước 5 của `## Quyết định khi bị chặn`",
+            resume_b3,
         )
         resume_b4 = flat(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0])
         self.assertIn(
-            "Phát hiện ghi `hỏng test có sẵn cần đổi kỳ vọng` ở mọi mức, kể cả Minor, thì hỏi theo "
-            "`## Đổi kỳ vọng của test có sẵn`",
+            "Phát hiện ghi `hỏng test có sẵn cần đổi kỳ vọng` ở mọi mức, kể cả Minor, thì xử lý theo "
+            "bước 5 của `## Quyết định khi bị chặn`",
             resume_b4,
         )
 
@@ -2376,6 +2378,40 @@ class TestVerifyIntegrity(unittest.TestCase):
         for name in ("## Đổi kỳ vọng của test có sẵn", "## Vòng sửa", "## B3. Chọn giải pháp và code", "## B4. Review và sửa"):
             with self.subTest(section=name):
                 self.assertIn("`## Quyết định khi bị chặn`", section(body, name))
+
+    def test_feature_workflow_resume_and_diff_check_handle_auto_decisions(self):
+        """Verify resume reuses an existing blocker file without rerunning brainstorm, re-hands an auto-decided hỏng item, and the diff check does not count a narrowed guard as loosening."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        rule = section(body, "## Quyết định khi bị chặn")
+        resume_rule = flat(rule.split("\n5. ", 1)[1])
+        for token in (
+            "Làm tiếp: chưa có file blocker thì làm từ bước 1",
+            "file blocker đã có mà `Các quyết định` chưa có quyết định cho blocker đó thì không chạy lại brainstorm, "
+            "kiểm điều kiện ở bước 3 trên file đó rồi làm bước 3 hoặc 4",
+            "Đã có dòng `Tự quyết qua brainstorm` cho blocker đó mà dòng, phát hiện hay mục vẫn `hỏng` thì giao "
+            "cho một `fw-3-implement` mới như bước 3, không hỏi lại",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, resume_rule)
+        resume = section(body, "## Làm tiếp")
+        pointer = "bước 5 của `## Quyết định khi bị chặn`"
+        for n in ("4", "5", "7"):
+            with self.subTest(step=n):
+                step = flat(resume.split(f"\n{n}. ", 1)[1].split(f"\n{int(n) + 1}. ", 1)[0])
+                self.assertIn(pointer, step)
+        self.assertNotIn("hỏi như bước 6 của B3", flat(resume))
+
+        b3_check = flat(section(body, "## B3. Chọn giải pháp và code").split("\n7. ", 1)[1])
+        self.assertIn(
+            "Thay đổi theo một dòng `Tự quyết qua brainstorm` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không tính "
+            "là nới lỏng khi trường hợp được guard vẫn bị bắt",
+            b3_check,
+        )
+        b4_fix = flat(section(body, "## B4. Review và sửa").split("\n3. ", 1)[1].split("\n4. ", 1)[0])
+        fix_loop = flat(section(body, "## Vòng sửa"))
+        for name, text in (("B4", b4_fix), ("Vòng sửa", fix_loop)):
+            with self.subTest(section=name):
+                self.assertIn("kể cả luật thay đổi tự quyết ở bước 7 của B3", text)
 
     def test_implementer_reports_history_instead_of_changing_test_expectations(self):
         """Verify fw-3-implement does not change an existing test's expectations to go green, and puts the git history it found into the hỏng line."""
