@@ -2139,13 +2139,18 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, rule)
-        pointer = "Câu hỏi đề xuất đổi kỳ vọng của test có sẵn thì làm theo `## Đổi kỳ vọng của test có sẵn`"
+        pointer = (
+            "Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>`: hỏi người dùng theo "
+            "`## Đổi kỳ vọng của test có sẵn`"
+        )
+        self.assertNotIn("Câu hỏi đề xuất đổi kỳ vọng của test có sẵn thì làm theo", flat(body))
         b3 = section(body, "## B3. Chọn giải pháp và code")
         b3_report = flat(b3.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
-        self.assertIn(pointer, b3_report)
+        self.assertIn(pointer + ".", b3_report)
         b4 = section(body, "## B4. Review và sửa")
         b4_fix = flat(b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0])
-        self.assertIn(pointer, b4_fix)
+        self.assertIn(pointer + ", ở mọi mức kể cả Minor.", b4_fix)
+        self.assertLess(b4_fix.index("Minor `hỏng` chỉ ghi, không dừng"), b4_fix.index(pointer))
 
     def test_feature_workflow_records_agreed_test_expectation_change(self):
         """Verify an agreed change to an existing test's expectations is recorded in the requirements file and lets a new implementer change only that test."""

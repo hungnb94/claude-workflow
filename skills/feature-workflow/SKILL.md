@@ -282,7 +282,7 @@ và mục `Lệnh build và test`.
    chép nguyên, kể cả `(giữ refactor <refactor-hash>)`. Chép các việc trong
    `Việc phát sinh` của nó vào mục cùng tên của `03-implementation.md`; không làm luôn việc ngoài phạm vi.
    Có dòng `hỏng` hoặc agent trả `lỗi`: dừng, không chạy lô sau, báo người dùng lỗi và những gì đã thử.
-   Câu hỏi đề xuất đổi kỳ vọng của test có sẵn thì làm theo `## Đổi kỳ vọng của test có sẵn`.
+   Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>`: hỏi người dùng theo `## Đổi kỳ vọng của test có sẵn`.
    Riêng dòng `hỏng không đưa được vào harness: <vùng>`: hỏi người dùng có đồng ý sửa tại chỗ tối thiểu cho
    vùng đó không. Đồng ý thì ghi dòng `Sửa tại chỗ được đồng ý: <vùng>` vào `Các quyết định` của
    `01-requirements.md`, đổi dòng đó về `chưa` rồi làm tiếp lô đó bằng một `fw-3-implement` mới như bước
@@ -341,8 +341,8 @@ commit (`git log --oneline BASE..HEAD`).
    của B3. Blocker hoặc Major
    `hỏng`: dừng và hỏi người dùng làm lại hay dừng; lý do `hỏng không đưa được vào harness` thì hỏi
    về sửa tại chỗ như bước 6 của B3, đồng ý thì ghi dòng đó rồi làm lại phát hiện đó.
-   Câu hỏi đề xuất đổi kỳ vọng của test có sẵn thì làm theo `## Đổi kỳ vọng của test có sẵn`.
-   Minor `hỏng` chỉ ghi, không dừng. Agent trả `lỗi` mà
+   Minor `hỏng` chỉ ghi, không dừng. Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>`: hỏi người dùng
+   theo `## Đổi kỳ vọng của test có sẵn`, ở mọi mức kể cả Minor. Agent trả `lỗi` mà
    không có dòng nào cho các phát hiện: dừng và báo người dùng như bước 6 của B3. Sửa xong thì kiểm diff
    của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng); diff có vấn đề thì ghi
    vào `04-review-<n>.md` và nêu trong báo cáo cuối. Vòng này không chạy B5 hay B6, và
