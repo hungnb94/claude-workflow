@@ -118,6 +118,8 @@ Score the kept options with the blind judge:
    Add up each option's scores into the Total row with the weights and cap in `## Weights` of `templates.md`.
    Recheck each sum before writing it.
    Keep any shortlist disagreement between orderings or close call for the Recommendation.
+   When a caller is set (Step 0), also add up each ordering's own Total for its first and second option,
+   with the same weights and cap, for the Recommendation.
    If a judge returns fewer tables than the blocks in its `CARDS`, or every judge fails,
    say so in Context and score each ordering that has no table yourself.
 

@@ -954,6 +954,39 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Leave out the closing question when a caller is set", templates)
         self.assertIn("or a caller is set", templates.split("### 2. Assumptions", 1)[1].split("### 3.", 1)[0])
 
+    def test_solution_brainstorm_auto_decide_margin_is_single_source(self):
+        """Verify the auto-decide margin lives only in Counts and caller mode reports Totals per ordering."""
+        templates = read("skills", "solution-brainstorm", "templates.md")
+        counts = templates.split("\n## Counts\n", 1)[1].split("\n## ", 1)[0]
+        margin = int(re.search(r"^- Auto-decide margin: (\d+)$", counts, flags=re.MULTILINE).group(1))
+        self.assertGreater(margin, 0)
+        counts_flat = flat(counts)
+        for token in (
+            "**Auto-decide margin**",
+            "`## Quyết định khi bị chặn`",
+            "top in every judge ordering",
+            "by at least this many points in each ordering",
+        ):
+            self.assertIn(token, counts_flat)
+        recommendation = flat(templates.split("### 6. Recommendation", 1)[1])
+        self.assertIn(
+            "<only if a caller is set (`SKILL.md` Step 0): one line per judge ordering "
+            "with that ordering's first and second option and their Totals",
+            recommendation,
+        )
+
+        skill = read("skills", "solution-brainstorm", "SKILL.md")
+        step5 = flat(skill.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0])
+        self.assertIn(
+            "When a caller is set (Step 0), also add up each ordering's own Total "
+            "for its first and second option",
+            step5,
+        )
+        body = skill.split("---", 2)[2]
+        self.assertNotIn("Auto-decide margin", body)
+        workflow = read("skills", "feature-workflow", "SKILL.md")
+        self.assertNotRegex(workflow, r"Auto-decide margin\*{0,2}:? ?\d")
+
     def test_solution_brainstorm_counts_are_single_source(self):
         """Verify option counts live only in templates.md and the summaries quote them."""
         base = ROOT_DIR / "skills" / "solution-brainstorm"
