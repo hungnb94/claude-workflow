@@ -29,20 +29,29 @@ Do not rewrite an old source, except: when a new or edited rule cites it and it 
 add `Org: <name>.` at the start of its indented metadata line. Change nothing else of it
 unless you re-checked the source itself.
 
+A new source keeps the entry format the target `references.md` already uses for its first line,
+then adds an indented metadata line:
+
+- `android-standards`, `kmp-standards`: `N. Title - [text](url)`.
+- `agent-authoring`: `N. Org - Title (date). <url>`.
+- The metadata line holds `Org: <Organization>.`, then `Library: <group>:<artifact>, Version <x.y.z>.`
+  when the source is a library, then `Official deprecation notice.` when it is one, then `Accessed <YYYY-MM-DD>`.
+
+`Org:` is the organization that publishes the source (Google, JetBrains, Anthropic), not the author.
+A personal blog uses the author's name.
+`Official deprecation notice.` is only for a notice from the owner of the API or tool,
+and goes on the metadata line, never in the title.
+
 ```markdown
-16. <Title> - <https://url>
-    Org: <Organization>. Accessed <YYYY-MM-DD>
+23. Jetpack Compose release notes - [developer.android.com/jetpack/androidx/releases/compose](https://developer.android.com/jetpack/androidx/releases/compose)
+    Org: Google. Official deprecation notice. Accessed 2026-12-08
+24. Orbit MVI - Compose - [github.com/orbit-mvi/orbit-mvi](https://github.com/orbit-mvi/orbit-mvi)
+    Org: Orbit MVI. Library: org.orbit-mvi:orbit-compose, Version 12.0.1. Accessed 2026-12-08
 ```
 
-- `Org:` is the organization that publishes the source (Google, JetBrains, Anthropic), not the author.
-  A personal blog uses the author's name.
-- A library source adds `Library: <group>:<artifact>, Version <x.y.z>.` before `Accessed`.
-- An official deprecation notice from the owner of the API or tool adds `Official deprecation notice.`
-  before `Accessed`:
-
 ```markdown
-17. Jetpack Compose release notes - <https://developer.android.com/jetpack/androidx/releases/compose>
-    Org: Google. Official deprecation notice. Accessed 2026-12-08
+17. Anthropic - Subagents (2026-12). <https://code.claude.com/docs/en/sub-agents>
+    Org: Anthropic. Accessed 2026-12-08
 ```
 
 - When a new or edited rule cites an old source without `Org:`, add the `Org:` (see above);
