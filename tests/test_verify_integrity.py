@@ -1422,6 +1422,32 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(out=token):
                 self.assertIn(token, flat_out)
 
+    def test_feature_workflow_b1_lists_every_usage_of_changed_symbols(self):
+        """Verify B1 greps every usage of each changed constant, flag, config key, or rule and shows the list."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        b1 = body.split("## B1.", 1)[1].split("## B2.", 1)[0]
+        intake, out = (flat(part) for part in b1.split("**Ra:**", 1))
+        bullets = intake.split("Người trả lời có thể gần như không biết gì về code, nên:", 1)[1]
+        bullets = bullets.split("Trước khi trình bản tóm tắt", 1)[0]
+        for token in (
+            "constant, flag, config key hay rule",
+            "đặt sau toggle",
+            "brief `Explore` grep **mọi** tham chiếu",
+            "(production code, UI, service, test, config/JSON)",
+            "tìm tên đầy đủ hoặc import trước, rồi literal value khi code chép giá trị",
+            "`5 * 60`",
+            "`300_000`",
+            "file:line",
+            "mục file hoặc khu vực liên quan của `01-requirements.md`",
+            "in scope hoặc out of scope kèm lý do",
+        ):
+            with self.subTest(bullet=token):
+                self.assertIn(token, bullets)
+        summary = intake.split("Khi không còn quyết định nào mở, trình bản tóm tắt", 1)[1]
+        self.assertIn("Bản tóm tắt có danh sách chỗ dùng", summary)
+        self.assertLess(summary.index("Bản tóm tắt có danh sách chỗ dùng"), summary.index("Chưa xác nhận thì không sang B2"))
+        self.assertIn("file hoặc khu vực liên quan (kèm danh sách chỗ dùng", out)
+
     def test_feature_workflow_b1_keeps_build_and_test_out_of_ac(self):
         """Verify B1 keeps build and test commands out of the AC table and lists only visible behavior as AC."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]

@@ -158,6 +158,10 @@ hỏi, chờ trả lời rồi mới tính vòng sau. Người trả lời có t
   characterization test rồi refactor phần chạm tới. Chỉ khi người dùng chọn sửa tại chỗ tối
   thiểu cho một vùng thì ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>`;
   không có dòng đó nghĩa là không đồng ý.
+- Với mỗi constant, flag, config key hay rule story đổi hoặc đặt sau toggle, brief `Explore` grep **mọi**
+  tham chiếu (production code, UI, service, test, config/JSON): tìm tên đầy đủ hoặc import trước, rồi literal
+  value khi code chép giá trị (ví dụ `5 * 60`, `300_000`). Ghi từng chỗ dùng kèm file:line vào mục file hoặc
+  khu vực liên quan của `01-requirements.md`, đánh dấu in scope hoặc out of scope kèm lý do.
 
 Trước khi trình bản tóm tắt, AC có từ như "giống", "đúng", "đẹp", "không bị đè" mà không có cách đo
 thì viết lại thành điều kiện đo được (con số, mốc so, kịch bản kiểm).
@@ -168,13 +172,13 @@ hỏi người dùng.
 
 Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận. Bản tóm tắt có
 dòng nền tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn tuyệt đối của
-nó theo bước 2 của `standards-lookup.md`. Bản tóm tắt có dòng `UI` để người dùng xác nhận cùng. Chưa xác
-nhận thì không sang B2.
+nó theo bước 2 của `standards-lookup.md`. Bản tóm tắt có dòng `UI` để người dùng xác nhận cùng. Bản tóm tắt
+có danh sách chỗ dùng ở trên để người dùng thấy chỗ nào đổi, chỗ nào không. Chưa xác nhận thì không sang B2.
 
 **Ra:** `01-requirements.md` gồm: mục tiêu; bảng AC theo khung dưới; trường `UI`; ngoài phạm vi; các quyết định
 (câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi ro bug; file hoặc
-khu vực liên quan; mục `Lệnh build và test` (mọi lệnh build, test và check của repo); ràng buộc bất biến
-người dùng nêu, nếu có; mục `Chuẩn áp dụng`
+khu vực liên quan (kèm danh sách chỗ dùng ở trên, nếu có); mục `Lệnh build và test` (mọi lệnh build,
+test và check của repo); ràng buộc bất biến người dùng nêu, nếu có; mục `Chuẩn áp dụng`
 ghi những gì `standards-lookup.md` bảo ghi (nền tảng, đường dẫn tuyệt đối tới chuẩn hoặc `không có`, thứ
 tự ưu tiên).
 
