@@ -70,8 +70,7 @@ Equal-length cards keep a long card from winning on length alone.
 #### <n>. <Name> (<main pattern>)
 
 - Investment: Low / Mid / High
-- How it works: <at most 3 sentences, tied to files or conventions in this codebase;
-  say whether it reuses or copies existing code, and why if it copies>
+- How it works: <at most 3 sentences, tied to files or conventions in this codebase; say whether it reuses or copies existing code, and why if it copies>
 - Breaks written rule: <the written project rule (CLAUDE.md, AGENTS.md, docs/adr) it goes against, or none>
 - Knowledge: <the source the idea comes from: a path or a URL>
 ```

@@ -1114,6 +1114,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         )
         card = templates.split("\n## Option card\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("say whether it reuses or copies existing code, and why if it copies", card)
+        how_it_works = [line for line in card.splitlines() if line.startswith("- How it works:")]
+        self.assertEqual(len(how_it_works), 1)
+        self.assertIn("and why if it copies>", how_it_works[0])
         weights = templates.split("\n## Weights\n", 1)[1].split("\n## ", 1)[0]
         self.assertNotIn("near-identical", weights)
 
