@@ -9,10 +9,12 @@ least one source `[n]` in the base or the head version.
 from __future__ import annotations
 
 import re
+import subprocess
 from dataclasses import dataclass
 from difflib import SequenceMatcher
+from pathlib import Path
 
-from standards_lib import CITATION, Source, _prose_lines, parse_sources  # noqa: F401
+from standards_lib import CITATION, Source, _prose_lines, covered_skills, parse_sources, rule_files
 
 MIN_SOURCES = 3
 MIN_ORGS = 2
@@ -143,3 +145,47 @@ def policy_problems(
             " per run; move the rest to Deferred"
         )
     return problems
+
+
+def _git(repo_root: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=repo_root, capture_output=True, text=True)
+
+
+def read_at(repo_root: Path, ref: str, rel_path: str) -> str:
+    result = _git(repo_root, "show", f"{ref}:{rel_path}")
+    return result.stdout if result.returncode == 0 else ""
+
+
+def _read_head(path: Path) -> str:
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def _rule_paths(repo_root: Path, base: str, skill: Path) -> list[str]:
+    rel_skill = skill.relative_to(repo_root).as_posix()
+    listed = _git(repo_root, "ls-tree", "--name-only", base, f"{rel_skill}/").stdout.split()
+    at_base = {p for p in listed if p.endswith(".md") and not p.endswith("/references.md")}
+    at_head = {path.relative_to(repo_root).as_posix() for path in rule_files(skill)}
+    return sorted(at_base | at_head)
+
+
+def check_diff(repo_root: Path, base: str) -> bool:
+    print(f"[INFO] Running Diff Policy Check (base: {base})...")
+    if _git(repo_root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}").returncode != 0:
+        print(f"[FAIL] '{base}' is not a commit in {repo_root}")
+        return False
+    changes: list[RuleChange] = []
+    base_sources: dict[str, list[Source]] = {}
+    head_sources: dict[str, list[Source]] = {}
+    for skill in covered_skills(repo_root):
+        rel_skill = skill.relative_to(repo_root).as_posix()
+        for rel_path in _rule_paths(repo_root, base, skill):
+            changes += rule_changes(rel_path, read_at(repo_root, base, rel_path), _read_head(repo_root / rel_path))
+        references = f"{rel_skill}/references.md"
+        base_sources[rel_skill] = parse_sources(read_at(repo_root, base, references))
+        head_sources[rel_skill] = parse_sources(_read_head(repo_root / references))
+    problems = policy_problems(changes, base_sources, head_sources)
+    for problem in problems:
+        print(f"[FAIL] {problem}")
+    if not problems:
+        print(f"[PASS] {len(changes)} rule change(s) since {base} meet the source policy")
+    return not problems

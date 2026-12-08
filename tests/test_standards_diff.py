@@ -4,7 +4,12 @@ Unit tests for scripts/standards_diff.py.
 The pure layer is tested with strings, the git layer with temporary repos.
 """
 
+import contextlib
+import io
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -167,6 +172,100 @@ class TestPolicyProblems(unittest.TestCase):
 
     def test_ten_changes_pass(self):
         self.assertEqual(self.problems([self.rule(1, 2, 3, line=n) for n in range(10)]), [])
+
+
+ORG_REFS = refs(
+    (1, "Org: Google. Accessed 2026-11-20"),
+    (2, "Org: JetBrains. Accessed 2026-11-20"),
+    (3, "Org: Square. Accessed 2026-11-20"),
+)
+
+
+class TestCheckDiff(unittest.TestCase):
+
+    def setUp(self):
+        self.repo_root = Path(tempfile.mkdtemp())
+        self.git("init", "-q")
+        self.write("x-standards/SKILL.md", "# X\n\n- Keep A. [1,2,3]\n")
+        self.write("x-standards/references.md", ORG_REFS)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "base")
+        self.base = self.git("rev-parse", "HEAD").strip()
+
+    def tearDown(self):
+        shutil.rmtree(self.repo_root)
+
+    def git(self, *args):
+        return subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+            cwd=self.repo_root, capture_output=True, text=True, check=True,
+        ).stdout
+
+    def write(self, rel, content):
+        path = self.repo_root / "skills" / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+
+    def run_check(self, base=None):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            result = sd.check_diff(self.repo_root, base or self.base)
+        return result, out.getvalue()
+
+    def run_main(self, *args):
+        return subprocess.run(
+            [sys.executable, str(ROOT_DIR / "scripts" / "verify-standards.py"), "--repo-root", str(self.repo_root), *args],
+            capture_output=True,
+            text=True,
+        )
+
+    def test_read_at_returns_base_text_or_empty_for_a_new_file(self):
+        self.assertEqual(sd.read_at(self.repo_root, self.base, "skills/x-standards/references.md"), ORG_REFS)
+        self.assertEqual(sd.read_at(self.repo_root, self.base, "skills/x-standards/new.md"), "")
+
+    def test_no_change_passes(self):
+        ok, out = self.run_check()
+        self.assertTrue(ok, out)
+
+    def test_good_new_rule_in_working_tree_passes(self):
+        self.write("x-standards/SKILL.md", "# X\n\n- Keep A. [1,2,3]\n- Do B. [1,2,3]\n")
+        ok, out = self.run_check()
+        self.assertTrue(ok, out)
+
+    def test_rule_with_one_source_in_a_new_file_fails(self):
+        self.write("x-standards/extra.md", "# Extra\n\n- Do C. [1]\n")
+        ok, out = self.run_check()
+        self.assertFalse(ok)
+        self.assertIn("[FAIL] skills/x-standards/extra.md:3", out)
+
+    def test_changes_are_counted_across_files(self):
+        self.write("x-standards/SKILL.md", "# X\n\n" + "".join(f"- Rule {n}. [1,2,3]\n" for n in range(6)))
+        self.write("x-standards/extra.md", "".join(f"- Extra {n}. [1,2,3]\n" for n in range(5)))
+        ok, out = self.run_check()
+        self.assertFalse(ok)
+        self.assertIn("rule change(s)", out)
+
+    def test_unknown_base_fails(self):
+        ok, out = self.run_check(base="no-such-ref")
+        self.assertFalse(ok)
+        self.assertIn("no-such-ref", out)
+
+    def test_diff_base_flag_fails_on_policy_problem(self):
+        self.write("x-standards/SKILL.md", "# X\n\n- Keep A. [1,2,3]\n- Do B. [1]\n")
+        result = self.run_main("--diff-base", self.base)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("skills/x-standards/SKILL.md:4", result.stdout)
+
+    def test_diff_base_flag_passes_when_policy_holds(self):
+        self.write("x-standards/SKILL.md", "# X\n\n- Keep A. [1,2,3]\n- Do B. [1,2,3]\n")
+        result = self.run_main("--diff-base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("Diff", result.stdout)
+
+    def test_without_flag_the_diff_check_does_not_run(self):
+        self.write("x-standards/SKILL.md", "# X\n\n- Keep A. [1,2,3]\n- Do B. [1]\n")
+        result = self.run_main()
+        self.assertEqual(result.returncode, 0, result.stdout)
 
 
 if __name__ == "__main__":

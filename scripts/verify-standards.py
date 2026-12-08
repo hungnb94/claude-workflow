@@ -7,10 +7,13 @@ Validates, for every covered skill:
 3. Each source has 'Accessed YYYY-MM-DD'; a 'Library:' source also has 'Version x.y.z'.
 4. SKILL.md stays under 500 lines.
 5. Any other .md file over 100 lines starts with a '## Contents' section.
+With --diff-base, also checks the rules added, edited, or deleted since that git ref
+against the source policy in standards_diff.py.
 
 Usage:
   python3 scripts/verify-standards.py
   python3 scripts/verify-standards.py --list-skills
+  python3 scripts/verify-standards.py --diff-base <ref>
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from standards_diff import check_diff  # noqa: E402
 from standards_lib import (  # noqa: E402
     ACCESSED,
     EXCLUDED_SKILLS,
@@ -217,6 +221,13 @@ def main():
         action="store_true",
         help="Print the names of the skills these checks cover, one per line, and exit",
     )
+    parser.add_argument(
+        "--diff-base",
+        type=str,
+        default=None,
+        metavar="REF",
+        help="Also check rules changed in the working tree since this git ref against the source policy",
+    )
     args = parser.parse_args()
 
     repo_root = Path(args.repo_root).resolve() if args.repo_root else find_repo_root()
@@ -235,6 +246,8 @@ def main():
         ("SKILL.md Size", check_skill_size),
         ("Contents Lists", check_contents),
     ]
+    if args.diff_base:
+        checks.append(("Diff Policy", lambda root: check_diff(root, args.diff_base)))
 
     failed_checks = []
     for name, check_fn in checks:
