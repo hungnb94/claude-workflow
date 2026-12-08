@@ -2146,6 +2146,24 @@ class TestVerifyIntegrity(unittest.TestCase):
         b4_fix = flat(b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0])
         self.assertIn(pointer, b4_fix)
 
+    def test_implementer_reports_history_instead_of_changing_test_expectations(self):
+        """Verify fw-3-implement does not change an existing test's expectations to go green, and puts the git history it found into the hỏng line."""
+        implementer = read("agents", "fw-3-implement.md")
+        steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        code = flat(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0])
+        for token in (
+            "Test có sẵn đỏ vì mục mà cách sửa là đổi kỳ vọng của nó (assertion, expected value) hoặc đổi hành vi nó kiểm trái với mục: không đổi",
+            "`git log -S '<code hoặc literal chính>'` và/hoặc `git log -L <range>:<file>` trên code bị test và trên test",
+            "không commit mục, khôi phục và dừng hay làm tiếp như bước 5",
+            "`<#> hỏng test có sẵn cần đổi kỳ vọng: <test>; history: <hash> <subject>`",
+            '"không tìm thấy commit liên quan"',
+            "tối đa 3 commit",
+            "để session chính hỏi người dùng",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, code)
+        self.assertIn("Trả tối đa 30 dòng", implementer.split("<output>", 1)[1])
+
     def test_feature_workflow_resume_matches_batches_and_single_evidence(self):
         """Verify resume records commits before handing leftover rows or findings to a new implementer, and resumes the final evidence loop."""
         skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
