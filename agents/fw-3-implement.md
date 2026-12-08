@@ -49,9 +49,9 @@ Thiếu input nào thì báo thiếu gì và dừng.
       năng của mục; dòng output của mục ghi `<refactor-hash>+<hash>` (bước 4). Pattern trái chuẩn đó còn
       ở file mục không chạm tới thì không tự migrate, ghi vào `Việc phát sinh` kèm danh sách file.
       Phần chạm tới không đưa được vào harness thì không hỏi người dùng: `Các quyết định` của
-      `REQUIREMENTS` có dòng `Sửa tại chỗ được đồng ý` hoặc `Tự quyết qua brainstorm` phủ phần đó thì
-      sửa tại chỗ tối thiểu, hoặc theo phương án của dòng tự quyết (`DESIGN`), và ghi nợ theo
-      `legacy-techniques.md`; không có thì không commit mục, khôi phục như bước 5 và ghi
+      `REQUIREMENTS` có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ
+      theo `legacy-techniques.md`; có dòng `Tự quyết qua brainstorm` phủ phần đó thì làm đúng phương
+      án của dòng đó trong `DESIGN`; không có dòng nào thì không commit mục, khôi phục như bước 5 và ghi
       `<#> hỏng không đưa được vào harness: <file hoặc vùng>`, để session chính xử lý theo
       `## Quyết định khi bị chặn` của `/feature-workflow`.
       Test có sẵn đỏ vì mục mà cách sửa là đổi kỳ vọng của nó (assertion, expected value) hoặc đổi hành

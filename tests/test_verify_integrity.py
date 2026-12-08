@@ -623,11 +623,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         code = " ".join(implementer.split("<steps>", 1)[1].split("</steps>", 1)[0].split("\n   2. ", 1)[1].split("\n   3. ", 1)[0].split())
         for token in (
             "Phần chạm tới không đưa được vào harness thì không hỏi người dùng",
-            "có dòng `Sửa tại chỗ được đồng ý` hoặc `Tự quyết qua brainstorm` phủ phần đó thì sửa tại chỗ tối thiểu, hoặc theo phương án của dòng tự quyết (`DESIGN`)",
-            "không có thì không commit mục, khôi phục như bước 5 và ghi `<#> hỏng không đưa được vào harness: <file hoặc vùng>`, để session chính xử lý theo `## Quyết định khi bị chặn` của `/feature-workflow`",
+            "có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ theo `legacy-techniques.md`;",
+            "có dòng `Tự quyết qua brainstorm` phủ phần đó thì làm đúng phương án của dòng đó trong `DESIGN`;",
+            "không có dòng nào thì không commit mục, khôi phục như bước 5 và ghi `<#> hỏng không đưa được vào harness: <file hoặc vùng>`, để session chính xử lý theo `## Quyết định khi bị chặn` của `/feature-workflow`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, code)
+        self.assertNotIn("hoặc theo phương án của dòng tự quyết", code)
 
         body = workflow.split("---", 2)[2]
         b3_report = " ".join(body.split("\n## B3.", 1)[1].split("\n6. ", 1)[1].split("\n7. ", 1)[0].split())
