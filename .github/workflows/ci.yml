@@ -85,6 +85,8 @@ jobs:
         run: |
           shellcheck --version
           shellcheck -s sh hooks/*.sh
+          shellcheck -s sh skills/statusline-setup/install.sh
+          shellcheck -s bash skills/statusline-setup/statusline.sh
 
       - name: Check markdown links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0

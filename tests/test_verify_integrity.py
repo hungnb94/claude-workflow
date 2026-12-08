@@ -42,6 +42,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         "distill-expertise",
         "grounded-answer",
         "learning-coach",
+        "statusline-setup",
         "update-standards",
     }
 
