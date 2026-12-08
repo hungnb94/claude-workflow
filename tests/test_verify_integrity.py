@@ -1723,6 +1723,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "đã được xử lý ở `HEAD` hoặc out of scope có chủ ý như đã đánh dấu",
             "đánh dấu in scope mà code ở `HEAD` vẫn chưa xử lý là một phát hiện",
             "(file:line của chỗ đó)",
+            "phát hiện này mức Major, Blocker khi nó làm một acceptance criterion không đạt",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, usage)

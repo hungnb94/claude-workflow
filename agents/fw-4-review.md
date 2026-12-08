@@ -34,7 +34,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
    - Chỗ dùng: với mỗi chỗ dùng trong danh sách của mục file hoặc khu vực liên quan của `REQUIREMENTS`,
      đọc file:line đó ở `HEAD`, không chỉ trong diff (commit xử lý nó có thể nằm trước `BASE`). Đạt khi
      chỗ đó đã được xử lý ở `HEAD` hoặc out of scope có chủ ý như đã đánh dấu; chỗ đánh dấu in scope mà
-     code ở `HEAD` vẫn chưa xử lý là một phát hiện (file:line của chỗ đó).
+     code ở `HEAD` vẫn chưa xử lý là một phát hiện (file:line của chỗ đó); phát hiện này mức Major,
+     Blocker khi nó làm một acceptance criterion không đạt.
    - Bug: edge case, lỗi, null, đồng thời, và hồi quy ở những nơi gọi cũ.
    - Test: hành vi mới có test; không test nào bị xoá, nới lỏng hay skip.
    - Phạm vi: thay đổi nằm ngoài yêu cầu.
