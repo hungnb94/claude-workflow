@@ -1117,6 +1117,16 @@ class TestVerifyIntegrity(unittest.TestCase):
         weights = templates.split("\n## Weights\n", 1)[1].split("\n## ", 1)[0]
         self.assertNotIn("near-identical", weights)
 
+        judge = flat(read("agents", "sb-2-judge.md"))
+        self.assertIn("Apply the copy-to-mirror cap in **Maintainability** of `## Judge rubric`", judge)
+        self.assertIn("unless the card says why duplication is better here, and say so in the reason", judge)
+        generator = flat(read("agents", "sb-1-generator.md"))
+        self.assertIn(
+            "In each card's How it works, say whether the option reuses or copies existing code, "
+            "and why if it copies, as `## Option card` in `TEMPLATES` asks.",
+            generator,
+        )
+
     def test_lens_catalog_guardrails(self):
         """Verify every knowledge lens keeps its schema and conventions is always picked."""
         text = (ROOT_DIR / "skills" / "solution-brainstorm" / "lenses.md").read_text(encoding="utf-8")
