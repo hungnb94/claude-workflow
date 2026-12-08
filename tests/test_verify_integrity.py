@@ -601,11 +601,14 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`Các quyết định` của `01-requirements.md` có dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>` phủ phần chạm tới",
             "Chạy riêng `/solution-brainstorm` thì hỏi người dùng ở Step 3.",
             "`fw-3-implement` không hỏi được người dùng",
-            "không có thì ghi `<#> hỏng không đưa được vào harness: <file hoặc vùng>` cho mục đó",
-            "đồng ý thì ghi dòng `Sửa tại chỗ được đồng ý` vào `01-requirements.md` rồi chạy lại mục đó (bước 6 của B3)",
+            "có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu;",
+            "có dòng `Tự quyết qua brainstorm` phủ phần đó thì làm theo phương án của dòng đó;",
+            "không có dòng nào thì ghi `<#> hỏng không đưa được vào harness: <file hoặc vùng>` cho mục đó",
+            "session chính xử lý theo `## Quyết định khi bị chặn` của `/feature-workflow`.",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, flat_touched)
+        self.assertNotIn("session chính hỏi người dùng", flat_touched)
         self.assertNotIn("ghi `nợ chưa test: <symbol>` và hỏi người dùng.", touched)
         self.assertIn("ghi vào `Đề xuất refactor tiếp` (trong `/feature-workflow`: `fw-3-implement` ghi vào `Việc phát sinh` kèm danh sách file, không ghi hai nơi)", flat_touched)
         self.assertIn("dòng `Sửa tại chỗ được đồng ý` như mục Code cũ bị chạm", srp)
