@@ -16,7 +16,7 @@ Their rules cite sources as `[n]`, and `references.md` in the same folder lists 
 Some skills (`agent-authoring`) also cite principle IDs such as `(C1)`.
 There a new or edited rule keeps its ID and adds `[n]` citations; the ID does not count as a source.
 
-Numbers, the source entry format, and the PR description template live in `templates.md`, next to this file.
+Numbers, the source entry format, and the PR description template live in `${CLAUDE_SKILL_DIR}/templates.md`.
 Read it before Step 2. Change a number there, not here.
 
 Run in one pass without subagents. Use WebSearch and WebFetch.
@@ -40,7 +40,8 @@ Never push, open a pull request, or merge. Never use `--no-verify`, amend, or re
 ### Step 2. Pick the sources to review
 
 1. Sort the sources in `skills/<skill>/references.md` by `Accessed`, oldest first.
-2. Take as many as **Max sources reviewed** in `templates.md`, or `--max-sources` when it is smaller.
+2. Take as many as **Max sources reviewed** in `${CLAUDE_SKILL_DIR}/templates.md`,
+   or `--max-sources` when it is smaller.
    The rest are the sources not reviewed; list them in the PR description.
 3. With no topic, take the topic most of the oldest sources share, as a short lowercase slug (`text-input`).
    Keep to that one topic for the whole run.
@@ -59,7 +60,7 @@ Never push, open a pull request, or merge. Never use `--no-verify`, amend, or re
 
 ### Step 4. Decide the changes
 
-Apply the threshold in `templates.md`:
+Apply the threshold in `${CLAUDE_SKILL_DIR}/templates.md`:
 
 - Add or edit a rule only when at least **Min sources** sources from at least **Min organizations** organizations
   support it, and no source you read argues against it.
@@ -80,7 +81,8 @@ and why.
    If it already exists, stop and ask.
 3. For each change:
    1. Edit the rule in its file, and cite its sources as `[n]`.
-   2. Add each new source to `references.md` in the format of `templates.md`, with today's date in `Accessed`.
+   2. Add each new source to `references.md` in the format of `${CLAUDE_SKILL_DIR}/templates.md`,
+      with today's date in `Accessed`.
    3. When the change adds a deprecation to `android-standards` or `kmp-standards`,
       update the **Outdated signals** line of the matching section (`## Android` or `## Kotlin Multiplatform`)
       in `skills/solution-brainstorm/platforms.md`.
@@ -99,7 +101,7 @@ and commit the two manifests as `chore(release): bump version to <v>`.
 
 ### Step 7. Write the PR description
 
-Fill the PR description template in `templates.md` with every change, the deferred changes,
+Fill the PR description template in `${CLAUDE_SKILL_DIR}/templates.md` with every change, the deferred changes,
 the sources not reviewed, and the check result.
 Each change quotes its sources verbatim and cites them as `[n]`.
 Save it to `$(git rev-parse --git-dir)/update-standards/PR_BODY.md`, creating the folder if needed.
