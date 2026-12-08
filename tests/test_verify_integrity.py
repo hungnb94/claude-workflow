@@ -2167,6 +2167,32 @@ class TestVerifyIntegrity(unittest.TestCase):
             code,
         )
 
+    def test_feature_workflow_asks_on_test_expectation_hong_in_fix_loop_and_resume(self):
+        """Verify a hỏng line asking to change an existing test's expectations makes the main session ask the user in the B5 fix loop and on resume, not just rerun."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        fix_loop = flat(section(body, "## Vòng sửa"))
+        self.assertIn(
+            "Mục `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, hỏi người dùng theo "
+            "`## Đổi kỳ vọng của test có sẵn`; đồng ý thì ghi dòng đó rồi giao mục đó cho một `fw-3-implement` "
+            "mới, vẫn là lần sửa đó; không đồng ý thì dừng và báo người dùng",
+            fix_loop,
+        )
+        rule = flat(section(body, "## Đổi kỳ vọng của test có sẵn"))
+        self.assertIn(
+            "ở B5 (`Vòng sửa`) giao lại mục đó cho một `fw-3-implement` mới, vẫn là lần sửa đó", rule
+        )
+        resume = section(body, "## Làm tiếp")
+        resume_b3 = flat(resume.split("\n4. ", 1)[1].split("\n5. ", 1)[0])
+        self.assertIn(
+            "dòng `hỏng test có sẵn cần đổi kỳ vọng` thì hỏi theo `## Đổi kỳ vọng của test có sẵn`", resume_b3
+        )
+        resume_b4 = flat(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0])
+        self.assertIn(
+            "Phát hiện ghi `hỏng test có sẵn cần đổi kỳ vọng` ở mọi mức, kể cả Minor, thì hỏi theo "
+            "`## Đổi kỳ vọng của test có sẵn`",
+            resume_b4,
+        )
+
     def test_implementer_reports_history_instead_of_changing_test_expectations(self):
         """Verify fw-3-implement does not change an existing test's expectations to go green, and puts the git history it found into the hỏng line."""
         implementer = read("agents", "fw-3-implement.md")

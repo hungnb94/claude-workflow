@@ -63,7 +63,8 @@ Khi người dùng chọn làm tiếp:
    `git log --oneline BASE..HEAD`. Commit có trên nhánh mà bảng chưa ghi: ghi `xong <commit>` vào dòng
    tương ứng trước. Commit `refactor` mà sau nó chưa có commit tính năng của cùng dòng thì chưa tính
    `xong`: dòng đó giữ `chưa`. Dòng `hỏng` thì hỏi người dùng làm lại hay dừng; dòng
-   `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3. Các dòng `chưa` còn lại giao cho
+   `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3; dòng `hỏng test có sẵn cần đổi kỳ vọng`
+   thì hỏi theo `## Đổi kỳ vọng của test có sẵn`. Các dòng `chưa` còn lại giao cho
    `fw-3-implement` mới theo bước 5 của B3, giữ lô đã ghi, mỗi lô một agent. Mọi dòng đã `xong` thì chạy
    bước 7 của B3; các lô sửa diff đã ghi trong `Số lô` được tính vào giới hạn 2 lần sửa của bước đó.
 5. Đang ở B4: đọc `04-review-<n>.md` mới nhất và `git log --oneline BASE..HEAD`. Commit sửa chưa ghi vào
@@ -80,7 +81,8 @@ Khi người dùng chọn làm tiếp:
    bước 2 của B4.
    Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng (lý do
    `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3); Minor `hỏng` vào "Minor đã bỏ qua"
-   của `Báo cáo cuối`, không hỏi. Các phát hiện còn lại chưa ghi gì và không bị bác (bị ngắt giữa
+   của `Báo cáo cuối`, không hỏi. Phát hiện ghi `hỏng test có sẵn cần đổi kỳ vọng` ở mọi mức, kể cả Minor,
+   thì hỏi theo `## Đổi kỳ vọng của test có sẵn`. Các phát hiện còn lại chưa ghi gì và không bị bác (bị ngắt giữa
    bước 2 và bước 3 của B4, hoặc lúc agent đang sửa) thì xử lý như bước 3 của B4: Minor có file ngoài
    `git diff --name-only BASE..HEAD` ghi `không sửa: ngoài diff`, phần còn lại
    giao cho một `fw-3-implement` mới.
@@ -128,6 +130,9 @@ quả cũ hay lời tự đánh giá không tính. File của bước là `05-ve
   output.
 - Mục `hỏng không đưa được vào harness`: trước lần sửa sau, hỏi người dùng về sửa tại chỗ như bước 6
   của B3; không đồng ý thì dừng và báo người dùng.
+- Mục `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, hỏi người dùng theo
+  `## Đổi kỳ vọng của test có sẵn`; đồng ý thì ghi dòng đó rồi giao mục đó cho một `fw-3-implement` mới,
+  vẫn là lần sửa đó; không đồng ý thì dừng và báo người dùng.
 - `fw-3-implement` của vòng sửa trả `lỗi` mà không có dòng `<#>` nào: dừng và báo người dùng như bước 6
   của B3.
 - Agent trả `lỗi` vì working tree bẩn: liệt kê thay đổi, đề nghị người dùng stash hoặc bỏ, không commit
@@ -149,7 +154,8 @@ production mà test đó kiểm. Trước khi hỏi:
 3. History cho thấy hành vi được đặt có chủ ý thì đề xuất mặc định là giữ, trừ khi story nói khác.
 4. Người dùng đồng ý đổi kỳ vọng thì ghi dòng `Đổi kỳ vọng được đồng ý: <test>` vào `Các quyết định` của
    `01-requirements.md`; ở B3 đổi dòng đó trong `Bảng bước` về `chưa` rồi làm tiếp lô đó bằng một
-   `fw-3-implement` mới như bước 5 của B3; ở B4 giao lại phát hiện đó cho một `fw-3-implement` mới.
+   `fw-3-implement` mới như bước 5 của B3; ở B4 giao lại phát hiện đó cho một `fw-3-implement` mới; ở B5
+   (`Vòng sửa`) giao lại mục đó cho một `fw-3-implement` mới, vẫn là lần sửa đó.
 
 ## B1. Chốt yêu cầu
 
