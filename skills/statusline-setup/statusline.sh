@@ -58,6 +58,13 @@ project_label() {
   if [ -z "$dir" ]; then echo "?"; else echo "${dir##*/}"; fi
 }
 
+# tr works on bytes in a non-UTF-8 locale and would emit only the first byte of a multibyte glyph
+repeat() {
+  local out="" i
+  for ((i = 0; i < $2; i++)); do out+="$1"; done
+  printf '%s' "$out"
+}
+
 mtime() {
   stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || echo 0
 }
@@ -105,9 +112,7 @@ BAR_WIDTH=15
 FILLED=$((PCT * BAR_WIDTH / 100))
 [ "$FILLED" -gt "$BAR_WIDTH" ] && FILLED=$BAR_WIDTH
 EMPTY=$((BAR_WIDTH - FILLED))
-BAR=""
-[ "$FILLED" -gt 0 ] && BAR=$(printf "%${FILLED}s" | tr ' ' '█')
-[ "$EMPTY" -gt 0 ] && BAR+=$(printf "%${EMPTY}s" | tr ' ' '░')
+BAR="$(repeat '█' "$FILLED")$(repeat '░' "$EMPTY")"
 CTX_COLOR=$(level_color "$PCT")
 
 LINE2="🧠 ${CTX_COLOR}${BAR} ${PCT}%${RESET} ${DIM}($(human_tokens "$IN_TOK")/$(human_tokens "$CTX_SIZE"))${RESET}"

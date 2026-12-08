@@ -39,13 +39,21 @@ class StatuslineTest(TempDirTestCase):
         git = ["git", "-C", str(self.project)]
         subprocess.run(git + ["init", "-q", "-b", "feature/x"], check=True)
 
+    def run_statusline(self, payload, **env_overrides):
+        env = {**os.environ, "TMPDIR": str(self.tmp), **env_overrides}
+        result = subprocess.run(
+            ["bash", str(STATUSLINE)], input=json.dumps(payload).encode(), capture_output=True, env=env, check=True
+        )
+        return ANSI.sub("", result.stdout.decode("utf-8")).splitlines()
+
     def first_line(self, workspace, **extra):
         payload = {"model": {"display_name": "Opus"}, "session_id": "test", "workspace": workspace, **extra}
-        env = {**os.environ, "TMPDIR": str(self.tmp)}
-        result = subprocess.run(
-            ["bash", str(STATUSLINE)], input=json.dumps(payload), capture_output=True, text=True, env=env, check=True
-        )
-        return ANSI.sub("", result.stdout.splitlines()[0])
+        return self.run_statusline(payload)[0]
+
+    def test_context_bar_is_valid_utf8_in_c_locale(self):
+        payload = {"context_window": {"used_percentage": 40}}
+        bar_line = self.run_statusline(payload, LC_ALL="C", LANG="C")[1]
+        self.assertIn("██████░░░░░░░░░ 40%", bar_line)
 
     def test_shows_project_when_bash_cwd_is_a_subfolder(self):
         line = self.first_line({"project_dir": str(self.project), "current_dir": str(self.subdir)})
