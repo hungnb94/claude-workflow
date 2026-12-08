@@ -147,6 +147,9 @@ production mà test đó kiểm. Trước khi hỏi:
 2. Trong câu hỏi, trích các commit tìm được (hash + subject) và nói hành vi hiện tại có được đặt có chủ ý
    không; không có commit nào thì ghi "không tìm thấy commit liên quan".
 3. History cho thấy hành vi được đặt có chủ ý thì đề xuất mặc định là giữ, trừ khi story nói khác.
+4. Người dùng đồng ý đổi kỳ vọng thì ghi dòng `Đổi kỳ vọng được đồng ý: <test>` vào `Các quyết định` của
+   `01-requirements.md`; ở B3 đổi dòng đó trong `Bảng bước` về `chưa` rồi làm tiếp lô đó bằng một
+   `fw-3-implement` mới như bước 5 của B3; ở B4 giao lại phát hiện đó cho một `fw-3-implement` mới.
 
 ## B1. Chốt yêu cầu
 
@@ -405,7 +408,8 @@ Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã g
    này (kiểm bằng `ls`) thì bỏ; không còn file nào thì ghi `chưa kiểm: không có file bằng chứng`.
    `chưa kiểm` không chặn và không mở vòng sửa, chỉ đổi lời báo cuối. Trạng thái B6 chỉ ghi vào
    `06-evidence.md` và báo cáo cuối, không ghi vào `01-requirements.md`; file đó không đổi sau B1, trừ dòng
-   `Sửa tại chỗ được đồng ý` của bước 6 B3 (kể cả khi hỏi ở B4, `Làm tiếp` hay `Vòng sửa`).
+   `Sửa tại chỗ được đồng ý` của bước 6 B3 (kể cả khi hỏi ở B4, `Làm tiếp` hay `Vòng sửa`) và dòng
+   `Đổi kỳ vọng được đồng ý` của `## Đổi kỳ vọng của test có sẵn`.
 5. Review lần sửa: commit sửa có sau B4, reviewer chưa thấy. Khi B5 có ít nhất một commit sửa hoặc
    `05-verify.md` có dòng `Mốc sửa từ run cũ`: spawn một `fw-4-review` mới, truyền như bước 1 B4 nhưng
    `BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md`, kể cả `Mốc sửa từ run cũ`), để chỉ

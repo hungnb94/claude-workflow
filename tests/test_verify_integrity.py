@@ -1305,7 +1305,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         rule = (
             "Trạng thái B6 chỉ ghi vào `06-evidence.md` và báo cáo cuối, không ghi vào `01-requirements.md`; "
             "file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` của bước 6 B3 (kể cả khi "
-            "hỏi ở B4, `Làm tiếp` hay `Vòng sửa`)."
+            "hỏi ở B4, `Làm tiếp` hay `Vòng sửa`) và dòng `Đổi kỳ vọng được đồng ý` của "
+            "`## Đổi kỳ vọng của test có sẵn`."
         )
         self.assertIn(rule, section)
         sentences = re.split(r"(?<=[.:;])\s", body.replace("\n", " "))
@@ -2145,6 +2146,26 @@ class TestVerifyIntegrity(unittest.TestCase):
         b4 = section(body, "## B4. Review và sửa")
         b4_fix = flat(b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0])
         self.assertIn(pointer, b4_fix)
+
+    def test_feature_workflow_records_agreed_test_expectation_change(self):
+        """Verify an agreed change to an existing test's expectations is recorded in the requirements file and lets a new implementer change only that test."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        rule = flat(section(body, "## Đổi kỳ vọng của test có sẵn"))
+        for token in (
+            "Người dùng đồng ý đổi kỳ vọng thì ghi dòng `Đổi kỳ vọng được đồng ý: <test>` vào `Các quyết định` của `01-requirements.md`",
+            "ở B3 đổi dòng đó trong `Bảng bước` về `chưa` rồi làm tiếp lô đó bằng một `fw-3-implement` mới",
+            "ở B4 giao lại phát hiện đó cho một `fw-3-implement` mới",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, rule)
+        implementer = read("agents", "fw-3-implement.md")
+        steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        code = flat(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0])
+        self.assertIn(
+            "không đổi, trừ khi `Các quyết định` của `REQUIREMENTS` có dòng `Đổi kỳ vọng được đồng ý` phủ test đó "
+            "thì chỉ đổi kỳ vọng của riêng test đó",
+            code,
+        )
 
     def test_implementer_reports_history_instead_of_changing_test_expectations(self):
         """Verify fw-3-implement does not change an existing test's expectations to go green, and puts the git history it found into the hỏng line."""
