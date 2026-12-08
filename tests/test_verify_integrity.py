@@ -1710,16 +1710,19 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / "comment-policy.md").is_file())
 
     def test_reviewer_checks_every_listed_usage(self):
-        """Verify the reviewer checks each usage listed in REQUIREMENTS is handled or out of scope on purpose."""
+        """Verify the reviewer judges each usage listed in REQUIREMENTS against the code at HEAD, not the diff."""
         steps = read("agents", "fw-4-review.md").split("<steps>", 1)[1].split("</steps>", 1)[0]
         check = steps.split("\n3. ", 1)[1].split("\n4. ", 1)[0]
         usage = flat(check.split("- Chỗ dùng:", 1)[1].split("\n   - ", 1)[0])
+        self.assertNotIn("đã được diff xử lý", usage)
         for token in (
             "mục file hoặc khu vực liên quan của `REQUIREMENTS`",
-            "đã được diff xử lý",
-            "out of scope có chủ ý như đã đánh dấu",
-            "đánh dấu in scope mà diff không xử lý là một phát hiện",
-            "file:line",
+            "đọc file:line đó ở `HEAD`",
+            "không chỉ trong diff",
+            "commit xử lý nó có thể nằm trước `BASE`",
+            "đã được xử lý ở `HEAD` hoặc out of scope có chủ ý như đã đánh dấu",
+            "đánh dấu in scope mà code ở `HEAD` vẫn chưa xử lý là một phát hiện",
+            "(file:line của chỗ đó)",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, usage)
