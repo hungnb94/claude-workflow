@@ -35,7 +35,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
 3. Với từng finding, tìm bằng chứng bác trước: guard hay validate đã có, đường gọi không tới được, giá trị
    không thể xảy ra, test đã phủ, finding đọc sai code, yêu cầu hay quyết định không đòi điều đó, luật dự
    án cho phép, hoặc vấn đề có sẵn trước diff. Không bác được thì tìm bằng chứng xác nhận: đường gọi cụ
-   thể tới chỗ lỗi, hoặc input → output sai.
+   thể tới chỗ lỗi, hoặc input → output sai. Finding về chỗ dùng đánh dấu in scope trong `REQUIREMENTS` mà
+   code ở `HEAD` chưa xử lý thì không bác vì nằm ngoài diff hay có sẵn trước diff: kiểm chỗ đó ở `HEAD`.
 4. Chọn verdict:
    - `bác`: có bằng chứng cho thấy finding sai hoặc không áp dụng.
    - `xác nhận`: có bằng chứng cho thấy vấn đề xảy ra.

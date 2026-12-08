@@ -1423,6 +1423,32 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(out=token):
                 self.assertIn(token, flat_out)
 
+    def test_feature_workflow_b1_lists_every_usage_of_changed_symbols(self):
+        """Verify B1 greps every usage of each changed constant, flag, config key, or rule and shows the list."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        b1 = body.split("## B1.", 1)[1].split("## B2.", 1)[0]
+        intake, out = (flat(part) for part in b1.split("**Ra:**", 1))
+        bullets = intake.split("Người trả lời có thể gần như không biết gì về code, nên:", 1)[1]
+        bullets = bullets.split("Trước khi trình bản tóm tắt", 1)[0]
+        for token in (
+            "constant, flag, config key hay rule",
+            "đặt sau toggle",
+            "brief `Explore` grep **mọi** tham chiếu",
+            "(production code, UI, service, test, config/JSON)",
+            "tìm tên đầy đủ hoặc import trước, rồi literal value khi code chép giá trị",
+            "`5 * 60`",
+            "`300_000`",
+            "file:line",
+            "mục file hoặc khu vực liên quan của `01-requirements.md`",
+            "in scope hoặc out of scope kèm lý do",
+        ):
+            with self.subTest(bullet=token):
+                self.assertIn(token, bullets)
+        summary = intake.split("Khi không còn quyết định nào mở, trình bản tóm tắt", 1)[1]
+        self.assertIn("Bản tóm tắt có danh sách chỗ dùng", summary)
+        self.assertLess(summary.index("Bản tóm tắt có danh sách chỗ dùng"), summary.index("Chưa xác nhận thì không sang B2"))
+        self.assertIn("file hoặc khu vực liên quan (kèm danh sách chỗ dùng", out)
+
     def test_feature_workflow_b1_keeps_build_and_test_out_of_ac(self):
         """Verify B1 keeps build and test commands out of the AC table and lists only visible behavior as AC."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
@@ -1683,6 +1709,27 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("chép nguyên `<hash>` kể cả dạng `<refactor-hash>+<hash>`", fix_loop)
         self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / "legacy-techniques.md").is_file())
         self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / "comment-policy.md").is_file())
+
+    def test_reviewer_checks_every_listed_usage(self):
+        """Verify the reviewer judges each usage listed in REQUIREMENTS against the code at HEAD, not the diff."""
+        steps = read("agents", "fw-4-review.md").split("<steps>", 1)[1].split("</steps>", 1)[0]
+        check = steps.split("\n3. ", 1)[1].split("\n4. ", 1)[0]
+        usage = flat(check.split("- Chỗ dùng:", 1)[1].split("\n   - ", 1)[0])
+        self.assertNotIn("đã được diff xử lý", usage)
+        for token in (
+            "mục file hoặc khu vực liên quan của `REQUIREMENTS`",
+            "đọc file:line đó ở `HEAD`",
+            "không chỉ trong diff",
+            "commit xử lý nó có thể nằm trước `BASE`",
+            "đã được xử lý ở `HEAD` hoặc out of scope có chủ ý như đã đánh dấu",
+            "đánh dấu in scope mà code ở `HEAD` vẫn chưa xử lý là một phát hiện",
+            "(file:line của chỗ đó)",
+            "tìm lại chỗ đó ở `HEAD` theo tên hoặc literal quanh file:line đã ghi",
+            "không tin số dòng tuyệt đối",
+            "phát hiện này mức Major, Blocker khi nó làm một acceptance criterion không đạt",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, usage)
 
     def test_reviewer_rates_weak_base_and_symptom_patch_major(self):
         """Verify the reviewer checks for building on a weak base and for symptom patches, and rates both Major."""
@@ -2038,6 +2085,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             "file:line, đường gọi `a() file:line → b() file:line`, hoặc `input → output`",
             "thiếu bằng chứng thì verdict là `chưa rõ`",
             "Mức không đổi verdict",
+            "chỗ dùng đánh dấu in scope trong `REQUIREMENTS` mà code ở `HEAD` chưa xử lý",
+            "không bác vì nằm ngoài diff hay có sẵn trước diff",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, steps)

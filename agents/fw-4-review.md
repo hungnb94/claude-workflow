@@ -31,6 +31,13 @@ Thiếu input nào thì báo thiếu gì và dừng.
    các nơi gọi tới hàm hoặc class bị sửa.
 3. Kiểm, mỗi phát hiện phải có file:line làm bằng chứng:
    - Từng acceptance criterion: đạt hay không.
+   - Chỗ dùng: với mỗi chỗ dùng trong danh sách của mục file hoặc khu vực liên quan của `REQUIREMENTS`,
+     đọc file:line đó ở `HEAD`, không chỉ trong diff (commit xử lý nó có thể nằm trước `BASE`). B1 ghi
+     file:line trước khi code nên dòng có thể đã dời: tìm lại chỗ đó ở `HEAD` theo tên hoặc literal quanh
+     file:line đã ghi, không tin số dòng tuyệt đối. Đạt khi
+     chỗ đó đã được xử lý ở `HEAD` hoặc out of scope có chủ ý như đã đánh dấu; chỗ đánh dấu in scope mà
+     code ở `HEAD` vẫn chưa xử lý là một phát hiện (file:line của chỗ đó); phát hiện này mức Major,
+     Blocker khi nó làm một acceptance criterion không đạt.
    - Bug: edge case, lỗi, null, đồng thời, và hồi quy ở những nơi gọi cũ.
    - Test: hành vi mới có test; không test nào bị xoá, nới lỏng hay skip.
    - Phạm vi: thay đổi nằm ngoài yêu cầu.
