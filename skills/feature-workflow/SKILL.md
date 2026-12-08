@@ -126,8 +126,9 @@ quả cũ hay lời tự đánh giá không tính. File của bước là `05-ve
 - Ghi lần sửa và các dòng agent trả (`<#> xong <hash>`, `<#> hỏng <lý do>`, chép nguyên `<hash>` kể cả
   dạng `<refactor-hash>+<hash>`) vào file của bước, rồi kiểm diff của lần sửa: đọc `git diff <mốc>..HEAD`
   và kiểm như bước 7 của B3 (không test hay assertion nào bị xoá, skip hay nới lỏng, không file nào nằm
-  ngoài yêu cầu, kể cả luật thay đổi tự quyết ở bước 7 của B3). Diff có vấn đề: ghi vào file của bước, không chạy lại, dừng và báo người dùng, không
-  báo xong. Diff ổn thì chạy lại B5 bằng một `fw-5-verify` mới.
+  ngoài yêu cầu, kể cả luật thay đổi tự quyết ở bước 7 của B3). Diff có vấn đề: ghi vào file của bước,
+  không chạy lại, dừng và báo người dùng, không báo xong. Diff ổn thì chạy lại B5 bằng một `fw-5-verify`
+  mới.
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
 - Tối đa 2 lần sửa, đếm trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm
   output.
