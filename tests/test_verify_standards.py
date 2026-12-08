@@ -19,6 +19,9 @@ spec = importlib.util.spec_from_file_location("verify_standards", ROOT_DIR / "sc
 vs = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = vs
 spec.loader.exec_module(vs)
+sys.path.insert(0, str(ROOT_DIR / "scripts"))
+
+import standards_lib  # noqa: E402
 
 
 class TestParseSources(unittest.TestCase):
@@ -305,8 +308,8 @@ class TestChecks(unittest.TestCase):
         self.assertTrue(ok)
 
     def test_excluded_skills_are_skipped(self):
-        self.assertEqual(set(vs.EXCLUDED_SKILLS), {"atomic-commit", "issue-writing", "pr-explainer"})
-        for name in vs.EXCLUDED_SKILLS:
+        self.assertEqual(set(standards_lib.EXCLUDED_SKILLS), {"atomic-commit", "issue-writing", "pr-explainer"})
+        for name in standards_lib.EXCLUDED_SKILLS:
             self.write(f"{name}/SKILL.md", "Rule. [7]\n")
             self.write(f"{name}/references.md", "| # | Source |\n|---|---|\n")
         self.assertEqual(self.run_main().returncode, 0)

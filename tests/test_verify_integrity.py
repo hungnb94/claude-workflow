@@ -38,7 +38,13 @@ def flat(text):
 
 class TestVerifyIntegrity(unittest.TestCase):
 
-    USER_ONLY_SKILLS = {"distill-expertise", "grounded-answer", "learning-coach", "statusline-setup"}
+    USER_ONLY_SKILLS = {
+        "distill-expertise",
+        "grounded-answer",
+        "learning-coach",
+        "statusline-setup",
+        "update-standards",
+    }
 
     def setUp(self):
         self.test_dir = tempfile.mkdtemp()
