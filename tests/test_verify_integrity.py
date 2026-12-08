@@ -2176,9 +2176,9 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Test có sẵn đỏ vì mục mà cách sửa là đổi kỳ vọng của nó (assertion, expected value) hoặc đổi hành vi nó kiểm trái với mục: không đổi",
             "`git log -S '<code hoặc literal chính>'` và/hoặc `git log -L <range>:<file>` trên code bị test và trên test",
             "không commit mục, khôi phục và dừng hay làm tiếp như bước 5",
-            "`<#> hỏng test có sẵn cần đổi kỳ vọng: <test>; history: <hash> <subject>`",
-            '"không tìm thấy commit liên quan"',
-            "tối đa 3 commit",
+            "`<#> hỏng test có sẵn cần đổi kỳ vọng: <test>; history: <hash> <subject>, <hash> <subject>`",
+            "tối đa 3 commit, ngăn bằng `, `",
+            "`<#> hỏng test có sẵn cần đổi kỳ vọng: <test>; history: không tìm thấy commit liên quan`",
             "để session chính hỏi người dùng",
         ):
             with self.subTest(token=token):
