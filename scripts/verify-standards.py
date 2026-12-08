@@ -29,7 +29,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from standards_diff import check_diff  # noqa: E402
 from standards_lib import (  # noqa: E402
     ACCESSED,
-    EXCLUDED_SKILLS,
     LIBRARY,
     PRINCIPLE_ID,
     VERSION,
