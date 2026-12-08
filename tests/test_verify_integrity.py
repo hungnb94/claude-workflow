@@ -620,8 +620,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         code = " ".join(implementer.split("<steps>", 1)[1].split("</steps>", 1)[0].split("\n   2. ", 1)[1].split("\n   3. ", 1)[0].split())
         for token in (
             "Phần chạm tới không đưa được vào harness thì không hỏi người dùng",
-            "có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu",
-            "không có thì không commit mục, khôi phục như bước 5 và ghi `<#> hỏng không đưa được vào harness: <file hoặc vùng>`, để session chính hỏi người dùng",
+            "có dòng `Sửa tại chỗ được đồng ý` hoặc `Tự quyết qua brainstorm` phủ phần đó thì sửa tại chỗ tối thiểu, hoặc theo phương án của dòng tự quyết (`DESIGN`)",
+            "không có thì không commit mục, khôi phục như bước 5 và ghi `<#> hỏng không đưa được vào harness: <file hoặc vùng>`, để session chính xử lý theo `## Quyết định khi bị chặn` của `/feature-workflow`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, code)
@@ -2303,8 +2303,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
         code = flat(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0])
         self.assertIn(
-            "không đổi, trừ khi `Các quyết định` của `REQUIREMENTS` có dòng `Đổi kỳ vọng được đồng ý` phủ test đó "
-            "thì chỉ đổi kỳ vọng của riêng test đó",
+            "không đổi, trừ khi `Các quyết định` của `REQUIREMENTS` có dòng `Đổi kỳ vọng được đồng ý` hoặc "
+            "`Tự quyết qua brainstorm` phủ test đó thì chỉ đổi kỳ vọng của riêng test đó",
             code,
         )
 
@@ -2346,10 +2346,12 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`<#> hỏng test có sẵn cần đổi kỳ vọng: <test>; history: <hash> <subject>, <hash> <subject>`",
             "tối đa 3 commit, ngăn bằng `, `",
             "`<#> hỏng test có sẵn cần đổi kỳ vọng: <test>; history: không tìm thấy commit liên quan`",
-            "để session chính hỏi người dùng",
+            "để session chính xử lý theo `## Quyết định khi bị chặn` của `/feature-workflow`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, code)
+        self.assertEqual(code.count("`Tự quyết qua brainstorm`"), 2)
+        self.assertNotIn("để session chính hỏi người dùng", code)
         self.assertIn("Trả tối đa 30 dòng", implementer.split("<output>", 1)[1])
 
     def test_feature_workflow_resume_matches_batches_and_single_evidence(self):
