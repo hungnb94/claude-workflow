@@ -181,8 +181,9 @@ vẫn theo luật của bước đó.
    `Tự quyết qua brainstorm: <blocker> → <phương án> (<Total>, margin <n>); history: <hash> <subject>`
    vào `Các quyết định` của `01-requirements.md` (`<n>` là margin nhỏ nhất qua các ordering), không hỏi
    người dùng, rồi giao lại cho một `fw-3-implement` mới với `DESIGN` là file blocker kèm heading của
-   phương án đó: ở B3 đổi dòng đó trong `Bảng bước` về `chưa` rồi làm tiếp lô đó như bước 5 của B3; ở B4
-   giao lại phát hiện đó; ở B5 (`Vòng sửa`) giao lại mục đó, vẫn là lần sửa đó.
+   phương án đó: ở B3 `STEP` chỉ có dòng đó; dòng đó `xong` rồi mới giao các dòng `chưa` còn lại của lô
+   như bước 5 của B3 với `DESIGN` gốc; ở B4 giao lại phát hiện đó; ở B5 (`Vòng sửa`) giao lại mục đó, vẫn
+   là lần sửa đó.
 4. Không đủ: hỏi người dùng một câu kèm shortlist top 3 của file blocker (Total và một dòng mỗi phương
    án), khuyến nghị, history ở bước 1 và điều kiện nào chưa đạt. Không hỏi câu chỉ đồng ý hay không đồng ý
    một thay đổi. Người dùng chọn đổi kỳ vọng thì làm theo bước 5 của `## Đổi kỳ vọng của test có sẵn`;

@@ -2311,7 +2311,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         blocker = flat(section(body, "## Quyết định khi bị chặn"))
         for token in (
             "giao lại cho một `fw-3-implement` mới",
-            "ở B3 đổi dòng đó trong `Bảng bước` về `chưa` rồi làm tiếp lô đó như bước 5 của B3",
+            "ở B3 `STEP` chỉ có dòng đó; dòng đó `xong` rồi mới giao các dòng `chưa` còn lại của lô như bước 5 của B3 với `DESIGN` gốc",
             "ở B4 giao lại phát hiện đó",
         ):
             with self.subTest(token=token):
