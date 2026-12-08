@@ -2,9 +2,11 @@
 Diff-mode checks for standards skills: find the rules a change adds, edits, or deletes, and check each
 new or edited rule against the source policy.
 
-A rule is a list item in prose (a `- ` or `N. ` line and its indented continuation lines) that cites at
-least one source `[n]` or principle ID `(C1)` in the base or the head version. Principle IDs make an item
-count as a rule, but only `[n]` citations count toward the source threshold.
+A rule is a block of prose that cites at least one source `[n]` or principle ID `(C1)` in the base or the
+head version. A block is a list item (a `- ` or `N. ` line and its indented continuation lines) or a
+paragraph (consecutive non-blank lines that are not list items, headings, or table rows). Fenced code is
+not prose. Principle IDs make a block count as a rule, but only `[n]` citations count toward the source
+threshold.
 """
 
 from __future__ import annotations
@@ -23,6 +25,7 @@ MAX_CHANGES = 10
 DEPRECATION_MARK = "Official deprecation notice"
 
 ITEM_START = re.compile(r"^\s*(?:-|\d+\.) ")
+BLOCK_BREAK = re.compile(r"^\s*(?:#|\|)")
 ORG = re.compile(r"\bOrg: (.+?)\.(?:\s|$)", flags=re.MULTILINE)
 
 
@@ -35,7 +38,7 @@ class RuleChange:
 
 
 @dataclass(frozen=True)
-class _Item:
+class _Block:
     line: int
     text: str
     citations: tuple[int, ...]
@@ -51,33 +54,42 @@ def _citations(prose: str) -> tuple[int, ...]:
     return tuple(dict.fromkeys(numbers))
 
 
-def _items(text: str) -> list[_Item]:
+def _blocks(text: str) -> list[_Block]:
     raw = text.splitlines()
     blocks: list[tuple[int, list[str], list[str]]] = []
     current = None
+    current_is_item = False
+    previous = 0
     for index, prose in prose_lines(text):
         line = raw[index - 1]
-        if ITEM_START.match(line):
-            current = (index, [line], [prose])
-            blocks.append(current)
-        elif current is not None and line.strip() and line[0].isspace():
+        if index != previous + 1:
+            current = None
+        previous = index
+        if not line.strip() or BLOCK_BREAK.match(line):
+            current = None
+            continue
+        starts_item = bool(ITEM_START.match(line))
+        continues = current is not None and not starts_item and (line[0].isspace() or not current_is_item)
+        if continues:
             current[1].append(line)
             current[2].append(prose)
         else:
-            current = None
-    items = []
+            current = (index, [line], [prose])
+            current_is_item = starts_item
+            blocks.append(current)
+    result = []
     for start, lines, prose in blocks:
         joined = "\n".join(prose)
-        items.append(_Item(start, "\n".join(lines), _citations(joined), bool(PRINCIPLE_ID.search(joined))))
-    return items
+        result.append(_Block(start, "\n".join(lines), _citations(joined), bool(PRINCIPLE_ID.search(joined))))
+    return result
 
 
 def rule_changes(path: str, base_text: str, head_text: str) -> list[RuleChange]:
-    base, head = _items(base_text), _items(head_text)
+    base, head = _blocks(base_text), _blocks(head_text)
     matcher = SequenceMatcher(None, [i.text for i in base], [i.text for i in head], autojunk=False)
     changes = []
 
-    def add(kind: str, item: _Item, other: _Item | None = None):
+    def add(kind: str, item: _Block, other: _Block | None = None):
         if item.is_rule or (other is not None and other.is_rule):
             changes.append(RuleChange(path, kind, item.line, item.citations))
 

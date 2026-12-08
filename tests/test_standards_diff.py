@@ -97,6 +97,44 @@ class TestRuleChanges(unittest.TestCase):
             [sd.RuleChange("skills/x/SKILL.md", "deleted", 7, ())],
         )
 
+    def test_paragraph_citing_a_principle_id_is_a_rule(self):
+        base = BASE_RULES + "\nA prose paragraph\nthat states a rule. (P2)\n"
+        head = BASE_RULES + "\nA prose paragraph\nthat states a changed rule. (P2)\n"
+        self.assertEqual(
+            self.changes(head, base=base),
+            [sd.RuleChange("skills/x/SKILL.md", "edited", 8, ())],
+        )
+
+    def test_paragraph_citing_sources_is_a_rule(self):
+        head = BASE_RULES + "\nA new paragraph rule. [1, 2, 3]\n"
+        self.assertEqual(
+            self.changes(head),
+            [sd.RuleChange("skills/x/SKILL.md", "added", 8, (1, 2, 3))],
+        )
+
+    def test_paragraph_without_citation_headings_and_tables_are_not_rules(self):
+        head = (
+            BASE_RULES
+            + "\nPlain prose, changed.\n\n## Heading (P2)\n\n| a | (P2) [1] |\n|---|---|\n"
+        )
+        self.assertEqual(self.changes(head), [])
+
+    def test_paragraph_after_a_list_item_is_its_own_block(self):
+        base = "- Item. [1]\nParagraph. (P2)\n"
+        head = "- Item. [1]\nParagraph changed. (P2)\n"
+        self.assertEqual(
+            [(c.kind, c.line) for c in sd.rule_changes("p", base, head)],
+            [("edited", 2)],
+        )
+
+    def test_fence_splits_a_paragraph(self):
+        base = "Before. (P2)\n```\ncode\n```\nAfter. (P3)\n"
+        head = "Before. (P2)\n```\ncode\n```\nAfter changed. (P3)\n"
+        self.assertEqual(
+            [(c.kind, c.line) for c in sd.rule_changes("p", base, head)],
+            [("edited", 5)],
+        )
+
     def test_new_file_counts_every_rule_as_added(self):
         self.assertEqual(
             [c.kind for c in self.changes(BASE_RULES, base="")],
@@ -298,6 +336,19 @@ class TestCheckDiff(unittest.TestCase):
         ok, out = self.run_check()
         self.assertFalse(ok)
         self.assertIn("11 rule change(s)", out)
+
+    def test_edited_principle_id_paragraph_fails_the_threshold(self):
+        self.commit_base("x-standards/hooks.md", "# Hooks\n\nBlock it with a hook,\nnot with words. (P2)\n")
+        self.write("x-standards/hooks.md", "# Hooks\n\nBlock it with a hook,\nnever with words. (P2)\n")
+        ok, out = self.run_check()
+        self.assertFalse(ok)
+        self.assertIn("[FAIL] skills/x-standards/hooks.md:3 edited rule cites 0 source(s) as [n]", out)
+
+    def test_paragraph_citing_three_sources_from_two_orgs_passes(self):
+        self.write("x-standards/SKILL.md", "# X\n\n- Keep A. [1,2,3]\n\nA new paragraph rule. [1, 2, 3]\n")
+        ok, out = self.run_check()
+        self.assertTrue(ok, out)
+        self.assertIn("1 rule change(s)", out)
 
     def test_unknown_base_fails(self):
         ok, out = self.run_check(base="no-such-ref")
