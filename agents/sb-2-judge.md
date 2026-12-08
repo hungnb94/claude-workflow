@@ -39,8 +39,10 @@ If an input is missing, say which one in your reply and stop.
 5. Apply the cap in `## Weights` to a card
    that copies a pattern the standards in `BRIEF` name as an anti-pattern or outdated,
    and say so in the reason.
-6. Add each card's scores into the weighted Total of `## Weights`, in each table. Recheck each sum.
-7. Average each card's Total over the tables and rank by that average.
+6. Apply the copy-to-mirror cap in **Maintainability** of `## Judge rubric` to a card that copies existing code
+   to follow a pattern, unless the card says why duplication is better here, and say so in the reason.
+7. Add each card's scores into the weighted Total of `## Weights`, in each table. Recheck each sum.
+8. Average each card's Total over the tables and rank by that average.
    On a tie, order by the tie rule in `## Weights`, taking each card's investment from its Investment line,
    and write `tie`; do not break a tie by your own preference.
 </workflow>
