@@ -137,6 +137,17 @@ quả cũ hay lời tự đánh giá không tính. File của bước là `05-ve
   Test của mục mà agent code chạy không thay lần chạy của B5; `fw-4-review` review tĩnh, không chạy lệnh
   build hay test nào.
 
+## Đổi kỳ vọng của test có sẵn
+
+Luật cho mọi câu hỏi gửi người dùng đề xuất đổi assertion hay expected value của một test có sẵn, hoặc hành vi
+production mà test đó kiểm. Trước khi hỏi:
+
+1. Tra history bằng `git log -S '<code hoặc literal chính>'` và/hoặc `git log -L <range>:<file>`, chạy
+   trên code bị test và trên test.
+2. Trong câu hỏi, trích các commit tìm được (hash + subject) và nói hành vi hiện tại có được đặt có chủ ý
+   không; không có commit nào thì ghi "không tìm thấy commit liên quan".
+3. History cho thấy hành vi được đặt có chủ ý thì đề xuất mặc định là giữ, trừ khi story nói khác.
+
 ## B1. Chốt yêu cầu
 
 **Vào:** `STORY`.
@@ -262,6 +273,7 @@ và mục `Lệnh build và test`.
    chép nguyên, kể cả `(giữ refactor <refactor-hash>)`. Chép các việc trong
    `Việc phát sinh` của nó vào mục cùng tên của `03-implementation.md`; không làm luôn việc ngoài phạm vi.
    Có dòng `hỏng` hoặc agent trả `lỗi`: dừng, không chạy lô sau, báo người dùng lỗi và những gì đã thử.
+   Câu hỏi đề xuất đổi kỳ vọng của test có sẵn thì làm theo `## Đổi kỳ vọng của test có sẵn`.
    Riêng dòng `hỏng không đưa được vào harness: <vùng>`: hỏi người dùng có đồng ý sửa tại chỗ tối thiểu cho
    vùng đó không. Đồng ý thì ghi dòng `Sửa tại chỗ được đồng ý: <vùng>` vào `Các quyết định` của
    `01-requirements.md`, đổi dòng đó về `chưa` rồi làm tiếp lô đó bằng một `fw-3-implement` mới như bước
@@ -320,6 +332,7 @@ commit (`git log --oneline BASE..HEAD`).
    của B3. Blocker hoặc Major
    `hỏng`: dừng và hỏi người dùng làm lại hay dừng; lý do `hỏng không đưa được vào harness` thì hỏi
    về sửa tại chỗ như bước 6 của B3, đồng ý thì ghi dòng đó rồi làm lại phát hiện đó.
+   Câu hỏi đề xuất đổi kỳ vọng của test có sẵn thì làm theo `## Đổi kỳ vọng của test có sẵn`.
    Minor `hỏng` chỉ ghi, không dừng. Agent trả `lỗi` mà
    không có dòng nào cho các phát hiện: dừng và báo người dùng như bước 6 của B3. Sửa xong thì kiểm diff
    của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng); diff có vấn đề thì ghi

@@ -2120,6 +2120,32 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("| <# của reviewer> | <file:line> | <vấn đề> | xong <commit> |", out)
         self.assertNotIn("| 1 | <file:line>", out)
 
+    def test_feature_workflow_checks_history_before_changing_test_expectations(self):
+        """Verify one rule section makes the main session look up git history before proposing to change an existing test's expectations, and B3 and B4 point to it."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        heading = "## Đổi kỳ vọng của test có sẵn"
+        self.assertEqual(body.count(f"\n{heading}\n"), 1)
+        rule = flat(section(body, heading))
+        for token in (
+            "assertion hay expected value của một test có sẵn, hoặc hành vi production mà test đó kiểm",
+            "`git log -S '<code hoặc literal chính>'`",
+            "`git log -L <range>:<file>`",
+            "trên code bị test và trên test",
+            "commit tìm được (hash + subject)",
+            "hành vi hiện tại có được đặt có chủ ý không",
+            '"không tìm thấy commit liên quan"',
+            "đặt có chủ ý thì đề xuất mặc định là giữ, trừ khi story nói khác",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, rule)
+        pointer = "Câu hỏi đề xuất đổi kỳ vọng của test có sẵn thì làm theo `## Đổi kỳ vọng của test có sẵn`"
+        b3 = section(body, "## B3. Chọn giải pháp và code")
+        b3_report = flat(b3.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
+        self.assertIn(pointer, b3_report)
+        b4 = section(body, "## B4. Review và sửa")
+        b4_fix = flat(b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0])
+        self.assertIn(pointer, b4_fix)
+
     def test_feature_workflow_resume_matches_batches_and_single_evidence(self):
         """Verify resume records commits before handing leftover rows or findings to a new implementer, and resumes the final evidence loop."""
         skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
