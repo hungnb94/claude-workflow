@@ -70,7 +70,8 @@ Equal-length cards keep a long card from winning on length alone.
 #### <n>. <Name> (<main pattern>)
 
 - Investment: Low / Mid / High
-- How it works: <at most 3 sentences, tied to files or conventions in this codebase>
+- How it works: <at most 3 sentences, tied to files or conventions in this codebase;
+  say whether it reuses or copies existing code, and why if it copies>
 - Breaks written rule: <the written project rule (CLAUDE.md, AGENTS.md, docs/adr) it goes against, or none>
 - Knowledge: <the source the idea comes from: a path or a URL>
 ```
@@ -82,6 +83,7 @@ What 5 and 1 mean for each criterion. Score in between by how close the card is 
 - **Fit**: 5 = follows every written project rule (CLAUDE.md, AGENTS.md, docs/adr)
   and the platform standards in the brief; 1 = breaks a written project rule without a stated reason.
   A pattern found only in the existing code is not a convention: leaving it for the standards does not lower Fit.
+  Following the convention means using the existing abstraction, not copying it.
 - **Testability**: 5 = the new behavior is testable with the current test setup; 1 = needs a large new harness first.
 - **Effort**: 5 = a few files in one module; 1 = many modules or a data migration.
 - **Extensibility**: 5 = the next similar change adds code without editing this one,
@@ -92,6 +94,9 @@ What 5 and 1 mean for each criterion. Score in between by how close the card is 
   or new infrastructure to operate.
 - **Maintainability**: 5 = every touched class and function keeps one reason to change and uses the narrowest owner;
   1 = adds a responsibility to a class that already mixes them.
+  An option that follows a pattern by copying an existing class or function (2 or more near-identical copies)
+  scores at most 2, unless the card says why duplication is better here
+  (for example, the rule of three is not met, or the copies are expected to diverge).
 
 ## Output
 

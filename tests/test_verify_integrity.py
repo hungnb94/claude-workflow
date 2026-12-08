@@ -1097,6 +1097,26 @@ class TestVerifyIntegrity(unittest.TestCase):
                 with self.subTest(path=path.name, old=old):
                     self.assertNotIn(old, text)
 
+    def test_solution_brainstorm_caps_copy_to_mirror(self):
+        """Verify the rubric caps an option that copies existing code to follow a pattern, unless the card says why."""
+
+        templates = read("skills", "solution-brainstorm", "templates.md")
+        rubric = flat(templates.split("\n## Judge rubric\n", 1)[1].split("\n## ", 1)[0])
+        self.assertIn(
+            "An option that follows a pattern by copying an existing class or function "
+            "(2 or more near-identical copies) scores at most 2, unless the card says why duplication is better here",
+            rubric,
+        )
+        self.assertIn("the rule of three is not met, or the copies are expected to diverge", rubric)
+        self.assertIn(
+            "Following the convention means using the existing abstraction, not copying it.",
+            rubric,
+        )
+        card = templates.split("\n## Option card\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("say whether it reuses or copies existing code, and why if it copies", card)
+        weights = templates.split("\n## Weights\n", 1)[1].split("\n## ", 1)[0]
+        self.assertNotIn("near-identical", weights)
+
     def test_lens_catalog_guardrails(self):
         """Verify every knowledge lens keeps its schema and conventions is always picked."""
         text = (ROOT_DIR / "skills" / "solution-brainstorm" / "lenses.md").read_text(encoding="utf-8")
