@@ -26,7 +26,9 @@ DEPRECATION_MARK = "Official deprecation notice"
 
 ITEM_START = re.compile(r"^\s*(?:-|\d+\.) ")
 BLOCK_BREAK = re.compile(r"^\s*(?:#|\|)")
-ORG = re.compile(r"\bOrg: (.+?)\.(?:\s|$)", flags=re.MULTILINE)
+ORG = re.compile(
+    r"\bOrg: (.+?)\.(?=\s+(?:Accessed\b|Library:|Version\b|" + re.escape(DEPRECATION_MARK) + r")|\s*$)"
+)
 
 
 @dataclass(frozen=True)
@@ -107,13 +109,16 @@ def rule_changes(path: str, base_text: str, head_text: str) -> list[RuleChange]:
     return sorted(changes, key=lambda c: (c.kind == "deleted", c.line))
 
 
+def _metadata_lines(source: Source) -> list[str]:
+    return source.text.splitlines()[1:]
+
+
 def _is_deprecation_notice(source: Source) -> bool:
-    metadata = source.text.splitlines()[1:]
-    return any(DEPRECATION_MARK in line for line in metadata)
+    return any(DEPRECATION_MARK in line for line in _metadata_lines(source))
 
 
 def _org(source: Source) -> str | None:
-    match = ORG.search(source.text)
+    match = next(filter(None, (ORG.search(line) for line in _metadata_lines(source))), None)
     return match.group(1).strip().casefold() if match else None
 
 

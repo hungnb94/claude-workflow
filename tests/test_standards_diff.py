@@ -208,6 +208,23 @@ class TestPolicyProblems(unittest.TestCase):
         self.assertIn("0 source(s)", problems[0])
         self.assertIn("as [n]", problems[0])
 
+    def test_org_in_the_title_does_not_count(self):
+        head = BASE_REFS + "6. Org: Google. Notes - url\n    Accessed 2026-12-08\n"
+        problems = self.problems([self.rule(1, 2, 6)], head_refs=head, base_refs=head)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("source 6", problems[0])
+        self.assertIn("Org:", problems[0])
+
+    def test_org_name_with_a_period_is_read_whole(self):
+        head = BASE_REFS + (
+            "6. Title 6 - url\n    Org: J. Smith. Accessed 2026-12-08\n"
+            "7. Title 7 - url\n    Org: J. Smith. Library: a:b, Version 1.0.0. Accessed 2026-12-08\n"
+            "8. Title 8 - url\n    Org: J. Doe.\n"
+        )
+        sources = {s.number: s for s in sd.parse_sources(head)}
+        self.assertEqual([sd._org(sources[n]) for n in (6, 7, 8)], ["j. smith", "j. smith", "j. doe"])
+        self.assertEqual(self.problems([self.rule(6, 7, 8)], head_refs=head), [])
+
     def test_deprecation_phrase_in_the_title_does_not_count(self):
         head = BASE_REFS + "6. Official deprecation notice policy - url\n    Org: Google. Accessed 2026-12-08\n"
         problems = self.problems([self.rule(6)], head_refs=head)
