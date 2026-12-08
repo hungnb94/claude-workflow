@@ -34,10 +34,10 @@ from standards_lib import (  # noqa: E402
     PRINCIPLE_ID,
     VERSION,
     Source,
-    _prose_lines,
     covered_skills,
     extract_citations,
     parse_sources,
+    prose_lines,
     rule_files,
 )
 
@@ -51,7 +51,7 @@ PRINCIPLE_ROW = re.compile(r"^\|\s*([A-Z]\d+)\s*\|")
 def extract_principle_ids(text: str) -> list[tuple[int, str]]:
     return [
         (index, principle.strip())
-        for index, line in _prose_lines(text)
+        for index, line in prose_lines(text)
         for match in PRINCIPLE_ID.finditer(line)
         for principle in match.group(1).split(",")
     ]

@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from standards_lib import CITATION, PRINCIPLE_ID, Source, _prose_lines, covered_skills, parse_sources, rule_files
+from standards_lib import CITATION, PRINCIPLE_ID, Source, covered_skills, parse_sources, prose_lines, rule_files
 
 MIN_SOURCES = 3
 MIN_ORGS = 2
@@ -55,7 +55,7 @@ def _items(text: str) -> list[_Item]:
     raw = text.splitlines()
     blocks: list[tuple[int, list[str], list[str]]] = []
     current = None
-    for index, prose in _prose_lines(text):
+    for index, prose in prose_lines(text):
         line = raw[index - 1]
         if ITEM_START.match(line):
             current = (index, [line], [prose])
@@ -95,6 +95,11 @@ def rule_changes(path: str, base_text: str, head_text: str) -> list[RuleChange]:
     return sorted(changes, key=lambda c: (c.kind == "deleted", c.line))
 
 
+def _is_deprecation_notice(source: Source) -> bool:
+    metadata = source.text.splitlines()[1:]
+    return any(DEPRECATION_MARK in line for line in metadata)
+
+
 def _org(source: Source) -> str | None:
     match = ORG.search(source.text)
     return match.group(1).strip().casefold() if match else None
@@ -107,7 +112,7 @@ def _skill_of(path: str) -> str:
 def _rule_problems(change: RuleChange, sources: dict[int, Source]) -> list[str]:
     where = f"{change.path}:{change.line}"
     cited = [sources[n] for n in change.citations if n in sources]
-    if any(DEPRECATION_MARK in source.text for source in cited):
+    if any(_is_deprecation_notice(source) for source in cited):
         return []
     problems = []
     if len(cited) < MIN_SOURCES:

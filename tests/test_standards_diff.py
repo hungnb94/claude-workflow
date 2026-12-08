@@ -170,6 +170,12 @@ class TestPolicyProblems(unittest.TestCase):
         self.assertIn("0 source(s)", problems[0])
         self.assertIn("as [n]", problems[0])
 
+    def test_deprecation_phrase_in_the_title_does_not_count(self):
+        head = BASE_REFS + "6. Official deprecation notice policy - url\n    Org: Google. Accessed 2026-12-08\n"
+        problems = self.problems([self.rule(6)], head_refs=head)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("1 source(s)", problems[0])
+
     def test_deleted_rule_needs_no_sources(self):
         self.assertEqual(self.problems([self.rule(kind="deleted")]), [])
 

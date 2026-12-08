@@ -58,7 +58,7 @@ def parse_sources(text: str) -> list[Source]:
     return sources
 
 
-def _prose_lines(text: str):
+def prose_lines(text: str):
     in_fence = False
     for index, line in enumerate(text.splitlines(), 1):
         if FENCE.match(line):
@@ -71,7 +71,7 @@ def _prose_lines(text: str):
 def extract_citations(text: str) -> list[tuple[int, int]]:
     return [
         (index, int(number))
-        for index, line in _prose_lines(text)
+        for index, line in prose_lines(text)
         for match in CITATION.finditer(line)
         for number in match.group(1).split(",")
     ]
