@@ -2081,6 +2081,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             "file:line, đường gọi `a() file:line → b() file:line`, hoặc `input → output`",
             "thiếu bằng chứng thì verdict là `chưa rõ`",
             "Mức không đổi verdict",
+            "chỗ dùng đánh dấu in scope trong `REQUIREMENTS` mà code ở `HEAD` chưa xử lý",
+            "không bác vì nằm ngoài diff hay có sẵn trước diff",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
