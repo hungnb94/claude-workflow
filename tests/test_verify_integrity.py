@@ -1409,7 +1409,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         header = "| # | AC |"
         self.assertIn("\n```markdown\n" + header + "\n|---|---|\n", out)
         self.assertEqual(out.count(header), 1)
-        for token in ("Phép kiểm", "Người chấm", "Môi trường", "người ký", "người kiểm theo kịch bản", "script so với mốc"):
+        for token in ("Phép kiểm", "Người chấm", "người ký", "người kiểm theo kịch bản", "script so với mốc"):
             with self.subTest(old=token):
                 self.assertNotIn(token, b1)
 
@@ -1422,6 +1422,44 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("trường `UI`", "`UI: không`", "`UI: <nền tảng>: <màn hình/luồng đổi>, <cách mở tới đó>`", "thiếu trường `UI` thì chưa ghi `Trạng thái: xong` và chưa sang B2"):
             with self.subTest(out=token):
                 self.assertIn(token, flat_out)
+
+    def test_feature_workflow_b1_ac_table_has_no_removed_columns(self):
+        """Verify the B1 AC table template has no `Phép kiểm`, `Người chấm` or `Môi trường` column.
+
+        28edd22 removed these columns when B6 began capturing only UI evidence; the run environment now lives in
+        its own `Môi trường chạy` section, so the old AC-table column must not come back.
+        """
+        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        out = body.split("## B1.", 1)[1].split("## B2.", 1)[0].split("**Ra:**", 1)[1]
+        table = out.split("```markdown\n| # | AC |", 1)[1].split("```", 1)[0]
+        for token in ("Phép kiểm", "Người chấm", "Môi trường"):
+            with self.subTest(column=token):
+                self.assertNotIn(token, table)
+
+    def test_feature_workflow_b1_records_run_environment(self):
+        """Verify B1 asks about device, test account and config in the same round and records them without secrets."""
+        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        intake, out = body.split("## B1.", 1)[1].split("## B2.", 1)[0].split("**Ra:**", 1)
+        flat_intake = " ".join(intake.split())
+        flat_out = " ".join(out.split())
+        for token in (
+            "Khi `UI` không phải `không`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài"
+            " hay người kiểm",
+            "hỏi trong cùng vòng",
+            "thiết bị hoặc emulator nào",
+            "tài khoản test hay môi trường nào",
+            "cách đưa config hoặc feature flag cho app (JSON local, remote config, build flag, ...)",
+            "mục `Môi trường chạy` của `01-requirements.md`",
+            "Không ghi secret",
+            "\"người dùng cung cấp lúc chạy\" hoặc tên env var",
+            "`Môi trường chạy: không cần`",
+        ):
+            with self.subTest(intake=token):
+                self.assertIn(token, flat_intake)
+        self.assertLess(flat_intake.index("Story có UI khi"), flat_intake.index("hỏi trong cùng vòng"))
+        self.assertLess(flat_intake.index("hỏi trong cùng vòng"), flat_intake.index("trình bản tóm tắt yêu cầu"))
+        self.assertIn("mục `Môi trường chạy`", flat_out)
+        self.assertLess(flat_out.index("mục `Môi trường chạy`"), flat_out.index("| # | AC |"))
 
     def test_feature_workflow_b1_lists_every_usage_of_changed_symbols(self):
         """Verify B1 greps every usage of each changed constant, flag, config key, or rule and shows the list."""
@@ -1895,6 +1933,22 @@ class TestVerifyIntegrity(unittest.TestCase):
         output = " ".join(agent.split("<output>", 1)[1].split())
         self.assertIn("Trạng thái, đúng một trong: `video: <file>`, `chỉ có ảnh: <lý do>`, `chưa kiểm: <lý do>`", output)
         self.assertNotIn("lệnh đỏ", output)
+
+    def test_evidence_agent_uses_recorded_run_environment(self):
+        """Verify fw-6-evidence reads `Môi trường chạy` from REQUIREMENTS, uses the recorded device, account and config, and does not return `chưa kiểm` for information that section already gives."""
+        agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
+        steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        items = {item[0]: " ".join(item.split()) for item in re.split(r"\n(?=\d\. )", steps.strip())}
+        for token in ("mục `Môi trường chạy` (thiết bị, tài khoản test, cách đưa config) trong `REQUIREMENTS`",):
+            with self.subTest(step=1, token=token):
+                self.assertIn(token, items["1"])
+        for token in (
+            "bằng thiết bị, tài khoản và cách đưa config ghi ở `Môi trường chạy`",
+            "(thiết bị đã ghi không dùng được, không mở được app) thì ghi `chưa kiểm: <lý do>`",
+            "không vì thiếu thông tin `Môi trường chạy` đã có",
+        ):
+            with self.subTest(step=4, token=token):
+                self.assertIn(token, items["4"])
 
     def test_evidence_step_stays_under_line_budget(self):
         """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 97 lines, below the 63 + 34 baseline of the per-AC evidence step."""

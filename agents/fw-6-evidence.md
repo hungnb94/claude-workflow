@@ -25,8 +25,9 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
 </inputs>
 
 <steps>
-1. Đọc các AC và trường `UI` (nền tảng, luồng đổi, cách mở tới đó) trong `REQUIREMENTS`, hoặc input `UI` nếu có.
-   Không đọc file nào khác trong `.workflows/`. `UI` thiếu hoặc là `không`: trả `lỗi không có UI`.
+1. Đọc các AC, trường `UI` (nền tảng, luồng đổi, cách mở tới đó) hoặc input `UI` nếu có, và mục `Môi trường chạy`
+   (thiết bị, tài khoản test, cách đưa config) trong `REQUIREMENTS`. Không đọc file nào khác trong `.workflows/`. `UI`
+   thiếu hoặc là `không`: trả `lỗi không có UI`.
 2. `git status --porcelain` có thay đổi chưa commit (ngoài `.workflows/`): dừng và trả
    `lỗi working tree bẩn`. Ghi `HEAD` = `git rev-parse --short HEAD`. Tạo `RUN_DIR` =
    `EVIDENCE_DIR/<HEAD>-<timestamp>/` (`date +%Y%m%d-%H%M%S`): `mkdir -p EVIDENCE_DIR`, rồi `mkdir RUN_DIR`
@@ -39,11 +40,11 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
      ảnh `xcrun simctl io booted screenshot <f>.png`.
    - Web: video Playwright `recordVideo`; ảnh Playwright `page.screenshot`.
    - CLI/TUI: video `asciinema rec <f>.cast` hoặc `script <f>.txt`; ảnh là output terminal lưu thành `<f>.txt`.
-4. Mở màn hình hoặc luồng theo cách mở trong `UI`, dùng bản app đã có, không chạy build hay test: bước
-   Verify đã chạy chúng. Quay video trước, qua mọi màn hình hay bước đã đổi. Không quay được (thiếu công cụ
-   hoặc quay lỗi) thì chụp ảnh từng màn hình đã đổi và ghi `chỉ có ảnh: <lý do>`. Không có video hay ảnh
-   (thiếu thiết bị, không mở được app) thì ghi `chưa kiểm: <lý do>`. Không lấy log, không chép file cũ: chỉ
-   dùng output của lần chạy này.
+4. Mở màn hình hoặc luồng theo cách mở trong `UI`, bằng thiết bị, tài khoản và cách đưa config ghi ở `Môi trường chạy`;
+   dùng bản app đã có, không chạy build hay test: bước Verify đã chạy chúng. Quay video trước, qua mọi màn hình hay bước
+   đã đổi. Không quay được (thiếu công cụ hoặc quay lỗi) thì chụp ảnh từng màn hình đã đổi và ghi `chỉ có ảnh: <lý do>`.
+   Không có video hay ảnh (thiết bị đã ghi không dùng được, không mở được app) thì ghi `chưa kiểm: <lý do>`, không vì
+   thiếu thông tin `Môi trường chạy` đã có. Không lấy log, không chép file cũ: chỉ dùng output của lần chạy này.
 </steps>
 
 <constraints>
