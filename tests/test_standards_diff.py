@@ -81,5 +81,93 @@ class TestRuleChanges(unittest.TestCase):
         )
 
 
+def refs(*entries):
+    lines = ["# Sources", ""]
+    for number, meta in entries:
+        lines += [f"{number}. Title {number} - https://example.com/{number}", f"    {meta}"]
+    return "\n".join(lines) + "\n"
+
+
+ORGS = {1: "Google", 2: "JetBrains", 3: "Square", 4: "google ", 5: "Google"}
+BASE_REFS = refs(*((n, f"Org: {org}. Accessed 2026-11-20") for n, org in ORGS.items()))
+
+
+class TestPolicyProblems(unittest.TestCase):
+
+    def problems(self, changes, head_refs=BASE_REFS, base_refs=BASE_REFS):
+        return sd.policy_problems(
+            changes,
+            {"skills/x": sd.parse_sources(base_refs)},
+            {"skills/x": sd.parse_sources(head_refs)},
+        )
+
+    def rule(self, *citations, kind="added", line=3):
+        return sd.RuleChange("skills/x/SKILL.md", kind, line, citations)
+
+    def test_constants(self):
+        self.assertEqual((sd.MIN_SOURCES, sd.MIN_ORGS, sd.MAX_CHANGES), (3, 2, 10))
+
+    def test_no_change_passes(self):
+        self.assertEqual(self.problems([]), [])
+
+    def test_three_sources_from_two_orgs_pass(self):
+        self.assertEqual(self.problems([self.rule(1, 2, 5), self.rule(1, 2, 3, kind="edited")]), [])
+
+    def test_too_few_sources_fails_with_path_and_line(self):
+        problems = self.problems([self.rule(1, 2, line=7)])
+        self.assertEqual(len(problems), 1)
+        self.assertIn("skills/x/SKILL.md:7", problems[0])
+        self.assertIn("2 source(s)", problems[0])
+
+    def test_citation_of_missing_source_does_not_count(self):
+        problems = self.problems([self.rule(1, 2, 9)])
+        self.assertEqual(len(problems), 1)
+        self.assertIn("2 source(s)", problems[0])
+
+    def test_one_org_fails_even_with_case_and_space_differences(self):
+        problems = self.problems([self.rule(1, 4, 5)])
+        self.assertEqual(len(problems), 1)
+        self.assertIn("1 organization(s)", problems[0])
+
+    def test_cited_source_without_org_fails(self):
+        head = BASE_REFS + "6. Title 6 - url\n    Accessed 2026-11-20\n"
+        problems = self.problems([self.rule(1, 2, 6)], head_refs=head, base_refs=head)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("source 6", problems[0])
+        self.assertIn("Org:", problems[0])
+
+    def test_one_official_deprecation_notice_is_enough(self):
+        head = BASE_REFS + "6. Title 6 - url\n    Org: Google. Official deprecation notice. Accessed 2026-12-08\n"
+        self.assertEqual(self.problems([self.rule(6)], head_refs=head), [])
+
+    def test_deleted_rule_needs_no_sources(self):
+        self.assertEqual(self.problems([self.rule(kind="deleted")]), [])
+
+    def test_new_source_without_org_fails(self):
+        head = BASE_REFS + "6. Title 6 - url\n    Accessed 2026-12-08\n"
+        problems = self.problems([], head_refs=head)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("skills/x/references.md:13", problems[0])
+        self.assertIn("source 6", problems[0])
+
+    def test_edited_source_without_org_fails(self):
+        base = BASE_REFS + "6. Title 6 - url\n    Accessed 2026-11-20\n"
+        head = BASE_REFS + "6. Title 6 - new url\n    Accessed 2026-12-08\n"
+        self.assertEqual(len(self.problems([], head_refs=head, base_refs=base)), 1)
+
+    def test_untouched_old_source_without_org_passes(self):
+        head = BASE_REFS + "6. Title 6 - url\n    Accessed 2026-11-20\n"
+        self.assertEqual(self.problems([], head_refs=head, base_refs=head), [])
+
+    def test_more_than_ten_changes_fails_and_deleted_rules_count(self):
+        changes = [self.rule(1, 2, 3, line=n) for n in range(10)] + [self.rule(kind="deleted", line=40)]
+        problems = self.problems(changes)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("11 rule change(s)", problems[0])
+
+    def test_ten_changes_pass(self):
+        self.assertEqual(self.problems([self.rule(1, 2, 3, line=n) for n in range(10)]), [])
+
+
 if __name__ == "__main__":
     unittest.main()
