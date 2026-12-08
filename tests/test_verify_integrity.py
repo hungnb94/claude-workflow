@@ -1338,8 +1338,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         rule = (
             "Trạng thái B6 chỉ ghi vào `06-evidence.md` và báo cáo cuối, không ghi vào `01-requirements.md`; "
             "file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` của bước 6 B3 (kể cả khi "
-            "hỏi ở B4, `Làm tiếp` hay `Vòng sửa`) và dòng `Đổi kỳ vọng được đồng ý` của "
-            "`## Đổi kỳ vọng của test có sẵn`."
+            "hỏi ở B4, `Làm tiếp` hay `Vòng sửa`), dòng `Đổi kỳ vọng được đồng ý` của "
+            "`## Đổi kỳ vọng của test có sẵn` và dòng `Tự quyết qua brainstorm` của "
+            "`## Quyết định khi bị chặn`."
         )
         self.assertIn(rule, section)
         sentences = re.split(r"(?<=[.:;])\s", body.replace("\n", " "))
@@ -2412,6 +2413,16 @@ class TestVerifyIntegrity(unittest.TestCase):
         for name, text in (("B4", b4_fix), ("Vòng sửa", fix_loop)):
             with self.subTest(section=name):
                 self.assertIn("kể cả luật thay đổi tự quyết ở bước 7 của B3", text)
+
+    def test_final_report_lists_auto_decisions_for_pr_body(self):
+        """Verify the final report copies every auto-decided blocker line with its history into one block for the PR body."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        report = flat(body.split("\n## Báo cáo cuối\n", 1)[1])
+        self.assertIn(
+            "Báo cáo có một khối riêng chép nguyên mọi dòng `Tự quyết qua brainstorm` trong `Các quyết định` của "
+            "`01-requirements.md`, kèm history, để người dùng chép vào PR body",
+            report,
+        )
 
     def test_implementer_reports_history_instead_of_changing_test_expectations(self):
         """Verify fw-3-implement does not change an existing test's expectations to go green, and puts the git history it found into the hỏng line."""

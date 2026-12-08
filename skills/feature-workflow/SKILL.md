@@ -461,10 +461,10 @@ Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã g
 4. Ghi lần chạy vào `06-evidence.md`: `HEAD`, `RUN_DIR` agent trả, trạng thái chép nguyên (`video: <file>`,
    `chỉ có ảnh: <lý do>` hoặc `chưa kiểm: <lý do>`) và các file. File không nằm trong `RUN_DIR` của lần chạy
    này (kiểm bằng `ls`) thì bỏ; không còn file nào thì ghi `chưa kiểm: không có file bằng chứng`.
-   `chưa kiểm` không chặn và không mở vòng sửa, chỉ đổi lời báo cuối. Trạng thái B6 chỉ ghi vào
-   `06-evidence.md` và báo cáo cuối, không ghi vào `01-requirements.md`; file đó không đổi sau B1, trừ dòng
-   `Sửa tại chỗ được đồng ý` của bước 6 B3 (kể cả khi hỏi ở B4, `Làm tiếp` hay `Vòng sửa`) và dòng
-   `Đổi kỳ vọng được đồng ý` của `## Đổi kỳ vọng của test có sẵn`.
+   `chưa kiểm` không chặn và không mở vòng sửa, chỉ đổi lời báo cuối. Trạng thái B6 chỉ ghi vào `06-evidence.md` và
+   báo cáo cuối, không ghi vào `01-requirements.md`; file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý`
+   của bước 6 B3 (kể cả khi hỏi ở B4, `Làm tiếp` hay `Vòng sửa`), dòng `Đổi kỳ vọng được đồng ý` của
+   `## Đổi kỳ vọng của test có sẵn` và dòng `Tự quyết qua brainstorm` của `## Quyết định khi bị chặn`.
 5. Review lần sửa: commit sửa có sau B4, reviewer chưa thấy. Khi B5 có ít nhất một commit sửa hoặc
    `05-verify.md` có dòng `Mốc sửa từ run cũ`: spawn một `fw-4-review` mới, truyền như bước 1 B4 nhưng
    `BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md`, kể cả `Mốc sửa từ run cũ`), để chỉ
@@ -491,4 +491,6 @@ sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và kết quả
 `### Review lần sửa`), "Phát hiện bị bác" (các dòng trong mục `## Phát hiện bị bác` của mọi
 `04-review-<n>.md`, kèm bằng chứng bác, để người dùng tự xem lại), `Việc phát sinh`,
 đường dẫn `DIR`, và lệnh `git push -u origin <nhánh>` để họ tự push.
+Báo cáo có một khối riêng chép nguyên mọi dòng `Tự quyết qua brainstorm` trong `Các quyết định` của
+`01-requirements.md`, kèm history, để người dùng chép vào PR body.
 Trạng thái B6 là `chưa kiểm: <lý do>` thì báo "chờ kiểm UI" kèm lý do, không báo xong.
