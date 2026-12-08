@@ -2320,8 +2320,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
         code = flat(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0])
         self.assertIn(
-            "không đổi, trừ khi `Các quyết định` của `REQUIREMENTS` có dòng `Đổi kỳ vọng được đồng ý` hoặc "
-            "`Tự quyết qua brainstorm` phủ test đó thì chỉ đổi kỳ vọng của riêng test đó",
+            "không đổi, trừ khi `Các quyết định` của `REQUIREMENTS` có dòng `Đổi kỳ vọng được đồng ý` phủ "
+            "test đó thì chỉ đổi kỳ vọng của riêng test đó, hoặc có dòng `Tự quyết qua brainstorm` phủ test đó "
+            "thì làm đúng phương án của dòng đó trong `DESIGN`, chỉ đổi kỳ vọng khi phương án đó đổi",
             code,
         )
 
