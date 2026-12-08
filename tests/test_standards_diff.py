@@ -268,5 +268,36 @@ class TestCheckDiff(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
 
 
+class TestSkillNumbers(unittest.TestCase):
+
+    SKILL_DIR = ROOT_DIR / "skills" / "update-standards"
+
+    def numbers(self):
+        rows = {}
+        for line in (self.SKILL_DIR / "templates.md").read_text(encoding="utf-8").splitlines():
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if len(cells) >= 2 and cells[1].isdigit():
+                rows[cells[0]] = int(cells[1])
+        return rows
+
+    def test_templates_numbers_match_the_script(self):
+        numbers = self.numbers()
+        self.assertEqual(numbers.get("Min sources"), sd.MIN_SOURCES)
+        self.assertEqual(numbers.get("Min organizations"), sd.MIN_ORGS)
+        self.assertEqual(numbers.get("Max changes"), sd.MAX_CHANGES)
+
+    def test_templates_hold_the_run_limits(self):
+        numbers = self.numbers()
+        for name in ("Max sources reviewed", "Suggested max turns", "Suggested max budget USD"):
+            self.assertGreater(numbers.get(name, 0), 0, name)
+
+    def test_skill_is_manual_and_short(self):
+        text = (self.SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        self.assertLess(len(text.splitlines()), 500)
+        frontmatter = text.split("---")[1]
+        self.assertIn("disable-model-invocation: true", frontmatter)
+        self.assertIn("argument-hint:", frontmatter)
+
+
 if __name__ == "__main__":
     unittest.main()
