@@ -46,6 +46,7 @@ the others can also be loaded by the model when the request fits.
 | [`/distill-expertise`](skills/distill-expertise/SKILL.md) | *Manual.* Distills proven knowledge on a topic: searches the web for 10-12 candidates, keeps 6 teachers from at least 3 schools whose students also succeeded, and writes a sourced reference to `docs/research/`. |
 | [`/learning-coach`](skills/learning-coach/SKILL.md) | *Manual.* Teaches one concept through examples, metaphors, exercises, and a graded teach-back. |
 | [`/grounded-answer`](skills/grounded-answer/SKILL.md) | *Manual.* Answers only from the files, folder, or connector you name, labeling each point answered, uncertain, or unknown with a quote. |
+| [`/update-standards`](skills/update-standards/SKILL.md) | *Manual.* Updates the rules of one standards skill on one topic from current sources (at least 3 sources from 2 organizations, or an official deprecation notice) and leaves a local branch with one commit per change and a PR description. Never pushes. |
 
 ## Feature Workflow
 
