@@ -128,11 +128,9 @@ quả cũ hay lời tự đánh giá không tính. File của bước là `05-ve
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
 - Tối đa 2 lần sửa, đếm trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm
   output.
-- Mục `hỏng không đưa được vào harness`: trước lần sửa sau, hỏi người dùng về sửa tại chỗ như bước 6
-  của B3; không đồng ý thì dừng và báo người dùng.
-- Mục `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, hỏi người dùng theo
-  `## Đổi kỳ vọng của test có sẵn`; đồng ý thì ghi dòng đó rồi giao mục đó cho một `fw-3-implement` mới,
-  vẫn là lần sửa đó; không đồng ý thì dừng và báo người dùng.
+- Mục `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, xử lý
+  theo `## Quyết định khi bị chặn`; mục giao lại vẫn là lần sửa đó. Người dùng không chọn phương án nào thì
+  dừng và báo người dùng.
 - `fw-3-implement` của vòng sửa trả `lỗi` mà không có dòng `<#>` nào: dừng và báo người dùng như bước 6
   của B3.
 - Agent trả `lỗi` vì working tree bẩn: liệt kê thay đổi, đề nghị người dùng stash hoặc bỏ, không commit
@@ -144,18 +142,49 @@ quả cũ hay lời tự đánh giá không tính. File của bước là `05-ve
 
 ## Đổi kỳ vọng của test có sẵn
 
-Luật cho mọi câu hỏi gửi người dùng đề xuất đổi assertion hay expected value của một test có sẵn, hoặc hành vi
-production mà test đó kiểm. Trước khi hỏi:
+Luật cho mọi đề xuất đổi assertion hay expected value của một test có sẵn, hoặc hành vi production mà test
+đó kiểm:
 
 1. Tra history bằng `git log -S '<code hoặc literal chính>'` và/hoặc `git log -L <range>:<file>`, chạy
    trên code bị test và trên test.
-2. Trong câu hỏi, trích các commit tìm được (hash + subject) và nói hành vi hiện tại có được đặt có chủ ý
-   không; không có commit nào thì ghi "không tìm thấy commit liên quan".
-3. History cho thấy hành vi được đặt có chủ ý thì đề xuất mặc định là giữ, trừ khi story nói khác.
-4. Người dùng đồng ý đổi kỳ vọng thì ghi dòng `Đổi kỳ vọng được đồng ý: <test>` vào `Các quyết định` của
-   `01-requirements.md`; ở B3 đổi dòng đó trong `Bảng bước` về `chưa` rồi làm tiếp lô đó bằng một
-   `fw-3-implement` mới như bước 5 của B3; ở B4 giao lại phát hiện đó cho một `fw-3-implement` mới; ở B5
-   (`Vòng sửa`) giao lại mục đó cho một `fw-3-implement` mới, vẫn là lần sửa đó.
+2. Dòng `hỏng test có sẵn cần đổi kỳ vọng` của agent code: không hỏi người dùng ngay, xử lý theo
+   `## Quyết định khi bị chặn` với history ở bước 1.
+3. Câu hỏi gửi người dùng trích các commit tìm được (hash + subject) và nói hành vi hiện tại có được đặt có
+   chủ ý không; không có commit nào thì ghi "không tìm thấy commit liên quan".
+4. History cho thấy hành vi được đặt có chủ ý thì đề xuất mặc định là giữ, trừ khi story nói khác.
+5. Người dùng đồng ý đổi kỳ vọng thì ghi dòng `Đổi kỳ vọng được đồng ý: <test>` vào `Các quyết định` của
+   `01-requirements.md`, rồi giao lại như bước 3 của `## Quyết định khi bị chặn`.
+
+## Quyết định khi bị chặn
+
+Luật cho dòng `hỏng test có sẵn cần đổi kỳ vọng` và `hỏng không đưa được vào harness` mà agent code trả, ở
+B3, B4, `Vòng sửa` và `Làm tiếp`. Chạy trước mọi câu hỏi gửi người dùng về blocker đó. Dòng `hỏng` khác
+vẫn theo luật của bước đó.
+
+1. Tra history: với test, theo bước 1 của `## Đổi kỳ vọng của test có sẵn`; với vùng, `git log -L` và/hoặc
+   `git log -S` trên vùng đó. Giữ hash + subject của tối đa 3 commit, hoặc "không tìm thấy commit liên quan".
+2. Gọi Skill `solution-brainstorm` (trong plugin: `workflow:solution-brainstorm`). Dòng đầu của args là
+   `CALLER: feature-workflow`; tiếp theo là blocker (dòng `hỏng` agent trả), history ở bước 1 và đường dẫn
+   tuyệt đối tới `01-requirements.md`. Ghi output vào `DIR/blocker-<bước>-<#>.md` (`<bước>` là `b3`,
+   `b4-<vòng>` hoặc `b5-<lần sửa>`; `<#>` là số của dòng, phát hiện hay mục). Không đụng `02-solution.md`.
+3. Tự quyết khi đủ cả ba:
+   (a) cùng một phương án đứng đầu ở mọi judge ordering trong `Recommendation` của file đó, và hơn phương án
+   thứ hai ít nhất **Auto-decide margin** điểm ở từng ordering (con số nằm trong `## Counts` của
+   `<Base directory của skill này>/../solution-brainstorm/templates.md`);
+   (b) phương án giữ ý định mà history cho thấy: trường hợp guard chặn vẫn bị bắt, không chỉ xoá hay nới
+   guard;
+   (c) không đổi AC, `Ngoài phạm vi` hay ràng buộc bất biến của `01-requirements.md`.
+   Đủ thì ghi dòng
+   `Tự quyết qua brainstorm: <blocker> → <phương án> (<Total>, margin <n>); history: <hash> <subject>`
+   vào `Các quyết định` của `01-requirements.md` (`<n>` là margin nhỏ nhất qua các ordering), không hỏi
+   người dùng, rồi giao lại cho một `fw-3-implement` mới với `DESIGN` là file blocker kèm heading của
+   phương án đó: ở B3 đổi dòng đó trong `Bảng bước` về `chưa` rồi làm tiếp lô đó như bước 5 của B3; ở B4
+   giao lại phát hiện đó; ở B5 (`Vòng sửa`) giao lại mục đó, vẫn là lần sửa đó.
+4. Không đủ: hỏi người dùng một câu kèm shortlist top 3 của file blocker (Total và một dòng mỗi phương
+   án), khuyến nghị, history ở bước 1 và điều kiện nào chưa đạt. Không hỏi câu chỉ đồng ý hay không đồng ý
+   một thay đổi. Người dùng chọn đổi kỳ vọng thì làm theo bước 5 của `## Đổi kỳ vọng của test có sẵn`;
+   chọn sửa tại chỗ thì làm theo bước 6 của B3; chọn phương án khác thì giao lại như bước 3 với `DESIGN` là
+   file blocker kèm heading phương án đó; không chọn phương án nào thì dừng và báo người dùng.
 
 ## B1. Chốt yêu cầu
 
@@ -293,11 +322,10 @@ và mục `Lệnh build và test`.
    chép nguyên, kể cả `(giữ refactor <refactor-hash>)`. Chép các việc trong
    `Việc phát sinh` của nó vào mục cùng tên của `03-implementation.md`; không làm luôn việc ngoài phạm vi.
    Có dòng `hỏng` hoặc agent trả `lỗi`: dừng, không chạy lô sau, báo người dùng lỗi và những gì đã thử.
-   Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>`: hỏi người dùng theo `## Đổi kỳ vọng của test có sẵn`.
-   Riêng dòng `hỏng không đưa được vào harness: <vùng>`: hỏi người dùng có đồng ý sửa tại chỗ tối thiểu cho
-   vùng đó không. Đồng ý thì ghi dòng `Sửa tại chỗ được đồng ý: <vùng>` vào `Các quyết định` của
-   `01-requirements.md`, đổi dòng đó về `chưa` rồi làm tiếp lô đó bằng một `fw-3-implement` mới như bước
-   5; không đồng ý thì dừng.
+   Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>` và dòng `hỏng không đưa được vào harness: <vùng>`:
+   xử lý theo `## Quyết định khi bị chặn` trước khi hỏi người dùng. Người dùng chọn sửa tại chỗ tối thiểu cho
+   vùng đó thì ghi dòng `Sửa tại chỗ được đồng ý: <vùng>` vào `Các quyết định` của `01-requirements.md`,
+   rồi giao lại như bước 3 của `## Quyết định khi bị chặn`; không chọn thì dừng.
 7. Mọi dòng đã `xong`: đọc `git log --oneline BASE..HEAD` và `git diff BASE..HEAD`, kiểm không test hay
    assertion nào bị xoá, skip hay nới lỏng và không file nào nằm ngoài yêu cầu. B3 không chạy
    B5 hay B6: hai bước đó chạy một lần sau B4. Diff có vấn đề: thêm dòng vào
@@ -350,10 +378,10 @@ commit (`git log --oneline BASE..HEAD`).
    ghi ngay vào `04-review-<n>.md` từng phát hiện theo đúng dòng agent trả:
    `<#> xong <hash>` ghi `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, chép nguyên như bước 6
    của B3. Blocker hoặc Major
-   `hỏng`: dừng và hỏi người dùng làm lại hay dừng; lý do `hỏng không đưa được vào harness` thì hỏi
-   về sửa tại chỗ như bước 6 của B3, đồng ý thì ghi dòng đó rồi làm lại phát hiện đó.
-   Minor `hỏng` chỉ ghi, không dừng. Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>`: hỏi người dùng
-   theo `## Đổi kỳ vọng của test có sẵn`, ở mọi mức kể cả Minor. Agent trả `lỗi` mà
+   `hỏng`: dừng và hỏi người dùng làm lại hay dừng; lý do `hỏng không đưa được vào harness` thì xử lý
+   theo `## Quyết định khi bị chặn` trước khi hỏi.
+   Minor `hỏng` chỉ ghi, không dừng. Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>`: xử lý theo
+   `## Quyết định khi bị chặn`, ở mọi mức kể cả Minor. Agent trả `lỗi` mà
    không có dòng nào cho các phát hiện: dừng và báo người dùng như bước 6 của B3. Sửa xong thì kiểm diff
    của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng); diff có vấn đề thì ghi
    vào `04-review-<n>.md` và nêu trong báo cáo cuối. Vòng này không chạy B5 hay B6, và

@@ -629,9 +629,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         body = workflow.split("---", 2)[2]
         b3_report = " ".join(body.split("\n## B3.", 1)[1].split("\n6. ", 1)[1].split("\n7. ", 1)[0].split())
         for token in (
-            "Riêng dòng `hỏng không đưa được vào harness: <vùng>`: hỏi người dùng có đồng ý sửa tại chỗ tối thiểu cho vùng đó không",
-            "Đồng ý thì ghi dòng `Sửa tại chỗ được đồng ý: <vùng>` vào `Các quyết định` của `01-requirements.md`, đổi dòng đó về `chưa` rồi làm tiếp lô đó bằng một `fw-3-implement` mới như bước 5",
-            "không đồng ý thì dừng",
+            "Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>` và dòng `hỏng không đưa được vào harness: <vùng>`: xử lý theo `## Quyết định khi bị chặn` trước khi hỏi người dùng",
+            "Người dùng chọn sửa tại chỗ tối thiểu cho vùng đó thì ghi dòng `Sửa tại chỗ được đồng ý: <vùng>` vào `Các quyết định` của `01-requirements.md`, rồi giao lại như bước 3 của `## Quyết định khi bị chặn`",
+            "không chọn thì dừng",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, b3_report)
@@ -641,9 +641,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         resume_b4 = " ".join(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0].split())
         self.assertIn("Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng (lý do `hỏng không đưa được vào harness` thì hỏi như bước 6 của B3)", resume_b4)
         b4_fix = " ".join(body.split("\n## B4.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0].split())
-        self.assertIn("lý do `hỏng không đưa được vào harness` thì hỏi về sửa tại chỗ như bước 6 của B3, đồng ý thì ghi dòng đó rồi làm lại phát hiện đó", b4_fix)
+        self.assertIn("lý do `hỏng không đưa được vào harness` thì xử lý theo `## Quyết định khi bị chặn` trước khi hỏi", b4_fix)
         fix_loop = " ".join(body.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0].split())
-        self.assertIn("Mục `hỏng không đưa được vào harness`: trước lần sửa sau, hỏi người dùng về sửa tại chỗ như bước 6 của B3; không đồng ý thì dừng", fix_loop)
+        self.assertIn("Mục `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, xử lý theo `## Quyết định khi bị chặn`; mục giao lại vẫn là lần sửa đó", fix_loop)
 
     def test_feature_workflow_six_steps(self):
         """Verify the six steps, their artifact gates, and the blind read-only reviewer."""
@@ -2272,17 +2272,20 @@ class TestVerifyIntegrity(unittest.TestCase):
             "hành vi hiện tại có được đặt có chủ ý không",
             '"không tìm thấy commit liên quan"',
             "đặt có chủ ý thì đề xuất mặc định là giữ, trừ khi story nói khác",
+            "Dòng `hỏng test có sẵn cần đổi kỳ vọng` của agent code: không hỏi người dùng ngay, xử lý theo `## Quyết định khi bị chặn` với history ở bước 1",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, rule)
-        pointer = (
-            "Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>`: hỏi người dùng theo "
-            "`## Đổi kỳ vọng của test có sẵn`"
-        )
+        self.assertNotIn("Trước khi hỏi:", rule)
         self.assertNotIn("Câu hỏi đề xuất đổi kỳ vọng của test có sẵn thì làm theo", flat(body))
         b3 = section(body, "## B3. Chọn giải pháp và code")
         b3_report = flat(b3.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
-        self.assertIn(pointer + ".", b3_report)
+        self.assertIn(
+            "Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>` và dòng `hỏng không đưa được vào harness: <vùng>`: "
+            "xử lý theo `## Quyết định khi bị chặn` trước khi hỏi người dùng.",
+            b3_report,
+        )
+        pointer = "Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>`: xử lý theo `## Quyết định khi bị chặn`"
         b4 = section(body, "## B4. Review và sửa")
         b4_fix = flat(b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0])
         self.assertIn(pointer + ", ở mọi mức kể cả Minor.", b4_fix)
@@ -2294,11 +2297,18 @@ class TestVerifyIntegrity(unittest.TestCase):
         rule = flat(section(body, "## Đổi kỳ vọng của test có sẵn"))
         for token in (
             "Người dùng đồng ý đổi kỳ vọng thì ghi dòng `Đổi kỳ vọng được đồng ý: <test>` vào `Các quyết định` của `01-requirements.md`",
-            "ở B3 đổi dòng đó trong `Bảng bước` về `chưa` rồi làm tiếp lô đó bằng một `fw-3-implement` mới",
-            "ở B4 giao lại phát hiện đó cho một `fw-3-implement` mới",
+            "rồi giao lại như bước 3 của `## Quyết định khi bị chặn`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, rule)
+        blocker = flat(section(body, "## Quyết định khi bị chặn"))
+        for token in (
+            "giao lại cho một `fw-3-implement` mới",
+            "ở B3 đổi dòng đó trong `Bảng bước` về `chưa` rồi làm tiếp lô đó như bước 5 của B3",
+            "ở B4 giao lại phát hiện đó",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, blocker)
         implementer = read("agents", "fw-3-implement.md")
         steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
         code = flat(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0])
@@ -2313,15 +2323,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         fix_loop = flat(section(body, "## Vòng sửa"))
         self.assertIn(
-            "Mục `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, hỏi người dùng theo "
-            "`## Đổi kỳ vọng của test có sẵn`; đồng ý thì ghi dòng đó rồi giao mục đó cho một `fw-3-implement` "
-            "mới, vẫn là lần sửa đó; không đồng ý thì dừng và báo người dùng",
+            "Mục `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, "
+            "xử lý theo `## Quyết định khi bị chặn`; mục giao lại vẫn là lần sửa đó. Người dùng không chọn "
+            "phương án nào thì dừng và báo người dùng",
             fix_loop,
         )
-        rule = flat(section(body, "## Đổi kỳ vọng của test có sẵn"))
-        self.assertIn(
-            "ở B5 (`Vòng sửa`) giao lại mục đó cho một `fw-3-implement` mới, vẫn là lần sửa đó", rule
-        )
+        blocker = flat(section(body, "## Quyết định khi bị chặn"))
+        self.assertIn("ở B5 (`Vòng sửa`) giao lại mục đó, vẫn là lần sửa đó", blocker)
         resume = section(body, "## Làm tiếp")
         resume_b3 = flat(resume.split("\n4. ", 1)[1].split("\n5. ", 1)[0])
         self.assertIn(
@@ -2333,6 +2341,41 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`## Đổi kỳ vọng của test có sẵn`",
             resume_b4,
         )
+
+    def test_feature_workflow_decides_blockers_with_brainstorm(self):
+        """Verify one rule section runs solution-brainstorm on a design blocker, decides alone only on a clear and safe winner, and otherwise asks with a shortlist."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        heading = "## Quyết định khi bị chặn"
+        self.assertEqual(body.count(f"\n{heading}\n"), 1)
+        rule = flat(section(body, heading))
+        for token in (
+            "`hỏng test có sẵn cần đổi kỳ vọng` và `hỏng không đưa được vào harness`",
+            "Chạy trước mọi câu hỏi gửi người dùng về blocker đó",
+            "Dòng `hỏng` khác vẫn theo luật của bước đó",
+            "theo bước 1 của `## Đổi kỳ vọng của test có sẵn`",
+            "Dòng đầu của args là `CALLER: feature-workflow`",
+            "history ở bước 1 và đường dẫn tuyệt đối tới `01-requirements.md`",
+            "Ghi output vào `DIR/blocker-<bước>-<#>.md`",
+            "Không đụng `02-solution.md`",
+            "cùng một phương án đứng đầu ở mọi judge ordering",
+            "hơn phương án thứ hai ít nhất **Auto-decide margin** điểm ở từng ordering",
+            "`## Counts` của `<Base directory của skill này>/../solution-brainstorm/templates.md`",
+            "trường hợp guard chặn vẫn bị bắt, không chỉ xoá hay nới guard",
+            "không đổi AC, `Ngoài phạm vi` hay ràng buộc bất biến",
+            "`Tự quyết qua brainstorm: <blocker> → <phương án> (<Total>, margin <n>); history: <hash> <subject>`",
+            "vào `Các quyết định` của `01-requirements.md`",
+            "không hỏi người dùng",
+            "với `DESIGN` là file blocker kèm heading của phương án đó",
+            "shortlist top 3 của file blocker (Total và một dòng mỗi phương án), khuyến nghị, history ở bước 1",
+            "Không hỏi câu chỉ đồng ý hay không đồng ý một thay đổi",
+            "chọn sửa tại chỗ thì làm theo bước 6 của B3",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, rule)
+        self.assertNotRegex(rule, r"margin\*{0,2} ?(≥|>=)? ?\d")
+        for name in ("## Đổi kỳ vọng của test có sẵn", "## Vòng sửa", "## B3. Chọn giải pháp và code", "## B4. Review và sửa"):
+            with self.subTest(section=name):
+                self.assertIn("`## Quyết định khi bị chặn`", section(body, name))
 
     def test_implementer_reports_history_instead_of_changing_test_expectations(self):
         """Verify fw-3-implement does not change an existing test's expectations to go green, and puts the git history it found into the hỏng line."""
