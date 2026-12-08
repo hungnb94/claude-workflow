@@ -98,9 +98,15 @@ and why.
 
 ### Step 6. Bump the version
 
-If the branch has at least one change commit, run
-`python3 scripts/bump-version.py --bump-type minor --write-manifests`
-and commit the two manifests as `chore(release): bump version to <v>`.
+If the branch has at least one change commit:
+
+1. Run `git fetch --tags`. The bump script reads only local tags, so stale tags give a wrong version
+   and `version-check.yml` fails.
+2. Run `python3 scripts/bump-version.py --bump-type minor --write-manifests`.
+3. Commit the two manifests as `chore(release): bump version to <v>`.
+
+If `git fetch --tags` fails, or the manifests did not change after the bump, make no release commit
+(never an empty one). Say so in the report and under **Checks** in the PR description.
 
 ### Step 7. Write the PR description
 
@@ -117,6 +123,7 @@ Tell the user, in a few lines:
 - The branch and `BASE`, or that nothing changed and why.
 - The commits, one line each.
 - The last result of `verify-standards.py --diff-base <BASE>`.
+- The new version, or why the bump was skipped.
 - The path of the PR description file.
 - The sources not reviewed and the deferred changes.
 - That nothing was pushed, and that a human must review the branch before it is merged.

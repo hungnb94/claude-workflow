@@ -89,6 +89,7 @@ Write it in English. Keep every section; write `None.` in a section that has not
 ## Checks
 
 - `python3 scripts/verify-standards.py --diff-base <BASE>`: <exit code>
+- Version bump: <new version>, or why it was skipped (tag fetch failed, manifests unchanged)
 ```
 
 A deletion quotes, verbatim, the sentence of the official source that says the rule is outdated.
