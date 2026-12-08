@@ -13,6 +13,8 @@ A rule changes only when enough independent sources back it; a reviewer approves
 
 The skills this works on are the ones `python3 scripts/verify-standards.py --list-skills` prints.
 Their rules cite sources as `[n]`, and `references.md` in the same folder lists the sources.
+Some skills (`agent-authoring`) also cite principle IDs such as `(C1)`.
+There a new or edited rule keeps its ID and adds `[n]` citations; the ID does not count as a source.
 
 Numbers, the source entry format, and the PR description template live in `templates.md`, next to this file.
 Read it before Step 2. Change a number there, not here.

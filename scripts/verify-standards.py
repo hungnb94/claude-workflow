@@ -31,6 +31,7 @@ from standards_lib import (  # noqa: E402
     ACCESSED,
     EXCLUDED_SKILLS,
     LIBRARY,
+    PRINCIPLE_ID,
     VERSION,
     Source,
     _prose_lines,
@@ -44,7 +45,6 @@ MAX_SKILL_LINES = 500
 MAX_LINES_WITHOUT_CONTENTS = 100
 
 PRINCIPLES_HEADING = re.compile(r"^## Principles\s*$", flags=re.MULTILINE)
-PRINCIPLE_ID = re.compile(r"\(([A-Z]\d+(?:\s*,\s*[A-Z]\d+)*)\)")
 PRINCIPLE_ROW = re.compile(r"^\|\s*([A-Z]\d+)\s*\|")
 
 

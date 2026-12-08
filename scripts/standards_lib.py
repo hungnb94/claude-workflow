@@ -17,6 +17,7 @@ VERSION = re.compile(r"\bVersion \d+\.\d+\.\d+\b")
 SOURCE_START = re.compile(r"^(\d+)\. ")
 SOURCES_HEADING = re.compile(r"^## Sources\s*$")
 CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\](?!\()")
+PRINCIPLE_ID = re.compile(r"\(([A-Z]\d+(?:\s*,\s*[A-Z]\d+)*)\)")
 INLINE_CODE = re.compile(r"`[^`]*`")
 FENCE = re.compile(r"^\s*(```|~~~)")
 

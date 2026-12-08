@@ -79,6 +79,24 @@ class TestRuleChanges(unittest.TestCase):
         head = BASE_RULES + "```\n- Fake item. [9]\n```\n- Uses `a[1]` only.\n"
         self.assertEqual(self.changes(head), [])
 
+    def test_item_citing_only_a_principle_id_is_a_rule(self):
+        base = BASE_RULES + "- Principle rule. (C1)\n"
+        head = BASE_RULES + "- Principle rule changed. (C1, P2)\n- New principle rule. (C3)\n"
+        self.assertEqual(
+            self.changes(head, base=base),
+            [
+                sd.RuleChange("skills/x/SKILL.md", "edited", 7, ()),
+                sd.RuleChange("skills/x/SKILL.md", "added", 8, ()),
+            ],
+        )
+
+    def test_deleted_principle_id_rule_is_counted(self):
+        base = BASE_RULES + "- Principle rule. (C1)\n"
+        self.assertEqual(
+            self.changes(BASE_RULES, base=base),
+            [sd.RuleChange("skills/x/SKILL.md", "deleted", 7, ())],
+        )
+
     def test_new_file_counts_every_rule_as_added(self):
         self.assertEqual(
             [c.kind for c in self.changes(BASE_RULES, base="")],
@@ -144,6 +162,13 @@ class TestPolicyProblems(unittest.TestCase):
     def test_one_official_deprecation_notice_is_enough(self):
         head = BASE_REFS + "6. Title 6 - url\n    Org: Google. Official deprecation notice. Accessed 2026-12-08\n"
         self.assertEqual(self.problems([self.rule(6)], head_refs=head), [])
+
+    def test_added_rule_with_only_a_principle_id_fails_the_threshold(self):
+        problems = self.problems([self.rule(line=8)])
+        self.assertEqual(len(problems), 1)
+        self.assertIn("skills/x/SKILL.md:8", problems[0])
+        self.assertIn("0 source(s)", problems[0])
+        self.assertIn("as [n]", problems[0])
 
     def test_deleted_rule_needs_no_sources(self):
         self.assertEqual(self.problems([self.rule(kind="deleted")]), [])
@@ -244,6 +269,29 @@ class TestCheckDiff(unittest.TestCase):
         ok, out = self.run_check()
         self.assertFalse(ok)
         self.assertIn("rule change(s)", out)
+
+    def commit_base(self, rel, rules):
+        self.write(rel, rules)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "principle base")
+        self.base = self.git("rev-parse", "HEAD").strip()
+
+    def test_added_principle_id_rule_fails(self):
+        self.write("x-standards/SKILL.md", "# X\n\n- Keep A. [1,2,3]\n- Check it. (C1)\n")
+        ok, out = self.run_check()
+        self.assertFalse(ok)
+        self.assertIn("[FAIL] skills/x-standards/SKILL.md:4 added rule cites 0 source(s) as [n]", out)
+
+    def test_principle_id_rules_count_toward_the_cap(self):
+        self.commit_base("x-standards/extra.md", "# Extra\n\n- Check it. (C1)\n")
+        (self.repo_root / "skills" / "x-standards" / "extra.md").unlink()
+        self.write(
+            "x-standards/SKILL.md",
+            "# X\n\n- Keep A. [1,2,3]\n" + "".join(f"- Rule {n}. [1,2,3]\n" for n in range(10)),
+        )
+        ok, out = self.run_check()
+        self.assertFalse(ok)
+        self.assertIn("11 rule change(s)", out)
 
     def test_unknown_base_fails(self):
         ok, out = self.run_check(base="no-such-ref")

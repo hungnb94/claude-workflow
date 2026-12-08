@@ -3,7 +3,8 @@ Diff-mode checks for standards skills: find the rules a change adds, edits, or d
 new or edited rule against the source policy.
 
 A rule is a list item in prose (a `- ` or `N. ` line and its indented continuation lines) that cites at
-least one source `[n]` in the base or the head version.
+least one source `[n]` or principle ID `(C1)` in the base or the head version. Principle IDs make an item
+count as a rule, but only `[n]` citations count toward the source threshold.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ from dataclasses import dataclass
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from standards_lib import CITATION, Source, _prose_lines, covered_skills, parse_sources, rule_files
+from standards_lib import CITATION, PRINCIPLE_ID, Source, _prose_lines, covered_skills, parse_sources, rule_files
 
 MIN_SOURCES = 3
 MIN_ORGS = 2
@@ -38,6 +39,11 @@ class _Item:
     line: int
     text: str
     citations: tuple[int, ...]
+    cites_principle: bool
+
+    @property
+    def is_rule(self) -> bool:
+        return bool(self.citations) or self.cites_principle
 
 
 def _citations(prose: str) -> tuple[int, ...]:
@@ -59,7 +65,11 @@ def _items(text: str) -> list[_Item]:
             current[2].append(prose)
         else:
             current = None
-    return [_Item(start, "\n".join(lines), _citations("\n".join(prose))) for start, lines, prose in blocks]
+    items = []
+    for start, lines, prose in blocks:
+        joined = "\n".join(prose)
+        items.append(_Item(start, "\n".join(lines), _citations(joined), bool(PRINCIPLE_ID.search(joined))))
+    return items
 
 
 def rule_changes(path: str, base_text: str, head_text: str) -> list[RuleChange]:
@@ -68,7 +78,7 @@ def rule_changes(path: str, base_text: str, head_text: str) -> list[RuleChange]:
     changes = []
 
     def add(kind: str, item: _Item, other: _Item | None = None):
-        if item.citations or (other is not None and other.citations):
+        if item.is_rule or (other is not None and other.is_rule):
             changes.append(RuleChange(path, kind, item.line, item.citations))
 
     for tag, b1, b2, h1, h2 in matcher.get_opcodes():
@@ -102,8 +112,8 @@ def _rule_problems(change: RuleChange, sources: dict[int, Source]) -> list[str]:
     problems = []
     if len(cited) < MIN_SOURCES:
         problems.append(
-            f"{where} {change.kind} rule cites {len(cited)} source(s), needs at least {MIN_SOURCES}"
-            f" or one source marked '{DEPRECATION_MARK}'"
+            f"{where} {change.kind} rule cites {len(cited)} source(s) as [n], needs at least {MIN_SOURCES}"
+            f" cited as [n] (principle IDs like (C1) do not count) or one source marked '{DEPRECATION_MARK}'"
         )
     without_org = [source.number for source in cited if _org(source) is None]
     for number in without_org:
