@@ -644,9 +644,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         resume_b3 = " ".join(resume.split("\n4. ", 1)[1].split("\n5. ", 1)[0].split())
         self.assertIn("dòng `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng` thì xử lý theo bước 5 của `## Quyết định khi bị chặn`", resume_b3)
         resume_b4 = " ".join(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0].split())
-        self.assertIn("Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng (lý do `hỏng không đưa được vào harness` thì xử lý theo bước 5 của `## Quyết định khi bị chặn`)", resume_b4)
+        self.assertIn("Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng, trừ lý do `hỏng không đưa được vào harness`: không hỏi câu đó mà theo bước 5 của `## Quyết định khi bị chặn`", resume_b4)
         b4_fix = " ".join(body.split("\n## B4.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0].split())
-        self.assertIn("lý do `hỏng không đưa được vào harness` thì xử lý theo `## Quyết định khi bị chặn` trước khi hỏi", b4_fix)
+        self.assertIn("dừng và hỏi người dùng làm lại hay dừng, trừ lý do `hỏng không đưa được vào harness` hay `hỏng test có sẵn cần đổi kỳ vọng`: không hỏi câu đó mà xử lý theo `## Quyết định khi bị chặn`.", b4_fix)
+        self.assertNotIn("theo `## Quyết định khi bị chặn` trước khi hỏi", b4_fix)
         fix_loop = " ".join(body.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0].split())
         self.assertIn("Mục `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, xử lý theo `## Quyết định khi bị chặn`; mục giao lại vẫn là lần sửa đó", fix_loop)
 
