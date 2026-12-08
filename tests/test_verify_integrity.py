@@ -1887,6 +1887,22 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Trạng thái, đúng một trong: `video: <file>`, `chỉ có ảnh: <lý do>`, `chưa kiểm: <lý do>`", output)
         self.assertNotIn("lệnh đỏ", output)
 
+    def test_evidence_agent_uses_recorded_run_environment(self):
+        """Verify fw-6-evidence reads `Môi trường chạy` from REQUIREMENTS, uses the recorded device, account and config, and does not return `chưa kiểm` for information that section already gives."""
+        agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
+        steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        items = {item[0]: " ".join(item.split()) for item in re.split(r"\n(?=\d\. )", steps.strip())}
+        for token in ("mục `Môi trường chạy` (thiết bị, tài khoản test, cách đưa config) trong `REQUIREMENTS`",):
+            with self.subTest(step=1, token=token):
+                self.assertIn(token, items["1"])
+        for token in (
+            "bằng thiết bị, tài khoản và cách đưa config ghi ở `Môi trường chạy`",
+            "(thiết bị đã ghi không dùng được, không mở được app) thì ghi `chưa kiểm: <lý do>`",
+            "không vì thiếu thông tin `Môi trường chạy` đã có",
+        ):
+            with self.subTest(step=4, token=token):
+                self.assertIn(token, items["4"])
+
     def test_evidence_step_stays_under_line_budget(self):
         """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 97 lines, below the 63 + 34 baseline of the per-AC evidence step."""
         agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
