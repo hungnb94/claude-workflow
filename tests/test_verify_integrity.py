@@ -2794,6 +2794,16 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("comment-policy.md", vi.SHARED_REFERENCE_FILES)
         self.assertIn("comment-policy.md", read("README.md"))
 
+    def test_comment_check_script_is_registered_and_linted(self):
+        """Verify the comment-check script is a registered shared file and CI lints all three of its scripts."""
+
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("comment-check.sh"), "skills/solution-brainstorm/comment-check.sh")
+        ci = read(".github", "workflows", "ci.yml")
+        lint = ci.split("- name: Lint shell scripts", 1)[1].split("- name:", 1)[0]
+        self.assertIn("shellcheck -s sh skills/solution-brainstorm/comment-*.sh", lint)
+        for name in ("comment-check.sh", "comment-added-lines.sh", "comment-classify.sh"):
+            self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / name).is_file(), name)
+
     def test_distill_expertise_tables_are_single_source(self):
         """Verify counts, domains, and filters live in their sidecar files and the skill only points to them."""
         base = ROOT_DIR / "skills" / "distill-expertise"
