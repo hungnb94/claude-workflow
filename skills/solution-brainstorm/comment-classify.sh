@@ -28,9 +28,13 @@ exec awk -F '\t' '
     body = body " " text
   }
 
-  function scan_c(s,   n, i, c, quote, close_at, star_line) {
+  function scan_c(s,   n, i, c, quote, close_at, star_shape, star_line, doc_line) {
     n = length(s)
-    star_line = !in_block && trim(s) ~ /^\*([ \t\/]|$)/
+    star_shape = !in_block && trim(s) ~ /^\*([ \t\/]|$)/
+    star_line = star_shape && prev_doc
+    doc_line = in_block || star_line || trim(s) ~ /^\/\*/ || (star_shape && hunk_start)
+    prev_doc = doc_line
+    hunk_start = 0
     if (star_line) in_block = 1
     i = 1
     quote = ""
@@ -137,12 +141,14 @@ exec awk -F '\t' '
 
   $1 == "F" {
     kind = family($2)
-    in_block = 0
+    in_block = prev_doc = 0
+    hunk_start = 1
     next
   }
 
   $1 == "H" {
-    in_block = 0
+    in_block = prev_doc = 0
+    hunk_start = 1
     next
   }
 

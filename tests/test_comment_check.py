@@ -249,9 +249,18 @@ class TestClassify(unittest.TestCase):
         records = stream("a.c", " /*", "+  plain text inside", " */", "+int x;")
         self.assertEqual(self.hits(records), ["a.c:2: plain text inside"])
 
-    def test_star_line_without_open_block_is_a_comment_line_only(self):
-        records = stream("A.kt", "+ * continued doc", "+val x = a *", "+    b", "+val z = 3")
-        self.assertEqual(self.hits(records), ["A.kt:1: * continued doc"])
+    def test_star_line_after_a_doc_line_without_open_block_is_a_comment_line_only(self):
+        records = stream("A.kt", " * earlier doc", "+ * continued doc", "+val x = a *", "+    b", "+val z = 3")
+        self.assertEqual(self.hits(records), ["A.kt:2: * continued doc"])
+
+    def test_star_lines_chain_from_the_first_line_of_a_hunk(self):
+        records = stream("A.kt", " * first", " * second", "+ * new doc", " */", start=20)
+        self.assertEqual(self.hits(records), ["A.kt:22: * new doc"])
+
+    def test_star_line_after_code_is_multiplication(self):
+        self.assert_no_hits(stream("A.kt", " val y = a", "+    * factor;", "+val z = 3"))
+        self.assert_no_hits(stream("A.kt", " // note", "+    * factor;"))
+        self.assert_no_hits(stream("A.kt", "+ * continued doc"))
 
     def test_hunk_resets_block_state(self):
         records = lines(
