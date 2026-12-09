@@ -326,6 +326,16 @@ class TestClassify(unittest.TestCase):
         ]
         self.assert_no_hits(stream("a.py", " pass", *hash_skipped))
 
+    def test_license_and_pseudo_words_later_in_prose_are_hits(self):
+        records = stream(
+            "a.kt",
+            "+// handles copyright footer layout", "+// pseudocode below mirrors the spec",
+            "+// (C) 2026 Acme", "+// pseudo",
+        )
+        self.assertEqual(self.hits(records), [
+            "a.kt:1: // handles copyright footer layout", "a.kt:2: // pseudocode below mirrors the spec",
+        ])
+
     def test_todo_without_issue_gets_todo_hint(self):
         code, out = self.classify(stream("a.kt", "+// TODO: handle errors"))
         self.assertEqual(code, 1)

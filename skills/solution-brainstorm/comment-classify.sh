@@ -121,8 +121,8 @@ exec awk -F '\t' '
   function is_skipped(text, number, raw) {
     if (text == "") return 1
     if (number == 1 && starts_with(trim(raw), "#!")) return 1
-    if (tolower(text) ~ /spdx-license-identifier|copyright|licensed under/) return 1
-    if (starts_with(tolower(text), "pseudo")) return 1
+    if (tolower(text) ~ /^(spdx-license-identifier|copyright|licensed under|\(c\))/) return 1
+    if (tolower(text) ~ /^pseudo([^a-z]|$)/) return 1
     if (has_todo(text) && has_todo_issue(text)) return 1
     return is_directive(text)
   }
