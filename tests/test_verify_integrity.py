@@ -1019,7 +1019,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         criteria = re.findall(r"^(\d+)\. ", templates.split("## Output", 1)[0], flags=re.MULTILINE)
         self.assertEqual(criteria, ["1", "2", "3", "4", "5", "6", "7"])
 
-        self.assertIn("legacy-techniques.md", readme)
+        self.assertIn("[`/legacy-refactoring`](skills/legacy-refactoring/SKILL.md)", readme)
+        self.assertIn("legacy-refactoring/ holds the shared legacy rules: SKILL.md, techniques.md, references.md", readme)
         self.assertIn("cost ladder", readme)
         self.assertIn("weighted total out of 45", readme)
         self.assertIn("owner scope dependency", templates)
@@ -1514,6 +1515,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn("build and test verify", description)
                 self.assertIn("UI evidence", description)
                 self.assertNotIn("acceptance evidence", description)
+                self.assertIn("legacy refactoring", description)
                 self.assertEqual(description, plugin["description"])
 
     def test_feature_workflow_b1_writes_measurable_ac_and_ui_field(self):
@@ -1854,7 +1856,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "(skills/solution-brainstorm/templates.md)",
             "characterization tests first",
             "`refactor` commit",
-            "(skills/solution-brainstorm/legacy-techniques.md)",
+            "(skills/legacy-refactoring/SKILL.md)",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, section)

@@ -41,6 +41,7 @@ the others can also be loaded by the model when the request fits.
 | [`/solution-brainstorm`](skills/solution-brainstorm/SKILL.md) | Reads the codebase, lists 18 options from two knowledge-lens generators, narrows them to 9, has a blind judge score them, details the top 3, and asks you to choose. Never edits files. |
 | [`/android-standards`](skills/android-standards/SKILL.md) | Android and Kotlin standards (coroutines, Flow, Clean Architecture, MVVM, Hilt, Compose, testing, Java to Kotlin migration). Loaded on its own when an Android project is detected. |
 | [`/kmp-standards`](skills/kmp-standards/SKILL.md) | Kotlin Multiplatform standards (source sets, expect/actual, Gradle, cross-target coroutines, performance). Loaded on its own when a KMP project is detected. |
+| [`/legacy-refactoring`](skills/legacy-refactoring/SKILL.md) | Rules for changing untested or legacy code (characterization tests, Sprout/Wrap, seams, cost ladder, SRP and owner scope checks, Mikado). Loaded on its own when a task touches legacy code; `/solution-brainstorm` and `/feature-workflow` read it. |
 | [`/issue-writing`](skills/issue-writing/SKILL.md) | Drafts or improves a Jira or GitHub story, bug, task, or spike from templates; marks missing data as TBD. Drafts text only. |
 | [`/pr-explainer`](skills/pr-explainer/SKILL.md) | Explains a PR twice from the same facts: a plain-language metaphor version and a technical one with root cause, fix, and checks that ran. Output in English. |
 | [`/atomic-commit`](skills/atomic-commit/SKILL.md) | Splits uncommitted changes into atomic Conventional Commits, shows a plan first, and never pushes. |
@@ -113,7 +114,7 @@ over one that copies whatever the repo already does:
   for a weighted total out of 45 ([`## Weights` in `templates.md`](skills/solution-brainstorm/templates.md));
   B3 picks among options that score at least 4 on both.
 - **Touched legacy code**: characterization tests first, then a separate `refactor` commit,
-  using the cost ladder in [`legacy-techniques.md`](skills/solution-brainstorm/legacy-techniques.md).
+  using the cost ladder in [`legacy-refactoring`](skills/legacy-refactoring/SKILL.md).
   Untouched files are listed as follow-up work, not migrated.
 
 ## Usage
@@ -182,9 +183,10 @@ then `export` in the shell that starts Claude Code.
 agents/           subagents listed above
 hooks/            hooks.json, notify.sh, focus-terminal.sh, ktlint-format.sh
 skills/           one folder per skill; solution-brainstorm/ also holds the shared
-                  platforms.md, standards-lookup.md, comment-policy.md, legacy-techniques.md,
+                  platforms.md, standards-lookup.md, comment-policy.md,
                   and comment-check.sh with its comment-added-lines.sh and comment-classify.sh
                   statusline-setup/ also holds statusline.sh and install.sh
+                  legacy-refactoring/ holds the shared legacy rules: SKILL.md, techniques.md, references.md
 scripts/          bump-version.py, verify-integrity.py
 tests/            unit tests for the scripts and hooks
 ```
