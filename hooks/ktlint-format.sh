@@ -2,8 +2,13 @@
 # PostToolUse hook: runs `ktlint --format` on the Kotlin file Claude just wrote.
 # Fails open (exit 0, silent) on any missing prerequisite; exits 2 with the
 # remaining violations on stderr (max 20 lines) when ktlint cannot autocorrect.
+# CLAUDE_WORKFLOW_KTLINT=off turns the hook off.
 
 MAX_REPORT_LINES=20
+
+case "${CLAUDE_WORKFLOW_KTLINT:-changed}" in
+  off) exit 0 ;;
+esac
 
 input=''
 if [ ! -t 0 ]; then

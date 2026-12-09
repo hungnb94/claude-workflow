@@ -52,8 +52,10 @@ class KtlintHookCase(unittest.TestCase):
     def calls(self):
         return self.log.read_text(encoding="utf-8").splitlines() if self.log.exists() else []
 
-    def run_hook(self, payload, project_dir=True, drop_tools=()):
+    def run_hook(self, payload, project_dir=True, drop_tools=(), mode=None):
         env = {"PATH": str(self.bin)}
+        if mode is not None:
+            env["CLAUDE_WORKFLOW_KTLINT"] = mode
         if project_dir:
             env["CLAUDE_PROJECT_DIR"] = str(self.proj)
         for tool in drop_tools:
@@ -213,6 +215,37 @@ class TestReport(KtlintHookCase):
         _, result = self.run_failing(3, 1)
         self.assertEqual(result.returncode, 2)
         self.assertIn("violation 1", result.stderr)
+
+
+class TestModeFlag(KtlintHookCase):
+    def test_off_skips_ktlint_silently(self):
+        self.fake_ktlint(self.bin / "ktlint", exit_code=1, lines=3)
+        path = self.make_file("App.kt", "fun  main() {}\n")
+        self.assertSilent(self.run_hook(self.payload(path), mode="off"))
+        self.assertEqual(self.calls(), [])
+        self.assertEqual(path.read_text(encoding="utf-8"), "fun  main() {}\n")
+
+    def test_file_formats_whole_file(self):
+        ktlint = self.fake_ktlint(self.bin / "ktlint")
+        path = self.make_file("App.kt")
+        self.assertSilent(self.run_hook(self.payload(path), mode="file"))
+        self.assertEqual(self.calls(), [f"{ktlint} --format {path}"])
+
+    def test_file_reports_violations(self):
+        self.fake_ktlint(self.bin / "ktlint", exit_code=1, lines=1)
+        path = self.make_file("App.kt")
+        result = self.run_hook(self.payload(path), mode="file")
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stderr, HEADER.format(path) + "violation 1\n")
+
+    def test_other_values_still_run_ktlint(self):
+        self.fake_ktlint(self.bin / "ktlint")
+        path = self.make_file("App.kt")
+        for mode in (None, "changed", "", "OFF", "bogus"):
+            with self.subTest(mode=mode):
+                self.log.unlink(missing_ok=True)
+                self.assertSilent(self.run_hook(self.payload(path), mode=mode))
+                self.assertEqual(len(self.calls()), 1)
 
 
 class TestHooksConfig(unittest.TestCase):
