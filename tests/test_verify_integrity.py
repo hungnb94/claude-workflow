@@ -835,6 +835,67 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("3-4 choices", readme)
         self.assertNotIn("along one axis", readme)
 
+    def test_deliverable_routing_file(self):
+        """Verify deliverable-routing.md classifies by intent, routes all 5 types, asks a choice question, and stops on mid-run contradiction."""
+        routing = read("skills", "feature-workflow", "deliverable-routing.md")
+        for heading in ("## Phân loại", "## Câu hỏi", "## Routes", "## Ví dụ", "## Mâu thuẫn giữa run"):
+            with self.subTest(heading=heading):
+                self.assertIn(f"\n{heading}\n", routing)
+        classify = flat(section(routing, "## Phân loại"))
+        self.assertIn("ý định", classify)
+        self.assertIn("không theo từ khoá", classify)
+        self.assertIn("tạo ticket thay vì dùng .workflow", classify)
+        self.assertIn("tạo 1 issue, 0 commit", classify)
+        routes = section(routing, "## Routes")
+        for kind in ("`code`", "`artifact`", "`answer`", "`review`", "`mixed`"):
+            with self.subTest(kind=kind):
+                self.assertRegex(routes, rf"\n\| {re.escape(kind)} \|")
+        for target in ("`issue-writing`", "`gh issue create`", "`bio:jira-ticket`", "`pr-explainer`",
+                       "`solution-brainstorm`", "`deep-research`", "`code-review`", "`review-pr-solid`"):
+            with self.subTest(target=target):
+                self.assertIn(target, routes)
+        ask = flat(section(routing, "## Câu hỏi"))
+        self.assertIn("không hỏi có/không", ask)
+        self.assertIn("Chỉ `code` mới chạy B1-B6", ask)
+        self.assertIn("không tạo nhánh, không commit", ask)
+        examples = section(routing, "## Ví dụ")
+        for kind in ("`artifact`", "`answer`", "`review`"):
+            with self.subTest(example=kind):
+                self.assertIn(kind, examples)
+        self.assertGreaterEqual(examples.count("không tạo nhánh"), 3)
+        conflict = flat(section(routing, "## Mâu thuẫn giữa run"))
+        self.assertIn("`Kết quả bàn giao`", conflict)
+        self.assertIn("dừng trước bước kế tiếp", conflict)
+        self.assertIn("quay lại `## Phân loại`", conflict)
+
+    def test_deliverable_routing_registered(self):
+        """Verify deliverable-routing.md is a shared reference and README links it before b1-questions.md in the Feature Workflow section."""
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("deliverable-routing.md"),
+                         "skills/feature-workflow/deliverable-routing.md")
+        workflow = section(read("README.md"), "## Feature Workflow")
+        b1_link = workflow.index("(skills/feature-workflow/b1-questions.md)")
+        routing_link = workflow.index("(skills/feature-workflow/deliverable-routing.md)")
+        self.assertLess(routing_link, b1_link)
+
+    def test_skill_points_to_deliverable_routing(self):
+        """Verify SKILL.md classifies the deliverable before B1, records it in B1, and routes mid-run contradictions back."""
+        skill = read("skills", "feature-workflow", "SKILL.md")
+        init = section(skill, "## Khởi tạo")
+        self.assertIn("[`deliverable-routing.md`](deliverable-routing.md)", init)
+        self.assertIn("`${CLAUDE_SKILL_DIR}/deliverable-routing.md`", init)
+        flat_init = flat(init)
+        self.assertIn("theo ý định, không theo từ khoá", flat_init)
+        self.assertLess(flat_init.index("deliverable-routing.md"), flat_init.index("ticket-dir.md"))
+        self.assertLess(flat_init.index("`jira-lookup`"), flat_init.index("deliverable-routing.md"))
+        rules = flat(section(skill, "## Luật chuyển bước"))
+        self.assertIn("mâu thuẫn với `Kết quả bàn giao`", rules)
+        self.assertIn("`## Mâu thuẫn giữa run` của `deliverable-routing.md`", rules)
+        b1 = flat(section(skill, "## B1. Chốt yêu cầu"))
+        self.assertIn("Bản tóm tắt có dòng `Kết quả bàn giao: <loại>: <output cụ thể>`", b1)
+        ra = b1[b1.index("**Ra:**"):]
+        self.assertIn("dòng `Kết quả bàn giao: <loại>: <output cụ thể>`", ra)
+        self.assertLess(len(skill.splitlines()), 500)
+
     def test_standards_lookup_is_single_source(self):
         """Verify both callers detect standards through the shared lookup and every pointer resolves to a skill."""
 
