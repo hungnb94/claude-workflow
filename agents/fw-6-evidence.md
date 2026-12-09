@@ -45,14 +45,17 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
    - CLI/TUI: video `asciinema rec <f>.cast` hoặc `script <f>.txt`; ảnh là output terminal lưu thành `<f>.txt`.
 4. Chỉ một bản thì dùng bản app đã có hoặc build bản đó tại chỗ. Cần hơn một bản app (BASE và HEAD, hoặc nhiều biến thể
    config) thì mỗi biến thể build trong một git worktree riêng tạo ngoài repo (`mktemp -d`,
-   `git worktree add --detach`), chạy nền, tối đa 2 build cùng lúc (theo cặp rồi `wait`; không dùng `wait -n` vì bash
-   3.2 của macOS không có), chờ mọi build xong rồi mới quay; `git worktree remove` từng worktree khi xong, kể cả khi
-   lỗi. Chỉ build bản app cài được, không chạy test và không chạy lệnh nào trong mục `Lệnh build và test`: bước Verify
-   đã chạy chúng. Mở màn hình hoặc luồng theo cách mở trong `UI`, bằng thiết bị, tài khoản và cách đưa config ghi ở
-   `Môi trường chạy`. Quay video trước, qua mọi màn hình hay bước đã đổi. Không quay được (thiếu công cụ hoặc quay lỗi)
-   thì chụp ảnh từng màn hình đã đổi và ghi `chỉ có ảnh: <lý do>`. Không có video hay ảnh (thiết bị đã ghi không dùng
-   được, không mở được app) thì ghi `chưa kiểm: <lý do>`, không vì thiếu thông tin `Môi trường chạy` đã có. Không lấy
-   log, không chép file cũ: chỉ dùng output của lần chạy này.
+   `git worktree add --detach`); worktree chỉ có file tracked, nên chép từ repo chính sang cùng đường dẫn trong worktree
+   các file gitignored mà build cần (`local.properties`, `google-services.json`, keystore, `.env`), không commit, không
+   sửa chúng; build lỗi (kể cả vì vẫn thiếu file) thì ghi `build <biến thể> lỗi: <dòng lỗi>` ở mục 3 của output. Build
+   chạy nền, tối đa 2 build cùng lúc (theo cặp rồi `wait`; không dùng `wait -n` vì bash 3.2 của macOS không có), chờ mọi
+   build xong rồi mới quay; `git worktree remove` từng worktree khi xong, kể cả khi lỗi. Chỉ build bản app cài được,
+   không chạy test và không chạy lệnh nào trong mục `Lệnh build và test`: bước Verify đã chạy chúng. Mở màn hình hoặc
+   luồng theo cách mở trong `UI`, bằng thiết bị, tài khoản và cách đưa config ghi ở `Môi trường chạy`. Quay video trước,
+   qua mọi màn hình hay bước đã đổi. Không quay được (thiếu công cụ hoặc quay lỗi) thì chụp ảnh từng màn hình đã đổi và
+   ghi `chỉ có ảnh: <lý do>`. Không có video hay ảnh (thiết bị đã ghi không dùng được, không mở được app) thì ghi
+   `chưa kiểm: <lý do>`, không vì thiếu thông tin `Môi trường chạy` đã có. Không lấy log, không chép file cũ: chỉ dùng
+   output của lần chạy này.
 </steps>
 
 <constraints>

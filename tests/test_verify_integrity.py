@@ -2003,6 +2003,15 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, build)
+        for token in (
+            "chép từ repo chính sang cùng đường dẫn trong worktree các file gitignored mà build cần",
+            "(`local.properties`, `google-services.json`, keystore, `.env`)",
+            "không commit, không sửa chúng",
+            "`build <biến thể> lỗi: <dòng lỗi>`",
+        ):
+            with self.subTest(ignored_file_token=token):
+                self.assertIn(token, build)
+        self.assertLess(build.index("`git worktree add --detach`"), build.index("các file gitignored mà build cần"))
         self.assertLess(build.index("chờ mọi build xong rồi mới quay"), build.index("Quay video trước"))
         self.assertEqual(vi.parse_frontmatter(agent)["tools"], ["Read", "Bash", "Grep", "Glob", "Write"])
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
@@ -2090,18 +2099,19 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, record)
 
     def test_evidence_step_stays_under_line_budget(self):
-        """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 106 lines.
+        """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 109 lines.
 
         The ceiling was 97, below the 63 + 34 baseline of the per-AC evidence step; issue #92 raised it to the
-        measured size plus 1 for the parallel variant build rule, the early-boot `DEVICE` input, and the
-        `Thời gian` line. Keep a fixed ceiling so the step cannot grow unseen.
+        measured size plus 1 for the parallel variant build rule, the early-boot `DEVICE` input, the
+        `Thời gian` line, and copying the gitignored build files into each worktree. Keep a fixed ceiling so the
+        step cannot grow unseen.
         """
         agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
         skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
         lines = skill.splitlines()
         b6 = lines.index("## Không làm") - lines.index("## B6. Bằng chứng")
         total = len(agent.splitlines()) + b6
-        self.assertLess(total, 106)
+        self.assertLess(total, 109)
 
     def test_feature_workflow_b6_status_set_is_shared(self):
         """Verify the B6 statuses defined by fw-6-evidence are copied verbatim by B6, Làm tiếp, and Báo cáo cuối, and that `chưa kiểm` holds back done."""
