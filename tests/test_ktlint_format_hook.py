@@ -490,6 +490,19 @@ class TestChangedModeFallback(GitRepoCase):
         self.assertEqual(self.calls(), [])
         self.assertEqual(path.read_text(encoding="utf-8"), text(*OLD, "added  line"))
 
+    def test_file_outside_repo_without_git_command_is_formatted_whole(self):
+        path = self.make_file("App.kt", text(*OLD))
+        self.assertSilent(self.run_hook(self.payload(path), drop_tools=("git",)))
+        self.assertEqual(self.calls(), [self.whole_file_call(path)])
+        self.assertNotIn("  ", path.read_text(encoding="utf-8"))
+
+    def test_git_file_marks_repo_when_git_command_is_missing(self):
+        path = self.make_file("sub/App.kt", text(*OLD, "added  line"))
+        (self.proj / ".git").write_text("gitdir: /elsewhere\n", encoding="utf-8")
+        self.assertSilent(self.run_hook(self.payload(path), drop_tools=("git",)))
+        self.assertEqual(self.calls(), [])
+        self.assertEqual(path.read_text(encoding="utf-8"), text(*OLD, "added  line"))
+
     def test_corrupt_index_is_silent_and_keeps_file(self):
         path = self.init_repo({"App.kt": text(*OLD)})["App.kt"]
         path.write_text(text(*OLD, "added  line"), encoding="utf-8")

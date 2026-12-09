@@ -185,8 +185,12 @@ has_glob_chars "$file" && exit 0
 bin=$(find_ktlint) || exit 0
 
 if [ "$scope" = changed ]; then
-  has git || exit 0
-  scope=$(git_scope) || exit 0
+  if has git; then
+    scope=$(git_scope) || exit 0
+  else
+    has_git_dir_above && exit 0
+    scope='file'
+  fi
 fi
 
 if [ "$scope" = changed ]; then

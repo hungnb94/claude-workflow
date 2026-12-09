@@ -139,7 +139,7 @@ Pick what the hook formats with `CLAUDE_WORKFLOW_KTLINT`:
 
 | Value | Behavior |
 |---|---|
-| `changed` (default) | Formats only the lines added or changed since `HEAD` (`git diff HEAD`) and reports only their violations; old code elsewhere in the file stays as it is. Untracked files, repos with no commit yet, and files outside git are formatted whole. Without the `git` command the hook does nothing. |
+| `changed` (default) | Formats only the lines added or changed since `HEAD` (`git diff HEAD`) and reports only their violations; old code elsewhere in the file stays as it is. Untracked files, repos with no commit yet, and files outside git are formatted whole. Without the `git` command the hook does nothing for files inside a git repo (a `.git` folder or file in a parent directory) and formats other files whole. |
 | `file` | Formats the whole file and reports every violation. |
 | `off` | Does nothing. |
 
