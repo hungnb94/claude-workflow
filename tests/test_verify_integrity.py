@@ -1550,6 +1550,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("làm tiếp (theo mục\n  `Làm tiếp`)", init)
         self.assertIn("`STORY` trùng tên một thư mục trong `<ROOT><PROJECT>/`", init)
         self.assertIn("`DIR`: theo [`ticket-dir.md`](ticket-dir.md)", init)
+        self.assertIn("`DIR` không có file thì theo mục `Chuyển ticket cũ` của nó trước", " ".join(init.split()))
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("ticket-dir.md"), "skills/feature-workflow/ticket-dir.md")
         ticket_file = read("skills", "feature-workflow", "ticket-dir.md")
         self.assertNotIn("git check-ignore", body)

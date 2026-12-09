@@ -20,10 +20,10 @@ Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 6 bước."
   `STORY`.
 - `SLUG`: Jira key nếu có; `STORY` trùng tên một thư mục trong `<ROOT><PROJECT>/` thì dùng tên đó; còn
   lại kebab-case tối đa 4 từ.
-- `DIR`: theo [`ticket-dir.md`](ticket-dir.md) (cùng thư mục, `${CLAUDE_SKILL_DIR}/ticket-dir.md`).
-- `DIR` đã có file, hoặc nhánh `feature/<SLUG>` đã tồn tại: hỏi người dùng muốn làm tiếp (theo mục
-  `Làm tiếp`), đặt slug mới, hay chạy lại từ đầu (ghi đè file; nhánh cũ do người dùng tự xoá hoặc đổi tên
-  trước). Chạy lại mà `03-implementation.md` cũ có `BASE` và `BASE..HEAD` còn commit trên nhánh hiện tại:
+- `DIR`: theo [`ticket-dir.md`](ticket-dir.md) (`${CLAUDE_SKILL_DIR}/ticket-dir.md`); `DIR` không có file
+  thì theo mục `Chuyển ticket cũ` của nó trước. `DIR` đã có file, hoặc nhánh `feature/<SLUG>` đã tồn tại:
+  hỏi người dùng muốn làm tiếp (theo mục
+  `Làm tiếp`), đặt slug mới, hay chạy lại từ đầu (ghi đè file; nhánh cũ do người dùng tự xoá/đổi tên trước). Chạy lại mà `03-implementation.md` cũ có `BASE` và `BASE..HEAD` còn commit trên nhánh hiện tại:
   liệt kê các commit đó và hỏi người dùng giữ hay bỏ trước khi ghi đè. Không ghi đè im lặng.
 - `git status --porcelain` có thay đổi chưa commit (ngoài `DIR`): liệt kê và hỏi người dùng
   commit hoặc stash trước. Không commit lẫn thay đổi có sẵn của người dùng. Người dùng chọn làm tiếp thì
