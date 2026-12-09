@@ -123,7 +123,7 @@ exec awk -F '\t' '
 
   function hint(text) {
     if (has_todo(text)) return "TODO without an issue: open an issue and write TODO(#<n>), or delete it."
-    if (text ~ /[;{})]$/ || text ~ /^(val |var |let |const |return |import |if \(|for \()/) {
+    if (text ~ /[;{}]$/ || text ~ /^[A-Za-z_$][A-Za-z0-9_$.]*\(.*\)$/ || text ~ /^(val |var |let |const |return |import |if \(|for \()/) {
       return "Commented-out code: delete it; git keeps the history."
     }
     return "Try in order: rename or extract so the code says it; a test that fails when the constraint breaks; the commit message. Keep only if comment-policy.md \"Được giữ\" allows it."

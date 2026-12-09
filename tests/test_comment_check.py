@@ -337,6 +337,22 @@ class TestClassify(unittest.TestCase):
                 path = "a.py" if item.startswith("+#") else "a.kt"
                 self.assertEqual(self.classify(stream(path, item))[1][1], HINT_CODE)
 
+    def test_prose_ending_in_parenthesis_gets_general_hint(self):
+        for item in (
+            "+// Firmware v2 drops packets under 20 ms apart (issue #312)",
+            "+// workaround, remove when fixed (see #12)",
+            "+# retry once (the server drops the first call)",
+        ):
+            with self.subTest(item=item):
+                path = "a.py" if item.startswith("+#") else "a.kt"
+                self.assertEqual(self.classify(stream(path, item))[1][1], HINT_GENERAL)
+
+    def test_call_without_semicolon_gets_code_hint(self):
+        for item in ("+// foo()", "+// user.load(id)", "+// foo();", "+// val x = 1", "+# print(x)"):
+            with self.subTest(item=item):
+                path = "a.py" if item.startswith("+#") else "a.kt"
+                self.assertEqual(self.classify(stream(path, item))[1][1], HINT_CODE)
+
     def test_summary_counts_every_hit(self):
         code, out = self.classify(stream("a.kt", "+// one", "+// two") + stream("b.py", "+# three"))
         self.assertEqual(code, 1)
