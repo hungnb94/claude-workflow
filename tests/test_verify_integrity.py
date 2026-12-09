@@ -286,7 +286,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
-        self.assertEqual(declared, {"REQUIREMENTS", "CHECKS"})
+        self.assertEqual(declared, {"REQUIREMENTS", "CHECKS", "BASE", "COMMENT_CHECK"})
         self.assertIn("Thiếu input nào thì báo thiếu gì và dừng", inputs)
 
         steps = " ".join(agent.split("<steps>", 1)[1].split("</steps>", 1)[0].split())
@@ -297,6 +297,9 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Chạy từng lệnh trong `CHECKS` theo thứ tự, mỗi lệnh một lần",
             "kể cả khi lệnh trước đỏ",
             "Không ghi output vào file",
+            "chạy `sh <COMMENT_CHECK> <BASE>` đúng một lần",
+            "kể cả khi `CHECKS` là `không có`",
+            "Kết quả của nó không đổi `Kết quả`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
@@ -307,7 +310,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, constraints)
 
         output = " ".join(agent.split("<output>", 1)[1].split())
-        for token in ("`Kết quả: xanh`", "`Kết quả: đỏ`", "`Kết quả: lỗi <lý do một dòng>`", "`HEAD`", "`<lệnh> | <exit code> | <dòng tóm tắt>`", "tối đa 20 dòng lỗi", "`không có lệnh kiểm`"):
+        for token in ("`Kết quả: xanh`", "`Kết quả: đỏ`", "`Kết quả: lỗi <lý do một dòng>`", "`HEAD`", "`<lệnh> | <exit code> | <dòng tóm tắt>`", "tối đa 20 dòng lỗi", "`không có lệnh kiểm`", "`Comment check: <exit code> | <dòng tổng>`", "tối đa 30 dòng hit đầu"):
             with self.subTest(token=token):
                 self.assertIn(token, output)
 
@@ -1297,7 +1300,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         input_contract = {
             "fw-6-evidence": ({"REQUIREMENTS", "BASE", "EVIDENCE_DIR"}, {"UI", "DEVICE"}),
-            "fw-5-verify": ({"REQUIREMENTS", "CHECKS"}, set()),
+            "fw-5-verify": ({"REQUIREMENTS", "CHECKS", "BASE", "COMMENT_CHECK"}, set()),
         }
         for name, step in (("fw-6-evidence", section), ("fw-5-verify", verify_step)):
             agent_text = read("agents", f"{name}.md")
@@ -1859,6 +1862,24 @@ class TestVerifyIntegrity(unittest.TestCase):
         output = " ".join(implementer.split("<output>", 1)[1].split())
         self.assertIn("Test của mục đã chạy, mỗi mục một dòng: `<#> | <lệnh test> | exit code lần đỏ | exit code lần cuối`", output)
         self.assertIn("one commit per item after its own test is green", vi.parse_frontmatter(implementer)["description"])
+
+    def test_feature_workflow_verify_reports_comment_check_without_failing(self):
+        """Verify B5 passes the comment-check script, records its result in 05-verify.md, never turns red on hits, and reports it."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        verify_step = body.split("\n## B5. Verify\n", 1)[1].split("\n## ", 1)[0]
+        spawn = next(item for item in re.split(r"\n\d\. ", verify_step) if "`fw-5-verify` mới" in item)
+        flat_spawn = " ".join(spawn.split())
+        self.assertIn("`COMMENT_CHECK` (`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`)", flat_spawn)
+        self.assertIn("`BASE`", flat_spawn)
+        flat_verify = " ".join(verify_step.split())
+        for token in (
+            "kết quả comment check (exit code, số hit, các dòng hit)",
+            "Hit của comment check không làm B5 đỏ và không mở `Vòng sửa`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, flat_verify)
+        report = " ".join(body.split("## Báo cáo cuối", 1)[1].split())
+        self.assertIn("kết quả comment check của lần chạy B5 mới nhất", report)
 
     def test_only_verify_runs_checks(self):
         """Verify that among the fw-* agents only fw-5-verify declares and runs CHECKS, and that feature-workflow passes CHECKS only in the fw-5-verify spawn of B5, so a story runs the checks once when nothing needs fixing."""
