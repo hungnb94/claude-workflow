@@ -896,6 +896,14 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, count)
 
+    def test_story_size_registered(self):
+        """Verify story-size.md is a shared reference and README links it after deliverable-routing.md in the Feature Workflow section."""
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("story-size.md"), "skills/feature-workflow/story-size.md")
+        workflow = section(read("README.md"), "## Feature Workflow")
+        routing_link = workflow.index("(skills/feature-workflow/deliverable-routing.md)")
+        size_link = workflow.index("(skills/feature-workflow/story-size.md)")
+        self.assertLess(routing_link, size_link)
+
     def test_deliverable_routing_registered(self):
         """Verify deliverable-routing.md is a shared reference and README links it before b1-questions.md in the Feature Workflow section."""
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("deliverable-routing.md"),

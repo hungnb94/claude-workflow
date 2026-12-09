@@ -61,6 +61,9 @@ the others can also be loaded by the model when the request fits.
 It first classifies what you want back by intent
 ([`deliverable-routing.md`](skills/feature-workflow/deliverable-routing.md)): only a code change runs the
 steps; a ticket, doc, answer, or review goes to its own route with no branch and no commit.
+For a code change, B1 also sets a story size
+([`story-size.md`](skills/feature-workflow/story-size.md)): a small story runs fewer subagents, while review (B4)
+and build/test (B5) always run when code changes.
 
 The workflow asks you questions in B1 and waits for you to confirm the requirements, then runs B2-B6 on its own:
 
