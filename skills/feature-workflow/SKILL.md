@@ -358,11 +358,11 @@ commit (`git log --oneline BASE..HEAD`).
 
 **Vào:** `03-implementation.md`.
 
-1. Spawn agent `fw-4-review` (trong plugin: `workflow:fw-4-review`). Chỉ truyền `REQUIREMENTS` (đường
-   dẫn tuyệt đối tới `01-requirements.md`), `BASE`, `COMMENT_POLICY` (đường dẫn tuyệt đối), và
-   `STANDARDS` (các đường dẫn trong `Chuẩn áp dụng`, hoặc `không có`). Không
-   truyền `02-solution.md` hay `03-implementation.md`, không dùng `subagent_type: "fork"`: reviewer phải
-   đánh giá code mà không biết ý định của người viết.
+1. Spawn agent `fw-4-review` (trong plugin: `workflow:fw-4-review`). Chỉ truyền `REQUIREMENTS` (đường dẫn tuyệt
+   đối tới `01-requirements.md`), `BASE`, `COMMENT_POLICY` (đường dẫn tuyệt đối), `COMMENT_CHECK`
+   (`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`), và `STANDARDS` (các đường dẫn
+   trong `Chuẩn áp dụng`, hoặc `không có`). Không truyền `02-solution.md` hay `03-implementation.md`, không dùng
+   `subagent_type: "fork"`: reviewer phải đánh giá code mà không biết ý định của người viết.
 2. Ghi kết quả vào `04-review-<n>.md` (n là số vòng) ngay khi reviewer trả về, trước khi sửa, rồi kiểm
    phát hiện. Reviewer có ≥ 1 phát hiện thì spawn một `fw-4-review-check` mới (trong plugin:
    `workflow:fw-4-review-check`), không dùng `subagent_type: "fork"`; 0 phát hiện thì không spawn.
@@ -427,22 +427,23 @@ Trạng thái Minor: `xong <commit>`, `hỏng <lý do>`, `không sửa: <lý do>
 
 **Vào:** `04-review-<n>.md` mới nhất.
 
-Build và test chỉ chạy ở bước này, sau B4 kể cả khi B4 không sửa gì: một lần, cộng các lần chạy lại sau
-mỗi lần sửa của B5. B3, B4 và agent code không chạy chúng.
+Build và test chỉ chạy ở bước này, sau B4 kể cả khi B4 không sửa gì: một lần, cộng các lần chạy lại sau mỗi lần
+sửa của B5. B3, B4 và agent code không chạy chúng. Hit của comment check không làm B5 đỏ và không mở `Vòng sửa`.
 
 1. Spawn một agent `fw-5-verify` mới (trong plugin: `workflow:fw-5-verify`), không dùng
-   `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`) và
-   `CHECKS` (các lệnh trong `Lệnh build và test`, hoặc `không có`). Session chính không tự chạy lệnh
+   `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `CHECKS` (các
+   lệnh trong `Lệnh build và test`, hoặc `không có`), `BASE` và `COMMENT_CHECK`
+   (`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`). Session chính không tự chạy lệnh
    kiểm, chỉ chép kết quả agent trả.
-2. Ghi lần chạy vào `05-verify.md` ngay khi agent trả về: `HEAD` lúc chạy, từng lệnh, exit code, dòng
-   tóm tắt chép từ output, và dòng lỗi của lệnh đỏ. Agent ghi `không có lệnh kiểm` thì nói rõ trong báo
-   cáo cuối là chưa có lần chạy nào.
+2. Ghi lần chạy vào `05-verify.md` ngay khi agent trả về: `HEAD` lúc chạy, từng lệnh, exit code, dòng tóm tắt chép
+   từ output, dòng lỗi của lệnh đỏ, và kết quả comment check (exit code, số hit, các dòng hit). Agent ghi
+   `không có lệnh kiểm` thì nói rõ trong báo cáo cuối là chưa có lần chạy nào.
 3. Có lệnh đỏ: không sang B6, không báo xong. Sửa theo `Vòng sửa` với dòng đầu `LOẠI: verify`, `STEP`
    là các lệnh đỏ (mỗi mục kèm exit code và dòng lỗi). Agent trả `lỗi`: xử lý theo `Vòng sửa`.
 
-**Ra:** `05-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi) và các lần sửa
-(mốc, dòng agent trả, kết quả kiểm diff). Ghi `Trạng thái: xong` khi lần chạy mới nhất không có lệnh đỏ.
-Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
+**Ra:** `05-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi, comment check) và các
+lần sửa (mốc, dòng agent trả, kết quả kiểm diff). Ghi `Trạng thái: xong` khi lần chạy mới nhất không có lệnh
+đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
 
 ## B6. Bằng chứng
 
@@ -485,15 +486,14 @@ thay đổi code do `fw-3-implement` làm, mỗi lần một agent.
 
 ## Báo cáo cuối
 
-Chạy sau B6, kể cả khi B4 không sửa gì, rồi báo người dùng: nhánh, `BASE`, danh sách commit, từng lệnh
-và exit code của lần chạy B5 mới nhất (từ `05-verify.md`), trạng thái B6 của lần chạy B6 mới nhất (từ
-`06-evidence.md`) kèm đường dẫn tuyệt đối tới từng file video hoặc ảnh để người dùng tự xem, các commit
-sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và kết quả
-`### Review lần sửa`, Blocker hoặc Major còn lại (không tính phát hiện bị bác), Minor đã bỏ qua
-(các dòng `hỏng` và `không sửa` trong mục `## Minor` của các `04-review-<n>.md`, và Minor của
-`### Review lần sửa`), "Phát hiện bị bác" (các dòng trong mục `## Phát hiện bị bác` của mọi
-`04-review-<n>.md`, kèm bằng chứng bác, để người dùng tự xem lại), `Việc phát sinh`,
-đường dẫn `DIR`, và lệnh `git push -u origin <nhánh>` để họ tự push.
-Báo cáo có một khối riêng chép nguyên mọi dòng `Tự quyết qua brainstorm` trong `Các quyết định` của
-`01-requirements.md`, kèm history, để người dùng chép vào PR body.
+Chạy sau B6, kể cả khi B4 không sửa gì, rồi báo người dùng: nhánh, `BASE`, danh sách commit, từng lệnh và exit code
+của lần chạy B5 mới nhất (từ `05-verify.md`), kết quả comment check của lần chạy B5 mới nhất (exit code, số hit, các
+dòng hit), trạng thái B6 của lần chạy B6 mới nhất (từ `06-evidence.md`) kèm đường dẫn tuyệt đối tới từng file video
+hoặc ảnh để người dùng tự xem, các commit sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và kết quả `### Review lần sửa`,
+Blocker hoặc Major còn lại (không tính phát hiện bị bác), Minor đã bỏ qua (các dòng `hỏng` và `không sửa` trong
+mục `## Minor` của các `04-review-<n>.md`, và Minor của `### Review lần sửa`), "Phát hiện bị bác" (các dòng trong mục
+`## Phát hiện bị bác` của mọi `04-review-<n>.md`, kèm bằng chứng bác, để người dùng tự xem lại), `Việc phát sinh`,
+đường dẫn `DIR`, và lệnh `git push -u origin <nhánh>` để họ tự push. Báo cáo có một khối riêng chép nguyên mọi dòng
+`Tự quyết qua brainstorm` trong `Các quyết định` của `01-requirements.md`, kèm history, để người dùng chép vào PR
+body.
 Trạng thái B6 là `chưa kiểm: <lý do>` thì báo "chờ kiểm UI" kèm lý do, không báo xong.

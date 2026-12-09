@@ -286,7 +286,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
-        self.assertEqual(declared, {"REQUIREMENTS", "CHECKS"})
+        self.assertEqual(declared, {"REQUIREMENTS", "CHECKS", "BASE", "COMMENT_CHECK"})
         self.assertIn("Thiếu input nào thì báo thiếu gì và dừng", inputs)
 
         steps = " ".join(agent.split("<steps>", 1)[1].split("</steps>", 1)[0].split())
@@ -297,6 +297,9 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Chạy từng lệnh trong `CHECKS` theo thứ tự, mỗi lệnh một lần",
             "kể cả khi lệnh trước đỏ",
             "Không ghi output vào file",
+            "chạy `sh <COMMENT_CHECK> <BASE>` đúng một lần",
+            "kể cả khi `CHECKS` là `không có`",
+            "Kết quả của nó không đổi `Kết quả`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
@@ -307,7 +310,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, constraints)
 
         output = " ".join(agent.split("<output>", 1)[1].split())
-        for token in ("`Kết quả: xanh`", "`Kết quả: đỏ`", "`Kết quả: lỗi <lý do một dòng>`", "`HEAD`", "`<lệnh> | <exit code> | <dòng tóm tắt>`", "tối đa 20 dòng lỗi", "`không có lệnh kiểm`"):
+        for token in ("`Kết quả: xanh`", "`Kết quả: đỏ`", "`Kết quả: lỗi <lý do một dòng>`", "`HEAD`", "`<lệnh> | <exit code> | <dòng tóm tắt>`", "tối đa 20 dòng lỗi", "`không có lệnh kiểm`", "`Comment check: <exit code> | <dòng tổng>`", "tối đa 30 hit đầu, mỗi hit chép nguyên dòng `<file>:<line>: ...` và dòng `hint:` của nó"):
             with self.subTest(token=token):
                 self.assertIn(token, output)
 
@@ -1297,7 +1300,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         input_contract = {
             "fw-6-evidence": ({"REQUIREMENTS", "BASE", "EVIDENCE_DIR"}, {"UI", "DEVICE"}),
-            "fw-5-verify": ({"REQUIREMENTS", "CHECKS"}, set()),
+            "fw-5-verify": ({"REQUIREMENTS", "CHECKS", "BASE", "COMMENT_CHECK"}, set()),
         }
         for name, step in (("fw-6-evidence", section), ("fw-5-verify", verify_step)):
             agent_text = read("agents", f"{name}.md")
@@ -1815,6 +1818,33 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, usage)
 
+    def test_reviewer_uses_comment_check_output(self):
+        """Verify B4 passes COMMENT_CHECK to fw-4-review, which lists added comments from the script and still rechecks old ones."""
+        reviewer = read("agents", "fw-4-review.md")
+        inputs = reviewer.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
+        declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
+        self.assertEqual(declared, {"REQUIREMENTS", "BASE", "COMMENT_POLICY", "COMMENT_CHECK", "STANDARDS"})
+
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        b4 = body.split("## B4.", 1)[1].split("\n## ", 1)[0]
+        spawn = b4.split("\n1. ", 1)[1].split("\n2. ", 1)[0]
+        self.assertEqual(set(re.findall(r"`([A-Z_]{2,})`", spawn)), declared)
+        self.assertIn("`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`", flat(spawn))
+
+        steps = reviewer.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        comment = flat(steps.split("- Comment:", 1)[1].split("\n   - ", 1)[0])
+        for token in (
+            "`sh <COMMENT_CHECK> <BASE>`",
+            "dùng output làm danh sách comment được thêm",
+            "theo `COMMENT_POLICY`",
+            "exit 2",
+            "tự dò comment được thêm trong diff",
+            "comment có sẵn trong function/block bị đổi",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, comment)
+        self.assertNotRegex(steps, r"chạy (lệnh )?(build|test)|lệnh test")
+
     def test_reviewer_rates_weak_base_and_symptom_patch_major(self):
         """Verify the reviewer checks for building on a weak base and for symptom patches, and rates both Major."""
         reviewer = (ROOT_DIR / "agents" / "fw-4-review.md").read_text(encoding="utf-8")
@@ -1859,6 +1889,24 @@ class TestVerifyIntegrity(unittest.TestCase):
         output = " ".join(implementer.split("<output>", 1)[1].split())
         self.assertIn("Test của mục đã chạy, mỗi mục một dòng: `<#> | <lệnh test> | exit code lần đỏ | exit code lần cuối`", output)
         self.assertIn("one commit per item after its own test is green", vi.parse_frontmatter(implementer)["description"])
+
+    def test_feature_workflow_verify_reports_comment_check_without_failing(self):
+        """Verify B5 passes the comment-check script, records its result in 05-verify.md, never turns red on hits, and reports it."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        verify_step = body.split("\n## B5. Verify\n", 1)[1].split("\n## ", 1)[0]
+        spawn = next(item for item in re.split(r"\n\d\. ", verify_step) if "`fw-5-verify` mới" in item)
+        flat_spawn = " ".join(spawn.split())
+        self.assertIn("`COMMENT_CHECK` (`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`)", flat_spawn)
+        self.assertIn("`BASE`", flat_spawn)
+        flat_verify = " ".join(verify_step.split())
+        for token in (
+            "kết quả comment check (exit code, số hit, các dòng hit)",
+            "Hit của comment check không làm B5 đỏ và không mở `Vòng sửa`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, flat_verify)
+        report = " ".join(body.split("## Báo cáo cuối", 1)[1].split())
+        self.assertIn("kết quả comment check của lần chạy B5 mới nhất", report)
 
     def test_only_verify_runs_checks(self):
         """Verify that among the fw-* agents only fw-5-verify declares and runs CHECKS, and that feature-workflow passes CHECKS only in the fw-5-verify spawn of B5, so a story runs the checks once when nothing needs fixing."""
@@ -2793,6 +2841,67 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("nhãn/banner", reviewer)
         self.assertIn("comment-policy.md", vi.SHARED_REFERENCE_FILES)
         self.assertIn("comment-policy.md", read("README.md"))
+
+    def test_comment_policy_narrows_kept_list_and_rechecks_old_comments(self):
+        """Verify the policy orders WHY replacements, narrows what is kept, rechecks old comments, and names the script."""
+
+        policy = read("skills", "solution-brainstorm", "comment-policy.md")
+        sections = {
+            heading: policy.split(f"\n{heading}\n", 1)[1].split("\n## ", 1)[0]
+            for heading in (
+                "## Thay comment WHY",
+                "## Được giữ (chỉ WHY)",
+                "## Phạm vi",
+                "## Mức độ khi review",
+                "## Kiểm máy",
+            )
+        }
+
+        replace = sections["## Thay comment WHY"]
+        steps = re.findall(r"(?m)^(\d+)\. (.*)$", replace)
+        self.assertEqual([number for number, _ in steps], ["1", "2", "3"])
+        for (_, text), token in zip(steps, ("tên", "test fail", "commit message")):
+            with self.subTest(token=token):
+                self.assertIn(token, text)
+
+        kept = sections["## Được giữ (chỉ WHY)"]
+        items = re.findall(r"(?m)^- ", kept)
+        self.assertEqual(len(items), 6)
+        for token in (
+            "Giới hạn ẩn của API/thiết bị",
+            "link issue",
+            "điều kiện gỡ",
+            "License header",
+            "Doc API công khai",
+            "`TODO` kèm issue",
+            "`// pseudo`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, kept)
+        for token in ("thứ tự gọi bắt buộc", "yêu cầu thread", "spec, RFC"):
+            with self.subTest(token=token):
+                self.assertNotIn(token, kept)
+
+        scope = flat(sections["## Phạm vi"])
+        self.assertIn("comment có sẵn trong mọi function/block mà diff đổi", scope)
+        self.assertIn("không còn đúng", scope)
+
+        severity = sections["## Mức độ khi review"]
+        self.assertRegex(severity, r"(?m)^\| Major \| .*stale.*code bị đổi")
+
+        machine = flat(sections["## Kiểm máy"])
+        self.assertIn("`comment-check.sh`", machine)
+        self.assertIn("`BASE..HEAD`", machine)
+
+    def test_comment_check_script_is_registered_and_linted(self):
+        """Verify the comment-check script is a registered shared file and CI lints all three of its scripts."""
+
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("comment-check.sh"), "skills/solution-brainstorm/comment-check.sh")
+        ci = read(".github", "workflows", "ci.yml")
+        lint = ci.split("- name: Lint shell scripts", 1)[1].split("- name:", 1)[0]
+        self.assertIn("shellcheck -s sh skills/solution-brainstorm/comment-*.sh", lint)
+        for name in ("comment-check.sh", "comment-added-lines.sh", "comment-classify.sh"):
+            self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / name).is_file(), name)
 
     def test_distill_expertise_tables_are_single_source(self):
         """Verify counts, domains, and filters live in their sidecar files and the skill only points to them."""
