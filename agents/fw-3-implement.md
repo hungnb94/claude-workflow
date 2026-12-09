@@ -44,13 +44,14 @@ Thiếu input nào thì báo thiếu gì và dừng.
       file của mục thấy đỏ, code, chạy lại thấy xanh (bước 3). Không xoá, skip hay nới lỏng test hoặc
       assertion có sẵn. Thấy việc khác cần làm thì không làm, ghi vào `Việc phát sinh` của output.
       Mục sửa code lệch chuẩn hoặc lẫn trách nhiệm: làm theo `## Code cũ bị chạm` của
-      `legacy-techniques.md` (cùng thư mục với `COMMENT_POLICY`): characterization test cho phần chạm
-      tới trước, rồi refactor phần đó thành commit `refactor` riêng (qua bước 3 và 4) trước commit tính
+      `legacy-refactoring/SKILL.md` (`../legacy-refactoring/SKILL.md` tính từ thư mục của
+      `COMMENT_POLICY`; không có thì Glob `**/legacy-refactoring/SKILL.md`): characterization test cho
+      phần chạm tới trước, rồi refactor phần đó thành commit `refactor` riêng (qua bước 3 và 4) trước commit tính
       năng của mục; dòng output của mục ghi `<refactor-hash>+<hash>` (bước 4). Pattern trái chuẩn đó còn
       ở file mục không chạm tới thì không tự migrate, ghi vào `Việc phát sinh` kèm danh sách file.
       Phần chạm tới không đưa được vào harness thì không hỏi người dùng: `Các quyết định` của
       `REQUIREMENTS` có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ
-      theo `legacy-techniques.md`; có dòng `Tự quyết qua brainstorm` phủ phần đó thì làm đúng phương
+      theo `legacy-refactoring/SKILL.md`; có dòng `Tự quyết qua brainstorm` phủ phần đó thì làm đúng phương
       án của dòng đó trong `DESIGN`; không có dòng nào thì không commit mục, khôi phục như bước 5 và ghi
       `<#> hỏng không đưa được vào harness: <file hoặc vùng>`, để session chính xử lý theo
       `## Quyết định khi bị chặn` của `/feature-workflow`.

@@ -211,7 +211,7 @@ hỏi, chờ trả lời rồi mới tính vòng sau. Người trả lời có t
 - Tự tra mọi sự thật có trong code (dùng subagent `Explore` khi phải đọc rộng). Chỉ hỏi những gì người
   dùng phải quyết định.
 - Story sửa code lệch chuẩn hoặc lẫn trách nhiệm (`## Code cũ bị chạm` của
-  `<Base directory của skill này>/../solution-brainstorm/legacy-techniques.md`): mặc định là
+  `<Base directory của skill này>/../legacy-refactoring/SKILL.md`): mặc định là
   characterization test rồi refactor phần chạm tới. Chỉ khi người dùng chọn sửa tại chỗ tối
   thiểu cho một vùng thì ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>`;
   không có dòng đó nghĩa là không đồng ý.

@@ -624,6 +624,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         workflow = read("skills", "feature-workflow", "SKILL.md")
         b1 = " ".join(workflow.split("\n## B1.", 1)[1].split("\n## B2.", 1)[0].split())
         self.assertIn("ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>`", b1)
+        self.assertIn("`<Base directory của skill này>/../legacy-refactoring/SKILL.md`", b1)
         self.assertIn("không có dòng đó nghĩa là không đồng ý", b1)
         self.assertIn("kèm dòng `Sửa tại chỗ được đồng ý` nếu có", b1)
 
@@ -631,7 +632,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         code = " ".join(implementer.split("<steps>", 1)[1].split("</steps>", 1)[0].split("\n   2. ", 1)[1].split("\n   3. ", 1)[0].split())
         for token in (
             "Phần chạm tới không đưa được vào harness thì không hỏi người dùng",
-            "có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ theo `legacy-techniques.md`;",
+            "có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ theo `legacy-refactoring/SKILL.md`;",
             "có dòng `Tự quyết qua brainstorm` phủ phần đó thì làm đúng phương án của dòng đó trong `DESIGN`;",
             "không có dòng nào thì không commit mục, khôi phục như bước 5 và ghi `<#> hỏng không đưa được vào harness: <file hoặc vùng>`, để session chính xử lý theo `## Quyết định khi bị chặn` của `/feature-workflow`",
         ):
@@ -1868,7 +1869,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
         code = " ".join(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0].split())
         for token in (
-            "làm theo `## Code cũ bị chạm` của `legacy-techniques.md` (cùng thư mục với `COMMENT_POLICY`)",
+            "làm theo `## Code cũ bị chạm` của `legacy-refactoring/SKILL.md` (`../legacy-refactoring/SKILL.md` tính từ thư mục của `COMMENT_POLICY`; không có thì Glob `**/legacy-refactoring/SKILL.md`)",
             "characterization test cho phần chạm tới trước",
             "refactor phần đó thành commit `refactor` riêng (qua bước 3 và 4) trước commit tính năng của mục",
             "dòng output của mục ghi `<refactor-hash>+<hash>` (bước 4)",
@@ -1878,6 +1879,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, code)
         self.assertLess(code.index("characterization test"), code.index("commit `refactor`"))
         self.assertNotIn("cả hai hash", implementer)
+        self.assertNotIn("cùng thư mục với `COMMENT_POLICY`", implementer)
         per_item = steps.split("\n3. ", 1)[1]
         commit = " ".join(per_item.split("\n   4. ", 1)[1].split("\n   5. ", 1)[0].split())
         self.assertIn("mục có commit `refactor` riêng ở bước 2 thì `<hash>` là `<refactor-hash>+<hash>`", commit)
