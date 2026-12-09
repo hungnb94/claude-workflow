@@ -41,6 +41,8 @@ Hội thoại dài sẽ bị tóm tắt và mất chi tiết; file trong `DIR` t
   `Explore` và chỉ nhận về bản tóm tắt có file:line; output dài của lệnh chỉ giữ dòng tóm tắt và các dòng
   lỗi.
 - Trả lời giữa run mâu thuẫn với `Kết quả bàn giao`: theo `## Mâu thuẫn giữa run` của `deliverable-routing.md`.
+- Rút gọn theo `Quy mô` của B1: `${CLAUDE_SKILL_DIR}/story-size.md`; việc bỏ ghi `bỏ qua: <lý do>`,
+  `Làm tiếp` coi là xong.
 - Trạng thái nằm trong file, không nằm trong chat: tiến độ, việc phát sinh và kết quả từng lần sửa được
   ghi vào file của bước ngay khi có, không đợi cuối bước.
 
@@ -106,8 +108,7 @@ Khi người dùng chọn làm tiếp:
      và chưa có lần sửa: sửa theo `Vòng sửa` nếu chưa hết giới hạn, hết thì dừng và báo người dùng.
    - Lần chạy B6 mới nhất có trạng thái B6 (`không có UI`, `video: <file>`, `chỉ có ảnh: <lý do>` hoặc
      `chưa kiểm: <lý do>`) và có `HEAD` bằng `HEAD` hiện tại: có commit sửa (kể cả `Mốc sửa từ run cũ`)
-     mà chưa có `### Review lần sửa` thì chạy review đó như bước 5 của B6; rồi sang `Báo cáo cuối`, không
-     chạy lại.
+     mà chưa có `### Review lần sửa` thì chạy review đó như bước 5 của B6; rồi sang `Báo cáo cuối`, không chạy lại.
 
    Không rơi vào trường hợp nào ở trên thì chạy B6; bước 1 của B6 chạy lại B5 khi cần. Run cũ có
    `06-evidence.md` theo khung cũ (bảng trạng thái AC, không có trạng thái B6) thì chạy lại B6 theo luật mới.
@@ -127,8 +128,7 @@ quả cũ hay lời tự đánh giá không tính. File của bước là `05-ve
   dạng `<refactor-hash>+<hash>`) vào file của bước, rồi kiểm diff của lần sửa: đọc `git diff <mốc>..HEAD`
   và kiểm như bước 7 của B3 (không test hay assertion nào bị xoá, skip hay nới lỏng, không file nào nằm
   ngoài yêu cầu, kể cả luật thay đổi tự quyết ở bước 7 của B3). Diff có vấn đề: ghi vào file của bước,
-  không chạy lại, dừng và báo người dùng, không báo xong. Diff ổn thì chạy lại B5 bằng một `fw-5-verify`
-  mới.
+  không chạy lại, dừng và báo người dùng, không báo xong. Diff ổn thì chạy lại B5 bằng một `fw-5-verify` mới.
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
 - Tối đa 2 lần sửa, đếm trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm output.
 - Mục `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, xử lý
@@ -224,8 +224,7 @@ Trước khi trình bản tóm tắt, AC có từ như "giống", "đúng", "đ�
 thì viết lại thành điều kiện đo được (con số, mốc so, kịch bản kiểm).
 
 Story có UI khi nó đổi thứ người dùng thấy được: màn hình app, trang web, kể cả CLI và TUI. Tự điền
-trường `UI` khi code và story đã rõ nền tảng, màn hình hay luồng đổi và cách mở tới đó; thiếu điều nào thì
-hỏi người dùng.
+trường `UI` khi code và story đã rõ nền tảng, màn hình hay luồng đổi và cách mở tới đó; thiếu điều nào thì hỏi người dùng.
 
 Khi `UI` không phải `không`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài hay
 người kiểm, B1 hỏi trong cùng vòng (mỗi câu theo `## Question card` của `b1-questions.md`): thiết bị hoặc
@@ -234,18 +233,19 @@ emulator nào (hay có sẵn không); tài khoản test hay môi trường nào;
 `01-requirements.md`. Không ghi secret: chỉ ghi "người dùng cung cấp lúc chạy" hoặc tên env var. Story không
 cần gì trong số đó thì ghi `Môi trường chạy: không cần`.
 
-Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận. Bản tóm tắt có
-dòng nền tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn tuyệt đối của
-nó theo bước 2 của `standards-lookup.md`. Bản tóm tắt có dòng `UI` để người dùng xác nhận cùng. Bản tóm tắt
-có dòng `Kết quả bàn giao: <loại>: <output cụ thể>` để người dùng xác nhận cùng. Bản tóm tắt có danh sách
-chỗ dùng ở trên để người dùng thấy chỗ nào đổi, chỗ nào không. Chưa xác nhận thì không sang B2.
+Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận. Bản tóm tắt có dòng nền
+tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn tuyệt đối của nó theo bước 2 của
+`standards-lookup.md`. Bản tóm tắt có dòng `UI` để người dùng xác nhận cùng. Bản tóm tắt có dòng
+`Kết quả bàn giao: <loại>: <output cụ thể>` và dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` (theo `story-size.md`) để
+người dùng xác nhận cùng. Bản tóm tắt có danh sách chỗ dùng ở trên để người dùng thấy chỗ nào đổi, chỗ nào không.
+Chưa xác nhận thì không sang B2.
 
-**Ra:** `01-requirements.md` gồm: mục tiêu; dòng `Kết quả bàn giao: <loại>: <output cụ thể>`; bảng AC theo khung
-dưới; trường `UI`; mục `Môi trường chạy`; ngoài phạm vi; các quyết định (câu hỏi và câu trả lời,
-kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi ro bug; file hoặc khu vực liên quan (kèm danh sách
-chỗ dùng ở trên, nếu có); mục `Lệnh build và test` (mọi lệnh build, test và check của repo); ràng buộc bất
-biến người dùng nêu, nếu có; mục `Chuẩn áp dụng` ghi những gì `standards-lookup.md` bảo ghi (nền tảng, đường
-dẫn tuyệt đối tới chuẩn hoặc `không có`, thứ tự ưu tiên).
+**Ra:** `01-requirements.md` gồm: mục tiêu; dòng `Kết quả bàn giao: <loại>: <output cụ thể>`; trường
+`Quy mô: <nhỏ|vừa|lớn> - <lý do>`; bảng AC theo khung dưới; trường `UI`; mục `Môi trường chạy`; ngoài phạm vi;
+các quyết định (câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi ro bug; file
+hoặc khu vực liên quan (kèm danh sách chỗ dùng ở trên, nếu có); mục `Lệnh build và test` (mọi lệnh build, test và
+check của repo); ràng buộc bất biến người dùng nêu, nếu có; mục `Chuẩn áp dụng` ghi những gì
+`standards-lookup.md` bảo ghi (nền tảng, đường dẫn tuyệt đối tới chuẩn hoặc `không có`, thứ tự ưu tiên).
 
 ```markdown
 | # | AC |
@@ -266,7 +266,7 @@ Bảng AC chỉ ghi hành vi thấy được.
 
 Gọi Skill `solution-brainstorm` (trong plugin: `workflow:solution-brainstorm`). Dòng đầu của args là
 `CALLER: feature-workflow`; tiếp theo là tóm tắt yêu cầu và đường dẫn tuyệt đối tới `01-requirements.md`.
-Không dừng hỏi người dùng sau bước này.
+Không dừng hỏi người dùng sau bước này. Rút gọn theo `Quy mô`: `story-size.md`.
 
 **Ra:** `02-solution.md` gồm: bảng các phương án giữ lại kèm Total, bảng điểm theo tiêu chí, các phương án
 chi tiết, và khuyến nghị, chép từ output của brainstorm.
@@ -368,7 +368,7 @@ commit (`git log --oneline BASE..HEAD`).
    `workflow:fw-4-review-check`), không dùng `subagent_type: "fork"`; 0 phát hiện thì không spawn.
    Truyền `REQUIREMENTS`, `BASE`, `COMMENT_POLICY`, `STANDARDS` như bước 1, và `FINDINGS` là bảng phát
    hiện của vòng (cột `#`, `Mức`, `file:line`, `Vấn đề`; bỏ gợi ý sửa). Không truyền `02-solution.md` hay
-   `03-implementation.md`.
+   `03-implementation.md`. Rút gọn theo `Quy mô`: `story-size.md`.
    Ghi verdict và bằng chứng của mỗi phát hiện vào mục `## Verdict` của `04-review-<n>.md` theo khung ở
    **Ra**, ngay khi agent trả về, trước khi sửa. Đếm verdict từ bảng, không từ dòng tổng. Verdict
    `xác nhận` hay `bác` mà bằng chứng không có file:line, đường gọi hay `input → output` thì hạ thành
@@ -400,7 +400,7 @@ commit (`git log --oneline BASE..HEAD`).
    vào `04-review-<n>.md` và nêu trong báo cáo cuối. Vòng này không chạy B5 hay B6, và
    không thêm dòng vào `Bảng bước` của `03-implementation.md` đã xong.
 4. Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major không bị bác. Không có vòng 3: còn Blocker hoặc Major
-   sau vòng 2 (trừ phát hiện bị bác) thì báo người dùng.
+   sau vòng 2 (trừ phát hiện bị bác) thì báo người dùng. Rút gọn theo `Quy mô`: `story-size.md`.
 
 **Ra:** `04-review-<n>.md` gồm: các phát hiện của reviewer, verdict và bằng chứng của mỗi phát hiện trong
 mục `## Verdict` theo khung dưới, mục `## Phát hiện bị bác`, và với mỗi phát hiện không bị bác: đã sửa
@@ -434,7 +434,7 @@ sửa của B5. B3, B4 và agent code không chạy chúng. Hit của comment ch
    `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `CHECKS` (các
    lệnh trong `Lệnh build và test`, hoặc `không có`), `BASE` và `COMMENT_CHECK`
    (`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`). Session chính không tự chạy lệnh
-   kiểm, chỉ chép kết quả agent trả.
+   kiểm, chỉ chép kết quả agent trả. Rút gọn theo `Quy mô`: `story-size.md`.
 2. Ghi lần chạy vào `05-verify.md` ngay khi agent trả về: `HEAD` lúc chạy, từng lệnh, exit code, dòng tóm tắt chép
    từ output, dòng lỗi của lệnh đỏ, và kết quả comment check (exit code, số hit, các dòng hit). Agent ghi
    `không có lệnh kiểm` thì nói rõ trong báo cáo cuối là chưa có lần chạy nào.
@@ -469,12 +469,12 @@ lần sửa (mốc, dòng agent trả, kết quả kiểm diff). Ghi `Trạng th
    cáo cuối, không ghi vào `01-requirements.md`; file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` của bước 6
    B3 (kể cả khi hỏi ở B4, `Làm tiếp` hay `Vòng sửa`), dòng `Đổi kỳ vọng được đồng ý` của
    `## Đổi kỳ vọng của test có sẵn` và dòng `Tự quyết qua brainstorm` của `## Quyết định khi bị chặn`.
-5. Review lần sửa: commit sửa có sau B4, reviewer chưa thấy. Khi B5 có ít nhất một commit sửa hoặc
-   `05-verify.md` có dòng `Mốc sửa từ run cũ`: spawn một `fw-4-review` mới, truyền như bước 1 B4 nhưng
-   `BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md`, kể cả `Mốc sửa từ run cũ`), để chỉ
-   review các commit sửa. Ghi kết quả vào `### Review lần sửa` trong `06-evidence.md`. Không sửa tiếp các
-   phát hiện này, vì không có vòng review thứ 3: còn Blocker hoặc Major thì không báo xong, dừng, báo người
-   dùng kèm chúng; Minor vào "Minor đã bỏ qua" của `Báo cáo cuối`. Không có commit sửa nào thì không spawn.
+5. Review lần sửa: commit sửa có sau B4, reviewer chưa thấy. Khi B5 có ít nhất một commit sửa hoặc `05-verify.md` có
+   dòng `Mốc sửa từ run cũ`: spawn một `fw-4-review` mới, truyền như bước 1 B4 nhưng `BASE` là mốc của lần sửa đầu tiên
+   (sớm nhất trong `05-verify.md`, kể cả `Mốc sửa từ run cũ`), để chỉ review các commit sửa. Ghi kết quả vào `### Review
+   lần sửa` trong `06-evidence.md`. Không sửa tiếp các phát hiện này, vì không có vòng review thứ 3: còn Blocker hoặc
+   Major thì không báo xong, dừng, báo người dùng kèm chúng; Minor vào "Minor đã bỏ qua" của `Báo cáo cuối`. Không có
+   commit sửa nào thì không spawn. Rút gọn theo `Quy mô`: `story-size.md`.
 
 **Ra:** `06-evidence.md` gồm: các lần chạy (`HEAD`, `RUN_DIR` nếu có, trạng thái B6, các file, dòng `Thời gian` và
 thời gian boot) và `### Review lần sửa` nếu có. Ghi `Trạng thái: xong` khi đã ghi lần chạy và `Review lần sửa` nếu cần.

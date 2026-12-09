@@ -461,6 +461,7 @@ SHARED_REFERENCE_FILES = {
     "b1-questions.md": "skills/feature-workflow/b1-questions.md",
     "ticket-dir.md": "skills/feature-workflow/ticket-dir.md",
     "deliverable-routing.md": "skills/feature-workflow/deliverable-routing.md",
+    "story-size.md": "skills/feature-workflow/story-size.md",
     "lenses.md": "skills/solution-brainstorm/lenses.md",
     "evidence-domains.md": "skills/distill-expertise/evidence-domains.md",
     "knowledge-filters.md": "skills/distill-expertise/knowledge-filters.md",
