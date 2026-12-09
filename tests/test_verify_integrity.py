@@ -914,6 +914,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         ra = b1[b1.index("**Ra:**"):]
         self.assertIn("dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>`", b1[:b1.index("**Ra:**")])
         self.assertIn("trường `Quy mô: <nhỏ|vừa|lớn> - <lý do>`", ra)
+        for heading in ("## B2. Tìm giải pháp", "## B4. Review và sửa", "## B5. Verify", "## B6. Bằng chứng"):
+            with self.subTest(heading=heading):
+                self.assertIn("`story-size.md`", flat(section(skill, heading)))
         self.assertLess(len(skill.splitlines()), 500)
 
     def test_deliverable_routing_registered(self):

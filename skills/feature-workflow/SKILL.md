@@ -265,7 +265,7 @@ Bảng AC chỉ ghi hành vi thấy được.
 **Vào:** `01-requirements.md`.
 
 Gọi Skill `solution-brainstorm` (trong plugin: `workflow:solution-brainstorm`). Dòng đầu của args là
-`CALLER: feature-workflow`; tiếp theo là tóm tắt yêu cầu và đường dẫn tuyệt đối tới `01-requirements.md`.
+`CALLER: feature-workflow`; tiếp theo là tóm tắt yêu cầu và đường dẫn tuyệt đối tới `01-requirements.md`. Rút gọn theo `Quy mô`: `story-size.md`.
 Không dừng hỏi người dùng sau bước này.
 
 **Ra:** `02-solution.md` gồm: bảng các phương án giữ lại kèm Total, bảng điểm theo tiêu chí, các phương án
@@ -365,7 +365,7 @@ commit (`git log --oneline BASE..HEAD`).
    `subagent_type: "fork"`: reviewer phải đánh giá code mà không biết ý định của người viết.
 2. Ghi kết quả vào `04-review-<n>.md` (n là số vòng) ngay khi reviewer trả về, trước khi sửa, rồi kiểm
    phát hiện. Reviewer có ≥ 1 phát hiện thì spawn một `fw-4-review-check` mới (trong plugin:
-   `workflow:fw-4-review-check`), không dùng `subagent_type: "fork"`; 0 phát hiện thì không spawn.
+   `workflow:fw-4-review-check`), không dùng `subagent_type: "fork"`; 0 phát hiện thì không spawn. Rút gọn theo `Quy mô`: `story-size.md`.
    Truyền `REQUIREMENTS`, `BASE`, `COMMENT_POLICY`, `STANDARDS` như bước 1, và `FINDINGS` là bảng phát
    hiện của vòng (cột `#`, `Mức`, `file:line`, `Vấn đề`; bỏ gợi ý sửa). Không truyền `02-solution.md` hay
    `03-implementation.md`.
@@ -400,7 +400,7 @@ commit (`git log --oneline BASE..HEAD`).
    vào `04-review-<n>.md` và nêu trong báo cáo cuối. Vòng này không chạy B5 hay B6, và
    không thêm dòng vào `Bảng bước` của `03-implementation.md` đã xong.
 4. Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major không bị bác. Không có vòng 3: còn Blocker hoặc Major
-   sau vòng 2 (trừ phát hiện bị bác) thì báo người dùng.
+   sau vòng 2 (trừ phát hiện bị bác) thì báo người dùng. Rút gọn theo `Quy mô`: `story-size.md`.
 
 **Ra:** `04-review-<n>.md` gồm: các phát hiện của reviewer, verdict và bằng chứng của mỗi phát hiện trong
 mục `## Verdict` theo khung dưới, mục `## Phát hiện bị bác`, và với mỗi phát hiện không bị bác: đã sửa
@@ -434,7 +434,7 @@ sửa của B5. B3, B4 và agent code không chạy chúng. Hit của comment ch
    `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `CHECKS` (các
    lệnh trong `Lệnh build và test`, hoặc `không có`), `BASE` và `COMMENT_CHECK`
    (`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`). Session chính không tự chạy lệnh
-   kiểm, chỉ chép kết quả agent trả.
+   kiểm, chỉ chép kết quả agent trả. Rút gọn theo `Quy mô`: `story-size.md`.
 2. Ghi lần chạy vào `05-verify.md` ngay khi agent trả về: `HEAD` lúc chạy, từng lệnh, exit code, dòng tóm tắt chép
    từ output, dòng lỗi của lệnh đỏ, và kết quả comment check (exit code, số hit, các dòng hit). Agent ghi
    `không có lệnh kiểm` thì nói rõ trong báo cáo cuối là chưa có lần chạy nào.
@@ -472,7 +472,7 @@ lần sửa (mốc, dòng agent trả, kết quả kiểm diff). Ghi `Trạng th
 5. Review lần sửa: commit sửa có sau B4, reviewer chưa thấy. Khi B5 có ít nhất một commit sửa hoặc
    `05-verify.md` có dòng `Mốc sửa từ run cũ`: spawn một `fw-4-review` mới, truyền như bước 1 B4 nhưng
    `BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md`, kể cả `Mốc sửa từ run cũ`), để chỉ
-   review các commit sửa. Ghi kết quả vào `### Review lần sửa` trong `06-evidence.md`. Không sửa tiếp các
+   review các commit sửa. Rút gọn theo `Quy mô`: `story-size.md`. Ghi kết quả vào `### Review lần sửa` trong `06-evidence.md`. Không sửa tiếp các
    phát hiện này, vì không có vòng review thứ 3: còn Blocker hoặc Major thì không báo xong, dừng, báo người
    dùng kèm chúng; Minor vào "Minor đã bỏ qua" của `Báo cáo cuối`. Không có commit sửa nào thì không spawn.
 
