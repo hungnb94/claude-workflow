@@ -518,6 +518,15 @@ class TestCheck(unittest.TestCase):
         ])
         self.assertEqual(len(out), 7)
 
+    def test_block_opened_far_above_the_change_covers_added_lines(self):
+        prose = [f"   plain text {n}" for n in range(12)]
+        self.commit({"src/c.c": lines("int a;", "/*", *prose, "*/", "int b;")})
+        base = self.git("rev-parse", "HEAD")
+        self.commit({"src/c.c": lines("int a;", "/*", *prose, "   added text", "*/", "int b;")})
+        code, out, _ = self.check(base)
+        self.assertEqual(code, 1)
+        self.assertEqual(out[0], "src/c.c:15: added text")
+
     def test_no_added_comments_exit_0(self):
         self.commit({"src/A.kt": lines("class A {", "    val a = 1", "    val c = 3", "}")})
         self.commit({"src/B.kt": lines("// SPDX-License-Identifier: MIT", "// TODO(#9): split", "class B")})

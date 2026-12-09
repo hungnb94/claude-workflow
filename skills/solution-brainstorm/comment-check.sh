@@ -12,7 +12,7 @@ fail() {
 [ "$#" -eq 1 ] && [ -n "$1" ] || fail 'usage: comment-check.sh BASE'
 git rev-parse --git-dir >/dev/null 2>&1 || fail 'not inside a git repository'
 base=$(git rev-parse --verify --quiet --end-of-options "$1^{commit}") || fail "BASE is not a commit: $1"
-diff=$(git -c core.quotePath=false diff --no-color --no-ext-diff --no-textconv --unified=3 \
+diff=$(git -c core.quotePath=false diff --no-color --no-ext-diff --no-textconv --unified=1000000 \
   --src-prefix=a/ --dst-prefix=b/ "$base" HEAD --) || fail "git diff $base HEAD failed"
 
 dir=$(dirname "$0")
