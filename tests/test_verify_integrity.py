@@ -1986,7 +1986,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("lệnh đỏ", output)
 
     def test_evidence_agent_builds_variants_in_parallel_worktrees(self):
-        """Verify fw-6-evidence builds each app variant in its own worktree outside the repo, in the background, at most 2 at once, waits for all, and removes the worktrees (issue #92)."""
+        """Verify fw-6-evidence builds every app variant, even a single one, in its own worktree outside the repo, in the background, at most 2 at once, waits for all, and removes the worktrees (issue #92)."""
         agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
         steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
         items = {item[0]: " ".join(item.split()) for item in re.split(r"\n(?=\d\. )", steps.strip())}
@@ -1999,10 +1999,12 @@ class TestVerifyIntegrity(unittest.TestCase):
             "không dùng `wait -n`",
             "chờ mọi build xong rồi mới quay",
             "`git worktree remove` từng worktree khi xong, kể cả khi lỗi",
-            "Chỉ một bản thì dùng bản app đã có hoặc build bản đó tại chỗ",
+            "Bản app cần quay đã cài sẵn thì dùng nó",
+            "kể cả khi chỉ một bản, thì làm mọi build trong worktree",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, build)
+        self.assertNotIn("tại chỗ", build)
         for token in (
             "chép từ repo chính sang cùng đường dẫn trong worktree các file gitignored mà build cần",
             "(`local.properties`, `google-services.json`, keystore, `.env`)",
