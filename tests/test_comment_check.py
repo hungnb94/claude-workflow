@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 SCRIPT_DIR = ROOT_DIR / "skills" / "solution-brainstorm"
 ADDED_LINES = SCRIPT_DIR / "comment-added-lines.sh"
+CLASSIFY = SCRIPT_DIR / "comment-classify.sh"
 SH = shutil.which("sh")
 
 
@@ -21,6 +22,23 @@ def run_sh(script, stdin="", *args, cwd=None):
         [SH, str(script), *args], input=stdin.encode("utf-8"),
         capture_output=True, timeout=20, cwd=cwd,
     )
+
+
+HINT_GENERAL = (
+    "  hint: Try in order: rename or extract so the code says it; a test that fails when the constraint "
+    'breaks; the commit message. Keep only if comment-policy.md "Được giữ" allows it.'
+)
+HINT_CODE = "  hint: Commented-out code: delete it; git keeps the history."
+HINT_TODO = "  hint: TODO without an issue: open an issue and write TODO(#<n>), or delete it."
+NO_HITS = "comment-check: no added comment lines"
+
+
+def stream(path, *items, start=1):
+    """Build classifier input for one file and one hunk; items are "+text" or " text"."""
+    out = [f"F\t{path}", f"H\t{path}"]
+    for number, item in enumerate(items, start):
+        out.append(f"{item[0]}\t{path}\t{number}\t{item[1:]}")
+    return lines(*out)
 
 
 class TestAddedLines(unittest.TestCase):
@@ -182,6 +200,150 @@ class TestAddedLines(unittest.TestCase):
 
     def test_empty_input_gives_no_records(self):
         self.assertEqual(self.records(""), [])
+
+
+class TestClassify(unittest.TestCase):
+    def classify(self, records):
+        result = run_sh(CLASSIFY, records)
+        self.assertIn(result.returncode, (0, 1), result.stderr.decode())
+        return result.returncode, result.stdout.decode("utf-8").splitlines()
+
+    def hits(self, records):
+        """Return the "<path>:<line>: <comment>" lines, without hints and summary."""
+        return [line for line in self.classify(records)[1] if not line.startswith("  hint: ") and not line.startswith("comment-check: ")]
+
+    def assert_no_hits(self, records):
+        self.assertEqual(self.classify(records), (0, [NO_HITS]))
+
+    def test_script_is_executable_with_sh_shebang(self):
+        self.assertTrue(CLASSIFY.read_text(encoding="utf-8").startswith("#!/bin/sh\n"))
+        self.assertTrue(CLASSIFY.stat().st_mode & 0o111)
+
+    def test_line_comment_is_a_hit_with_hint_summary_and_exit_1(self):
+        code, out = self.classify(stream("src/A.kt", " val a = 1", "+    // load the user first", "+val b = 2"))
+        self.assertEqual(code, 1)
+        self.assertEqual(out, [
+            "src/A.kt:2: // load the user first",
+            HINT_GENERAL,
+            "comment-check: 1 added comment line(s)",
+        ])
+
+    def test_trailing_comment_is_a_hit(self):
+        self.assertEqual(self.hits(stream("A.java", "+int x = 1; // why")), ["A.java:1: // why"])
+
+    def test_block_and_kdoc_lines(self):
+        records = stream(
+            "A.kt",
+            "+/**",
+            "+ * Loads the user.",
+            "+ */",
+            "+/* short */ val x = 1",
+            "+val y = 2",
+        )
+        self.assertEqual(self.hits(records), ["A.kt:2: * Loads the user.", "A.kt:4: /* short */"])
+
+    def test_block_opened_in_context_covers_added_lines(self):
+        records = stream("a.c", " /*", "+  plain text inside", " */", "+int x;")
+        self.assertEqual(self.hits(records), ["a.c:2: plain text inside"])
+
+    def test_star_line_without_open_block_is_a_comment_line_only(self):
+        records = stream("A.kt", "+ * continued doc", "+val x = a *", "+    b", "+val z = 3")
+        self.assertEqual(self.hits(records), ["A.kt:1: * continued doc"])
+
+    def test_hunk_resets_block_state(self):
+        records = lines(
+            "F\ta.ts", "H\ta.ts", "+\ta.ts\t1\t/* open", "H\ta.ts", "+\ta.ts\t40\tconst x = 1",
+        )
+        self.assertEqual(self.hits(records), ["a.ts:1: /* open"])
+
+    def test_context_comments_are_not_hits(self):
+        self.assert_no_hits(stream("A.kt", " // old note", "+val x = 1", " # not c"))
+
+    def test_hash_comments(self):
+        records = lines(
+            "F\tscripts/run.sh", "H\tscripts/run.sh",
+            "+\tscripts/run.sh\t1\t#!/bin/sh",
+            "+\tscripts/run.sh\t2\t# retry because the server drops the first call",
+            "+\tscripts/run.sh\t3\techo $# ${#x} \"a # b\" 'c # d'",
+            "+\tscripts/run.sh\t4\tx=1  # note",
+            "+\tscripts/run.sh\t5\turl=a#b",
+        )
+        self.assertEqual(self.hits(records), [
+            "scripts/run.sh:2: # retry because the server drops the first call",
+            "scripts/run.sh:4: # note",
+        ])
+
+    def test_shebang_only_skipped_on_line_one(self):
+        self.assertEqual(self.hits(stream("a.py", " x", "+#!not a shebang")), ["a.py:2: #!not a shebang"])
+
+    def test_markers_inside_strings_are_not_comments(self):
+        self.assert_no_hits(stream(
+            "A.kt",
+            '+val u = "http://x"',
+            "+val c = '/'",
+            '+val s = "a \\" // b"',
+            "+val t = `/* x */`",
+        ))
+        self.assert_no_hits(stream("a.py", '+s = "a # b"', "+t = 'it\\'s # x'"))
+
+    def test_hash_is_not_a_comment_in_c_like_files(self):
+        self.assert_no_hits(stream("a.c", "+#include <stdio.h>", "+#define X 1"))
+        self.assert_no_hits(stream("A.swift", "+#if DEBUG", "+#endif"))
+
+    def test_unknown_files_are_not_scanned(self):
+        for path in ("README.md", "a.json", "layout.xml", "notes.txt", "noext"):
+            with self.subTest(path=path):
+                self.assert_no_hits(stream(path, "+// x", "+# y", "+/* z */"))
+
+    def test_file_families(self):
+        cases = {
+            "A.KT": "+// x", "build.gradle.kts": "+// x", "app.tsx": "+// x", "main.go": "+// x",
+            "Dockerfile": "+# x", "Makefile": "+# x", "rules.mk": "+# x", "ci.yml": "+# x",
+            "Gemfile.rb": "+# x", "a.toml": "+# x", "gradle.properties": "+# x",
+        }
+        for path, item in cases.items():
+            with self.subTest(path=path):
+                self.assertEqual(len(self.hits(stream(path, item))), 1)
+
+    def test_skipped_comments(self):
+        skipped = [
+            "+//", "+/**", "+ *", "+ */", "+// SPDX-License-Identifier: MIT", "+// Copyright 2026 Acme",
+            "+/* Licensed under the Apache License */", "+// pseudo: real API unknown",
+            "+// TODO(#123): drop after v2", "+// TODO ABC-42 remove", "+// FIXME https://example.com/i/1",
+            "+// eslint-disable-next-line no-console", "+// eslint-enable", "+// prettier-ignore",
+            "+// @ts-ignore", "+// @ts-expect-error", "+// @ts-nocheck", "+// swiftlint:disable all",
+            "+// ktlint-disable", "+// ktlint-enable", "+//nolint:errcheck", "+// NOSONAR",
+            "+/* istanbul ignore next */", "+//go:build linux", "+// +build linux",
+        ]
+        self.assert_no_hits(stream("a.ts", *skipped))
+        hash_skipped = [
+            "+#", "+x = 1  # noqa: E501", "+y = f()  # type: ignore", "+# pylint: disable=C0114",
+            "+# shellcheck disable=SC2034", "+# rubocop:disable Metrics", "+# fmt: off", "+# fmt: on",
+            "+# -*- coding: utf-8 -*-", "+# frozen_string_literal: true",
+        ]
+        self.assert_no_hits(stream("a.py", " pass", *hash_skipped))
+
+    def test_todo_without_issue_gets_todo_hint(self):
+        code, out = self.classify(stream("a.kt", "+// TODO: handle errors"))
+        self.assertEqual(code, 1)
+        self.assertEqual(out[:2], ["a.kt:1: // TODO: handle errors", HINT_TODO])
+
+    def test_commented_out_code_gets_code_hint(self):
+        for item in ("+// val x = load()", "+// foo(bar);", "+// if (ready) {", "+# return x", "+// import a.b"):
+            with self.subTest(item=item):
+                path = "a.py" if item.startswith("+#") else "a.kt"
+                self.assertEqual(self.classify(stream(path, item))[1][1], HINT_CODE)
+
+    def test_summary_counts_every_hit(self):
+        code, out = self.classify(stream("a.kt", "+// one", "+// two") + stream("b.py", "+# three"))
+        self.assertEqual(code, 1)
+        self.assertEqual(out[-1], "comment-check: 3 added comment line(s)")
+        self.assertEqual(self.hits(stream("a.kt", "+// one", "+// two") + stream("b.py", "+# three")),
+                         ["a.kt:1: // one", "a.kt:2: // two", "b.py:1: # three"])
+
+    def test_empty_input_has_no_hits(self):
+        self.assert_no_hits("")
+        self.assert_no_hits(stream("a.kt", "+val x = 1", "+fun f() = 2"))
 
 
 if __name__ == "__main__":

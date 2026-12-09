@@ -1,0 +1,164 @@
+#!/bin/sh
+# Usage: comment-added-lines.sh < diff | comment-classify.sh
+# Prints "<path>:<line>: <comment>" and a hint for every added comment line,
+# then a summary line. Exits 1 when it found one, 0 when it found none.
+
+exec awk -F '\t' '
+  function family(name,   base, ext) {
+    base = tolower(name)
+    sub(/.*\//, "", base)
+    if (base == "dockerfile" || base == "makefile") return "hash"
+    if (base !~ /\./) return ""
+    ext = base
+    sub(/.*\./, "", ext)
+    if (ext ~ /^(kt|kts|java|swift|js|jsx|mjs|cjs|ts|tsx|go|c|h|cc|cpp|cxx|hpp|hh|m|mm|cs|dart|scala|rs|gradle|groovy|php)$/) return "c"
+    if (ext ~ /^(py|sh|bash|zsh|fish|rb|pl|pm|yml|yaml|toml|properties|r|mk)$/) return "hash"
+    return ""
+  }
+
+  function trim(text) {
+    sub(/^[ \t\r]+/, "", text)
+    sub(/[ \t\r]+$/, "", text)
+    return text
+  }
+
+  function note(from, to, text) {
+    if (first == 0) first = from
+    last = to
+    body = body " " text
+  }
+
+  function scan_c(s,   n, i, c, quote, close_at, star_line) {
+    n = length(s)
+    star_line = !in_block && trim(s) ~ /^\*([ \t\/]|$)/
+    if (star_line) in_block = 1
+    i = 1
+    quote = ""
+    while (i <= n) {
+      if (in_block) {
+        close_at = index(substr(s, i), "*/")
+        if (close_at == 0) {
+          note(i, n, substr(s, i))
+          break
+        }
+        note(i, i + close_at, substr(s, i, close_at - 1))
+        i += close_at + 1
+        in_block = 0
+        continue
+      }
+      c = substr(s, i, 1)
+      if (quote != "") {
+        if (c == "\\") i++
+        else if (c == quote) quote = ""
+        i++
+        continue
+      }
+      if (substr(s, i, 2) == "//") {
+        note(i, n, substr(s, i + 2))
+        break
+      }
+      if (substr(s, i, 2) == "/*") {
+        if (first == 0) first = i
+        in_block = 1
+        i += 2
+        continue
+      }
+      if (c == "\"" || c == "\047" || c == "`") quote = c
+      i++
+    }
+    if (star_line) in_block = 0
+  }
+
+  function scan_hash(s,   n, i, c, quote, before) {
+    n = length(s)
+    quote = ""
+    for (i = 1; i <= n; i++) {
+      c = substr(s, i, 1)
+      if (quote != "") {
+        if (c == "\\") i++
+        else if (c == quote) quote = ""
+        continue
+      }
+      if (c == "\"" || c == "\047") {
+        quote = c
+        continue
+      }
+      before = i == 1 ? " " : substr(s, i - 1, 1)
+      if (c == "#" && before ~ /[ \t]/) {
+        note(i, n, substr(s, i + 1))
+        return
+      }
+    }
+  }
+
+  function strip_markers(text) {
+    text = trim(text)
+    sub(/^[\/*#!]+/, "", text)
+    return trim(text)
+  }
+
+  function starts_with(text, prefix) {
+    return substr(text, 1, length(prefix)) == prefix
+  }
+
+  function is_directive(text,   lower, count, i) {
+    lower = tolower(text)
+    count = split("noqa|type: ignore|pylint:|eslint-disable|eslint-enable|prettier-ignore|@ts-ignore|@ts-expect-error|@ts-nocheck|shellcheck |swiftlint:|ktlint-disable|ktlint-enable|nolint|nosonar|istanbul ignore|rubocop:|fmt: off|fmt: on|-*- coding|frozen_string_literal|go:|+build", directives, "|")
+    for (i = 1; i <= count; i++) if (starts_with(lower, directives[i])) return 1
+    return 0
+  }
+
+  function has_todo(text) {
+    return text ~ /(^|[^A-Za-z])(TODO|FIXME)([^A-Za-z]|$)/
+  }
+
+  function is_skipped(text, number, raw) {
+    if (text == "") return 1
+    if (number == 1 && starts_with(trim(raw), "#!")) return 1
+    if (tolower(text) ~ /spdx-license-identifier|copyright|licensed under/) return 1
+    if (starts_with(tolower(text), "pseudo")) return 1
+    if (has_todo(text) && text ~ /#[0-9]+|[A-Z][A-Z0-9]+-[0-9]+|https?:\/\//) return 1
+    return is_directive(text)
+  }
+
+  function hint(text) {
+    if (has_todo(text)) return "TODO without an issue: open an issue and write TODO(#<n>), or delete it."
+    if (text ~ /[;{})]$/ || text ~ /^(val |var |let |const |return |import |if \(|for \()/) {
+      return "Commented-out code: delete it; git keeps the history."
+    }
+    return "Try in order: rename or extract so the code says it; a test that fails when the constraint breaks; the commit message. Keep only if comment-policy.md \"Được giữ\" allows it."
+  }
+
+  $1 == "F" {
+    kind = family($2)
+    in_block = 0
+    next
+  }
+
+  $1 == "H" {
+    in_block = 0
+    next
+  }
+
+  ($1 == "+" || $1 == " ") && kind != "" {
+    raw = $0
+    sub(/^[^\t]*\t[^\t]*\t[^\t]*\t/, "", raw)
+    first = last = 0
+    body = ""
+    if (kind == "c") scan_c(raw)
+    else scan_hash(raw)
+    if ($1 != "+" || first == 0) next
+    text = strip_markers(body)
+    if (is_skipped(text, $3 + 0, raw)) next
+    hits++
+    printf "%s:%s: %s\n  hint: %s\n", $2, $3, trim(substr(raw, first, last - first + 1)), hint(text)
+  }
+
+  END {
+    if (hits) {
+      printf "comment-check: %d added comment line(s)\n", hits
+      exit 1
+    }
+    print "comment-check: no added comment lines"
+  }
+'
