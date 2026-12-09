@@ -14,7 +14,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT_DIR / "hooks" / "ktlint-format.sh"
 HOOKS_JSON = ROOT_DIR / "hooks" / "hooks.json"
 SH = shutil.which("sh")
-TOOLS = ("jq", "cat", "awk", "sh", "git", "diff", "tail", "mktemp", "cmp", "rm", "cp", "mv", "find")
+TOOLS = ("jq", "cat", "awk", "sh", "git", "diff", "tail", "mktemp", "cmp", "rm", "cp", "mv", "find", "readlink")
 HEADER = "ktlint could not autocorrect {}:\n"
 GIT_ENV = {
     **os.environ,
@@ -430,13 +430,28 @@ class TestChangedMode(GitRepoCase):
         self.assertEqual(path.stat().st_ino, inode)
         self.assertEqual(other.read_text(encoding="utf-8"), text(*OLD, "added line"))
 
+    def link_to_tracked_file(self):
+        target = self.init_repo({"real/App.kt": text(*OLD)})["real/App.kt"]
+        path = self.proj / "App.kt"
+        path.symlink_to("real/App.kt")
+        self.git("add", "App.kt")
+        self.git("commit", "-q", "-m", "link")
+        target.write_text(text(*OLD, "added  line"), encoding="utf-8")
+        return path, target
+
     def test_symlinked_file_stays_a_symlink(self):
-        path = self.init_repo({"App.kt": text(*OLD)})["App.kt"]
-        target = self.make_file("real/App.kt", text(*OLD, "added  line"))
-        path.unlink()
-        path.symlink_to(target)
-        self.assertEqual(self.run_hook(self.payload(path)).returncode, 0)
+        path, target = self.link_to_tracked_file()
+        self.assertSilent(self.run_hook(self.payload(path)))
         self.assertTrue(path.is_symlink())
+        self.assertEqual(os.readlink(path), "real/App.kt")
+        self.assertEqual(target.read_text(encoding="utf-8"), text(*OLD, "added line"))
+        self.assertEqual(self.calls()[0], self.stdin_call(target))
+
+    def test_symlink_without_readlink_is_silent_and_keeps_file(self):
+        path, target = self.link_to_tracked_file()
+        self.assertSilent(self.run_hook(self.payload(path), drop_tools=("readlink",)))
+        self.assertEqual(self.calls(), [])
+        self.assertEqual(target.read_text(encoding="utf-8"), text(*OLD, "added  line"))
 
     def test_file_in_subdirectory_with_relative_path(self):
         path = self.init_repo({"src/App.kt": text(*OLD)})["src/App.kt"]

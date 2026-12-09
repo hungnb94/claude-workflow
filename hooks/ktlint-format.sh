@@ -103,6 +103,22 @@ git_scope() {
   esac
 }
 
+# git diffs a tracked symlink by the path it holds, not by the file content.
+resolve_symlink() {
+  target=$file
+  hops=0
+  while [ -h "$target" ]; do
+    hops=$((hops + 1))
+    [ "$hops" -le 40 ] || return 1
+    link=$(readlink "$target" 2>/dev/null) || return 1
+    case "$link" in
+      /*) target=$link ;;
+      *) target=${target%/*}/$link ;;
+    esac
+  done
+  printf '%s\n' "$target"
+}
+
 changed_ranges() {
   diff_out=$(git_at_file diff -U0 --no-color --no-ext-diff --no-textconv HEAD -- "${file##*/}") || return 1
   printf '%s\n' "$diff_out" | awk '
@@ -203,6 +219,10 @@ has_glob_chars "$file" && exit 0
 bin=$(find_ktlint) || exit 0
 
 if [ "$scope" = changed ]; then
+  if [ -h "$file" ]; then
+    file=$(resolve_symlink) || exit 0
+    has_glob_chars "$file" && exit 0
+  fi
   if has git; then
     scope=$(git_scope) || exit 0
   else
