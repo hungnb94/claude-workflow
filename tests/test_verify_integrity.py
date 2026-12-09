@@ -904,6 +904,18 @@ class TestVerifyIntegrity(unittest.TestCase):
         size_link = workflow.index("(skills/feature-workflow/story-size.md)")
         self.assertLess(routing_link, size_link)
 
+    def test_skill_points_to_story_size(self):
+        """Verify SKILL.md records Quy mô in the B1 summary and Ra, points to story-size.md in the step rules, and stays under 500 lines."""
+        skill = read("skills", "feature-workflow", "SKILL.md")
+        rules = flat(section(skill, "## Luật chuyển bước"))
+        self.assertIn("`${CLAUDE_SKILL_DIR}/story-size.md`", rules)
+        self.assertIn("`bỏ qua: <lý do>`", rules)
+        b1 = flat(section(skill, "## B1. Chốt yêu cầu"))
+        ra = b1[b1.index("**Ra:**"):]
+        self.assertIn("dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>`", b1[:b1.index("**Ra:**")])
+        self.assertIn("trường `Quy mô: <nhỏ|vừa|lớn> - <lý do>`", ra)
+        self.assertLess(len(skill.splitlines()), 500)
+
     def test_deliverable_routing_registered(self):
         """Verify deliverable-routing.md is a shared reference and README links it before b1-questions.md in the Feature Workflow section."""
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("deliverable-routing.md"),

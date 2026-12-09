@@ -41,6 +41,8 @@ Hội thoại dài sẽ bị tóm tắt và mất chi tiết; file trong `DIR` t
   `Explore` và chỉ nhận về bản tóm tắt có file:line; output dài của lệnh chỉ giữ dòng tóm tắt và các dòng
   lỗi.
 - Trả lời giữa run mâu thuẫn với `Kết quả bàn giao`: theo `## Mâu thuẫn giữa run` của `deliverable-routing.md`.
+- Rút gọn theo `Quy mô` của B1: `${CLAUDE_SKILL_DIR}/story-size.md`; việc bỏ ghi `bỏ qua: <lý do>`,
+  `Làm tiếp` coi là xong.
 - Trạng thái nằm trong file, không nằm trong chat: tiến độ, việc phát sinh và kết quả từng lần sửa được
   ghi vào file của bước ngay khi có, không đợi cuối bước.
 
@@ -106,8 +108,7 @@ Khi người dùng chọn làm tiếp:
      và chưa có lần sửa: sửa theo `Vòng sửa` nếu chưa hết giới hạn, hết thì dừng và báo người dùng.
    - Lần chạy B6 mới nhất có trạng thái B6 (`không có UI`, `video: <file>`, `chỉ có ảnh: <lý do>` hoặc
      `chưa kiểm: <lý do>`) và có `HEAD` bằng `HEAD` hiện tại: có commit sửa (kể cả `Mốc sửa từ run cũ`)
-     mà chưa có `### Review lần sửa` thì chạy review đó như bước 5 của B6; rồi sang `Báo cáo cuối`, không
-     chạy lại.
+     mà chưa có `### Review lần sửa` thì chạy review đó như bước 5 của B6; rồi sang `Báo cáo cuối`, không chạy lại.
 
    Không rơi vào trường hợp nào ở trên thì chạy B6; bước 1 của B6 chạy lại B5 khi cần. Run cũ có
    `06-evidence.md` theo khung cũ (bảng trạng thái AC, không có trạng thái B6) thì chạy lại B6 theo luật mới.
@@ -127,8 +128,7 @@ quả cũ hay lời tự đánh giá không tính. File của bước là `05-ve
   dạng `<refactor-hash>+<hash>`) vào file của bước, rồi kiểm diff của lần sửa: đọc `git diff <mốc>..HEAD`
   và kiểm như bước 7 của B3 (không test hay assertion nào bị xoá, skip hay nới lỏng, không file nào nằm
   ngoài yêu cầu, kể cả luật thay đổi tự quyết ở bước 7 của B3). Diff có vấn đề: ghi vào file của bước,
-  không chạy lại, dừng và báo người dùng, không báo xong. Diff ổn thì chạy lại B5 bằng một `fw-5-verify`
-  mới.
+  không chạy lại, dừng và báo người dùng, không báo xong. Diff ổn thì chạy lại B5 bằng một `fw-5-verify` mới.
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
 - Tối đa 2 lần sửa, đếm trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm output.
 - Mục `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, xử lý
@@ -224,8 +224,7 @@ Trước khi trình bản tóm tắt, AC có từ như "giống", "đúng", "đ�
 thì viết lại thành điều kiện đo được (con số, mốc so, kịch bản kiểm).
 
 Story có UI khi nó đổi thứ người dùng thấy được: màn hình app, trang web, kể cả CLI và TUI. Tự điền
-trường `UI` khi code và story đã rõ nền tảng, màn hình hay luồng đổi và cách mở tới đó; thiếu điều nào thì
-hỏi người dùng.
+trường `UI` khi code và story đã rõ nền tảng, màn hình hay luồng đổi và cách mở tới đó; thiếu điều nào thì hỏi người dùng.
 
 Khi `UI` không phải `không`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài hay
 người kiểm, B1 hỏi trong cùng vòng (mỗi câu theo `## Question card` của `b1-questions.md`): thiết bị hoặc
@@ -234,18 +233,19 @@ emulator nào (hay có sẵn không); tài khoản test hay môi trường nào;
 `01-requirements.md`. Không ghi secret: chỉ ghi "người dùng cung cấp lúc chạy" hoặc tên env var. Story không
 cần gì trong số đó thì ghi `Môi trường chạy: không cần`.
 
-Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận. Bản tóm tắt có
-dòng nền tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn tuyệt đối của
-nó theo bước 2 của `standards-lookup.md`. Bản tóm tắt có dòng `UI` để người dùng xác nhận cùng. Bản tóm tắt
-có dòng `Kết quả bàn giao: <loại>: <output cụ thể>` để người dùng xác nhận cùng. Bản tóm tắt có danh sách
-chỗ dùng ở trên để người dùng thấy chỗ nào đổi, chỗ nào không. Chưa xác nhận thì không sang B2.
+Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận. Bản tóm tắt có dòng nền
+tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn tuyệt đối của nó theo bước 2 của
+`standards-lookup.md`. Bản tóm tắt có dòng `UI` để người dùng xác nhận cùng. Bản tóm tắt có dòng
+`Kết quả bàn giao: <loại>: <output cụ thể>` và dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` (theo `story-size.md`) để
+người dùng xác nhận cùng. Bản tóm tắt có danh sách chỗ dùng ở trên để người dùng thấy chỗ nào đổi, chỗ nào không.
+Chưa xác nhận thì không sang B2.
 
-**Ra:** `01-requirements.md` gồm: mục tiêu; dòng `Kết quả bàn giao: <loại>: <output cụ thể>`; bảng AC theo khung
-dưới; trường `UI`; mục `Môi trường chạy`; ngoài phạm vi; các quyết định (câu hỏi và câu trả lời,
-kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi ro bug; file hoặc khu vực liên quan (kèm danh sách
-chỗ dùng ở trên, nếu có); mục `Lệnh build và test` (mọi lệnh build, test và check của repo); ràng buộc bất
-biến người dùng nêu, nếu có; mục `Chuẩn áp dụng` ghi những gì `standards-lookup.md` bảo ghi (nền tảng, đường
-dẫn tuyệt đối tới chuẩn hoặc `không có`, thứ tự ưu tiên).
+**Ra:** `01-requirements.md` gồm: mục tiêu; dòng `Kết quả bàn giao: <loại>: <output cụ thể>`; trường
+`Quy mô: <nhỏ|vừa|lớn> - <lý do>`; bảng AC theo khung dưới; trường `UI`; mục `Môi trường chạy`; ngoài phạm vi;
+các quyết định (câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi ro bug; file
+hoặc khu vực liên quan (kèm danh sách chỗ dùng ở trên, nếu có); mục `Lệnh build và test` (mọi lệnh build, test và
+check của repo); ràng buộc bất biến người dùng nêu, nếu có; mục `Chuẩn áp dụng` ghi những gì
+`standards-lookup.md` bảo ghi (nền tảng, đường dẫn tuyệt đối tới chuẩn hoặc `không có`, thứ tự ưu tiên).
 
 ```markdown
 | # | AC |
