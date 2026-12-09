@@ -316,6 +316,25 @@ class TestClassify(unittest.TestCase):
         self.assert_no_hits(stream("a.toml", "+k = 'a # b'"))
         self.assertEqual(self.hits(stream("ci.yml", "+name: don't 'x # y'")), ["ci.yml:1: # y'"])
 
+    def test_multi_line_strings_hide_comment_markers(self):
+        for path in ("A.kt", "B.swift"):
+            with self.subTest(path=path):
+                records = stream(path, '+val t = """', "+  http://example.com", "+  /* not a block", '+""" // after', "+// real")
+                self.assertEqual(self.hits(records), [f"{path}:4: // after", f"{path}:5: // real"])
+        records = stream("a.py", "+def f():", '+    """Doc.', "+    see a # b", '+    """', "+    x = 1  # real")
+        self.assertEqual(self.hits(records), ["a.py:5: # real"])
+        records = stream("a.py", "+t = '''", "+a # b", "+''' # after", '+u = """x # y"""  # one line')
+        self.assertEqual(self.hits(records), ["a.py:3: # after", "a.py:4: # one line"])
+        records = stream("a.ts", "+const t = `a", "+  // inside", "+b` // real")
+        self.assertEqual(self.hits(records), ["a.ts:3: // real"])
+        self.assertEqual(self.hits(stream("a.dart", "+final t = '''", "+  http://x", "+''';  // real")),
+                         ["a.dart:3: // real"])
+
+    def test_multi_line_string_state_follows_context_and_resets_at_hunk(self):
+        self.assert_no_hits(stream("A.kt", ' val t = """', "+  http://example.com", ' """'))
+        records = lines("F\ta.py", "H\ta.py", '+\ta.py\t1\ts = """', "H\ta.py", "+\ta.py\t40\tx = 1  # real")
+        self.assertEqual(self.hits(records), ["a.py:40: # real"])
+
     def test_hash_is_not_a_comment_in_c_like_files(self):
         self.assert_no_hits(stream("a.c", "+#include <stdio.h>", "+#define X 1"))
         self.assert_no_hits(stream("A.swift", "+#if DEBUG", "+#endif"))

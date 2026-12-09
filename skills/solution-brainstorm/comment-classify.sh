@@ -59,11 +59,29 @@ exec awk -F '\t' '
     return 1
   }
 
-  function scan_c(s,   n, i, c, quote, close_at, star_shape, star_line, doc_line, char_length) {
+  function multi_line_opener(s, i) {
+    if (substr(s, i, 3) == "\"\"\"" && ext ~ TRIPLE_DOUBLE_STRINGS) return "\"\"\""
+    if (substr(s, i, 3) == "\047\047\047" && ext ~ TRIPLE_SINGLE_STRINGS) return "\047\047\047"
+    if (substr(s, i, 1) == "`" && ext ~ MULTI_LINE_BACKTICK_STRINGS) return "`"
+    return ""
+  }
+
+  function multi_line_end(s, i,   n, size) {
     n = length(s)
-    star_shape = !in_block && trim(s) ~ /^\*([ \t\/]|$)/
+    size = length(in_string)
+    for (; i <= n; i++) {
+      if (substr(s, i, 1) == "\\") i++
+      else if (substr(s, i, size) == in_string) return i + size
+    }
+    return 0
+  }
+
+  function scan_c(s,   n, i, c, quote, close_at, star_shape, star_line, doc_line, char_length, opener, in_text) {
+    n = length(s)
+    in_text = in_string != ""
+    star_shape = !in_block && !in_text && trim(s) ~ /^\*([ \t\/]|$)/
     star_line = star_shape && prev_doc
-    doc_line = in_block || star_line || trim(s) ~ /^\/\*/ || (star_shape && hunk_start)
+    doc_line = !in_text && (in_block || star_line || trim(s) ~ /^\/\*/ || (star_shape && hunk_start))
     prev_doc = doc_line
     hunk_start = 0
     if (star_line) in_block = 1
@@ -79,6 +97,13 @@ exec awk -F '\t' '
         note(i, i + close_at, substr(s, i, close_at - 1))
         i += close_at + 1
         in_block = 0
+        continue
+      }
+      if (in_string != "") {
+        close_at = multi_line_end(s, i)
+        if (close_at == 0) break
+        in_string = ""
+        i = close_at
         continue
       }
       c = substr(s, i, 1)
@@ -98,6 +123,12 @@ exec awk -F '\t' '
         i += 2
         continue
       }
+      opener = multi_line_opener(s, i)
+      if (opener != "") {
+        in_string = opener
+        i += length(opener)
+        continue
+      }
       if (c == "\047" && ext !~ SINGLE_QUOTE_STRINGS) {
         char_length = char_literal_length(s, i)
         i += char_length ? char_length : 1
@@ -109,14 +140,27 @@ exec awk -F '\t' '
     if (star_line) in_block = 0
   }
 
-  function scan_hash(s,   n, i, c, quote, before) {
+  function scan_hash(s,   n, i, c, quote, before, close_at, opener) {
     n = length(s)
     quote = ""
     for (i = 1; i <= n; i++) {
+      if (in_string != "") {
+        close_at = multi_line_end(s, i)
+        if (close_at == 0) return
+        in_string = ""
+        i = close_at - 1
+        continue
+      }
       c = substr(s, i, 1)
       if (quote != "") {
         if (c == "\\") i++
         else if (c == quote) quote = ""
+        continue
+      }
+      opener = multi_line_opener(s, i)
+      if (opener != "") {
+        in_string = opener
+        i += length(opener) - 1
         continue
       }
       if (c == "\"" || (c == "\047" && closing_quote(s, i, c) && opens_scalar(s, i))) {
@@ -175,18 +219,25 @@ exec awk -F '\t' '
     return "Try in order: rename or extract so the code says it; a test that fails when the constraint breaks; the commit message. Keep only if comment-policy.md \"Được giữ\" allows it."
   }
 
-  BEGIN { SINGLE_QUOTE_STRINGS = "^(js|jsx|mjs|cjs|ts|tsx|dart|php|groovy|gradle)$" }
+  BEGIN {
+    SINGLE_QUOTE_STRINGS = "^(js|jsx|mjs|cjs|ts|tsx|dart|php|groovy|gradle)$"
+    TRIPLE_DOUBLE_STRINGS = "^(kt|kts|java|swift|scala|groovy|gradle|dart|py)$"
+    TRIPLE_SINGLE_STRINGS = "^(groovy|gradle|dart|py)$"
+    MULTI_LINE_BACKTICK_STRINGS = "^(js|jsx|mjs|cjs|ts|tsx)$"
+  }
 
   $1 == "F" {
     ext = extension($2)
     kind = family($2, ext)
     in_block = prev_doc = 0
+    in_string = ""
     hunk_start = 1
     next
   }
 
   $1 == "H" {
     in_block = prev_doc = 0
+    in_string = ""
     hunk_start = 1
     next
   }
