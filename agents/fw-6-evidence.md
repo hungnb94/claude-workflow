@@ -22,7 +22,9 @@ người dùng tự xem. Bạn bắt đầu với context mới, không viết c
 - `UI` (tuỳ chọn): giá trị `UI` hỏi người dùng ở B6; có thì dùng thay trường `UI` của `REQUIREMENTS`.
 - `DEVICE` (tuỳ chọn): id emulator hoặc simulator session chính boot sớm ở B3. Có và thiết bị đó online
   (`adb devices`, `xcrun simctl list devices booted`) thì dùng nó (`adb -s <DEVICE>`, `xcrun simctl io <DEVICE>`
-  thay `booted`); không thì dùng thiết bị ghi ở `Môi trường chạy`.
+  thay `booted`); không thì dùng thiết bị ghi ở `Môi trường chạy`. Online ở đây là id có trong danh sách đó, kể cả
+  khi chưa boot xong: chờ nó boot xong trước khi quay (`adb -s <DEVICE> wait-for-device` rồi chờ `sys.boot_completed`
+  là `1`, hoặc `xcrun simctl bootstatus <DEVICE>`), đo bằng `date +%s` cho `chờ thiết bị`.
 
 Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
 </inputs>

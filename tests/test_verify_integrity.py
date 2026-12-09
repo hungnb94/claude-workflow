@@ -2082,6 +2082,22 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, inputs)
 
+    def test_evidence_agent_waits_for_early_boot_device(self):
+        """Verify fw-6-evidence waits for a listed but still booting DEVICE and times that wait, instead of recording on it as soon as `adb devices` or `simctl` lists it (issue #92)."""
+        agent = read("agents", "fw-6-evidence.md")
+        inputs = flat(agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0])
+        device = inputs.split("- `DEVICE` (tuỳ chọn)", 1)[1]
+        for token in (
+            "Online ở đây là id có trong danh sách đó, kể cả khi chưa boot xong",
+            "`adb -s <DEVICE> wait-for-device`",
+            "`sys.boot_completed` là `1`",
+            "`xcrun simctl bootstatus <DEVICE>`",
+            "cho `chờ thiết bị`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, device)
+        self.assertLess(device.index("chờ nó boot xong"), device.index("cho `chờ thiết bị`"))
+
     def test_evidence_timing_line_is_reported_and_copied(self):
         """Verify fw-6-evidence returns a `Thời gian` line with each build and the device wait in seconds, and B6 copies it and the boot time of the `Thiết bị` line B3 wrote into 06-evidence.md (issue #92)."""
         agent = read("agents", "fw-6-evidence.md")
@@ -2106,19 +2122,19 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("trạng thái B6, các file, dòng `Thời gian` và thời gian boot)", exit_line)
 
     def test_evidence_step_stays_under_line_budget(self):
-        """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 109 lines.
+        """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 111 lines.
 
         The ceiling was 97, below the 63 + 34 baseline of the per-AC evidence step; issue #92 raised it to the
         measured size plus 1 for the parallel variant build rule, the early-boot `DEVICE` input, the
-        `Thời gian` line, and copying the gitignored build files into each worktree. Keep a fixed ceiling so the
-        step cannot grow unseen.
+        `Thời gian` line, copying the gitignored build files into each worktree, and waiting for a still booting
+        `DEVICE`. Keep a fixed ceiling so the step cannot grow unseen.
         """
         agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
         skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
         lines = skill.splitlines()
         b6 = lines.index("## Không làm") - lines.index("## B6. Bằng chứng")
         total = len(agent.splitlines()) + b6
-        self.assertLess(total, 109)
+        self.assertLess(total, 111)
 
     def test_feature_workflow_b6_status_set_is_shared(self):
         """Verify the B6 statuses defined by fw-6-evidence are copied verbatim by B6, Làm tiếp, and Báo cáo cuối, and that `chưa kiểm` holds back done."""
