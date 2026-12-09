@@ -19,6 +19,10 @@ case "$0" in
   *) here=. ;;
 esac
 
+[ -f "$here/ktlint-ranges.sh" ] || exit 0
+# shellcheck source=SCRIPTDIR/ktlint-ranges.sh
+. "$here/ktlint-ranges.sh"
+
 input=''
 if [ ! -t 0 ]; then
   input=$(cat 2>/dev/null)
@@ -134,24 +138,14 @@ changed_line_violations() {
   ranges=$(changed_ranges) || return 0
   [ -n "$ranges" ] || return 0
   lint=$(run_in_project "$bin" --log-level=none --stdin --stdin-path="$file" <"$file" 2>&1) && return 0
-  printf '%s\n' "$lint" | RANGES=$ranges FILE=$file awk '
+  printf '%s\n' "$lint" | RANGES=$ranges FILE=$file awk "$RANGES_AWK"'
     BEGIN {
-      n = split(ENVIRON["RANGES"], items, "\n")
-      for (i = 1; i <= n; i++) {
-        if (split(items[i], pair, ",") != 2) continue
-        range_start[++range_count] = pair[1] + 0
-        range_end[range_count] = pair[2] + 0
-      }
+      if (!load_ranges(ENVIRON["RANGES"])) exit 65
     }
     /^<stdin>:[0-9]+:[0-9]+: / {
       split($0, parts, ":")
       line = parts[2] + 0
-      for (i = 1; i <= range_count; i++) {
-        if (line >= range_start[i] && line <= range_end[i]) {
-          print ENVIRON["FILE"] substr($0, length("<stdin>") + 1)
-          break
-        }
-      }
+      if (touches(line, line)) print ENVIRON["FILE"] substr($0, length("<stdin>") + 1)
     }
   '
 }

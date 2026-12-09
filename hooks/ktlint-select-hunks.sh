@@ -10,6 +10,14 @@
   exit 64
 }
 
+case "$0" in
+  */*) here=${0%/*} ;;
+  *) here=. ;;
+esac
+[ -f "$here/ktlint-ranges.sh" ] || exit 66
+# shellcheck source=SCRIPTDIR/ktlint-ranges.sh
+. "$here/ktlint-ranges.sh"
+
 [ -f "$1" ] && [ -r "$1" ] || exit 66
 [ -f "$2" ] && [ -r "$2" ] || exit 66
 
@@ -32,17 +40,11 @@ ends_with_newline "$1" && original_nl=1
 ends_with_newline "$2" && formatted_nl=1
 
 merged=$(
-  printf '%s\n' "$hunks" | awk -v original_nl="$original_nl" -v formatted_nl="$formatted_nl" '
+  printf '%s\n' "$hunks" | awk -v original_nl="$original_nl" -v formatted_nl="$formatted_nl" "$RANGES_AWK"'
     function parse_range(text, bounds,   parts, count) {
       count = split(text, parts, ",")
       bounds[1] = parts[1] + 0
       bounds[2] = (count > 1 ? parts[2] : parts[1]) + 0
-    }
-
-    function touches(lo, hi,   i) {
-      for (i = 1; i <= range_count; i++)
-        if (lo <= range_end[i] && hi >= range_start[i]) return 1
-      return 0
     }
 
     function put(text, has_newline) {
@@ -57,16 +59,9 @@ merged=$(
     }
 
     BEGIN {
-      n = split(ENVIRON["RANGES"], items, "\n")
-      for (i = 1; i <= n; i++) {
-        if (items[i] == "") continue
-        if (items[i] !~ /^[0-9]+,[0-9]+$/) {
-          bad_input = 1
-          exit 65
-        }
-        split(items[i], pair, ",")
-        range_start[++range_count] = pair[1] + 0
-        range_end[range_count] = pair[2] + 0
+      if (!load_ranges(ENVIRON["RANGES"])) {
+        bad_input = 1
+        exit 65
       }
 
       while ((getline line < ENVIRON["ORIGINAL"]) > 0) orig[++orig_count] = line
