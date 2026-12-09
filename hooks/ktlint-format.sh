@@ -142,7 +142,12 @@ format_changed_lines() {
   # ktlint exits 0 with empty stdout when the file does not parse.
   [ -s "$work/formatted" ] || [ ! -s "$file" ] || return 1
 
-  sh "$here/ktlint-select-hunks.sh" "$file" "$work/formatted" "$ranges" >"$work/merged" || return 1
+  sh "$here/ktlint-select-hunks.sh" "$file" "$work/formatted" "$ranges" >"$work/merged"
+  case $? in
+    0) ;;
+    1) return 0 ;;
+    *) return 1 ;;
+  esac
   cmp -s "$work/merged" "$file" || replace_file_with "$work/merged"
 }
 

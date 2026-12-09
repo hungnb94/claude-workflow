@@ -49,6 +49,13 @@ if fmt:
             line = line[:-2] + " " + lines[i]
         out.append(re.sub("  +", " ", line))
         i += 1
+    start = 0
+    while start < len(out):
+        end = start
+        while end < len(out) and out[end].startswith("import "):
+            end += 1
+        out[start:end] = sorted(out[start:end])
+        start = end + 1
     text = "".join(line + "\\n" for line in out)
     if name == "<stdin>":
         sys.stdout.write(text)
@@ -485,6 +492,43 @@ class TestChangedModeReport(GitRepoCase):
         path = self.edit("added  line")
         self.fake_ktlint(self.ktlint, exit_code=1, lines=3)
         self.assertSilent(self.run_hook(self.payload(path)))
+
+
+IMPORTS = ("package p", "", "import a.A", "import a.B", "import a.C", "import a.Y", "", "fun  old()  =  1")
+
+
+class TestChangedModeMovedLines(GitRepoCase):
+    def test_import_sorted_up_is_not_lost(self):
+        path = self.init_repo({"App.kt": text(*IMPORTS)})["App.kt"]
+        edited = [*IMPORTS[:6], "import a.Aa", *IMPORTS[6:], "val x = Aa"]
+        path.write_text(text(*edited), encoding="utf-8")
+        self.assertSilent(self.run_hook(self.payload(path)))
+        expected = [*IMPORTS[:3], "import a.Aa", *IMPORTS[3:], "val x = Aa"]
+        self.assertEqual(path.read_text(encoding="utf-8"), text(*expected))
+
+    def test_import_sorted_down_is_not_repeated(self):
+        head = [line for line in IMPORTS if line != "import a.C"]
+        path = self.init_repo({"App.kt": text(*head)})["App.kt"]
+        edited = [*head[:5], "import a.C", *head[5:], "val x = C"]
+        path.write_text(text(*edited), encoding="utf-8")
+        self.assertSilent(self.run_hook(self.payload(path)))
+        self.assertEqual(path.read_text(encoding="utf-8"), text(*IMPORTS, "val x = C"))
+
+    def test_refused_merge_keeps_file_and_still_reports(self):
+        path = self.init_repo({"App.kt": text("w", "p", "q", "x", "r")})["App.kt"]
+        edited = text("x", "p", "q", "x", "r")
+        path.write_text(edited, encoding="utf-8")
+        self.ktlint.write_text(
+            "#!/bin/sh\n"
+            'case " $* " in *" --format "*) printf \'p\\nq\\nx\\nx\\nr\\n\'; exit 0 ;; esac\n'
+            "echo '<stdin>:1:1: Cannot fix this (custom:unfixable)' >&2\n"
+            "exit 1\n",
+            encoding="utf-8",
+        )
+        result = self.run_hook(self.payload(path))
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stderr, HEADER.format(path) + f"{path}:1:1: Cannot fix this (custom:unfixable)\n")
+        self.assertEqual(path.read_text(encoding="utf-8"), edited)
 
 
 class TestChangedModeFallback(GitRepoCase):

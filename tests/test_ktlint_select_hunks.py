@@ -150,6 +150,39 @@ class TestMissingFinalNewline(SelectHunksCase):
         self.assertEqual(self.select("a\nb", "a\nb\n", ""), "a\nb")
 
 
+class TestMovedLines(SelectHunksCase):
+    def test_line_moved_up_takes_its_removal_along(self):
+        original = lines("import a.A", "import a.B", "import a.C", "import a.Aa", "f", "old  x")
+        formatted = lines("import a.A", "import a.Aa", "import a.B", "import a.C", "f", "old x")
+        expected = lines("import a.A", "import a.Aa", "import a.B", "import a.C", "f", "old  x")
+        self.assertEqual(self.select(original, formatted, "4,4"), expected)
+
+    def test_line_moved_down_takes_its_insertion_along(self):
+        original = lines("import a.A", "import a.B", "import a.Y", "import a.C", "f", "old  x")
+        formatted = lines("import a.A", "import a.B", "import a.C", "import a.Y", "f", "old x")
+        expected = lines("import a.A", "import a.B", "import a.C", "import a.Y", "f", "old  x")
+        self.assertEqual(self.select(original, formatted, "4,4"), expected)
+
+    def test_moved_line_away_from_ranges_stays(self):
+        original = lines("import a.B", "import a.A", "f", "new  x")
+        formatted = lines("import a.A", "import a.B", "f", "new x")
+        self.assertEqual(self.select(original, formatted, "4,4"), lines("import a.B", "import a.A", "f", "new x"))
+
+    def test_merge_that_loses_or_repeats_a_line_is_refused(self):
+        original = lines("x", "p", "q", "x", "r", "new  line")
+        formatted = lines("p", "q", "x", "x", "r", "new line")
+        for ranges in ("1,1", "4,4"):
+            with self.subTest(ranges=ranges):
+                result = self.run_script(self.write("orig.kt", original), self.write("fmt.kt", formatted), ranges)
+                self.assertEqual((result.returncode, result.stdout), (1, b""))
+
+    def test_line_without_a_name_is_not_paired_across_hunks(self):
+        original = lines("x", "old(", ")", "y", "new(a, b)")
+        formatted = lines("x", "old()", "y", "new(", "a, b", ")")
+        result = self.run_script(self.write("orig.kt", original), self.write("fmt.kt", formatted), "5,5")
+        self.assertEqual((result.returncode, result.stdout), (1, b""))
+
+
 class TestErrors(SelectHunksCase):
     def assertFails(self, result):
         self.assertNotEqual(result.returncode, 0)
