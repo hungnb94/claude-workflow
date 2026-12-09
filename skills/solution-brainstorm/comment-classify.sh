@@ -4,13 +4,18 @@
 # then a summary line. Exits 1 when it found one, 0 when it found none.
 
 exec awk -F '\t' '
-  function family(name,   base, ext) {
+  function extension(name,   base) {
+    base = tolower(name)
+    sub(/.*\//, "", base)
+    if (base !~ /\./) return ""
+    sub(/.*\./, "", base)
+    return base
+  }
+
+  function family(name, ext,   base) {
     base = tolower(name)
     sub(/.*\//, "", base)
     if (base == "dockerfile" || base == "makefile") return "hash"
-    if (base !~ /\./) return ""
-    ext = base
-    sub(/.*\./, "", ext)
     if (ext ~ /^(kt|kts|java|swift|js|jsx|mjs|cjs|ts|tsx|go|c|h|cc|cpp|cxx|hpp|hh|m|mm|cs|dart|scala|rs|gradle|groovy|php)$/) return "c"
     if (ext ~ /^(py|sh|bash|zsh|fish|rb|pl|pm|yml|yaml|toml|properties|r|mk)$/) return "hash"
     return ""
@@ -28,7 +33,33 @@ exec awk -F '\t' '
     body = body " " text
   }
 
-  function scan_c(s,   n, i, c, quote, close_at, star_shape, star_line, doc_line) {
+  function closing_quote(s, i, q,   n, c) {
+    n = length(s)
+    for (i++; i <= n; i++) {
+      c = substr(s, i, 1)
+      if (c == "\\") i++
+      else if (c == q) return i
+    }
+    return 0
+  }
+
+  function char_literal_length(s, i,   close_at) {
+    if (substr(s, i + 1, 1) == "\\") {
+      close_at = closing_quote(s, i, "\047")
+      return close_at && close_at - i <= 9 ? close_at - i + 1 : 0
+    }
+    if (substr(s, i + 1, 1) != "\047" && substr(s, i + 2, 1) == "\047") return 3
+    return 0
+  }
+
+  function opens_scalar(s, i,   before) {
+    before = substr(s, 1, i - 1)
+    if (ext ~ /^(yml|yaml)$/) return before ~ /^[ \t]*$|[:-][ \t]+$|[[,{][ \t]*$/
+    if (ext == "toml") return before ~ /^[ \t]*$|=[ \t]*$|[[,{][ \t]*$/
+    return 1
+  }
+
+  function scan_c(s,   n, i, c, quote, close_at, star_shape, star_line, doc_line, char_length) {
     n = length(s)
     star_shape = !in_block && trim(s) ~ /^\*([ \t\/]|$)/
     star_line = star_shape && prev_doc
@@ -67,7 +98,12 @@ exec awk -F '\t' '
         i += 2
         continue
       }
-      if (c == "\"" || c == "\047" || c == "`") quote = c
+      if (c == "\047" && ext !~ SINGLE_QUOTE_STRINGS) {
+        char_length = char_literal_length(s, i)
+        i += char_length ? char_length : 1
+        continue
+      }
+      if (c == "\"" || c == "`" || (c == "\047" && closing_quote(s, i, c))) quote = c
       i++
     }
     if (star_line) in_block = 0
@@ -83,7 +119,7 @@ exec awk -F '\t' '
         else if (c == quote) quote = ""
         continue
       }
-      if (c == "\"" || c == "\047") {
+      if (c == "\"" || (c == "\047" && closing_quote(s, i, c) && opens_scalar(s, i))) {
         quote = c
         continue
       }
@@ -139,8 +175,11 @@ exec awk -F '\t' '
     return "Try in order: rename or extract so the code says it; a test that fails when the constraint breaks; the commit message. Keep only if comment-policy.md \"Được giữ\" allows it."
   }
 
+  BEGIN { SINGLE_QUOTE_STRINGS = "^(js|jsx|mjs|cjs|ts|tsx|dart|php|groovy|gradle)$" }
+
   $1 == "F" {
-    kind = family($2)
+    ext = extension($2)
+    kind = family($2, ext)
     in_block = prev_doc = 0
     hunk_start = 1
     next

@@ -298,6 +298,24 @@ class TestClassify(unittest.TestCase):
         ))
         self.assert_no_hits(stream("a.py", '+s = "a # b"', "+t = 'it\\'s # x'"))
 
+    def test_unclosed_single_quote_does_not_hide_a_comment(self):
+        self.assertEqual(self.hits(stream("a.rs", "+fn f<'a>(x: &str) // note")), ["a.rs:1: // note"])
+        self.assertEqual(self.hits(stream("a.rs", "+fn g<'a, 'b>(x: &'a str) -> char { 'x' } // why")),
+                         ["a.rs:1: // why"])
+        self.assertEqual(self.hits(stream("ci.yml", "+name: it's fine # note")), ["ci.yml:1: # note"])
+        self.assertEqual(self.hits(stream("run.sh", "+echo don't # why")), ["run.sh:1: # why"])
+
+    def test_char_literals_hide_comment_markers(self):
+        self.assert_no_hits(stream("A.kt", "+val q = '\\''", "+val s = '/' + '/'", "+val u = '\\u002F'"))
+        self.assertEqual(self.hits(stream("A.java", "+char q = '\\''; // quote")), ["A.java:1: // quote"])
+
+    def test_single_quoted_strings_hide_comment_markers(self):
+        self.assert_no_hits(stream("a.ts", "+const u = 'http://x'", "+const s = 'it\\'s // x'"))
+        self.assert_no_hits(stream("a.dart", "+final u = 'a // b';"))
+        self.assert_no_hits(stream("ci.yml", "+key: 'a # b'", "+- 'c # d'", "+list: ['e # f', 'g # h']"))
+        self.assert_no_hits(stream("a.toml", "+k = 'a # b'"))
+        self.assertEqual(self.hits(stream("ci.yml", "+name: don't 'x # y'")), ["ci.yml:1: # y'"])
+
     def test_hash_is_not_a_comment_in_c_like_files(self):
         self.assert_no_hits(stream("a.c", "+#include <stdio.h>", "+#define X 1"))
         self.assert_no_hits(stream("A.swift", "+#if DEBUG", "+#endif"))
