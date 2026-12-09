@@ -48,10 +48,12 @@ việc, không chạy lại nó.
 
 ## Số subagent
 
-Số subagent tối đa cho một story `nhỏ` không UI, một vòng review không có Blocker. Số này dùng trong PR;
-wall time chưa đo.
+Số subagent tối đa cho một story `nhỏ`, giả định không UI và một vòng review. `fw-4-review-check` spawn
+một lần mỗi vòng review (không mỗi phát hiện). Số này dùng trong PR; wall time chưa đo.
 
 | | B2 | B3 | B4 | B5 | Tổng |
 |---|---|---|---|---|---|
-| Trước | 2 generator + 1 judge | 1 `fw-3-implement` | 1 `fw-4-review` + 1 `fw-4-review-check` mỗi phát hiện | 1 `fw-5-verify` | ≥ 6 |
-| Sau | ≤ 1 generator, không judge (0 khi B1 đã chốt cách làm) | 1 `fw-3-implement` | 1 `fw-4-review` (+ `fw-4-review-check` chỉ cho Blocker/Major) | 1 `fw-5-verify` | ≤ 4 |
+| Trước | 2 generator + 1 judge | 1 `fw-3-implement` | 1 `fw-4-review` + 1 `fw-4-review-check` | 1 `fw-5-verify` | 7 |
+| Sau | 0-1 generator, không judge (0 khi B1 đã chốt cách làm) | 1 `fw-3-implement` | 1 `fw-4-review` (+ 1 `fw-4-review-check` chỉ khi có Blocker/Major) | 1 `fw-5-verify` | 3-5 |
+
+Không có Blocker/Major: ≤ 1 B2 agent, 1 `fw-3-implement`, 1 `fw-4-review`, 1 `fw-5-verify` (tối đa 4).
