@@ -114,11 +114,23 @@ changed_ranges() {
   '
 }
 
+# A rename next to the file never leaves it half written if the hook is killed.
+# A symlink is written in place so it keeps pointing at its target.
+replace_file_with() {
+  if [ -h "$file" ]; then
+    cat "$1" >"$file"
+    return
+  fi
+  tmp=$(mktemp "${file%/*}/.${file##*/}.XXXXXX") || return 1
+  cp -p "$file" "$tmp" && cat "$1" >"$tmp" && mv -f "$tmp" "$file"
+}
+
 format_changed_lines() {
   ranges=$(changed_ranges) || return 1
   [ -n "$ranges" ] || return 0
+  tmp=''
   work=$(mktemp -d) || return 1
-  trap 'rm -rf "$work"' EXIT
+  trap 'rm -rf "$work" ${tmp:+"$tmp"}' EXIT
   trap 'exit 1' HUP INT TERM
 
   run_in_project "$bin" --log-level=none --format --stdin --stdin-path="$file" \
@@ -131,7 +143,7 @@ format_changed_lines() {
   [ -s "$work/formatted" ] || [ ! -s "$file" ] || return 1
 
   sh "$here/ktlint-select-hunks.sh" "$file" "$work/formatted" "$ranges" >"$work/merged" || return 1
-  cmp -s "$work/merged" "$file" || cat "$work/merged" >"$file"
+  cmp -s "$work/merged" "$file" || replace_file_with "$work/merged"
 }
 
 changed_line_violations() {

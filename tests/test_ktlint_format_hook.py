@@ -14,7 +14,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT_DIR / "hooks" / "ktlint-format.sh"
 HOOKS_JSON = ROOT_DIR / "hooks" / "hooks.json"
 SH = shutil.which("sh")
-TOOLS = ("jq", "cat", "awk", "sh", "git", "diff", "tail", "mktemp", "cmp", "rm")
+TOOLS = ("jq", "cat", "awk", "sh", "git", "diff", "tail", "mktemp", "cmp", "rm", "cp", "mv")
 HEADER = "ktlint could not autocorrect {}:\n"
 GIT_ENV = {
     **os.environ,
@@ -389,6 +389,30 @@ class TestChangedMode(GitRepoCase):
         path.write_text("a  new\nb\nold  last", encoding="utf-8")
         self.assertSilent(self.run_hook(self.payload(path)))
         self.assertEqual(path.read_text(encoding="utf-8"), "a new\nb\nold  last")
+
+    def test_write_keeps_file_mode_and_leaves_no_temp_file(self):
+        path = self.init_repo({"App.kt": text(*OLD)})["App.kt"]
+        path.write_text(text(*OLD, "added  line"), encoding="utf-8")
+        path.chmod(0o640)
+        self.assertSilent(self.run_hook(self.payload(path)))
+        self.assertEqual(path.read_text(encoding="utf-8"), text(*OLD, "added line"))
+        self.assertEqual(path.stat().st_mode & 0o777, 0o640)
+        self.assertEqual(sorted(p.name for p in self.proj.iterdir()), [".git", "App.kt"])
+
+    def test_failed_rename_keeps_file_and_leaves_no_temp_file(self):
+        path = self.init_repo({"App.kt": text(*OLD)})["App.kt"]
+        path.write_text(text(*OLD, "added  line"), encoding="utf-8")
+        self.assertEqual(self.run_hook(self.payload(path), drop_tools=("mv",)).returncode, 0)
+        self.assertEqual(path.read_text(encoding="utf-8"), text(*OLD, "added  line"))
+        self.assertEqual(sorted(p.name for p in self.proj.iterdir()), [".git", "App.kt"])
+
+    def test_symlinked_file_stays_a_symlink(self):
+        path = self.init_repo({"App.kt": text(*OLD)})["App.kt"]
+        target = self.make_file("real/App.kt", text(*OLD, "added  line"))
+        path.unlink()
+        path.symlink_to(target)
+        self.assertEqual(self.run_hook(self.payload(path)).returncode, 0)
+        self.assertTrue(path.is_symlink())
 
     def test_file_in_subdirectory_with_relative_path(self):
         path = self.init_repo({"src/App.kt": text(*OLD)})["src/App.kt"]
