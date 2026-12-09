@@ -1566,6 +1566,10 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         self.assertEqual(body.count("\n## Làm tiếp\n"), 1)
         resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        flat_resume = " ".join(resume.split())
+        for token in ("`<repo root>/.workflows/<SLUG>/`", "hỏi người dùng có chuyển sang `DIR`", "Không tự chuyển", "không đọc song song"):
+            with self.subTest(token=token):
+                self.assertIn(token, flat_resume)
         for token in ("`Trạng thái: xong`", "git merge-base --is-ancestor", "nhánh ghi trong file đó", "stash hoặc bỏ, không commit", "chạy vòng 2 của B4", "`Báo cáo cuối`"):
             with self.subTest(token=token):
                 self.assertIn(token, resume)

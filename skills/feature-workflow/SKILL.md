@@ -57,6 +57,9 @@ Hội thoại dài sẽ bị tóm tắt và mất chi tiết; file trong `DIR` t
 ## Làm tiếp
 
 Context đầy hoặc session bị ngắt thì người dùng có thể mở session mới và chạy `/feature-workflow <SLUG>`.
+`DIR` không có file mà `<repo root>/.workflows/<SLUG>/` (chỗ lưu cũ) có file: hỏi người dùng có chuyển
+sang `DIR` không. Không tự chuyển, không đọc song song hai chỗ; người dùng không chuyển thì dừng.
+
 Khi người dùng chọn làm tiếp:
 
 1. Đọc file Ra theo thứ tự `01` tới `06`. Bước làm tiếp là bước đầu tiên có file Ra thiếu hoặc thiếu
