@@ -886,6 +886,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         flat_init = flat(init)
         self.assertIn("theo ý định, không theo từ khoá", flat_init)
         self.assertLess(flat_init.index("deliverable-routing.md"), flat_init.index("ticket-dir.md"))
+        self.assertLess(flat_init.index("`jira-lookup`"), flat_init.index("deliverable-routing.md"))
         rules = flat(section(skill, "## Luật chuyển bước"))
         self.assertIn("mâu thuẫn với `Kết quả bàn giao`", rules)
         self.assertIn("`## Mâu thuẫn giữa run` của `deliverable-routing.md`", rules)
