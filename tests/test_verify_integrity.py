@@ -291,7 +291,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         steps = " ".join(agent.split("<steps>", 1)[1].split("</steps>", 1)[0].split())
         for token in (
-            "Không đọc file nào khác trong `.workflows/`",
+            "Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`)",
             "`lỗi working tree bẩn`",
             "`git rev-parse --short HEAD`",
             "Chạy từng lệnh trong `CHECKS` theo thứ tự, mỗi lệnh một lần",
@@ -680,13 +680,16 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(len(description), 1024)
 
         fw_agents = sorted(f.stem for f in (ROOT_DIR / "agents").glob("fw-*.md"))
+        for name in fw_agents:
+            with self.subTest(agent=name):
+                self.assertNotIn("`.workflows/`", read("agents", f"{name}.md"))
         self.assertEqual(fw_agents, ["fw-3-implement", "fw-4-review", "fw-4-review-check", "fw-5-verify", "fw-6-evidence"])
         self.assertIn("`fw-4-review`", body)
         reviewer = read("agents", "fw-4-review.md")
         tools = vi.parse_frontmatter(reviewer)["tools"]
         self.assertNotIn("Edit", tools)
         self.assertNotIn("Write", tools)
-        self.assertIn("Không đọc file nào khác trong `.workflows/`", reviewer)
+        self.assertIn("Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`)", reviewer)
         review_step = steps[3]
         for hidden in ("`02-solution.md`", "`03-implementation.md`"):
             self.assertIn(hidden, review_step)
@@ -1631,7 +1634,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         frontmatter = vi.parse_frontmatter(implementer)
         self.assertEqual(frontmatter["tools"], ["Read", "Edit", "Write", "Bash", "Grep", "Glob"])
         constraints = implementer.split("<constraints>", 1)[1].split("</constraints>", 1)[0]
-        for token in ("`.workflows/`", "Không spawn\nsubagent", "push"):
+        for token in ("thư mục ticket (thư mục chứa\n`REQUIREMENTS`)", "Không spawn\nsubagent", "push"):
             with self.subTest(token=token):
                 self.assertIn(token, constraints)
         steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
@@ -1940,7 +1943,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, inputs)
 
         steps = " ".join(agent.split("<steps>", 1)[1].split("</steps>", 1)[0].split())
-        for token in ("Không đọc file nào khác trong `.workflows/`", "`git rev-parse --short HEAD`", "`RUN_DIR` = `EVIDENCE_DIR/<HEAD>-<timestamp>/`", "`mkdir RUN_DIR` không `-p`", "Mọi file của lần chạy này nằm trong `RUN_DIR`", "`command -v`", "Chỉ dùng công cụ có sẵn", "Quay video trước", "`chỉ có ảnh: <lý do>`", "`chưa kiểm: <lý do>`", "không chép file cũ"):
+        for token in ("Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`)", "`git rev-parse --short HEAD`", "`RUN_DIR` = `EVIDENCE_DIR/<HEAD>-<timestamp>/`", "`mkdir RUN_DIR` không `-p`", "Mọi file của lần chạy này nằm trong `RUN_DIR`", "`command -v`", "Chỉ dùng công cụ có sẵn", "Quay video trước", "`chỉ có ảnh: <lý do>`", "`chưa kiểm: <lý do>`", "không chép file cũ"):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
 
@@ -2187,7 +2190,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Thiếu input nào thì báo thiếu gì và dừng", inputs)
         steps = flat(checker.split("<steps>", 1)[1].split("</steps>", 1)[0])
         for token in (
-            "Không đọc file nào khác trong `.workflows/`",
+            "Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`)",
             "`COMMENT_POLICY`",
             "`Các quyết định`",
             "CLAUDE.md, AGENTS.md, docs/adr",

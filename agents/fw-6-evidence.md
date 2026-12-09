@@ -26,9 +26,9 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
 
 <steps>
 1. Đọc các AC, trường `UI` (nền tảng, luồng đổi, cách mở tới đó) hoặc input `UI` nếu có, và mục `Môi trường chạy`
-   (thiết bị, tài khoản test, cách đưa config) trong `REQUIREMENTS`. Không đọc file nào khác trong `.workflows/`. `UI`
-   thiếu hoặc là `không`: trả `lỗi không có UI`.
-2. `git status --porcelain` có thay đổi chưa commit (ngoài `.workflows/`): dừng và trả
+   (thiết bị, tài khoản test, cách đưa config) trong `REQUIREMENTS`. `UI` thiếu hoặc là `không`: trả
+   `lỗi không có UI`. Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`).
+2. `git status --porcelain` có thay đổi chưa commit (ngoài thư mục ticket): dừng và trả
    `lỗi working tree bẩn`. Ghi `HEAD` = `git rev-parse --short HEAD`. Tạo `RUN_DIR` =
    `EVIDENCE_DIR/<HEAD>-<timestamp>/` (`date +%Y%m%d-%H%M%S`): `mkdir -p EVIDENCE_DIR`, rồi `mkdir RUN_DIR`
    không `-p`; đã có thì lấy timestamp mới. Mọi file của lần chạy này nằm trong `RUN_DIR`.

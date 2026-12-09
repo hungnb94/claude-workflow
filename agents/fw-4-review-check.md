@@ -29,7 +29,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
 <steps>
 1. Đọc `REQUIREMENTS`, kể cả mục `Các quyết định`; `COMMENT_POLICY`; luật dự án viết ra (CLAUDE.md,
    AGENTS.md, docs/adr); và các file trong `STANDARDS`. Luật dự án thắng chuẩn. Không đọc file nào khác
-   trong `.workflows/`.
+   trong thư mục ticket (thư mục chứa `REQUIREMENTS`).
 2. Chạy `git diff BASE..HEAD`. Với từng finding, đọc code quanh file:line ở `HEAD`, grep nơi gọi, guard
    và test liên quan.
 3. Với từng finding, tìm bằng chứng bác trước: guard hay validate đã có, đường gọi không tới được, giá trị

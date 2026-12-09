@@ -89,7 +89,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
 </steps>
 
 <constraints>
-Không sửa và không tạo file trong `.workflows/`. Không amend, rebase, push hay tạo PR. Không spawn
+Không sửa và không tạo file trong thư mục ticket (thư mục chứa
+`REQUIREMENTS`). Không amend, rebase, push hay tạo PR. Không spawn
 subagent. Viết tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
 </constraints>
 
