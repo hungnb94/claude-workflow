@@ -310,7 +310,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, constraints)
 
         output = " ".join(agent.split("<output>", 1)[1].split())
-        for token in ("`Kết quả: xanh`", "`Kết quả: đỏ`", "`Kết quả: lỗi <lý do một dòng>`", "`HEAD`", "`<lệnh> | <exit code> | <dòng tóm tắt>`", "tối đa 20 dòng lỗi", "`không có lệnh kiểm`", "`Comment check: <exit code> | <dòng tổng>`", "tối đa 30 dòng hit đầu"):
+        for token in ("`Kết quả: xanh`", "`Kết quả: đỏ`", "`Kết quả: lỗi <lý do một dòng>`", "`HEAD`", "`<lệnh> | <exit code> | <dòng tóm tắt>`", "tối đa 20 dòng lỗi", "`không có lệnh kiểm`", "`Comment check: <exit code> | <dòng tổng>`", "tối đa 30 hit đầu, mỗi hit chép nguyên dòng `<file>:<line>: ...` và dòng `hint:` của nó"):
             with self.subTest(token=token):
                 self.assertIn(token, output)
 

@@ -41,13 +41,14 @@ thuật bằng tiếng Anh.
 </constraints>
 
 <output>
-Trả tối đa 30 dòng, không tính dòng lỗi ở mục 3 và dòng hit ở mục 4. Không chép cả log.
+Trả tối đa 30 dòng, không tính dòng lỗi ở mục 3 và các hit ở mục 4. Không chép cả log.
 
 1. `Kết quả: xanh` khi mọi lệnh exit 0 hoặc không có lệnh kiểm, `Kết quả: đỏ` khi có lệnh exit khác 0,
    hoặc `Kết quả: lỗi <lý do một dòng>`; kèm `HEAD`.
 2. Mỗi lệnh một dòng `<lệnh> | <exit code> | <dòng tóm tắt>` (dòng tóm tắt chép từ output), hoặc
    `không có lệnh kiểm`.
 3. Mỗi lệnh đỏ: tối đa 20 dòng lỗi chép nguyên từ output.
-4. `Comment check: <exit code> | <dòng tổng>`, rồi tối đa 30 dòng hit đầu chép nguyên (mỗi hit gồm dòng
-   `<file>:<line>: ...` và dòng `hint:`); exit 2 thì chép dòng lỗi trên stderr thay cho hit.
+4. `Comment check: <exit code> | <dòng tổng>`, rồi
+   tối đa 30 hit đầu, mỗi hit chép nguyên dòng `<file>:<line>: ...` và dòng `hint:` của nó; exit 2 thì
+   chép dòng lỗi trên stderr thay cho hit.
 </output>
