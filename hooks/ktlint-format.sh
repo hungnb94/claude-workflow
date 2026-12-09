@@ -64,9 +64,39 @@ git_at_file() {
   git --no-pager --literal-pathspecs -C "${file%/*}/" "$@"
 }
 
-is_tracked_with_head() {
-  git_at_file rev-parse --verify -q HEAD >/dev/null 2>&1 &&
-    git_at_file ls-files --error-unmatch -- "${file##*/}" >/dev/null 2>&1
+has_git_dir_above() {
+  dir=${file%/*}
+  while :; do
+    [ -e "$dir/.git" ] && return 0
+    [ -n "$dir" ] || return 1
+    dir=${dir%/*}
+  done
+}
+
+# Prints the scope for a tracked file, or fails on any git error so the hook
+# never formats old lines just because git could not answer.
+git_scope() {
+  inside=$(git_at_file rev-parse --is-inside-work-tree 2>/dev/null) || {
+    has_git_dir_above && return 1
+    echo file
+    return 0
+  }
+  [ "$inside" = true ] || {
+    echo file
+    return 0
+  }
+  git_at_file rev-parse --verify -q HEAD >/dev/null 2>&1
+  case $? in
+    0) ;;
+    1) echo file; return 0 ;;
+    *) return 1 ;;
+  esac
+  git_at_file ls-files --error-unmatch -- "${file##*/}" >/dev/null 2>&1
+  case $? in
+    0) echo changed ;;
+    1) echo file ;;
+    *) return 1 ;;
+  esac
 }
 
 changed_ranges() {
@@ -156,7 +186,7 @@ bin=$(find_ktlint) || exit 0
 
 if [ "$scope" = changed ]; then
   has git || exit 0
-  is_tracked_with_head || scope='file'
+  scope=$(git_scope) || exit 0
 fi
 
 if [ "$scope" = changed ]; then

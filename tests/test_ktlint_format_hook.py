@@ -490,6 +490,31 @@ class TestChangedModeFallback(GitRepoCase):
         self.assertEqual(self.calls(), [])
         self.assertEqual(path.read_text(encoding="utf-8"), text(*OLD, "added  line"))
 
+    def test_corrupt_index_is_silent_and_keeps_file(self):
+        path = self.init_repo({"App.kt": text(*OLD)})["App.kt"]
+        path.write_text(text(*OLD, "added  line"), encoding="utf-8")
+        (self.proj / ".git" / "index").write_text("garbage", encoding="utf-8")
+        self.assertSilent(self.run_hook(self.payload(path)))
+        self.assertEqual(self.calls(), [])
+        self.assertEqual(path.read_text(encoding="utf-8"), text(*OLD, "added  line"))
+
+    def test_git_refusing_the_repo_is_silent_and_keeps_file(self):
+        path = self.init_repo({"App.kt": text(*OLD)})["App.kt"]
+        path.write_text(text(*OLD, "added  line"), encoding="utf-8")
+        real = shutil.which("git")
+        git = self.bin / "git"
+        git.unlink()
+        git.write_text(
+            "#!/bin/sh\n"
+            'case " $* " in *" rev-parse "*) echo "fatal: detected dubious ownership" >&2; exit 128 ;; esac\n'
+            f'exec "{real}" "$@"\n',
+            encoding="utf-8",
+        )
+        git.chmod(0o755)
+        self.assertSilent(self.run_hook(self.payload(path)))
+        self.assertEqual(self.calls(), [])
+        self.assertEqual(path.read_text(encoding="utf-8"), text(*OLD, "added  line"))
+
     def test_empty_ktlint_output_keeps_file(self):
         path = self.init_repo({"App.kt": text(*OLD)})["App.kt"]
         path.write_text(text(*OLD, "added  line"), encoding="utf-8")
