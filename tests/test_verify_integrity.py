@@ -1407,7 +1407,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         feature = readme.split("\n## Feature Workflow\n", 1)[1].split("\n## ", 1)[0]
         steps = re.findall(r"^\d+\. \*\*(B\d) ", feature, flags=re.MULTILINE)
         self.assertEqual(steps, ["B1", "B2", "B3", "B4", "B5", "B6"])
-        self.assertIn("`.workflows/<slug>/`", feature)
+        self.assertIn("`${CLAUDE_CONFIG_DIR:-~/.claude}/.workflows/<owner>/<repo>/<slug>/`", feature)
         self.assertIn("`06-evidence.md`", feature)
         table = readme.split("\n## Subagents\n", 1)[1].split("\n## ", 1)[0]
         for path in sorted((ROOT_DIR / "agents").glob("*.md")):
