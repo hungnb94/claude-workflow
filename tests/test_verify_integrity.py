@@ -2794,6 +2794,57 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("comment-policy.md", vi.SHARED_REFERENCE_FILES)
         self.assertIn("comment-policy.md", read("README.md"))
 
+    def test_comment_policy_narrows_kept_list_and_rechecks_old_comments(self):
+        """Verify the policy orders WHY replacements, narrows what is kept, rechecks old comments, and names the script."""
+
+        policy = read("skills", "solution-brainstorm", "comment-policy.md")
+        sections = {
+            heading: policy.split(f"\n{heading}\n", 1)[1].split("\n## ", 1)[0]
+            for heading in (
+                "## Thay comment WHY",
+                "## Được giữ (chỉ WHY)",
+                "## Phạm vi",
+                "## Mức độ khi review",
+                "## Kiểm máy",
+            )
+        }
+
+        replace = sections["## Thay comment WHY"]
+        steps = re.findall(r"(?m)^(\d+)\. (.*)$", replace)
+        self.assertEqual([number for number, _ in steps], ["1", "2", "3"])
+        for (_, text), token in zip(steps, ("tên", "test fail", "commit message")):
+            with self.subTest(token=token):
+                self.assertIn(token, text)
+
+        kept = sections["## Được giữ (chỉ WHY)"]
+        items = re.findall(r"(?m)^- ", kept)
+        self.assertEqual(len(items), 6)
+        for token in (
+            "Giới hạn ẩn của API/thiết bị",
+            "link issue",
+            "điều kiện gỡ",
+            "License header",
+            "Doc API công khai",
+            "`TODO` kèm issue",
+            "`// pseudo`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, kept)
+        for token in ("thứ tự gọi bắt buộc", "yêu cầu thread", "spec, RFC"):
+            with self.subTest(token=token):
+                self.assertNotIn(token, kept)
+
+        scope = flat(sections["## Phạm vi"])
+        self.assertIn("comment có sẵn trong mọi function/block mà diff đổi", scope)
+        self.assertIn("không còn đúng", scope)
+
+        severity = sections["## Mức độ khi review"]
+        self.assertRegex(severity, r"(?m)^\| Major \| .*stale.*code bị đổi")
+
+        machine = flat(sections["## Kiểm máy"])
+        self.assertIn("`comment-check.sh`", machine)
+        self.assertIn("`BASE..HEAD`", machine)
+
     def test_comment_check_script_is_registered_and_linted(self):
         """Verify the comment-check script is a registered shared file and CI lints all three of its scripts."""
 
