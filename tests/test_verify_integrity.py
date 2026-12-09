@@ -28,6 +28,11 @@ def read(*parts):
     return (ROOT_DIR.joinpath(*parts)).read_text(encoding="utf-8")
 
 
+def read_legacy_catalog():
+    """Return the legacy-refactoring rules followed by its techniques catalog."""
+    return read("skills", "legacy-refactoring", "SKILL.md") + read("skills", "legacy-refactoring", "techniques.md")
+
+
 def section(text, heading):
     return text.split(f"\n{heading}\n", 1)[1].split("\n## ", 1)[0]
 
@@ -504,12 +509,12 @@ class TestVerifyIntegrity(unittest.TestCase):
         path.write_text(content, encoding="utf-8")
 
     def test_catalog_references_pass_with_catalog(self):
-        self._write("skills/solution-brainstorm/legacy-techniques.md", "# catalog\n")
-        self._write("agents/fw-4-plan.md", "Read legacy-techniques.md\n")
+        self._write("skills/legacy-refactoring/SKILL.md", "# catalog\n")
+        self._write("agents/fw-4-plan.md", "Read ../legacy-refactoring/SKILL.md\n")
         self.assertTrue(vi.check_catalog_references(self.repo_root))
 
     def test_catalog_references_fail_when_catalog_missing(self):
-        self._write("agents/fw-4-plan.md", "Read legacy-techniques.md\n")
+        self._write("agents/fw-4-plan.md", "Read ../legacy-refactoring/SKILL.md\n")
         with contextlib.redirect_stdout(io.StringIO()) as out:
             ok = vi.check_catalog_references(self.repo_root)
         self.assertFalse(ok)
@@ -521,7 +526,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_legacy_catalog_guardrails(self):
         """Verify the legacy techniques catalog keeps its data schema."""
-        text = (ROOT_DIR / "skills" / "solution-brainstorm" / "legacy-techniques.md").read_text(encoding="utf-8")
+        text = read_legacy_catalog()
         techniques_part = text.split("## Kỹ thuật", 1)[1]
         parts = re.split(r"^### (.+)$", techniques_part, flags=re.MULTILINE)
         entries = {parts[i].split("(")[0].strip(): parts[i + 1] for i in range(1, len(parts) - 1, 2)}
@@ -572,7 +577,7 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_legacy_catalog_refactors_touched_code_first(self):
         """Verify touched weak code gets characterization tests and a separate refactor commit, and in-place fixes need user consent."""
 
-        text = read("skills", "solution-brainstorm", "legacy-techniques.md")
+        text = read_legacy_catalog()
         touched = text.split("\n## Code cũ bị chạm\n", 1)[1].split("\n## ", 1)[0]
         for token in (
             "Chưa có test: viết characterization test cho phần chạm tới trước",
@@ -965,7 +970,7 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_cost_ladder_guardrails(self):
         """Verify the cheapest-first cost ladder in the shared legacy catalog."""
 
-        catalog = read("skills", "solution-brainstorm", "legacy-techniques.md")
+        catalog = read_legacy_catalog()
         ladder = catalog.split("## Thang chi phí", 1)[1].split("## Quy ước chung", 1)[0]
         positions = []
         for token in ("Sprout/Wrap", "dependency-breaking Feathers", "Branch by Abstraction", "Strangler Fig"):
@@ -1890,7 +1895,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Commit `refactor` mà sau nó chưa có commit sửa của cùng phát hiện thì chưa tính `xong`", flat)
         fix_loop = " ".join(skill.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0].split())
         self.assertIn("chép nguyên `<hash>` kể cả dạng `<refactor-hash>+<hash>`", fix_loop)
-        self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / "legacy-techniques.md").is_file())
+        self.assertTrue((ROOT_DIR / "skills" / "legacy-refactoring" / "SKILL.md").is_file())
         self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / "comment-policy.md").is_file())
 
     def test_reviewer_checks_every_listed_usage(self):

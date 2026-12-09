@@ -454,7 +454,9 @@ def check_hooks(repo_root: Path) -> bool:
 
 
 SHARED_REFERENCE_FILES = {
-    "legacy-techniques.md": "skills/solution-brainstorm/legacy-techniques.md",
+    "legacy-refactoring/SKILL.md": "skills/legacy-refactoring/SKILL.md",
+    "legacy-refactoring/techniques.md": "skills/legacy-refactoring/techniques.md",
+    "legacy-refactoring/references.md": "skills/legacy-refactoring/references.md",
     "comment-policy.md": "skills/solution-brainstorm/comment-policy.md",
     "comment-check.sh": "skills/solution-brainstorm/comment-check.sh",
     "standards-lookup.md": "skills/solution-brainstorm/standards-lookup.md",
