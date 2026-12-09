@@ -869,13 +869,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("quay lại `## Phân loại`", conflict)
 
     def test_deliverable_routing_registered(self):
-        """Verify deliverable-routing.md is a shared reference and README links it next to b1-questions.md."""
+        """Verify deliverable-routing.md is a shared reference and README links it before b1-questions.md in the Feature Workflow section."""
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("deliverable-routing.md"),
                          "skills/feature-workflow/deliverable-routing.md")
-        readme = read("README.md")
-        b1_link = readme.index("(skills/feature-workflow/b1-questions.md)")
-        routing_link = readme.index("(skills/feature-workflow/deliverable-routing.md)")
-        self.assertLess(abs(routing_link - b1_link), 400)
+        workflow = section(read("README.md"), "## Feature Workflow")
+        b1_link = workflow.index("(skills/feature-workflow/b1-questions.md)")
+        routing_link = workflow.index("(skills/feature-workflow/deliverable-routing.md)")
+        self.assertLess(routing_link, b1_link)
 
     def test_skill_points_to_deliverable_routing(self):
         """Verify SKILL.md classifies the deliverable before B1, records it in B1, and routes mid-run contradictions back."""
