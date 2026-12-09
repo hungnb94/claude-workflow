@@ -43,7 +43,7 @@ B4 và B5 không bao giờ bị bỏ khi code đổi, ở mọi quy mô: rút g�
 ## Ghi bỏ qua
 
 Mỗi việc bị bỏ ghi một dòng `bỏ qua: <lý do>` vào file Ra của bước đó (ví dụ `02-solution.md` cho B2,
-`04-review.md` cho B4), kèm tên việc. `Làm tiếp` coi việc đó là xong: dòng `bỏ qua:` thay cho kết quả của
+`04-review-<n>.md` cho B4), kèm tên việc. `Làm tiếp` coi việc đó là xong: dòng `bỏ qua:` thay cho kết quả của
 việc, không chạy lại nó.
 
 ## Số subagent

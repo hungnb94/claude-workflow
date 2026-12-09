@@ -891,6 +891,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         skip = flat(section(size, "## Ghi bỏ qua"))
         self.assertIn("`bỏ qua: <lý do>`", skip)
         self.assertIn("`Làm tiếp` coi việc đó là xong", skip)
+        self.assertIn("`04-review-<n>.md`", skip)
+        self.assertNotIn("`04-review.md`", skip)
         count = flat(section(size, "## Số subagent"))
         for token in ("Trước", "Sau", "`fw-3-implement`", "`fw-4-review`", "`fw-5-verify`", "judge"):
             with self.subTest(token=token):
