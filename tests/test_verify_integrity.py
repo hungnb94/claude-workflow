@@ -2008,6 +2008,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "(`local.properties`, `google-services.json`, keystore, `.env`)",
             "không commit, không sửa chúng",
             "`build <biến thể> lỗi: <dòng lỗi>`",
+            "kể cả khi lỗi (`--force`, vì build để lại file untracked), rồi `git worktree prune`",
         ):
             with self.subTest(ignored_file_token=token):
                 self.assertIn(token, build)
