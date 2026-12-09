@@ -134,7 +134,25 @@ otherwise `osascript`; on Linux, `notify-send`.
 [`hooks/ktlint-format.sh`](hooks/ktlint-format.sh) runs `ktlint --format` on it with your `.editorconfig`
 (`brew install ktlint jq`, or an executable `./ktlint` at the project root).
 Violations ktlint cannot fix are sent back to Claude; without ktlint or jq the hook does nothing.
-It is always on, so a project that uses another formatter may see noisy diffs.
+
+Pick what the hook formats with `CLAUDE_WORKFLOW_KTLINT`:
+
+| Value | Behavior |
+|---|---|
+| `changed` (default) | Formats only the lines added or changed since `HEAD` (`git diff HEAD`) and reports only their violations; old code elsewhere in the file stays as it is. Untracked files, repos with no commit yet, and files outside git are formatted whole. Without the `git` command the hook does nothing. |
+| `file` | Formats the whole file and reports every violation. |
+| `off` | Does nothing. |
+
+Any other value works like `changed`.
+Set it in the `env` of `<project>/.claude/settings.json` and commit that file, so the whole team gets the same mode:
+
+```json
+{ "env": { "CLAUDE_WORKFLOW_KTLINT": "changed" } }
+```
+
+When the variable is set in several places, the first one wins: managed settings, `--settings`,
+`<project>/.claude/settings.local.json`, `<project>/.claude/settings.json`, `~/.claude/settings.json`,
+then `export` in the shell that starts Claude Code.
 
 ## Subagents
 
