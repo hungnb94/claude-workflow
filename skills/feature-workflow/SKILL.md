@@ -475,8 +475,8 @@ Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã g
    phát hiện này, vì không có vòng review thứ 3: còn Blocker hoặc Major thì không báo xong, dừng, báo người
    dùng kèm chúng; Minor vào "Minor đã bỏ qua" của `Báo cáo cuối`. Không có commit sửa nào thì không spawn.
 
-**Ra:** `06-evidence.md` gồm: các lần chạy (`HEAD`, `RUN_DIR` nếu có, trạng thái B6, các file) và
-`### Review lần sửa` nếu có. Ghi `Trạng thái: xong` khi đã ghi lần chạy và `Review lần sửa` nếu cần.
+**Ra:** `06-evidence.md` gồm: các lần chạy (`HEAD`, `RUN_DIR` nếu có, trạng thái B6, các file, dòng `Thời gian` và
+thời gian boot) và `### Review lần sửa` nếu có. Ghi `Trạng thái: xong` khi đã ghi lần chạy và `Review lần sửa` nếu cần.
 
 ## Không làm
 

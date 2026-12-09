@@ -2100,6 +2100,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("Ghi lần chạy vào `06-evidence.md`", "và các file, dòng `Thời gian` agent trả"):
             with self.subTest(token=token):
                 self.assertIn(token, record)
+        exit_line = b6.split("**Ra:**", 1)[1]
+        self.assertIn("trạng thái B6, các file, dòng `Thời gian` và thời gian boot)", exit_line)
 
     def test_evidence_step_stays_under_line_budget(self):
         """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 109 lines.
