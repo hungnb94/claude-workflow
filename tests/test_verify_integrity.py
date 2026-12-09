@@ -2039,6 +2039,23 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("theo cặp rồi `wait`", build)
         self.assertLess(build.index("đã có file exit"), build.index("chờ mọi build xong rồi mới quay"))
 
+    def test_evidence_agent_clears_orphan_build_worktrees_first(self):
+        """Verify fw-6-evidence names its build worktrees with a fixed prefix and, before the first build, removes the ones an interrupted run left behind, since they can hold copied keystores and `.env` files (issue #92)."""
+        agent = read("agents", "fw-6-evidence.md")
+        steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        build = {item[0]: " ".join(item.split()) for item in re.split(r"\n(?=\d\. )", steps.strip())}["4"]
+        for token in (
+            "tiền tố `fw6-build.` (`mktemp -d -t fw6-build.XXXXXX`)",
+            "Trước build đầu tiên, dọn worktree mà lần chạy trước bị ngắt để lại",
+            "mọi worktree trong `git worktree list` có tên bắt đầu bằng tiền tố đó",
+            "`git worktree remove --force`, còn trên đĩa thì `rm -rf`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, build)
+        cleanup = build.index("Trước build đầu tiên")
+        self.assertLess(cleanup, build.index("`git worktree prune`", cleanup))
+        self.assertLess(cleanup, build.index("chạy nền"))
+
     def test_evidence_agent_uses_recorded_run_environment(self):
         """Verify fw-6-evidence reads `Môi trường chạy` from REQUIREMENTS, uses the recorded device, account and config, and does not return `chưa kiểm` for information that section already gives."""
         agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
@@ -2139,20 +2156,20 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("trạng thái B6, các file, dòng `Thời gian` và thời gian boot)", exit_line)
 
     def test_evidence_step_stays_under_line_budget(self):
-        """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 114 lines.
+        """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 117 lines.
 
         The ceiling was 97, below the 63 + 34 baseline of the per-AC evidence step; issue #92 raised it to the
         measured size plus 1 for the parallel variant build rule, the early-boot `DEVICE` input, the
         `Thời gian` line, copying the gitignored build files into each worktree, waiting for a still booting
-        `DEVICE`, and running each build as its own background call. Keep a fixed ceiling so the step cannot grow
-        unseen.
+        `DEVICE`, running each build as its own background call, and clearing build worktrees an interrupted run
+        left behind. Keep a fixed ceiling so the step cannot grow unseen.
         """
         agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
         skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
         lines = skill.splitlines()
         b6 = lines.index("## Không làm") - lines.index("## B6. Bằng chứng")
         total = len(agent.splitlines()) + b6
-        self.assertLess(total, 114)
+        self.assertLess(total, 117)
 
     def test_feature_workflow_b6_status_set_is_shared(self):
         """Verify the B6 statuses defined by fw-6-evidence are copied verbatim by B6, Làm tiếp, and Báo cáo cuối, and that `chưa kiểm` holds back done."""

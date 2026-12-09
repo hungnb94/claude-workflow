@@ -46,9 +46,12 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
    - Web: video Playwright `recordVideo`; ảnh Playwright `page.screenshot`.
    - CLI/TUI: video `asciinema rec <f>.cast` hoặc `script <f>.txt`; ảnh là output terminal lưu thành `<f>.txt`.
 4. Bản app cần quay đã cài sẵn thì dùng nó. Bản phải build, kể cả khi chỉ một bản, thì làm mọi build trong worktree: mỗi
-   biến thể build trong một git worktree riêng tạo ngoài repo (`mktemp -d`, `git worktree add --detach`), rồi chép từ
-   repo chính sang cùng đường dẫn trong worktree các file gitignored mà build cần (`local.properties`,
-   `google-services.json`, keystore, `.env`), không commit, không sửa chúng; build lỗi (kể cả vì vẫn thiếu file) thì ghi
+   biến thể build trong một git worktree riêng tạo ngoài repo (`mktemp -d`, `git worktree add --detach`), tên có tiền tố
+   `fw6-build.` (`mktemp -d -t fw6-build.XXXXXX`). Trước build đầu tiên, dọn worktree mà lần chạy trước bị ngắt để lại
+   (có thể còn keystore, `.env` đã chép): mọi worktree trong `git worktree list` có tên bắt đầu bằng tiền tố đó thì
+   `git worktree remove --force`, còn trên đĩa thì `rm -rf`, rồi `git worktree prune`. Sau đó chép từ repo chính sang
+   cùng đường dẫn trong worktree các file gitignored mà build cần (`local.properties`, `google-services.json`, keystore,
+   `.env`), không commit, không sửa chúng; build lỗi (kể cả vì vẫn thiếu file) thì ghi
    `build <biến thể> lỗi: <dòng lỗi>` ở mục 3 của output. Mỗi build chạy nền bằng một lời gọi Bash riêng với
    `run_in_background: true`, ghi log và exit code vào `RUN_DIR` (`build-<biến thể>.log`, `build-<biến thể>.exit`), vì
    build cold có thể quá 10 phút, trần của lời gọi thường; không dùng `wait -n` hay `&` rồi `wait` trong một lời gọi
