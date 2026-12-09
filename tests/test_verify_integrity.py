@@ -1295,19 +1295,25 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, verify_step)
 
+        input_contract = {
+            "fw-6-evidence": ({"REQUIREMENTS", "BASE", "EVIDENCE_DIR"}, {"UI", "DEVICE"}),
+            "fw-5-verify": ({"REQUIREMENTS", "CHECKS"}, set()),
+        }
         for name, step in (("fw-6-evidence", section), ("fw-5-verify", verify_step)):
             agent_text = read("agents", f"{name}.md")
             agent_inputs = agent_text.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
-            agent_declared = set(re.findall(r"^- `([A-Z_]+)`(?: \(tuỳ chọn\))?:", agent_inputs, flags=re.MULTILINE))
+            found = re.findall(r"^- `([A-Z_]+)`( \(tuỳ chọn\))?:", agent_inputs, flags=re.MULTILINE)
+            required, optional = input_contract[name]
+            agent_declared = {input_name for input_name, _ in found}
             spawn = next(item for item in re.split(r"\n\d\. ", step) if f"`{name}` mới" in item)
             passed = set(re.findall(r"`([A-Z_]{2,})`", spawn)) - {"HEAD"}
             with self.subTest(agent=name):
+                self.assertEqual({input_name for input_name, mark in found if not mark}, required)
+                self.assertEqual({input_name for input_name, mark in found if mark}, optional)
                 self.assertEqual(passed, agent_declared)
 
         agent = read("agents", "fw-6-evidence.md")
-        inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
-        declared = set(re.findall(r"^- `([A-Z_]+)`(?: \(tuỳ chọn\))?:", inputs, flags=re.MULTILINE))
-        self.assertEqual(declared, {"REQUIREMENTS", "BASE", "EVIDENCE_DIR", "UI"})
+        declared = set().union(*input_contract["fw-6-evidence"])
         for name in declared:
             with self.subTest(input=name):
                 self.assertIn(f"`{name}`", section)
@@ -1869,7 +1875,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         no_full_run = {
             "fw-3-implement": "Không chạy lệnh kiểm nào khác (build đầy đủ, cả bộ test, lint)",
-            "fw-6-evidence": "dùng bản app đã có, không chạy build hay test: bước Verify đã chạy chúng",
+            "fw-6-evidence": "Chỉ build bản app cài được, không chạy test và không chạy lệnh nào trong mục `Lệnh build và test`",
         }
         for name, rule in no_full_run.items():
             steps = (ROOT_DIR / "agents" / f"{name}.md").read_text(encoding="utf-8").split("<steps>", 1)[1].split("</steps>", 1)[0]
@@ -1940,19 +1946,23 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(status=status):
                 self.assertIn(status, output)
 
-    def test_evidence_agent_captures_only_ui_without_build_or_install(self):
-        """Verify fw-6-evidence only records the changed UI with a recorder from its platform table, video first, runs no build or test, installs nothing, and grades no AC."""
+    def test_evidence_agent_captures_only_ui_without_tests_or_install(self):
+        """Verify fw-6-evidence only records the changed UI with a recorder from its platform table, video first, builds only installable app variants but runs no test, installs nothing, and grades no AC.
+
+        Issue #92 narrowed the no-build rule of 28edd22: the agent may build the app variants it records, never tests.
+        """
         agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
         self.assertNotIn("CHECKS", agent)
         self.assertNotIn("lệnh kiểm", agent)
         self.assertNotRegex(agent, r"Phép kiểm|Người chấm|không đạt|chờ người ký|bảng AC")
         description = vi.parse_frontmatter(agent)["description"]
         self.assertNotIn("Run the checks", description)
-        self.assertIn("without running the build or tests", description)
+        self.assertNotIn("without running the build or tests", description)
+        self.assertIn("building only the app variants it needs, without running tests", description)
         steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
         flat_steps = " ".join(steps.split())
         for token in (
-            "dùng bản app đã có, không chạy build hay test: bước Verify đã chạy chúng",
+            "Chỉ build bản app cài được, không chạy test và không chạy lệnh nào trong mục `Lệnh build và test`: bước Verify đã chạy chúng",
             "Không lấy log",
             "`UI` thiếu hoặc là `không`: trả `lỗi không có UI`",
             "bằng `command -v`",
@@ -1966,13 +1976,85 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(flat_steps.index("`chỉ có ảnh: <lý do>`"), flat_steps.index("`chưa kiểm: <lý do>`"))
         constraints = " ".join(agent.split("<constraints>", 1)[1].split("</constraints>", 1)[0].split())
         self.assertIn("không cài công cụ mới", constraints)
-        self.assertIn("không chạy build hay test", agent)
-        self.assertEqual(agent.lower().count("không chạy build hay test"), 1)
+        self.assertNotIn("không chạy build hay test", agent)
+        self.assertEqual(agent.lower().count("không chạy test"), 1)
+        self.assertIn("trừ worktree build tạm ở bước 4 (ngoài repo, xoá khi xong)", constraints)
         self.assertIn("Web: Playwright nếu repo đã có", flat_steps)
         self.assertNotIn("Playwright đã có trong repo", agent)
         output = " ".join(agent.split("<output>", 1)[1].split())
         self.assertIn("Trạng thái, đúng một trong: `video: <file>`, `chỉ có ảnh: <lý do>`, `chưa kiểm: <lý do>`", output)
         self.assertNotIn("lệnh đỏ", output)
+
+    def test_evidence_agent_builds_variants_in_parallel_worktrees(self):
+        """Verify fw-6-evidence builds every app variant, even a single one, in its own worktree outside the repo, in the background, at most 2 at once, waits for all, and removes the worktrees (issue #92)."""
+        agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
+        steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        items = {item[0]: " ".join(item.split()) for item in re.split(r"\n(?=\d\. )", steps.strip())}
+        build = items["4"]
+        for token in (
+            "Cần hơn một bản app (BASE và HEAD, hoặc nhiều biến thể config)",
+            "mỗi biến thể build trong một git worktree riêng tạo ngoài repo (`mktemp -d`, `git worktree add --detach`)",
+            "chạy nền",
+            "tối đa 2 build cùng lúc",
+            "không dùng `wait -n`",
+            "chờ mọi build xong rồi mới quay",
+            "`git worktree remove` từng worktree khi xong, kể cả khi lỗi",
+            "Bản app cần quay đã cài sẵn thì dùng nó",
+            "kể cả khi chỉ một bản, thì làm mọi build trong worktree",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, build)
+        self.assertNotIn("tại chỗ", build)
+        for token in (
+            "chép từ repo chính sang cùng đường dẫn trong worktree các file gitignored mà build cần",
+            "(`local.properties`, `google-services.json`, keystore, `.env`)",
+            "không commit, không sửa chúng",
+            "`build <biến thể> lỗi: <dòng lỗi>`",
+            "kể cả khi lỗi (`--force`, vì build để lại file untracked), rồi `git worktree prune`",
+        ):
+            with self.subTest(ignored_file_token=token):
+                self.assertIn(token, build)
+        self.assertLess(build.index("`git worktree add --detach`"), build.index("các file gitignored mà build cần"))
+        self.assertLess(build.index("chờ mọi build xong rồi mới quay"), build.index("Quay video trước"))
+        self.assertEqual(vi.parse_frontmatter(agent)["tools"], ["Read", "Bash", "Grep", "Glob", "Write"])
+        readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
+        row = next(line for line in readme.splitlines() if line.startswith("| [`fw-6-evidence`]"))
+        self.assertNotIn("no build or test", row)
+        self.assertIn("builds the app variants it records in parallel worktrees; runs no tests", row)
+
+    def test_evidence_agent_runs_each_build_as_a_background_call(self):
+        """Verify fw-6-evidence runs each build as its own background Bash call that logs to RUN_DIR, since a cold build can outlast the 10 minute cap of a foreground call that backgrounds with `&` and `wait` (issue #92)."""
+        agent = read("agents", "fw-6-evidence.md")
+        steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        build = {item[0]: " ".join(item.split()) for item in re.split(r"\n(?=\d\. )", steps.strip())}["4"]
+        for token in (
+            "Mỗi build chạy nền bằng một lời gọi Bash riêng với `run_in_background: true`",
+            "ghi log và exit code vào `RUN_DIR` (`build-<biến thể>.log`, `build-<biến thể>.exit`)",
+            "quá 10 phút",
+            "không dùng `wait -n` hay `&` rồi `wait` trong một lời gọi Bash",
+            "build tiếp chỉ bắt đầu khi một build đang chạy đã có file exit",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, build)
+        self.assertNotIn("theo cặp rồi `wait`", build)
+        self.assertLess(build.index("đã có file exit"), build.index("chờ mọi build xong rồi mới quay"))
+
+    def test_evidence_agent_clears_orphan_build_worktrees_first(self):
+        """Verify fw-6-evidence names its build worktrees with a fixed prefix and, before the first build, removes the ones an interrupted run left behind, since they can hold copied keystores and `.env` files (issue #92)."""
+        agent = read("agents", "fw-6-evidence.md")
+        steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        build = {item[0]: " ".join(item.split()) for item in re.split(r"\n(?=\d\. )", steps.strip())}["4"]
+        for token in (
+            "tiền tố `fw6-build.` (`mktemp -d -t fw6-build.XXXXXX`)",
+            "Trước build đầu tiên, dọn worktree mà lần chạy trước bị ngắt để lại",
+            "mọi worktree trong `git worktree list` có tên bắt đầu bằng tiền tố đó",
+            "`git worktree remove --force`, còn trên đĩa thì `rm -rf`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, build)
+        cleanup = build.index("Trước build đầu tiên")
+        self.assertLess(cleanup, build.index("`git worktree prune`", cleanup))
+        self.assertLess(cleanup, build.index("chạy nền"))
 
     def test_evidence_agent_uses_recorded_run_environment(self):
         """Verify fw-6-evidence reads `Môi trường chạy` from REQUIREMENTS, uses the recorded device, account and config, and does not return `chưa kiểm` for information that section already gives."""
@@ -1990,14 +2072,104 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(step=4, token=token):
                 self.assertIn(token, items["4"])
 
+    def test_feature_workflow_boots_device_early_in_b3(self):
+        """Verify B3 points to b3-device-boot.md, which boots only an emulator or simulator in the background and records its id, and B6 passes that id as the optional DEVICE input that fw-6-evidence falls back from when offline (issue #92)."""
+        skill = read("skills", "feature-workflow", "SKILL.md")
+        b3 = flat(section(skill, "## B3. Chọn giải pháp và code"))
+        branch_step = b3.split(" 4. ", 1)[1].split(" 5. ", 1)[0]
+        for token in ("[`b3-device-boot.md`](b3-device-boot.md)", "`${CLAUDE_SKILL_DIR}/b3-device-boot.md`"):
+            with self.subTest(token=token):
+                self.assertIn(token, branch_step)
+        self.assertLess(branch_step.index("`git switch -c feature/<SLUG>`"), branch_step.index("`b3-device-boot.md`"))
+
+        boot = flat(read("skills", "feature-workflow", "b3-device-boot.md"))
+        for token in (
+            "Đọc bởi B3 của `/feature-workflow`",
+            "`UI` là Android hoặc iOS",
+            "`Môi trường chạy` ghi emulator hoặc simulator",
+            "Thiết bị thật, Web, CLI/TUI hay `UI: không`: không boot",
+            "`run_in_background: true`",
+            "không chờ boot xong, không chặn B3",
+            "`emulator -avd <avd> -port <port>`",
+            "`sys.boot_completed`",
+            "`xcrun simctl boot <udid>`",
+            "`xcrun simctl bootstatus <udid>`",
+            "`Thiết bị: <id>, boot <giờ bắt đầu>`",
+            "`sẵn sàng sau <s>s`",
+            "cùng lúc với `BASE` ở bước 4 của B3, khi ghi `03-implementation.md` lần đầu",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, boot)
+        self.assertNotIn("Ghi ngay vào `03-implementation.md`", boot)
+
+        b6 = flat(section(skill, "## B6. Bằng chứng"))
+        spawn = b6.split(" 3. ", 1)[1].split(" 4. ", 1)[0]
+        self.assertIn("`DEVICE` = id trong dòng `Thiết bị` mà B3 ghi, nếu có", spawn)
+
+        agent = read("agents", "fw-6-evidence.md")
+        inputs = flat(agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0])
+        for token in (
+            "- `DEVICE` (tuỳ chọn): id emulator hoặc simulator session chính boot sớm ở B3",
+            "online (`adb devices`, `xcrun simctl list devices booted`) thì dùng nó",
+            "không thì dùng thiết bị ghi ở `Môi trường chạy`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, inputs)
+
+    def test_evidence_agent_waits_for_early_boot_device(self):
+        """Verify fw-6-evidence waits for a listed but still booting DEVICE and times that wait, instead of recording on it as soon as `adb devices` or `simctl` lists it (issue #92)."""
+        agent = read("agents", "fw-6-evidence.md")
+        inputs = flat(agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0])
+        device = inputs.split("- `DEVICE` (tuỳ chọn)", 1)[1]
+        for token in (
+            "Online ở đây là id có trong danh sách đó, kể cả khi chưa boot xong",
+            "`adb -s <DEVICE> wait-for-device`",
+            "`sys.boot_completed` là `1`",
+            "`xcrun simctl bootstatus <DEVICE>`",
+            "cho `chờ thiết bị`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, device)
+        self.assertLess(device.index("chờ nó boot xong"), device.index("cho `chờ thiết bị`"))
+
+    def test_evidence_timing_line_is_reported_and_copied(self):
+        """Verify fw-6-evidence returns a `Thời gian` line with each build and the device wait in seconds, and B6 copies it and the boot time of the `Thiết bị` line B3 wrote into 06-evidence.md (issue #92)."""
+        agent = read("agents", "fw-6-evidence.md")
+        output = flat(agent.split("<output>", 1)[1].split("</output>", 1)[0])
+        for token in (
+            "`Thời gian: build <biến thể>=<s>s, ...; chờ thiết bị=<s>s`",
+            "`build không có`",
+            "`date +%s`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, output)
+        self.assertIn("Trả tối đa 20 dòng.", output)
+
+        b6 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B6. Bằng chứng"))
+        spawn = b6.split(" 3. ", 1)[1].split(" 4. ", 1)[0]
+        self.assertIn("dòng `Thiết bị` mà B3 ghi, nếu có (bước 4 chép cả thời gian boot của dòng đó)", spawn)
+        record = b6.split(" 4. ", 1)[1].split(" 5. ", 1)[0]
+        for token in ("Ghi lần chạy vào `06-evidence.md`", "và các file, dòng `Thời gian` agent trả"):
+            with self.subTest(token=token):
+                self.assertIn(token, record)
+        exit_line = b6.split("**Ra:**", 1)[1]
+        self.assertIn("trạng thái B6, các file, dòng `Thời gian` và thời gian boot)", exit_line)
+
     def test_evidence_step_stays_under_line_budget(self):
-        """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 97 lines, below the 63 + 34 baseline of the per-AC evidence step."""
+        """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 117 lines.
+
+        The ceiling was 97, below the 63 + 34 baseline of the per-AC evidence step; issue #92 raised it to the
+        measured size plus 1 for the parallel variant build rule, the early-boot `DEVICE` input, the
+        `Thời gian` line, copying the gitignored build files into each worktree, waiting for a still booting
+        `DEVICE`, running each build as its own background call, and clearing build worktrees an interrupted run
+        left behind. Keep a fixed ceiling so the step cannot grow unseen.
+        """
         agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
         skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
         lines = skill.splitlines()
         b6 = lines.index("## Không làm") - lines.index("## B6. Bằng chứng")
         total = len(agent.splitlines()) + b6
-        self.assertLess(total, 97)
+        self.assertLess(total, 117)
 
     def test_feature_workflow_b6_status_set_is_shared(self):
         """Verify the B6 statuses defined by fw-6-evidence are copied verbatim by B6, Làm tiếp, and Báo cáo cuối, and that `chưa kiểm` holds back done."""

@@ -1,6 +1,6 @@
 ---
 name: fw-6-evidence
-description: Evidence Capturer - Record a video, or screenshots as a fallback, of the UI a /feature-workflow story changed, in a fresh context without running the build or tests, and return the files and one status
+description: Evidence Capturer - Record a video, or screenshots as a fallback, of the UI a /feature-workflow story changed, in a fresh context, building only the app variants it needs, without running tests, and return the files and one status
 tools:
   - Read
   - Bash
@@ -20,6 +20,11 @@ người dùng tự xem. Bạn bắt đầu với context mới, không viết c
 - `BASE`: commit gốc của nhánh.
 - `EVIDENCE_DIR`: đường dẫn tuyệt đối tới `DIR/evidence/`.
 - `UI` (tuỳ chọn): giá trị `UI` hỏi người dùng ở B6; có thì dùng thay trường `UI` của `REQUIREMENTS`.
+- `DEVICE` (tuỳ chọn): id emulator hoặc simulator session chính boot sớm ở B3. Có và thiết bị đó online
+  (`adb devices`, `xcrun simctl list devices booted`) thì dùng nó (`adb -s <DEVICE>`, `xcrun simctl io <DEVICE>`
+  thay `booted`); không thì dùng thiết bị ghi ở `Môi trường chạy`. Online ở đây là id có trong danh sách đó, kể cả
+  khi chưa boot xong: chờ nó boot xong trước khi quay (`adb -s <DEVICE> wait-for-device` rồi chờ `sys.boot_completed`
+  là `1`, hoặc `xcrun simctl bootstatus <DEVICE>`), đo bằng `date +%s` cho `chờ thiết bị`.
 
 Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
 </inputs>
@@ -40,16 +45,30 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
      ảnh `xcrun simctl io booted screenshot <f>.png`.
    - Web: video Playwright `recordVideo`; ảnh Playwright `page.screenshot`.
    - CLI/TUI: video `asciinema rec <f>.cast` hoặc `script <f>.txt`; ảnh là output terminal lưu thành `<f>.txt`.
-4. Mở màn hình hoặc luồng theo cách mở trong `UI`, bằng thiết bị, tài khoản và cách đưa config ghi ở `Môi trường chạy`;
-   dùng bản app đã có, không chạy build hay test: bước Verify đã chạy chúng. Quay video trước, qua mọi màn hình hay bước
-   đã đổi. Không quay được (thiếu công cụ hoặc quay lỗi) thì chụp ảnh từng màn hình đã đổi và ghi `chỉ có ảnh: <lý do>`.
-   Không có video hay ảnh (thiết bị đã ghi không dùng được, không mở được app) thì ghi `chưa kiểm: <lý do>`, không vì
-   thiếu thông tin `Môi trường chạy` đã có. Không lấy log, không chép file cũ: chỉ dùng output của lần chạy này.
+4. Bản app cần quay đã cài sẵn thì dùng nó. Bản phải build, kể cả khi chỉ một bản, thì làm mọi build trong worktree: mỗi
+   biến thể build trong một git worktree riêng tạo ngoài repo (`mktemp -d`, `git worktree add --detach`), tên có tiền tố
+   `fw6-build.` (`mktemp -d -t fw6-build.XXXXXX`). Trước build đầu tiên, dọn worktree mà lần chạy trước bị ngắt để lại
+   (có thể còn keystore, `.env` đã chép): mọi worktree trong `git worktree list` có tên bắt đầu bằng tiền tố đó thì
+   `git worktree remove --force`, còn trên đĩa thì `rm -rf`, rồi `git worktree prune`. Sau đó chép từ repo chính sang
+   cùng đường dẫn trong worktree các file gitignored mà build cần (`local.properties`, `google-services.json`, keystore,
+   `.env`), không commit, không sửa chúng; build lỗi (kể cả vì vẫn thiếu file) thì ghi
+   `build <biến thể> lỗi: <dòng lỗi>` ở mục 3 của output. Mỗi build chạy nền bằng một lời gọi Bash riêng với
+   `run_in_background: true`, ghi log và exit code vào `RUN_DIR` (`build-<biến thể>.log`, `build-<biến thể>.exit`), vì
+   build cold có thể quá 10 phút, trần của lời gọi thường; không dùng `wait -n` hay `&` rồi `wait` trong một lời gọi
+   Bash. Cần hơn một bản app (BASE và HEAD, hoặc nhiều biến thể config) thì tối đa 2 build cùng lúc: build tiếp chỉ bắt
+   đầu khi một build đang chạy đã có file exit; chờ mọi build xong rồi mới quay. `git worktree remove` từng worktree khi
+   xong, kể cả khi lỗi (`--force`, vì build để lại file untracked), rồi `git worktree prune`. Chỉ build bản app cài
+   được, không chạy test và không chạy lệnh nào trong mục `Lệnh build và test`: bước Verify đã chạy chúng. Mở màn hình
+   hoặc luồng theo cách mở trong `UI`, bằng thiết bị, tài khoản và cách đưa config ghi ở `Môi trường chạy`. Quay video
+   trước, qua mọi màn hình hay bước đã đổi. Không quay được (thiếu công cụ hoặc quay lỗi) thì chụp ảnh từng màn hình đã
+   đổi và ghi `chỉ có ảnh: <lý do>`. Không có video hay ảnh (thiết bị đã ghi không dùng được, không mở được app) thì ghi
+   `chưa kiểm: <lý do>`, không vì thiếu thông tin `Môi trường chạy` đã có. Không lấy log, không chép file cũ: chỉ dùng
+   output của lần chạy này.
 </steps>
 
 <constraints>
-Chỉ tạo file bằng chứng trong `RUN_DIR`, không cài công cụ mới. Không sửa code hay test. Không commit, không
-đổi nhánh, không spawn subagent. Thấy lỗi thì báo, không sửa.
+Chỉ tạo file bằng chứng trong `RUN_DIR`, trừ worktree build tạm ở bước 4 (ngoài repo, xoá khi xong), không cài
+công cụ mới. Không sửa code hay test. Không commit, không đổi nhánh, không spawn subagent. Thấy lỗi thì báo, không sửa.
 Không đọc `02-solution.md` hay `03-implementation.md`. Viết tiếng Việt, giữ thuật ngữ kỹ thuật tiếng Anh.
 </constraints>
 
@@ -59,4 +78,5 @@ Trả tối đa 20 dòng.
 1. `Kết quả: xong` hoặc `Kết quả: lỗi <lý do một dòng>`, kèm `HEAD` và đường dẫn tuyệt đối tới `RUN_DIR`.
 2. Trạng thái, đúng một trong: `video: <file>`, `chỉ có ảnh: <lý do>`, `chưa kiểm: <lý do>`.
 3. Từng file (đường dẫn tuyệt đối) và màn hình hay bước nó cho thấy; công cụ đã dùng và công cụ thiếu.
+4. `Thời gian: build <biến thể>=<s>s, ...; chờ thiết bị=<s>s`, đo bằng `date +%s`; không build thì `build không có`.
 </output>
