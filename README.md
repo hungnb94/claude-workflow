@@ -58,6 +58,10 @@ the others can also be loaded by the model when the request fits.
 /feature-workflow "<story description, Jira key, or .md path>"
 ```
 
+It first classifies what you want back by intent
+([`deliverable-routing.md`](skills/feature-workflow/deliverable-routing.md)): only a code change runs the
+steps; a ticket, doc, answer, or review goes to its own route with no branch and no commit.
+
 The workflow asks you questions in B1 and waits for you to confirm the requirements, then runs B2-B6 on its own:
 
 1. **B1 Requirements**: interviews you with question cards

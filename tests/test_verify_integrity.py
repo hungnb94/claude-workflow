@@ -868,6 +868,15 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("dừng trước bước kế tiếp", conflict)
         self.assertIn("quay lại `## Phân loại`", conflict)
 
+    def test_deliverable_routing_registered(self):
+        """Verify deliverable-routing.md is a shared reference and README links it next to b1-questions.md."""
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("deliverable-routing.md"),
+                         "skills/feature-workflow/deliverable-routing.md")
+        readme = read("README.md")
+        b1_link = readme.index("(skills/feature-workflow/b1-questions.md)")
+        routing_link = readme.index("(skills/feature-workflow/deliverable-routing.md)")
+        self.assertLess(abs(routing_link - b1_link), 400)
+
     def test_standards_lookup_is_single_source(self):
         """Verify both callers detect standards through the shared lookup and every pointer resolves to a skill."""
 
