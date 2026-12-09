@@ -2,12 +2,21 @@
 # PostToolUse hook: runs `ktlint --format` on the Kotlin file Claude just wrote.
 # Fails open (exit 0, silent) on any missing prerequisite; exits 2 with the
 # remaining violations on stderr (max 20 lines) when ktlint cannot autocorrect.
-# CLAUDE_WORKFLOW_KTLINT=off turns the hook off.
+# CLAUDE_WORKFLOW_KTLINT picks the scope: changed (default) applies only the
+# format hunks that touch lines changed since HEAD, file formats the whole
+# file, off turns the hook off.
 
 MAX_REPORT_LINES=20
 
 case "${CLAUDE_WORKFLOW_KTLINT:-changed}" in
   off) exit 0 ;;
+  file) scope='file' ;;
+  *) scope='changed' ;;
+esac
+
+case "$0" in
+  */*) here=${0%/*} ;;
+  *) here=. ;;
 esac
 
 input=''
@@ -47,6 +56,50 @@ find_ktlint() {
   fi
 }
 
+run_in_project() {
+  ( { cd "$root" 2>/dev/null || cd "${file%/*}/"; } && "$@" )
+}
+
+git_at_file() {
+  git --no-pager --literal-pathspecs -C "${file%/*}/" "$@"
+}
+
+is_tracked_with_head() {
+  git_at_file rev-parse --verify -q HEAD >/dev/null 2>&1 &&
+    git_at_file ls-files --error-unmatch -- "${file##*/}" >/dev/null 2>&1
+}
+
+changed_ranges() {
+  diff_out=$(git_at_file diff -U0 --no-color --no-ext-diff --no-textconv HEAD -- "${file##*/}") || return 1
+  printf '%s\n' "$diff_out" | awk '
+    /^@@ / {
+      n = split(substr($3, 2), new, ",")
+      count = n > 1 ? new[2] + 0 : 1
+      if (count > 0) printf "%d,%d\n", new[1], new[1] + count - 1
+    }
+  '
+}
+
+format_changed_lines() {
+  ranges=$(changed_ranges) || return 1
+  [ -n "$ranges" ] || return 0
+  work=$(mktemp -d) || return 1
+  trap 'rm -rf "$work"' EXIT
+  trap 'exit 1' HUP INT TERM
+
+  run_in_project "$bin" --log-level=none --format --stdin --stdin-path="$file" \
+    <"$file" >"$work/formatted" 2>/dev/null
+  case $? in
+    0 | 1) ;;
+    *) return 1 ;;
+  esac
+  # ktlint exits 0 with empty stdout when the file does not parse.
+  [ -s "$work/formatted" ] || [ ! -s "$file" ] || return 1
+
+  sh "$here/ktlint-select-hunks.sh" "$file" "$work/formatted" "$ranges" >"$work/merged" || return 1
+  cmp -s "$work/merged" "$file" || cat "$work/merged" >"$file"
+}
+
 truncate_report() {
   awk -v max="$MAX_REPORT_LINES" '
     NR <= max { print }
@@ -75,7 +128,17 @@ has_glob_chars "$file" && exit 0
 
 bin=$(find_ktlint) || exit 0
 
-out=$({ cd "$root" 2>/dev/null || cd "${file%/*}/"; } && "$bin" --format "$file" 2>&1)
+if [ "$scope" = changed ]; then
+  has git || exit 0
+  is_tracked_with_head || scope='file'
+fi
+
+if [ "$scope" = changed ]; then
+  format_changed_lines
+  exit 0
+fi
+
+out=$(run_in_project "$bin" --format "$file" 2>&1)
 status=$?
 [ "$status" -eq 0 ] && exit 0
 [ -n "$out" ] || exit 0
