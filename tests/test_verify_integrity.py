@@ -868,6 +868,34 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("dừng trước bước kế tiếp", conflict)
         self.assertIn("quay lại `## Phân loại`", conflict)
 
+    def test_story_size_file(self):
+        """Verify story-size.md holds the size rule, reductions per size, never-skip steps, skip record, and subagent counts."""
+        size = read("skills", "feature-workflow", "story-size.md")
+        for heading in ("## Chọn quy mô", "## Rút gọn", "## Không bao giờ bỏ", "## Ghi bỏ qua", "## Số subagent"):
+            with self.subTest(heading=heading):
+                self.assertIn(f"\n{heading}\n", size)
+        choose = flat(section(size, "## Chọn quy mô"))
+        for token in ("`nhỏ`", "`vừa`", "`lớn`", "số file", "public API", "rủi ro",
+                      "Mặc định khi không rõ quy mô: `vừa`", "Blocker nâng story lên `vừa`"):
+            with self.subTest(token=token):
+                self.assertIn(token, choose)
+        rows = flat(section(size, "## Rút gọn"))
+        for token in ("thêm một dòng", "1 generator, không judge", "`03-implementation.md`", "bỏ bước 1-2",
+                      "`fw-4-review-check`", "Blocker/Major", "Minor", "`BASE` = mốc sửa",
+                      "`Lệnh build và test`", "`git diff --name-only BASE..HEAD`", "không chắc thì chạy hết",
+                      "file test hoặc định dạng"):
+            with self.subTest(token=token):
+                self.assertIn(token, rows)
+        never = flat(section(size, "## Không bao giờ bỏ"))
+        self.assertIn("B4 và B5 không bao giờ bị bỏ khi code đổi", never)
+        skip = flat(section(size, "## Ghi bỏ qua"))
+        self.assertIn("`bỏ qua: <lý do>`", skip)
+        self.assertIn("`Làm tiếp` coi việc đó là xong", skip)
+        count = flat(section(size, "## Số subagent"))
+        for token in ("Trước", "Sau", "`fw-3-implement`", "`fw-4-review`", "`fw-5-verify`", "judge"):
+            with self.subTest(token=token):
+                self.assertIn(token, count)
+
     def test_deliverable_routing_registered(self):
         """Verify deliverable-routing.md is a shared reference and README links it before b1-questions.md in the Feature Workflow section."""
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("deliverable-routing.md"),
