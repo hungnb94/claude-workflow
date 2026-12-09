@@ -1869,7 +1869,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         no_full_run = {
             "fw-3-implement": "Không chạy lệnh kiểm nào khác (build đầy đủ, cả bộ test, lint)",
-            "fw-6-evidence": "dùng bản app đã có, không chạy build hay test: bước Verify đã chạy chúng",
+            "fw-6-evidence": "Chỉ build bản app cài được, không chạy test và không chạy lệnh nào trong mục `Lệnh build và test`",
         }
         for name, rule in no_full_run.items():
             steps = (ROOT_DIR / "agents" / f"{name}.md").read_text(encoding="utf-8").split("<steps>", 1)[1].split("</steps>", 1)[0]
@@ -1941,18 +1941,22 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(status, output)
 
     def test_evidence_agent_captures_only_ui_without_build_or_install(self):
-        """Verify fw-6-evidence only records the changed UI with a recorder from its platform table, video first, runs no build or test, installs nothing, and grades no AC."""
+        """Verify fw-6-evidence only records the changed UI with a recorder from its platform table, video first, builds only installable app variants but runs no test, installs nothing, and grades no AC.
+
+        Issue #92 narrowed the no-build rule of 28edd22: the agent may build the app variants it records, never tests.
+        """
         agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
         self.assertNotIn("CHECKS", agent)
         self.assertNotIn("lệnh kiểm", agent)
         self.assertNotRegex(agent, r"Phép kiểm|Người chấm|không đạt|chờ người ký|bảng AC")
         description = vi.parse_frontmatter(agent)["description"]
         self.assertNotIn("Run the checks", description)
-        self.assertIn("without running the build or tests", description)
+        self.assertNotIn("without running the build or tests", description)
+        self.assertIn("building only the app variants it needs, without running tests", description)
         steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
         flat_steps = " ".join(steps.split())
         for token in (
-            "dùng bản app đã có, không chạy build hay test: bước Verify đã chạy chúng",
+            "Chỉ build bản app cài được, không chạy test và không chạy lệnh nào trong mục `Lệnh build và test`: bước Verify đã chạy chúng",
             "Không lấy log",
             "`UI` thiếu hoặc là `không`: trả `lỗi không có UI`",
             "bằng `command -v`",
@@ -1966,13 +1970,39 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(flat_steps.index("`chỉ có ảnh: <lý do>`"), flat_steps.index("`chưa kiểm: <lý do>`"))
         constraints = " ".join(agent.split("<constraints>", 1)[1].split("</constraints>", 1)[0].split())
         self.assertIn("không cài công cụ mới", constraints)
-        self.assertIn("không chạy build hay test", agent)
-        self.assertEqual(agent.lower().count("không chạy build hay test"), 1)
+        self.assertNotIn("không chạy build hay test", agent)
+        self.assertEqual(agent.lower().count("không chạy test"), 1)
+        self.assertIn("trừ worktree build tạm ở bước 4 (ngoài repo, xoá khi xong)", constraints)
         self.assertIn("Web: Playwright nếu repo đã có", flat_steps)
         self.assertNotIn("Playwright đã có trong repo", agent)
         output = " ".join(agent.split("<output>", 1)[1].split())
         self.assertIn("Trạng thái, đúng một trong: `video: <file>`, `chỉ có ảnh: <lý do>`, `chưa kiểm: <lý do>`", output)
         self.assertNotIn("lệnh đỏ", output)
+
+    def test_evidence_agent_builds_variants_in_parallel_worktrees(self):
+        """Verify fw-6-evidence builds each app variant in its own worktree outside the repo, in the background, at most 2 at once, waits for all, and removes the worktrees (issue #92)."""
+        agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
+        steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        items = {item[0]: " ".join(item.split()) for item in re.split(r"\n(?=\d\. )", steps.strip())}
+        build = items["4"]
+        for token in (
+            "Cần hơn một bản app (BASE và HEAD, hoặc nhiều biến thể config)",
+            "mỗi biến thể build trong một git worktree riêng tạo ngoài repo (`mktemp -d`, `git worktree add --detach`)",
+            "chạy nền",
+            "tối đa 2 build cùng lúc",
+            "không dùng `wait -n`",
+            "chờ mọi build xong rồi mới quay",
+            "`git worktree remove` từng worktree khi xong, kể cả khi lỗi",
+            "Chỉ một bản thì dùng bản app đã có hoặc build bản đó tại chỗ",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, build)
+        self.assertLess(build.index("chờ mọi build xong rồi mới quay"), build.index("Quay video trước"))
+        self.assertEqual(vi.parse_frontmatter(agent)["tools"], ["Read", "Bash", "Grep", "Glob", "Write"])
+        readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
+        row = next(line for line in readme.splitlines() if line.startswith("| [`fw-6-evidence`]"))
+        self.assertNotIn("no build or test", row)
+        self.assertIn("builds the app variants it records in parallel worktrees; runs no tests", row)
 
     def test_evidence_agent_uses_recorded_run_environment(self):
         """Verify fw-6-evidence reads `Môi trường chạy` from REQUIREMENTS, uses the recorded device, account and config, and does not return `chưa kiểm` for information that section already gives."""
@@ -1991,13 +2021,17 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, items["4"])
 
     def test_evidence_step_stays_under_line_budget(self):
-        """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 97 lines, below the 63 + 34 baseline of the per-AC evidence step."""
+        """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 102 lines.
+
+        The ceiling was 97, below the 63 + 34 baseline of the per-AC evidence step; issue #92 raised it to the
+        measured size plus 1 for the parallel variant build rule. Keep a fixed ceiling so the step cannot grow unseen.
+        """
         agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
         skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
         lines = skill.splitlines()
         b6 = lines.index("## Không làm") - lines.index("## B6. Bằng chứng")
         total = len(agent.splitlines()) + b6
-        self.assertLess(total, 97)
+        self.assertLess(total, 102)
 
     def test_feature_workflow_b6_status_set_is_shared(self):
         """Verify the B6 statuses defined by fw-6-evidence are copied verbatim by B6, Làm tiếp, and Báo cáo cuối, and that `chưa kiểm` holds back done."""

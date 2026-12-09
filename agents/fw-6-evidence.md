@@ -1,6 +1,6 @@
 ---
 name: fw-6-evidence
-description: Evidence Capturer - Record a video, or screenshots as a fallback, of the UI a /feature-workflow story changed, in a fresh context without running the build or tests, and return the files and one status
+description: Evidence Capturer - Record a video, or screenshots as a fallback, of the UI a /feature-workflow story changed, in a fresh context, building only the app variants it needs, without running tests, and return the files and one status
 tools:
   - Read
   - Bash
@@ -40,16 +40,21 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
      ảnh `xcrun simctl io booted screenshot <f>.png`.
    - Web: video Playwright `recordVideo`; ảnh Playwright `page.screenshot`.
    - CLI/TUI: video `asciinema rec <f>.cast` hoặc `script <f>.txt`; ảnh là output terminal lưu thành `<f>.txt`.
-4. Mở màn hình hoặc luồng theo cách mở trong `UI`, bằng thiết bị, tài khoản và cách đưa config ghi ở `Môi trường chạy`;
-   dùng bản app đã có, không chạy build hay test: bước Verify đã chạy chúng. Quay video trước, qua mọi màn hình hay bước
-   đã đổi. Không quay được (thiếu công cụ hoặc quay lỗi) thì chụp ảnh từng màn hình đã đổi và ghi `chỉ có ảnh: <lý do>`.
-   Không có video hay ảnh (thiết bị đã ghi không dùng được, không mở được app) thì ghi `chưa kiểm: <lý do>`, không vì
-   thiếu thông tin `Môi trường chạy` đã có. Không lấy log, không chép file cũ: chỉ dùng output của lần chạy này.
+4. Chỉ một bản thì dùng bản app đã có hoặc build bản đó tại chỗ. Cần hơn một bản app (BASE và HEAD, hoặc nhiều biến thể
+   config) thì mỗi biến thể build trong một git worktree riêng tạo ngoài repo (`mktemp -d`,
+   `git worktree add --detach`), chạy nền, tối đa 2 build cùng lúc (theo cặp rồi `wait`; không dùng `wait -n` vì bash
+   3.2 của macOS không có), chờ mọi build xong rồi mới quay; `git worktree remove` từng worktree khi xong, kể cả khi
+   lỗi. Chỉ build bản app cài được, không chạy test và không chạy lệnh nào trong mục `Lệnh build và test`: bước Verify
+   đã chạy chúng. Mở màn hình hoặc luồng theo cách mở trong `UI`, bằng thiết bị, tài khoản và cách đưa config ghi ở
+   `Môi trường chạy`. Quay video trước, qua mọi màn hình hay bước đã đổi. Không quay được (thiếu công cụ hoặc quay lỗi)
+   thì chụp ảnh từng màn hình đã đổi và ghi `chỉ có ảnh: <lý do>`. Không có video hay ảnh (thiết bị đã ghi không dùng
+   được, không mở được app) thì ghi `chưa kiểm: <lý do>`, không vì thiếu thông tin `Môi trường chạy` đã có. Không lấy
+   log, không chép file cũ: chỉ dùng output của lần chạy này.
 </steps>
 
 <constraints>
-Chỉ tạo file bằng chứng trong `RUN_DIR`, không cài công cụ mới. Không sửa code hay test. Không commit, không
-đổi nhánh, không spawn subagent. Thấy lỗi thì báo, không sửa.
+Chỉ tạo file bằng chứng trong `RUN_DIR`, trừ worktree build tạm ở bước 4 (ngoài repo, xoá khi xong), không cài
+công cụ mới. Không sửa code hay test. Không commit, không đổi nhánh, không spawn subagent. Thấy lỗi thì báo, không sửa.
 Không đọc `02-solution.md` hay `03-implementation.md`. Viết tiếng Việt, giữ thuật ngữ kỹ thuật tiếng Anh.
 </constraints>
 
