@@ -2068,19 +2068,40 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, inputs)
 
+    def test_evidence_timing_line_is_reported_and_copied(self):
+        """Verify fw-6-evidence returns a `Thời gian` line with each build and the device wait in seconds, and B6 copies it and the boot time of the `Thiết bị` line B3 wrote into 06-evidence.md (issue #92)."""
+        agent = read("agents", "fw-6-evidence.md")
+        output = flat(agent.split("<output>", 1)[1].split("</output>", 1)[0])
+        for token in (
+            "`Thời gian: build <biến thể>=<s>s, ...; chờ thiết bị=<s>s`",
+            "`build không có`",
+            "`date +%s`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, output)
+        self.assertIn("Trả tối đa 20 dòng.", output)
+
+        b6 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B6. Bằng chứng"))
+        spawn = b6.split(" 3. ", 1)[1].split(" 4. ", 1)[0]
+        self.assertIn("dòng `Thiết bị` mà B3 ghi, nếu có (bước 4 chép cả thời gian boot của dòng đó)", spawn)
+        record = b6.split(" 4. ", 1)[1].split(" 5. ", 1)[0]
+        for token in ("Ghi lần chạy vào `06-evidence.md`", "và các file, dòng `Thời gian` agent trả"):
+            with self.subTest(token=token):
+                self.assertIn(token, record)
+
     def test_evidence_step_stays_under_line_budget(self):
-        """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 105 lines.
+        """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 106 lines.
 
         The ceiling was 97, below the 63 + 34 baseline of the per-AC evidence step; issue #92 raised it to the
-        measured size plus 1 for the parallel variant build rule and the early-boot `DEVICE` input. Keep a fixed
-        ceiling so the step cannot grow unseen.
+        measured size plus 1 for the parallel variant build rule, the early-boot `DEVICE` input, and the
+        `Thời gian` line. Keep a fixed ceiling so the step cannot grow unseen.
         """
         agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
         skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
         lines = skill.splitlines()
         b6 = lines.index("## Không làm") - lines.index("## B6. Bằng chứng")
         total = len(agent.splitlines()) + b6
-        self.assertLess(total, 105)
+        self.assertLess(total, 106)
 
     def test_feature_workflow_b6_status_set_is_shared(self):
         """Verify the B6 statuses defined by fw-6-evidence are copied verbatim by B6, Làm tiếp, and Báo cáo cuối, and that `chưa kiểm` holds back done."""

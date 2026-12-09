@@ -67,4 +67,5 @@ Trả tối đa 20 dòng.
 1. `Kết quả: xong` hoặc `Kết quả: lỗi <lý do một dòng>`, kèm `HEAD` và đường dẫn tuyệt đối tới `RUN_DIR`.
 2. Trạng thái, đúng một trong: `video: <file>`, `chỉ có ảnh: <lý do>`, `chưa kiểm: <lý do>`.
 3. Từng file (đường dẫn tuyệt đối) và màn hình hay bước nó cho thấy; công cụ đã dùng và công cụ thiếu.
+4. `Thời gian: build <biến thể>=<s>s, ...; chờ thiết bị=<s>s`, đo bằng `date +%s`; không build thì `build không có`.
 </output>
