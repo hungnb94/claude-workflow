@@ -18,17 +18,26 @@ Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 6 bước."
   quy trình không.
 - Có Jira key (kể cả nằm trong URL): dùng skill `jira-lookup` lấy title và description làm
   `STORY`.
-- `SLUG`: Jira key nếu có; `STORY` trùng tên một thư mục trong `.workflows/` thì dùng tên đó; còn lại
-  kebab-case tối đa 4 từ.
-- `DIR` = `<repo root>/.workflows/<SLUG>/`, luôn dùng đường dẫn tuyệt đối. `git check-ignore -q .workflows/`
-  báo chưa ignore thì thêm dòng `.workflows/` vào `.git/info/exclude`, không sửa `.gitignore`.
+- `SLUG`: Jira key nếu có; `STORY` trùng tên một thư mục trong `<ROOT><PROJECT>/` thì dùng tên đó; còn
+  lại kebab-case tối đa 4 từ.
+- `DIR`: theo mục `Thư mục ticket`.
 - `DIR` đã có file, hoặc nhánh `feature/<SLUG>` đã tồn tại: hỏi người dùng muốn làm tiếp (theo mục
   `Làm tiếp`), đặt slug mới, hay chạy lại từ đầu (ghi đè file; nhánh cũ do người dùng tự xoá hoặc đổi tên
   trước). Chạy lại mà `03-implementation.md` cũ có `BASE` và `BASE..HEAD` còn commit trên nhánh hiện tại:
   liệt kê các commit đó và hỏi người dùng giữ hay bỏ trước khi ghi đè. Không ghi đè im lặng.
-- `git status --porcelain` có thay đổi chưa commit (ngoài `.workflows/`): liệt kê và hỏi người dùng
+- `git status --porcelain` có thay đổi chưa commit (ngoài `DIR`): liệt kê và hỏi người dùng
   commit hoặc stash trước. Không commit lẫn thay đổi có sẵn của người dùng. Người dùng chọn làm tiếp thì
   theo bước 2 của mục `Làm tiếp` thay cho dòng này.
+
+## Thư mục ticket
+
+Ticket nằm ngoài repo, gom mọi project về một chỗ:
+
+- `ROOT` = `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.workflows/`.
+- `PROJECT` = `<owner>/<repo>` lấy từ `git remote get-url origin`, bỏ host và đuôi `.git`; hỗ trợ dạng
+  `git@host:owner/repo.git` và `https://host/owner/repo.git`. Không có `origin` thì
+  `local/<tên thư mục repo root>`.
+- `DIR` = `<ROOT><PROJECT>/<SLUG>/`, luôn dùng đường dẫn tuyệt đối.
 
 ## Luật chuyển bước
 

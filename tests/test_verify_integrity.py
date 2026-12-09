@@ -1545,7 +1545,23 @@ class TestVerifyIntegrity(unittest.TestCase):
         body = skill.split("---", 2)[2]
         init = body.split("## Khởi tạo", 1)[1].split("\n## ", 1)[0]
         self.assertIn("làm tiếp (theo mục\n  `Làm tiếp`)", init)
-        self.assertIn("`STORY` trùng tên một thư mục trong `.workflows/`", init)
+        self.assertIn("`STORY` trùng tên một thư mục trong `<ROOT><PROJECT>/`", init)
+        self.assertIn("theo mục `Thư mục ticket`", init)
+        self.assertNotIn("git check-ignore", body)
+        self.assertNotIn(".git/info/exclude", body)
+        self.assertIn("(ngoài `DIR`)", init)
+        self.assertEqual(body.count("\n## Thư mục ticket\n"), 1)
+        ticket_dir = body.split("\n## Thư mục ticket\n", 1)[1].split("\n## ", 1)[0]
+        for token in (
+            "`ROOT` = `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.workflows/`",
+            "`git remote get-url origin`",
+            "`git@host:owner/repo.git`",
+            "`https://host/owner/repo.git`",
+            "`local/<tên thư mục repo root>`",
+            "`DIR` = `<ROOT><PROJECT>/<SLUG>/`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, ticket_dir)
         self.assertNotIn("Không làm tiếp giữa chừng", body)
 
         self.assertEqual(body.count("\n## Làm tiếp\n"), 1)
