@@ -331,6 +331,22 @@ class TestClassify(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(out[:2], ["a.kt:1: // TODO: handle errors", HINT_TODO])
 
+    def test_todo_with_issue_right_after_it_is_skipped(self):
+        self.assert_no_hits(stream(
+            "a.kt",
+            "+// TODO(#123) drop", "+// TODO(ABC-123): drop", "+// TODO(https://example.com/i/1)",
+            "+// TODO #123 drop", "+// TODO: #123 drop", "+// TODO ABC-123: drop",
+            "+// TODO: https://example.com/i/1 drop", "+// FIXME(#5)",
+        ))
+
+    def test_todo_with_issue_like_text_later_gets_todo_hint(self):
+        for item in (
+            "+// TODO: support UTF-8 names", "+// FIXME: switch to SHA-256",
+            "+// TODO: handle errors, see #12", "+// TODO: read https://example.com/i/1 first",
+        ):
+            with self.subTest(item=item):
+                self.assertEqual(self.classify(stream("a.kt", item))[1][1], HINT_TODO)
+
     def test_commented_out_code_gets_code_hint(self):
         for item in ("+// val x = load()", "+// foo(bar);", "+// if (ready) {", "+# return x", "+// import a.b"):
             with self.subTest(item=item):

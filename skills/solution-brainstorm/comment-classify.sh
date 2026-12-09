@@ -112,12 +112,18 @@ exec awk -F '\t' '
     return text ~ /(^|[^A-Za-z])(TODO|FIXME)([^A-Za-z]|$)/
   }
 
+  function has_todo_issue(text,   after) {
+    if (!match(text, /(^|[^A-Za-z])(TODO|FIXME)/)) return 0
+    after = substr(text, RSTART + RLENGTH)
+    return after ~ /^(\(|[ \t]*:?[ \t]*)(#[0-9]+|[A-Z][A-Z0-9]+-[0-9]+([^A-Za-z0-9]|$)|https?:\/\/)/
+  }
+
   function is_skipped(text, number, raw) {
     if (text == "") return 1
     if (number == 1 && starts_with(trim(raw), "#!")) return 1
     if (tolower(text) ~ /spdx-license-identifier|copyright|licensed under/) return 1
     if (starts_with(tolower(text), "pseudo")) return 1
-    if (has_todo(text) && text ~ /#[0-9]+|[A-Z][A-Z0-9]+-[0-9]+|https?:\/\//) return 1
+    if (has_todo(text) && has_todo_issue(text)) return 1
     return is_directive(text)
   }
 
