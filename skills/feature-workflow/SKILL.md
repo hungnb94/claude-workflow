@@ -265,8 +265,8 @@ Bảng AC chỉ ghi hành vi thấy được.
 **Vào:** `01-requirements.md`.
 
 Gọi Skill `solution-brainstorm` (trong plugin: `workflow:solution-brainstorm`). Dòng đầu của args là
-`CALLER: feature-workflow`; tiếp theo là tóm tắt yêu cầu và đường dẫn tuyệt đối tới `01-requirements.md`. Rút gọn theo `Quy mô`: `story-size.md`.
-Không dừng hỏi người dùng sau bước này.
+`CALLER: feature-workflow`; tiếp theo là tóm tắt yêu cầu và đường dẫn tuyệt đối tới `01-requirements.md`.
+Không dừng hỏi người dùng sau bước này. Rút gọn theo `Quy mô`: `story-size.md`.
 
 **Ra:** `02-solution.md` gồm: bảng các phương án giữ lại kèm Total, bảng điểm theo tiêu chí, các phương án
 chi tiết, và khuyến nghị, chép từ output của brainstorm.
@@ -365,10 +365,10 @@ commit (`git log --oneline BASE..HEAD`).
    `subagent_type: "fork"`: reviewer phải đánh giá code mà không biết ý định của người viết.
 2. Ghi kết quả vào `04-review-<n>.md` (n là số vòng) ngay khi reviewer trả về, trước khi sửa, rồi kiểm
    phát hiện. Reviewer có ≥ 1 phát hiện thì spawn một `fw-4-review-check` mới (trong plugin:
-   `workflow:fw-4-review-check`), không dùng `subagent_type: "fork"`; 0 phát hiện thì không spawn. Rút gọn theo `Quy mô`: `story-size.md`.
+   `workflow:fw-4-review-check`), không dùng `subagent_type: "fork"`; 0 phát hiện thì không spawn.
    Truyền `REQUIREMENTS`, `BASE`, `COMMENT_POLICY`, `STANDARDS` như bước 1, và `FINDINGS` là bảng phát
    hiện của vòng (cột `#`, `Mức`, `file:line`, `Vấn đề`; bỏ gợi ý sửa). Không truyền `02-solution.md` hay
-   `03-implementation.md`.
+   `03-implementation.md`. Rút gọn theo `Quy mô`: `story-size.md`.
    Ghi verdict và bằng chứng của mỗi phát hiện vào mục `## Verdict` của `04-review-<n>.md` theo khung ở
    **Ra**, ngay khi agent trả về, trước khi sửa. Đếm verdict từ bảng, không từ dòng tổng. Verdict
    `xác nhận` hay `bác` mà bằng chứng không có file:line, đường gọi hay `input → output` thì hạ thành
@@ -469,12 +469,12 @@ lần sửa (mốc, dòng agent trả, kết quả kiểm diff). Ghi `Trạng th
    cáo cuối, không ghi vào `01-requirements.md`; file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` của bước 6
    B3 (kể cả khi hỏi ở B4, `Làm tiếp` hay `Vòng sửa`), dòng `Đổi kỳ vọng được đồng ý` của
    `## Đổi kỳ vọng của test có sẵn` và dòng `Tự quyết qua brainstorm` của `## Quyết định khi bị chặn`.
-5. Review lần sửa: commit sửa có sau B4, reviewer chưa thấy. Khi B5 có ít nhất một commit sửa hoặc
-   `05-verify.md` có dòng `Mốc sửa từ run cũ`: spawn một `fw-4-review` mới, truyền như bước 1 B4 nhưng
-   `BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md`, kể cả `Mốc sửa từ run cũ`), để chỉ
-   review các commit sửa. Rút gọn theo `Quy mô`: `story-size.md`. Ghi kết quả vào `### Review lần sửa` trong `06-evidence.md`. Không sửa tiếp các
-   phát hiện này, vì không có vòng review thứ 3: còn Blocker hoặc Major thì không báo xong, dừng, báo người
-   dùng kèm chúng; Minor vào "Minor đã bỏ qua" của `Báo cáo cuối`. Không có commit sửa nào thì không spawn.
+5. Review lần sửa: commit sửa có sau B4, reviewer chưa thấy. Khi B5 có ít nhất một commit sửa hoặc `05-verify.md` có
+   dòng `Mốc sửa từ run cũ`: spawn một `fw-4-review` mới, truyền như bước 1 B4 nhưng `BASE` là mốc của lần sửa đầu tiên
+   (sớm nhất trong `05-verify.md`, kể cả `Mốc sửa từ run cũ`), để chỉ review các commit sửa. Ghi kết quả vào `### Review
+   lần sửa` trong `06-evidence.md`. Không sửa tiếp các phát hiện này, vì không có vòng review thứ 3: còn Blocker hoặc
+   Major thì không báo xong, dừng, báo người dùng kèm chúng; Minor vào "Minor đã bỏ qua" của `Báo cáo cuối`. Không có
+   commit sửa nào thì không spawn. Rút gọn theo `Quy mô`: `story-size.md`.
 
 **Ra:** `06-evidence.md` gồm: các lần chạy (`HEAD`, `RUN_DIR` nếu có, trạng thái B6, các file, dòng `Thời gian` và
 thời gian boot) và `### Review lần sửa` nếu có. Ghi `Trạng thái: xong` khi đã ghi lần chạy và `Review lần sửa` nếu cần.
