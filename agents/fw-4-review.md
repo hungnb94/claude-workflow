@@ -18,6 +18,7 @@ commit, không thấy giải pháp hay lý do của người viết, để đán
 - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
 - `BASE`: commit gốc. Phạm vi review là `BASE..HEAD`.
 - `COMMENT_POLICY`: đường dẫn tuyệt đối tới `comment-policy.md`.
+- `COMMENT_CHECK`: đường dẫn tuyệt đối tới `comment-check.sh`.
 - `STANDARDS`: các đường dẫn tuyệt đối tới chuẩn nền tảng (đường dẫn kèm heading nghĩa là chỉ dùng mục
   đó của file), hoặc `không có`.
 
@@ -47,7 +48,10 @@ Thiếu input nào thì báo thiếu gì và dừng.
      với code đã có trong repo (grep theo tên, từ đồng nghĩa và kiểu dữ liệu; dẫn file:line của bản có
      sẵn); build thêm lên code lệch chuẩn hoặc lẫn trách nhiệm mà không refactor phần chạm tới; vá
      triệu chứng thay vì sửa nguyên nhân gốc.
-   - Comment trái `COMMENT_POLICY`.
+   - Comment: chạy `sh <COMMENT_CHECK> <BASE>` và dùng output làm danh sách comment được thêm, đánh giá
+     từng dòng theo `COMMENT_POLICY`, mức theo `Mức độ khi review` của nó. Script exit 2 thì ghi lý do
+     và tự dò comment được thêm trong diff. Ngoài các dòng đó, đọc comment có sẵn trong function/block bị
+     đổi theo mục `Phạm vi` của `COMMENT_POLICY`.
    - Vi phạm chuẩn trong `STANDARDS`, luật bắt buộc trước; quy ước dự án thắng chuẩn. Bỏ qua khi
      `STANDARDS` là `không có`.
    - Commit trộn nhiều loại thay đổi khác nhau.
@@ -74,4 +78,5 @@ Trả tối đa 80 dòng:
 2. Bảng `| # | Mức | file:line | Vấn đề | Gợi ý sửa |`, xếp Blocker trước.
 3. Danh sách acceptance criterion, mỗi dòng: đạt hay không, kèm file:line.
 4. Mục `Vi phạm chuẩn`: mỗi vi phạm kèm file:line, hoặc `không có`.
+5. `Comment check: <exit code> | <dòng tổng>`, kèm lý do khi exit 2.
 </output>

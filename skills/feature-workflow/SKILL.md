@@ -286,11 +286,12 @@ và mục `Lệnh build và test`.
    thì thêm một câu nêu lý do lệch vào đánh giá này; luật chọn ở bước 1 không đổi.
 3. Phương án đã chọn chưa có phần chi tiết (layers/files, skeleton) trong `02-solution.md`: tự viết phần
    đó trước khi code.
-4. Đang ở nhánh mặc định hoặc detached HEAD thì `git switch -c feature/<SLUG>`. Trước commit đầu tiên,
-   ghi ngay vào `03-implementation.md` (chưa có dòng trạng thái): phương án, đánh giá, thiết kế ở bước 3
-   nếu có, nhánh, `BASE` = `git rev-parse HEAD`, dòng `Số lô`, `Bảng bước` và `Việc phát sinh` theo khung
-   dưới. Làm lại B3 mà `03-implementation.md` đã có `BASE` thì giữ `BASE` cũ, không ghi đè, để review vẫn
-   thấy các commit đã có.
+4. Đang ở nhánh mặc định hoặc detached HEAD thì `git switch -c feature/<SLUG>`. `UI` cần emulator hoặc simulator
+   (Android, iOS) thì boot nó chạy nền ngay lúc này theo [`b3-device-boot.md`](b3-device-boot.md) (cùng thư mục,
+   `${CLAUDE_SKILL_DIR}/b3-device-boot.md`). Trước commit đầu tiên, ghi ngay vào `03-implementation.md` (chưa có
+   dòng trạng thái): phương án, đánh giá, thiết kế ở bước 3 nếu có, nhánh, `BASE` = `git rev-parse HEAD`,
+   dòng `Số lô`, `Bảng bước` và `Việc phát sinh` theo khung dưới. Làm lại B3 mà `03-implementation.md` đã có
+   `BASE` thì giữ `BASE` cũ, không ghi đè, để review vẫn thấy các commit đã có.
 
    ```markdown
    Số lô: <n> - <lý do>
@@ -358,11 +359,11 @@ commit (`git log --oneline BASE..HEAD`).
 
 **Vào:** `03-implementation.md`.
 
-1. Spawn agent `fw-4-review` (trong plugin: `workflow:fw-4-review`). Chỉ truyền `REQUIREMENTS` (đường
-   dẫn tuyệt đối tới `01-requirements.md`), `BASE`, `COMMENT_POLICY` (đường dẫn tuyệt đối), và
-   `STANDARDS` (các đường dẫn trong `Chuẩn áp dụng`, hoặc `không có`). Không
-   truyền `02-solution.md` hay `03-implementation.md`, không dùng `subagent_type: "fork"`: reviewer phải
-   đánh giá code mà không biết ý định của người viết.
+1. Spawn agent `fw-4-review` (trong plugin: `workflow:fw-4-review`). Chỉ truyền `REQUIREMENTS` (đường dẫn tuyệt
+   đối tới `01-requirements.md`), `BASE`, `COMMENT_POLICY` (đường dẫn tuyệt đối), `COMMENT_CHECK`
+   (`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`), và `STANDARDS` (các đường dẫn
+   trong `Chuẩn áp dụng`, hoặc `không có`). Không truyền `02-solution.md` hay `03-implementation.md`, không dùng
+   `subagent_type: "fork"`: reviewer phải đánh giá code mà không biết ý định của người viết.
 2. Ghi kết quả vào `04-review-<n>.md` (n là số vòng) ngay khi reviewer trả về, trước khi sửa, rồi kiểm
    phát hiện. Reviewer có ≥ 1 phát hiện thì spawn một `fw-4-review-check` mới (trong plugin:
    `workflow:fw-4-review-check`), không dùng `subagent_type: "fork"`; 0 phát hiện thì không spawn.
@@ -427,22 +428,23 @@ Trạng thái Minor: `xong <commit>`, `hỏng <lý do>`, `không sửa: <lý do>
 
 **Vào:** `04-review-<n>.md` mới nhất.
 
-Build và test chỉ chạy ở bước này, sau B4 kể cả khi B4 không sửa gì: một lần, cộng các lần chạy lại sau
-mỗi lần sửa của B5. B3, B4 và agent code không chạy chúng.
+Build và test chỉ chạy ở bước này, sau B4 kể cả khi B4 không sửa gì: một lần, cộng các lần chạy lại sau mỗi lần
+sửa của B5. B3, B4 và agent code không chạy chúng. Hit của comment check không làm B5 đỏ và không mở `Vòng sửa`.
 
 1. Spawn một agent `fw-5-verify` mới (trong plugin: `workflow:fw-5-verify`), không dùng
-   `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`) và
-   `CHECKS` (các lệnh trong `Lệnh build và test`, hoặc `không có`). Session chính không tự chạy lệnh
+   `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `CHECKS` (các
+   lệnh trong `Lệnh build và test`, hoặc `không có`), `BASE` và `COMMENT_CHECK`
+   (`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`). Session chính không tự chạy lệnh
    kiểm, chỉ chép kết quả agent trả.
-2. Ghi lần chạy vào `05-verify.md` ngay khi agent trả về: `HEAD` lúc chạy, từng lệnh, exit code, dòng
-   tóm tắt chép từ output, và dòng lỗi của lệnh đỏ. Agent ghi `không có lệnh kiểm` thì nói rõ trong báo
-   cáo cuối là chưa có lần chạy nào.
+2. Ghi lần chạy vào `05-verify.md` ngay khi agent trả về: `HEAD` lúc chạy, từng lệnh, exit code, dòng tóm tắt chép
+   từ output, dòng lỗi của lệnh đỏ, và kết quả comment check (exit code, số hit, các dòng hit). Agent ghi
+   `không có lệnh kiểm` thì nói rõ trong báo cáo cuối là chưa có lần chạy nào.
 3. Có lệnh đỏ: không sang B6, không báo xong. Sửa theo `Vòng sửa` với dòng đầu `LOẠI: verify`, `STEP`
    là các lệnh đỏ (mỗi mục kèm exit code và dòng lỗi). Agent trả `lỗi`: xử lý theo `Vòng sửa`.
 
-**Ra:** `05-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi) và các lần sửa
-(mốc, dòng agent trả, kết quả kiểm diff). Ghi `Trạng thái: xong` khi lần chạy mới nhất không có lệnh đỏ.
-Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
+**Ra:** `05-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi, comment check) và các
+lần sửa (mốc, dòng agent trả, kết quả kiểm diff). Ghi `Trạng thái: xong` khi lần chạy mới nhất không có lệnh
+đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
 
 ## B6. Bằng chứng
 
@@ -455,18 +457,18 @@ Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã g
    ghi `UI: <giá trị>` vào `06-evidence.md` thay trường đó (đã có thì dùng lại), không sửa
    `01-requirements.md`. `UI` (trong `01-requirements.md` hoặc ghi ở bước này) là `UI: không`: không spawn
    agent, ghi lần chạy vào `06-evidence.md` với `HEAD` và trạng thái `không có UI`, rồi sang bước 5.
-3. Có UI: spawn một `fw-6-evidence` mới (trong plugin: `workflow:fw-6-evidence`), không dùng
-   `subagent_type: "fork"`, truyền `REQUIREMENTS`, `BASE`, `EVIDENCE_DIR` = `DIR/evidence/`, `UI` nếu lấy ở
-   bước 2. Session chính không tự quay hay chụp, chỉ chép kết quả agent trả. `lỗi working tree bẩn`: liệt kê
-   thay đổi, đề nghị stash hoặc bỏ (không commit), chạy agent mới khi đã sạch. `lỗi không có UI`: hỏi `UI`
-   như bước 2 rồi làm lại bước 2. Lỗi khác: thử lại một lần bằng agent mới; vẫn lỗi thì ghi vào
-   `06-evidence.md`, dừng, báo người dùng.
+3. Có UI: spawn một `fw-6-evidence` mới (trong plugin: `workflow:fw-6-evidence`), không dùng `subagent_type: "fork"`,
+   truyền `REQUIREMENTS`, `BASE`, `EVIDENCE_DIR` = `DIR/evidence/`, `UI` nếu lấy ở bước 2, `DEVICE` = id trong dòng
+   `Thiết bị` mà B3 ghi, nếu có (bước 4 chép cả thời gian boot của dòng đó). Session chính không tự quay hay chụp, chỉ
+   chép kết quả agent trả. `lỗi working tree bẩn`: liệt kê thay đổi, đề nghị stash hoặc bỏ (không commit), chạy agent
+   mới khi đã sạch. `lỗi không có UI`: hỏi `UI` như bước 2 rồi làm lại bước 2. Lỗi khác: thử lại một lần bằng agent mới;
+   vẫn lỗi thì ghi vào `06-evidence.md`, dừng, báo người dùng.
 4. Ghi lần chạy vào `06-evidence.md`: `HEAD`, `RUN_DIR` agent trả, trạng thái chép nguyên (`video: <file>`,
-   `chỉ có ảnh: <lý do>` hoặc `chưa kiểm: <lý do>`) và các file. File không nằm trong `RUN_DIR` của lần chạy
-   này (kiểm bằng `ls`) thì bỏ; không còn file nào thì ghi `chưa kiểm: không có file bằng chứng`.
-   `chưa kiểm` không chặn và không mở vòng sửa, chỉ đổi lời báo cuối. Trạng thái B6 chỉ ghi vào `06-evidence.md` và
-   báo cáo cuối, không ghi vào `01-requirements.md`; file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý`
-   của bước 6 B3 (kể cả khi hỏi ở B4, `Làm tiếp` hay `Vòng sửa`), dòng `Đổi kỳ vọng được đồng ý` của
+   `chỉ có ảnh: <lý do>` hoặc `chưa kiểm: <lý do>`) và các file, dòng `Thời gian` agent trả. File không nằm trong
+   `RUN_DIR` của lần chạy này (kiểm bằng `ls`) thì bỏ; không còn file nào thì ghi `chưa kiểm: không có file bằng chứng`.
+   `chưa kiểm` không chặn và không mở vòng sửa, chỉ đổi lời báo cuối. Trạng thái B6 chỉ ghi vào `06-evidence.md` và báo
+   cáo cuối, không ghi vào `01-requirements.md`; file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` của bước 6
+   B3 (kể cả khi hỏi ở B4, `Làm tiếp` hay `Vòng sửa`), dòng `Đổi kỳ vọng được đồng ý` của
    `## Đổi kỳ vọng của test có sẵn` và dòng `Tự quyết qua brainstorm` của `## Quyết định khi bị chặn`.
 5. Review lần sửa: commit sửa có sau B4, reviewer chưa thấy. Khi B5 có ít nhất một commit sửa hoặc
    `05-verify.md` có dòng `Mốc sửa từ run cũ`: spawn một `fw-4-review` mới, truyền như bước 1 B4 nhưng
@@ -475,8 +477,8 @@ Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã g
    phát hiện này, vì không có vòng review thứ 3: còn Blocker hoặc Major thì không báo xong, dừng, báo người
    dùng kèm chúng; Minor vào "Minor đã bỏ qua" của `Báo cáo cuối`. Không có commit sửa nào thì không spawn.
 
-**Ra:** `06-evidence.md` gồm: các lần chạy (`HEAD`, `RUN_DIR` nếu có, trạng thái B6, các file) và
-`### Review lần sửa` nếu có. Ghi `Trạng thái: xong` khi đã ghi lần chạy và `Review lần sửa` nếu cần.
+**Ra:** `06-evidence.md` gồm: các lần chạy (`HEAD`, `RUN_DIR` nếu có, trạng thái B6, các file, dòng `Thời gian` và
+thời gian boot) và `### Review lần sửa` nếu có. Ghi `Trạng thái: xong` khi đã ghi lần chạy và `Review lần sửa` nếu cần.
 
 ## Không làm
 
@@ -485,15 +487,14 @@ thay đổi code do `fw-3-implement` làm, mỗi lần một agent.
 
 ## Báo cáo cuối
 
-Chạy sau B6, kể cả khi B4 không sửa gì, rồi báo người dùng: nhánh, `BASE`, danh sách commit, từng lệnh
-và exit code của lần chạy B5 mới nhất (từ `05-verify.md`), trạng thái B6 của lần chạy B6 mới nhất (từ
-`06-evidence.md`) kèm đường dẫn tuyệt đối tới từng file video hoặc ảnh để người dùng tự xem, các commit
-sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và kết quả
-`### Review lần sửa`, Blocker hoặc Major còn lại (không tính phát hiện bị bác), Minor đã bỏ qua
-(các dòng `hỏng` và `không sửa` trong mục `## Minor` của các `04-review-<n>.md`, và Minor của
-`### Review lần sửa`), "Phát hiện bị bác" (các dòng trong mục `## Phát hiện bị bác` của mọi
-`04-review-<n>.md`, kèm bằng chứng bác, để người dùng tự xem lại), `Việc phát sinh`,
-đường dẫn `DIR`, và lệnh `git push -u origin <nhánh>` để họ tự push.
-Báo cáo có một khối riêng chép nguyên mọi dòng `Tự quyết qua brainstorm` trong `Các quyết định` của
-`01-requirements.md`, kèm history, để người dùng chép vào PR body.
+Chạy sau B6, kể cả khi B4 không sửa gì, rồi báo người dùng: nhánh, `BASE`, danh sách commit, từng lệnh và exit code
+của lần chạy B5 mới nhất (từ `05-verify.md`), kết quả comment check của lần chạy B5 mới nhất (exit code, số hit, các
+dòng hit), trạng thái B6 của lần chạy B6 mới nhất (từ `06-evidence.md`) kèm đường dẫn tuyệt đối tới từng file video
+hoặc ảnh để người dùng tự xem, các commit sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và kết quả `### Review lần sửa`,
+Blocker hoặc Major còn lại (không tính phát hiện bị bác), Minor đã bỏ qua (các dòng `hỏng` và `không sửa` trong
+mục `## Minor` của các `04-review-<n>.md`, và Minor của `### Review lần sửa`), "Phát hiện bị bác" (các dòng trong mục
+`## Phát hiện bị bác` của mọi `04-review-<n>.md`, kèm bằng chứng bác, để người dùng tự xem lại), `Việc phát sinh`,
+đường dẫn `DIR`, và lệnh `git push -u origin <nhánh>` để họ tự push. Báo cáo có một khối riêng chép nguyên mọi dòng
+`Tự quyết qua brainstorm` trong `Các quyết định` của `01-requirements.md`, kèm history, để người dùng chép vào PR
+body.
 Trạng thái B6 là `chưa kiểm: <lý do>` thì báo "chờ kiểm UI" kèm lý do, không báo xong.

@@ -86,6 +86,7 @@ jobs:
           shellcheck --version
           shellcheck -s sh hooks/*.sh
           shellcheck -s sh skills/statusline-setup/install.sh
+          shellcheck -s sh skills/solution-brainstorm/comment-*.sh
           shellcheck -s bash skills/statusline-setup/statusline.sh
 
       - name: Check markdown links

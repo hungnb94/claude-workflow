@@ -24,6 +24,7 @@ python3 scripts/verify-standards.py
 python3 -m unittest discover tests
 shellcheck -s sh hooks/*.sh
 shellcheck -s sh skills/statusline-setup/install.sh
+shellcheck -s sh skills/solution-brainstorm/comment-*.sh
 shellcheck -s bash skills/statusline-setup/statusline.sh
 npx -y markdownlint-cli -c .markdownlint.json "**/*.md" --ignore ".workflows/**" --ignore "node_modules/**"
 ```
@@ -65,13 +66,15 @@ The workflow asks you questions in B1 and waits for you to confirm the requireme
 2. **B2 Solution**: runs Solution Brainstorm in caller mode.
 3. **B3 Code**: one fresh `fw-3-implement` codes the step table test first,
    one commit per row (max 3 batches for large work, one after another).
-4. **B4 Review + fix**: a blind `fw-4-review` checks the diff;
+4. **B4 Review + fix**: a blind `fw-4-review` checks the diff, taking the added comment lines from `comment-check.sh`;
    only when the reviewer has at least one finding, a fresh `fw-4-review-check` tries to disprove each finding
    and gives it confirm, unclear, or reject with checkable evidence (a verdict without evidence counts as unclear);
    one fresh `fw-3-implement` per round fixes the findings, at most 2 rounds.
    Rejected findings never reach `fw-3-implement`; they are listed with their evidence in the final report.
 5. **B5 Verify**: a fresh `fw-5-verify` runs every build and test command once;
    red commands go back to `fw-3-implement`, at most 2 fix rounds.
+   It also runs `comment-check.sh` once per run; its hits go to `05-verify.md` and the final report
+   but never turn B5 red.
    If fixes added commits, one fresh `fw-4-review` reviews just those commits after B6.
 6. **B6 Evidence**: only on a green B5 at the current `HEAD` and only when the story has UI,
    a fresh `fw-6-evidence` records a video (or screenshots) of the changed UI.
@@ -136,7 +139,25 @@ otherwise `osascript`; on Linux, `notify-send`.
 [`hooks/ktlint-format.sh`](hooks/ktlint-format.sh) runs `ktlint --format` on it with your `.editorconfig`
 (`brew install ktlint jq`, or an executable `./ktlint` at the project root).
 Violations ktlint cannot fix are sent back to Claude; without ktlint or jq the hook does nothing.
-It is always on, so a project that uses another formatter may see noisy diffs.
+
+Pick what the hook formats with `CLAUDE_WORKFLOW_KTLINT`:
+
+| Value | Behavior |
+|---|---|
+| `changed` (default) | Formats only the lines added or changed since `HEAD` (`git diff HEAD`) and reports only their violations; old code elsewhere in the file stays as it is. Untracked files, repos with no commit yet, and files outside git are formatted whole. Without the `git` command the hook does nothing for files inside a git repo (a `.git` folder or file in a parent directory) and formats other files whole. |
+| `file` | Formats the whole file and reports every violation. |
+| `off` | Does nothing. |
+
+Any other value works like `changed`.
+Set it in the `env` of `<project>/.claude/settings.json` and commit that file, so the whole team gets the same mode:
+
+```json
+{ "env": { "CLAUDE_WORKFLOW_KTLINT": "changed" } }
+```
+
+When the variable is set in several places, the first one wins: managed settings, `--settings`,
+`<project>/.claude/settings.local.json`, `<project>/.claude/settings.json`, `~/.claude/settings.json`,
+then `export` in the shell that starts Claude Code.
 
 ## Subagents
 
@@ -145,8 +166,8 @@ It is always on, so a project that uses another formatter may see noisy diffs.
 | [`fw-3-implement`](agents/fw-3-implement.md) | B3, B4, B5 | Inherit | Read, Edit, Write, Bash, Grep, Glob | Codes a numbered list of items (step rows, review findings, or failed checks), runs each item's own test, commits each when green |
 | [`fw-4-review`](agents/fw-4-review.md) | B4, B6 | Opus | Read, Grep, Glob, Bash | Reviews the diff against requirements and standards without the plan; reports Blocker/Major/Minor |
 | [`fw-4-review-check`](agents/fw-4-review-check.md) | B4 | Opus | Read, Grep, Glob, Bash | Tries to disprove each review finding without the plan; returns confirm, unclear, or reject with file:line, call path, or input → output evidence |
-| [`fw-5-verify`](agents/fw-5-verify.md) | B5 | Sonnet | Read, Bash | Runs every build and test command once without writing files |
-| [`fw-6-evidence`](agents/fw-6-evidence.md) | B6 | Inherit | Read, Bash, Grep, Glob, Write | Records a video or screenshots of the changed UI into the ticket folder's `evidence/`; no build or test |
+| [`fw-5-verify`](agents/fw-5-verify.md) | B5 | Sonnet | Read, Bash | Runs every build and test command and `comment-check.sh` once without writing files |
+| [`fw-6-evidence`](agents/fw-6-evidence.md) | B6 | Inherit | Read, Bash, Grep, Glob, Write | Records a video or screenshots of the changed UI into the ticket folder's `evidence/`; builds the app variants it records in parallel worktrees; runs no tests |
 | [`sb-1-generator`](agents/sb-1-generator.md) | Brainstorm | Sonnet | Read, Grep, Glob, WebSearch, WebFetch | Proposes options through one knowledge lens |
 | [`sb-2-judge`](agents/sb-2-judge.md) | Brainstorm | Opus | Read, Grep, Glob | Scores anonymized options blind and returns a ranked shortlist |
 
@@ -157,7 +178,8 @@ It is always on, so a project that uses another formatter may see noisy diffs.
 agents/           subagents listed above
 hooks/            hooks.json, notify.sh, focus-terminal.sh, ktlint-format.sh
 skills/           one folder per skill; solution-brainstorm/ also holds the shared
-                  platforms.md, standards-lookup.md, comment-policy.md, legacy-techniques.md
+                  platforms.md, standards-lookup.md, comment-policy.md, legacy-techniques.md,
+                  and comment-check.sh with its comment-added-lines.sh and comment-classify.sh
                   statusline-setup/ also holds statusline.sh and install.sh
 scripts/          bump-version.py, verify-integrity.py
 tests/            unit tests for the scripts and hooks
