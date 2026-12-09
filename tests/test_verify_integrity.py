@@ -1583,6 +1583,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("`<repo root>/.workflows/<SLUG>/`", "hỏi người dùng có chuyển sang `DIR`", "Không tự chuyển", "không đọc song song"):
             with self.subTest(token=token):
                 self.assertIn(token, flat_move_old)
+        self.assertIn("người dùng không chuyển thì đi tiếp như `DIR` trống", flat_move_old)
+        self.assertNotIn("không chuyển thì dừng", flat_move_old)
         for token in ("`Trạng thái: xong`", "git merge-base --is-ancestor", "nhánh ghi trong file đó", "stash hoặc bỏ, không commit", "chạy vòng 2 của B4", "`Báo cáo cuối`"):
             with self.subTest(token=token):
                 self.assertIn(token, resume)

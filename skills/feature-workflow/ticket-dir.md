@@ -11,4 +11,5 @@ Ticket nằm ngoài repo, gom mọi project về một chỗ:
 ## Chuyển ticket cũ
 
 `DIR` không có file mà `<repo root>/.workflows/<SLUG>/` (chỗ lưu cũ) có file: hỏi người dùng có chuyển
-sang `DIR` không. Không tự chuyển, không đọc song song hai chỗ; người dùng không chuyển thì dừng.
+sang `DIR` không. Không tự chuyển, không đọc song song hai chỗ; người dùng không chuyển thì đi tiếp như `DIR` trống
+(ticket mới ở `DIR`), không đọc chỗ cũ.
