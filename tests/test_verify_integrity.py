@@ -2060,9 +2060,11 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`xcrun simctl bootstatus <udid>`",
             "`Thiết bị: <id>, boot <giờ bắt đầu>`",
             "`sẵn sàng sau <s>s`",
+            "cùng lúc với `BASE` ở bước 4 của B3, khi ghi `03-implementation.md` lần đầu",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, boot)
+        self.assertNotIn("Ghi ngay vào `03-implementation.md`", boot)
 
         b6 = flat(section(skill, "## B6. Bằng chứng"))
         spawn = b6.split(" 3. ", 1)[1].split(" 4. ", 1)[0]
