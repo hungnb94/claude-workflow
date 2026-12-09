@@ -1946,7 +1946,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(status=status):
                 self.assertIn(status, output)
 
-    def test_evidence_agent_captures_only_ui_without_build_or_install(self):
+    def test_evidence_agent_captures_only_ui_without_tests_or_install(self):
         """Verify fw-6-evidence only records the changed UI with a recorder from its platform table, video first, builds only installable app variants but runs no test, installs nothing, and grades no AC.
 
         Issue #92 narrowed the no-build rule of 28edd22: the agent may build the app variants it records, never tests.
