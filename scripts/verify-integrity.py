@@ -459,6 +459,7 @@ SHARED_REFERENCE_FILES = {
     "comment-check.sh": "skills/solution-brainstorm/comment-check.sh",
     "standards-lookup.md": "skills/solution-brainstorm/standards-lookup.md",
     "b1-questions.md": "skills/feature-workflow/b1-questions.md",
+    "ticket-dir.md": "skills/feature-workflow/ticket-dir.md",
     "lenses.md": "skills/solution-brainstorm/lenses.md",
     "evidence-domains.md": "skills/distill-expertise/evidence-domains.md",
     "knowledge-filters.md": "skills/distill-expertise/knowledge-filters.md",

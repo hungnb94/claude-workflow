@@ -82,8 +82,10 @@ The workflow asks you questions in B1 and waits for you to confirm the requireme
 
 Principles:
 
-- **State lives in files**: each step writes one file to `.workflows/<slug>/`
-  (`01-requirements.md` to `06-evidence.md`), and the next step starts only from that file.
+- **State lives in files**: each step writes one file to
+  `${CLAUDE_CONFIG_DIR:-~/.claude}/.workflows/<owner>/<repo>/<slug>/` (`<owner>/<repo>` from the `origin`
+  remote, or `local/<repo folder>` without one): `01-requirements.md` to `06-evidence.md`, and the next
+  step starts only from that file.
   Run `/feature-workflow <slug>` in a fresh session to resume.
 - **Blind reviewer**: `fw-4-review` sees the requirements, the standards, and the diff, not the plan;
   it has no Edit or Write tool and runs no build or test command (B5 checks those).
@@ -165,7 +167,7 @@ then `export` in the shell that starts Claude Code.
 | [`fw-4-review`](agents/fw-4-review.md) | B4, B6 | Opus | Read, Grep, Glob, Bash | Reviews the diff against requirements and standards without the plan; reports Blocker/Major/Minor |
 | [`fw-4-review-check`](agents/fw-4-review-check.md) | B4 | Opus | Read, Grep, Glob, Bash | Tries to disprove each review finding without the plan; returns confirm, unclear, or reject with file:line, call path, or input → output evidence |
 | [`fw-5-verify`](agents/fw-5-verify.md) | B5 | Sonnet | Read, Bash | Runs every build and test command and `comment-check.sh` once without writing files |
-| [`fw-6-evidence`](agents/fw-6-evidence.md) | B6 | Inherit | Read, Bash, Grep, Glob, Write | Records a video or screenshots of the changed UI into `.workflows/<slug>/evidence/`; builds the app variants it records in parallel worktrees; runs no tests |
+| [`fw-6-evidence`](agents/fw-6-evidence.md) | B6 | Inherit | Read, Bash, Grep, Glob, Write | Records a video or screenshots of the changed UI into the ticket folder's `evidence/`; builds the app variants it records in parallel worktrees; runs no tests |
 | [`sb-1-generator`](agents/sb-1-generator.md) | Brainstorm | Sonnet | Read, Grep, Glob, WebSearch, WebFetch | Proposes options through one knowledge lens |
 | [`sb-2-judge`](agents/sb-2-judge.md) | Brainstorm | Opus | Read, Grep, Glob | Scores anonymized options blind and returns a ranked shortlist |
 

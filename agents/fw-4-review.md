@@ -27,7 +27,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
 
 <steps>
 1. Đọc `REQUIREMENTS`, `COMMENT_POLICY`, và các file trong `STANDARDS` cùng những file tham chiếu mà bảng
-   của chuẩn chỉ tới cho diff này. Không đọc file nào khác trong `.workflows/`.
+   của chuẩn chỉ tới cho diff này.
+   Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`).
 2. Chạy `git log --oneline BASE..HEAD` và `git diff BASE..HEAD`. Đọc thêm code quanh mỗi hunk, và grep
    các nơi gọi tới hàm hoặc class bị sửa.
 3. Kiểm, mỗi phát hiện phải có file:line làm bằng chứng:

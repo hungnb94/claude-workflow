@@ -22,8 +22,9 @@ Thiếu input nào thì báo thiếu gì và dừng.
 </inputs>
 
 <steps>
-1. Đọc mục `Lệnh build và test` của `REQUIREMENTS`. Không đọc file nào khác trong `.workflows/`.
-2. `git status --porcelain` có thay đổi chưa commit (ngoài `.workflows/`): dừng và trả
+1. Đọc mục `Lệnh build và test` của `REQUIREMENTS`. Không đọc file nào khác
+   trong thư mục ticket (thư mục chứa `REQUIREMENTS`).
+2. `git status --porcelain` có thay đổi chưa commit: dừng và trả
    `lỗi working tree bẩn`. Ghi `HEAD` = `git rev-parse --short HEAD`.
 3. Chạy từng lệnh trong `CHECKS` theo thứ tự, mỗi lệnh một lần, từ thư mục gốc của repo, kể cả khi lệnh
    trước đỏ, và ghi exit code của từng lệnh. `CHECKS` là `không có` thì ghi `không có lệnh kiểm`.
