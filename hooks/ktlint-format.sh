@@ -139,8 +139,9 @@ format_changed_lines() {
     0 | 1) ;;
     *) return 1 ;;
   esac
-  # ktlint exits 0 with empty stdout when the file does not parse.
-  [ -s "$work/formatted" ] || [ ! -s "$file" ] || return 1
+  # ktlint exits 0 with empty stdout when the file does not parse; the lint
+  # that follows still reports the parse error.
+  [ -s "$work/formatted" ] || [ ! -s "$file" ] || return 0
 
   sh "$here/ktlint-select-hunks.sh" "$file" "$work/formatted" "$ranges" >"$work/merged"
   case $? in
@@ -154,7 +155,8 @@ format_changed_lines() {
 changed_line_violations() {
   ranges=$(changed_ranges) || return 0
   [ -n "$ranges" ] || return 0
-  lint=$(run_in_project "$bin" --log-level=none --stdin --stdin-path="$file" <"$file" 2>&1) && return 0
+  # ktlint exits 0 even when the file does not parse, so the output decides.
+  lint=$(run_in_project "$bin" --log-level=none --stdin --stdin-path="$file" <"$file" 2>&1)
   printf '%s\n' "$lint" | RANGES=$ranges FILE=$file awk "$RANGES_AWK"'
     BEGIN {
       if (!load_ranges(ENVIRON["RANGES"])) exit 65

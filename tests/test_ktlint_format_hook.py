@@ -40,6 +40,12 @@ else:
     with open(name, encoding="utf-8") as src:
         text = src.read()
 
+for number, line in enumerate(text.splitlines(), 1):
+    if "PARSE_ERROR" in line:
+        column = line.index("PARSE_ERROR") + 1
+        print(f"{{name}}:{{number}}:{{column}}: Not a valid Kotlin file ({{number}}:{{column}} expecting an expression) ()", file=sys.stderr)
+        sys.exit(0)
+
 if fmt:
     lines, out, i = text.splitlines(), [], 0
     while i < len(lines):
@@ -487,6 +493,22 @@ class TestChangedModeReport(GitRepoCase):
         expected = HEADER.format(path) + "".join(self.violation(path, n) for n in range(14, 34))
         expected += "... (5 more lines truncated)\n"
         self.assertEqual((result.returncode, result.stderr), (2, expected))
+
+    def test_parse_error_on_changed_line_is_reported_and_keeps_file(self):
+        path = self.edit("val  x = PARSE_ERROR")
+        result = self.run_hook(self.payload(path))
+        self.assertEqual((result.returncode, result.stdout), (2, ""))
+        self.assertEqual(
+            result.stderr,
+            HEADER.format(path) + f"{path}:14:10: Not a valid Kotlin file (14:10 expecting an expression) ()\n",
+        )
+        self.assertEqual(path.read_text(encoding="utf-8"), text(*OLD, "val  x = PARSE_ERROR"))
+
+    def test_parse_error_only_on_old_line_is_silent(self):
+        path = self.init_repo({"App.kt": text("PARSE_ERROR", *OLD)})["App.kt"]
+        path.write_text(text("PARSE_ERROR", *OLD, "added  line"), encoding="utf-8")
+        self.assertSilent(self.run_hook(self.payload(path)))
+        self.assertEqual(path.read_text(encoding="utf-8"), text("PARSE_ERROR", *OLD, "added  line"))
 
     def test_unparsable_lint_output_is_silent(self):
         path = self.edit("added  line")
