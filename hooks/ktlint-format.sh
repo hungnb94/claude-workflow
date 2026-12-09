@@ -100,6 +100,32 @@ format_changed_lines() {
   cmp -s "$work/merged" "$file" || cat "$work/merged" >"$file"
 }
 
+changed_line_violations() {
+  ranges=$(changed_ranges) || return 0
+  [ -n "$ranges" ] || return 0
+  lint=$(run_in_project "$bin" --log-level=none --stdin --stdin-path="$file" <"$file" 2>&1) && return 0
+  printf '%s\n' "$lint" | RANGES=$ranges FILE=$file awk '
+    BEGIN {
+      n = split(ENVIRON["RANGES"], items, "\n")
+      for (i = 1; i <= n; i++) {
+        if (split(items[i], pair, ",") != 2) continue
+        range_start[++range_count] = pair[1] + 0
+        range_end[range_count] = pair[2] + 0
+      }
+    }
+    /^<stdin>:[0-9]+:[0-9]+: / {
+      split($0, parts, ":")
+      line = parts[2] + 0
+      for (i = 1; i <= range_count; i++) {
+        if (line >= range_start[i] && line <= range_end[i]) {
+          print ENVIRON["FILE"] substr($0, length("<stdin>") + 1)
+          break
+        }
+      }
+    }
+  '
+}
+
 truncate_report() {
   awk -v max="$MAX_REPORT_LINES" '
     NR <= max { print }
@@ -134,13 +160,11 @@ if [ "$scope" = changed ]; then
 fi
 
 if [ "$scope" = changed ]; then
-  format_changed_lines
-  exit 0
+  format_changed_lines || exit 0
+  out=$(changed_line_violations)
+else
+  out=$(run_in_project "$bin" --format "$file" 2>&1) && exit 0
 fi
-
-out=$(run_in_project "$bin" --format "$file" 2>&1)
-status=$?
-[ "$status" -eq 0 ] && exit 0
 [ -n "$out" ] || exit 0
 
 {

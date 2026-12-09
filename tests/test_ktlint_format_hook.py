@@ -417,6 +417,52 @@ class TestChangedMode(GitRepoCase):
         self.assertNotIn("  ", path.read_text(encoding="utf-8"))
 
 
+class TestChangedModeReport(GitRepoCase):
+    def edit(self, *added):
+        path = self.init_repo({"App.kt": text(*OLD)})["App.kt"]
+        path.write_text(text(*OLD, *added), encoding="utf-8")
+        return path
+
+    def violation(self, path, line):
+        return f"{path}:{line}:1: Cannot fix this (custom:unfixable)\n"
+
+    def test_unfixable_error_on_changed_line_is_reported(self):
+        path = self.edit("val  UNFIXABLE")
+        result = self.run_hook(self.payload(path))
+        self.assertEqual((result.returncode, result.stdout), (2, ""))
+        self.assertEqual(result.stderr, HEADER.format(path) + self.violation(path, 14))
+        self.assertEqual(path.read_text(encoding="utf-8"), text(*OLD, "val UNFIXABLE"))
+        self.assertEqual(self.calls()[1], f"{self.ktlint} --log-level=none --stdin --stdin-path={path}")
+
+    def test_errors_only_on_old_lines_are_silent(self):
+        path = self.init_repo({"App.kt": text("old UNFIXABLE", *OLD)})["App.kt"]
+        path.write_text(text("old UNFIXABLE", *OLD, "added  line"), encoding="utf-8")
+        self.assertSilent(self.run_hook(self.payload(path)))
+        self.assertEqual(path.read_text(encoding="utf-8"), text("old UNFIXABLE", *OLD, "added line"))
+
+    def test_line_numbers_follow_the_written_file(self):
+        path = self.init_repo({"App.kt": text(*OLD, "old UNFIXABLE")})["App.kt"]
+        path.write_text(text(*OLD, "call(1, \\", "UNFIXABLE)", "tail  UNFIXABLE", "old UNFIXABLE"), encoding="utf-8")
+        result = self.run_hook(self.payload(path))
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(
+            result.stderr,
+            HEADER.format(path) + self.violation(path, 14) + self.violation(path, 15),
+        )
+
+    def test_long_report_is_truncated_to_20_lines(self):
+        path = self.edit(*(f"UNFIXABLE {i}" for i in range(25)))
+        result = self.run_hook(self.payload(path))
+        expected = HEADER.format(path) + "".join(self.violation(path, n) for n in range(14, 34))
+        expected += "... (5 more lines truncated)\n"
+        self.assertEqual((result.returncode, result.stderr), (2, expected))
+
+    def test_unparsable_lint_output_is_silent(self):
+        path = self.edit("added  line")
+        self.fake_ktlint(self.ktlint, exit_code=1, lines=3)
+        self.assertSilent(self.run_hook(self.payload(path)))
+
+
 class TestChangedModeFallback(GitRepoCase):
     def test_untracked_file_is_formatted_whole(self):
         self.init_repo({"Other.kt": "x\n"})
