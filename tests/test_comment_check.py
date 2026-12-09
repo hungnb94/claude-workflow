@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Tests for the comment-check scripts in skills/solution-brainstorm."""
 
+import os
 import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,6 +12,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 SCRIPT_DIR = ROOT_DIR / "skills" / "solution-brainstorm"
 ADDED_LINES = SCRIPT_DIR / "comment-added-lines.sh"
 CLASSIFY = SCRIPT_DIR / "comment-classify.sh"
+CHECK = SCRIPT_DIR / "comment-check.sh"
 SH = shutil.which("sh")
 
 
@@ -17,10 +20,10 @@ def lines(*items):
     return "".join(f"{item}\n" for item in items)
 
 
-def run_sh(script, stdin="", *args, cwd=None):
+def run_sh(script, stdin="", *args, cwd=None, env=None):
     return subprocess.run(
         [SH, str(script), *args], input=stdin.encode("utf-8"),
-        capture_output=True, timeout=20, cwd=cwd,
+        capture_output=True, timeout=20, cwd=cwd, env=env,
     )
 
 
@@ -344,6 +347,102 @@ class TestClassify(unittest.TestCase):
     def test_empty_input_has_no_hits(self):
         self.assert_no_hits("")
         self.assert_no_hits(stream("a.kt", "+val x = 1", "+fun f() = 2"))
+
+
+class TestCheck(unittest.TestCase):
+    def setUp(self):
+        if shutil.which("git") is None:
+            self.skipTest("git not available")
+        self.tmp = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.repo = self.tmp / "repo"
+        self.repo.mkdir()
+        self.env = {
+            **os.environ,
+            "HOME": str(self.tmp),
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CEILING_DIRECTORIES": str(self.tmp),
+            "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com",
+            "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com",
+        }
+        self.git("init", "-q")
+        self.base = self.commit({"src/A.kt": lines("class A {", "    // old note", "    val a = 1", "}")})
+
+    def git(self, *args):
+        result = subprocess.run(["git", *args], cwd=self.repo, env=self.env, capture_output=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        return result.stdout.decode().strip()
+
+    def commit(self, files):
+        for name, content in files.items():
+            path = self.repo / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
+            self.git("add", "--", name)
+        self.git("commit", "-q", "-m", "change")
+        return self.git("rev-parse", "HEAD")
+
+    def check(self, *args, cwd=None):
+        result = run_sh(CHECK, "", *args, cwd=cwd or self.repo, env=self.env)
+        return result.returncode, result.stdout.decode("utf-8").splitlines(), result.stderr.decode("utf-8")
+
+    def assert_usage_error(self, *args, cwd=None):
+        code, out, err = self.check(*args, cwd=cwd)
+        self.assertEqual(code, 2)
+        self.assertEqual(out, [])
+        self.assertTrue(err.strip())
+
+    def test_script_is_executable_with_sh_shebang(self):
+        self.assertTrue(CHECK.read_text(encoding="utf-8").startswith("#!/bin/sh\n"))
+        self.assertTrue(CHECK.stat().st_mode & 0o111)
+
+    def test_missing_base_exits_2(self):
+        self.assert_usage_error()
+        self.assert_usage_error("")
+
+    def test_base_that_is_not_a_commit_exits_2(self):
+        self.assert_usage_error("no-such-ref")
+        self.assert_usage_error(self.git("rev-parse", "HEAD^{tree}"))
+        self.assert_usage_error("--output=x")
+
+    def test_outside_a_git_repo_exits_2(self):
+        outside = self.tmp / "outside"
+        outside.mkdir()
+        self.assert_usage_error(self.base, cwd=outside)
+
+    def test_added_comments_are_listed_and_exit_1(self):
+        self.commit({
+            "src/A.kt": lines(
+                "class A {", "    // old note", "    val a = 1",
+                "    /**", "     * Loads A.", "     */", "    val b = \"http://x\" // keep b small", "}",
+            ),
+            "tools/run.py": lines("#!/usr/bin/env python3", "# TODO(#7): drop after v2", "x = 1  # why x", 'y = "# no"'),
+            "docs/notes.md": lines("# Title", "// not code"),
+        })
+        code, out, err = self.check(self.base)
+        self.assertEqual(code, 1, err)
+        hits = [line for line in out if not line.startswith("  hint: ")]
+        self.assertEqual(hits, [
+            "src/A.kt:5: * Loads A.",
+            "src/A.kt:7: // keep b small",
+            "tools/run.py:3: # why x",
+            "comment-check: 3 added comment line(s)",
+        ])
+        self.assertEqual(len(out), 7)
+
+    def test_no_added_comments_exit_0(self):
+        self.commit({"src/A.kt": lines("class A {", "    val a = 1", "    val c = 3", "}")})
+        self.commit({"src/B.kt": lines("// SPDX-License-Identifier: MIT", "// TODO(#9): split", "class B")})
+        self.assertEqual(self.check(self.base), (0, ["comment-check: no added comment lines"], ""))
+
+    def test_same_commit_has_no_diff(self):
+        self.assertEqual(self.check("HEAD"), (0, ["comment-check: no added comment lines"], ""))
+
+    def test_runs_from_a_subdirectory(self):
+        self.commit({"src/A.kt": lines("class A {", "    // old note", "    // new note", "    val a = 1", "}")})
+        code, out, _ = self.check(self.base, cwd=self.repo / "src")
+        self.assertEqual(code, 1)
+        self.assertEqual(out[0], "src/A.kt:3: // new note")
 
 
 if __name__ == "__main__":
