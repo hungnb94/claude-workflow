@@ -877,6 +877,24 @@ class TestVerifyIntegrity(unittest.TestCase):
         routing_link = readme.index("(skills/feature-workflow/deliverable-routing.md)")
         self.assertLess(abs(routing_link - b1_link), 400)
 
+    def test_skill_points_to_deliverable_routing(self):
+        """Verify SKILL.md classifies the deliverable before B1, records it in B1, and routes mid-run contradictions back."""
+        skill = read("skills", "feature-workflow", "SKILL.md")
+        init = section(skill, "## Khởi tạo")
+        self.assertIn("[`deliverable-routing.md`](deliverable-routing.md)", init)
+        self.assertIn("`${CLAUDE_SKILL_DIR}/deliverable-routing.md`", init)
+        flat_init = flat(init)
+        self.assertIn("theo ý định, không theo từ khoá", flat_init)
+        self.assertLess(flat_init.index("deliverable-routing.md"), flat_init.index("ticket-dir.md"))
+        rules = flat(section(skill, "## Luật chuyển bước"))
+        self.assertIn("mâu thuẫn với `Kết quả bàn giao`", rules)
+        self.assertIn("`## Mâu thuẫn giữa run` của `deliverable-routing.md`", rules)
+        b1 = flat(section(skill, "## B1. Chốt yêu cầu"))
+        self.assertIn("Bản tóm tắt có dòng `Kết quả bàn giao: <loại>: <output cụ thể>`", b1)
+        ra = b1[b1.index("**Ra:**"):]
+        self.assertIn("dòng `Kết quả bàn giao: <loại>: <output cụ thể>`", ra)
+        self.assertLess(len(skill.splitlines()), 500)
+
     def test_standards_lookup_is_single_source(self):
         """Verify both callers detect standards through the shared lookup and every pointer resolves to a skill."""
 
