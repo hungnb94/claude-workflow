@@ -114,10 +114,15 @@ changed_ranges() {
   '
 }
 
+is_hard_linked() {
+  [ -n "$(find "$file" -links +1 2>/dev/null)" ]
+}
+
 # A rename next to the file never leaves it half written if the hook is killed.
-# A symlink is written in place so it keeps pointing at its target.
+# A symlink or a hard-linked file is written in place so its links still share
+# the new content.
 replace_file_with() {
-  if [ -h "$file" ]; then
+  if [ -h "$file" ] || is_hard_linked; then
     cat "$1" >"$file"
     return
   fi

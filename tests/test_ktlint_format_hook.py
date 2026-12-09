@@ -14,7 +14,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT_DIR / "hooks" / "ktlint-format.sh"
 HOOKS_JSON = ROOT_DIR / "hooks" / "hooks.json"
 SH = shutil.which("sh")
-TOOLS = ("jq", "cat", "awk", "sh", "git", "diff", "tail", "mktemp", "cmp", "rm", "cp", "mv")
+TOOLS = ("jq", "cat", "awk", "sh", "git", "diff", "tail", "mktemp", "cmp", "rm", "cp", "mv", "find")
 HEADER = "ktlint could not autocorrect {}:\n"
 GIT_ENV = {
     **os.environ,
@@ -418,6 +418,17 @@ class TestChangedMode(GitRepoCase):
         self.assertEqual(self.run_hook(self.payload(path), drop_tools=("mv",)).returncode, 0)
         self.assertEqual(path.read_text(encoding="utf-8"), text(*OLD, "added  line"))
         self.assertEqual(sorted(p.name for p in self.proj.iterdir()), [".git", "App.kt"])
+
+    def test_hard_linked_file_keeps_its_links(self):
+        path = self.init_repo({"App.kt": text(*OLD)})["App.kt"]
+        path.write_text(text(*OLD, "added  line"), encoding="utf-8")
+        other = self.tmp / "Other.kt"
+        os.link(path, other)
+        inode = path.stat().st_ino
+        self.assertSilent(self.run_hook(self.payload(path)))
+        self.assertEqual(path.read_text(encoding="utf-8"), text(*OLD, "added line"))
+        self.assertEqual(path.stat().st_ino, inode)
+        self.assertEqual(other.read_text(encoding="utf-8"), text(*OLD, "added line"))
 
     def test_symlinked_file_stays_a_symlink(self):
         path = self.init_repo({"App.kt": text(*OLD)})["App.kt"]
