@@ -1818,6 +1818,33 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, usage)
 
+    def test_reviewer_uses_comment_check_output(self):
+        """Verify B4 passes COMMENT_CHECK to fw-4-review, which lists added comments from the script and still rechecks old ones."""
+        reviewer = read("agents", "fw-4-review.md")
+        inputs = reviewer.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
+        declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
+        self.assertEqual(declared, {"REQUIREMENTS", "BASE", "COMMENT_POLICY", "COMMENT_CHECK", "STANDARDS"})
+
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        b4 = body.split("## B4.", 1)[1].split("\n## ", 1)[0]
+        spawn = b4.split("\n1. ", 1)[1].split("\n2. ", 1)[0]
+        self.assertEqual(set(re.findall(r"`([A-Z_]{2,})`", spawn)), declared)
+        self.assertIn("`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`", flat(spawn))
+
+        steps = reviewer.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        comment = flat(steps.split("- Comment:", 1)[1].split("\n   - ", 1)[0])
+        for token in (
+            "`sh <COMMENT_CHECK> <BASE>`",
+            "dùng output làm danh sách comment được thêm",
+            "theo `COMMENT_POLICY`",
+            "exit 2",
+            "tự dò comment được thêm trong diff",
+            "comment có sẵn trong function/block bị đổi",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, comment)
+        self.assertNotRegex(steps, r"chạy (lệnh )?(build|test)|lệnh test")
+
     def test_reviewer_rates_weak_base_and_symptom_patch_major(self):
         """Verify the reviewer checks for building on a weak base and for symptom patches, and rates both Major."""
         reviewer = (ROOT_DIR / "agents" / "fw-4-review.md").read_text(encoding="utf-8")
