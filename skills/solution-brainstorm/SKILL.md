@@ -52,15 +52,17 @@ The requirements file and the Assumptions take the place of the Step 3 answers i
   Use only the architecture, pattern, and migration rules of the standards;
   ignore rules about how another workflow runs (slices, delegation, commits).
 - Mark the target as untested legacy when no test covers it or it cannot be instantiated in a test.
-  Then Read `legacy-techniques.md` (next to this file; if missing, Glob `**/solution-brainstorm/legacy-techniques.md`).
+  Then Read the `legacy-refactoring` rules: `../legacy-refactoring/SKILL.md` from this skill's base directory;
+  if missing, Glob `**/legacy-refactoring/SKILL.md`.
+  Read `techniques.md` next to it (`legacy-refactoring/techniques.md`) for a technique's steps.
   If it cannot be read, say so and continue.
   Use `Mũ: feature` techniques only when the task adds behavior;
   for a pure refactor use only `Mũ: chung` techniques (Two Hats).
-- Apply the SRP check (`## Kiểm tra SRP` in `legacy-techniques.md`) to every class
+- Apply the SRP check (`## Kiểm tra SRP` in the `legacy-refactoring` rules) to every class
   and function the task changes, tested or not.
   Note each hit (file:line, test net or not) in Context.
-- Apply the owner scope check (`## Kiểm tra phạm vi owner` in `legacy-techniques.md`) to every lifecycle, listener,
-  or scope dependency the task adds or rebinds.
+- Apply the owner scope check (`## Kiểm tra phạm vi owner` in the `legacy-refactoring` rules)
+  to every lifecycle, listener, or scope dependency the task adds or rebinds.
   Note its owners (narrow to wide, with cause) in Context.
 
 ### Step 2. Check for outdated tech
@@ -127,7 +129,7 @@ Untested legacy: A uses the cheapest sufficient rung of the catalog's cost ladde
 Any later option that climbs a rung states why the cheaper rung is not enough (`Lý do bậc rẻ hơn không đủ`).
 Every option that changes untested code writes characterization tests for the touched part first
 and refactors that part in its own `refactor` commit
-before the feature commit (`## Code cũ bị chạm` in `legacy-techniques.md`).
+before the feature commit (`## Code cũ bị chạm` in the `legacy-refactoring` rules).
 
 SRP check fired: drop any option that puts a new responsibility into the target.
 A follows the check's cheapest reaction that still refactors the touched part.

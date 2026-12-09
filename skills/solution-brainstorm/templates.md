@@ -176,7 +176,7 @@ Full block, for a top option:
 - Pros:
 - Cons:
 - When to choose:
-- Legacy technique & tests (only when Step 1 found an untested legacy target or the SRP check fired): technique and rung from `legacy-techniques.md`; new-code tests written first (TDD) covering happy/edge/error; call-site characterization test, or the untested debt; why a cheaper rung is not enough (`Lý do bậc rẻ hơn không đủ`) if it climbs.
+- Legacy technique & tests (only when Step 1 found an untested legacy target or the SRP check fired): technique and rung from the `legacy-refactoring` skill; new-code tests written first (TDD) covering happy/edge/error; call-site characterization test, or the untested debt; why a cheaper rung is not enough (`Lý do bậc rẻ hơn không đủ`) if it climbs.
 - Effort: S | M | L
 ```
 
