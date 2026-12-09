@@ -25,7 +25,7 @@ Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 6 bước."
   nhánh `feature/<SLUG>` đã tồn tại: hỏi người dùng muốn làm tiếp (theo mục
   `Làm tiếp`), đặt slug mới, hay chạy lại từ đầu (ghi đè file; nhánh cũ do người dùng tự xoá/đổi tên trước). Chạy lại mà `03-implementation.md` cũ có `BASE` và `BASE..HEAD` còn commit trên nhánh hiện tại:
   liệt kê các commit đó và hỏi người dùng giữ hay bỏ trước khi ghi đè. Không ghi đè im lặng.
-- `git status --porcelain` có thay đổi chưa commit (ngoài `DIR`): liệt kê và hỏi người dùng
+- `git status --porcelain` có thay đổi chưa commit: liệt kê và hỏi người dùng
   commit hoặc stash trước. Không commit lẫn thay đổi có sẵn của người dùng. Người dùng chọn làm tiếp thì
   theo bước 2 của mục `Làm tiếp` thay cho dòng này.
 

@@ -1558,7 +1558,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         ticket_file = read("skills", "feature-workflow", "ticket-dir.md")
         self.assertNotIn("git check-ignore", body)
         self.assertNotIn(".git/info/exclude", body)
-        self.assertIn("(ngoài `DIR`)", init)
+        self.assertNotIn("(ngoài `DIR`)", init)
+        for agent in ("fw-5-verify.md", "fw-6-evidence.md"):
+            self.assertNotIn("(ngoài thư mục ticket)", read("agents", agent))
         self.assertNotIn("\n## Thư mục ticket\n", body)
         self.assertEqual(ticket_file.count("\n## Chuyển ticket cũ\n"), 1)
         ticket_dir, move_old = ticket_file.split("\n## Chuyển ticket cũ\n", 1)
