@@ -18,11 +18,11 @@ Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 6 bước."
   quy trình không.
 - Có Jira key (kể cả nằm trong URL): dùng skill `jira-lookup` lấy title và description làm
   `STORY`.
-- `SLUG`: Jira key nếu có; `STORY` trùng tên một thư mục trong `<ROOT><PROJECT>/` thì dùng tên đó; còn
-  lại kebab-case tối đa 4 từ.
-- `DIR`: theo [`ticket-dir.md`](ticket-dir.md) (`${CLAUDE_SKILL_DIR}/ticket-dir.md`); `DIR` không có file
-  thì theo mục `Chuyển ticket cũ` của nó trước. `DIR` đã có file, hoặc nhánh `feature/<SLUG>` đã tồn tại:
-  hỏi người dùng muốn làm tiếp (theo mục
+- `DIR`: theo [`ticket-dir.md`](ticket-dir.md) (`${CLAUDE_SKILL_DIR}/ticket-dir.md`), dùng `SLUG` bên dưới.
+- `SLUG`: Jira key nếu có; `STORY` trùng tên một thư mục trong `<ROOT><PROJECT>/` hoặc `<repo root>/.workflows/`
+  thì dùng tên đó; còn lại kebab-case tối đa 4 từ.
+- `DIR` không có file thì theo mục `Chuyển ticket cũ` của `ticket-dir.md` trước. `DIR` đã có file, hoặc
+  nhánh `feature/<SLUG>` đã tồn tại: hỏi người dùng muốn làm tiếp (theo mục
   `Làm tiếp`), đặt slug mới, hay chạy lại từ đầu (ghi đè file; nhánh cũ do người dùng tự xoá/đổi tên trước). Chạy lại mà `03-implementation.md` cũ có `BASE` và `BASE..HEAD` còn commit trên nhánh hiện tại:
   liệt kê các commit đó và hỏi người dùng giữ hay bỏ trước khi ghi đè. Không ghi đè im lặng.
 - `git status --porcelain` có thay đổi chưa commit (ngoài `DIR`): liệt kê và hỏi người dùng

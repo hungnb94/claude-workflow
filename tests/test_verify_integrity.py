@@ -1548,9 +1548,12 @@ class TestVerifyIntegrity(unittest.TestCase):
         body = skill.split("---", 2)[2]
         init = body.split("## Khởi tạo", 1)[1].split("\n## ", 1)[0]
         self.assertIn("làm tiếp (theo mục\n  `Làm tiếp`)", init)
-        self.assertIn("`STORY` trùng tên một thư mục trong `<ROOT><PROJECT>/`", init)
+        flat_init = " ".join(init.split())
+        self.assertIn("`STORY` trùng tên một thư mục trong `<ROOT><PROJECT>/` hoặc `<repo root>/.workflows/`", flat_init)
+        self.assertLess(flat_init.index("- `DIR`:"), flat_init.index("- `SLUG`:"))
+        self.assertIn("dùng `SLUG` bên dưới", flat_init)
         self.assertIn("`DIR`: theo [`ticket-dir.md`](ticket-dir.md)", init)
-        self.assertIn("`DIR` không có file thì theo mục `Chuyển ticket cũ` của nó trước", " ".join(init.split()))
+        self.assertIn("`DIR` không có file thì theo mục `Chuyển ticket cũ` của `ticket-dir.md` trước", " ".join(init.split()))
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("ticket-dir.md"), "skills/feature-workflow/ticket-dir.md")
         ticket_file = read("skills", "feature-workflow", "ticket-dir.md")
         self.assertNotIn("git check-ignore", body)
