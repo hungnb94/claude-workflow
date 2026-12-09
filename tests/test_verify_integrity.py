@@ -1295,19 +1295,25 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, verify_step)
 
+        input_contract = {
+            "fw-6-evidence": ({"REQUIREMENTS", "BASE", "EVIDENCE_DIR"}, {"UI", "DEVICE"}),
+            "fw-5-verify": ({"REQUIREMENTS", "CHECKS"}, set()),
+        }
         for name, step in (("fw-6-evidence", section), ("fw-5-verify", verify_step)):
             agent_text = read("agents", f"{name}.md")
             agent_inputs = agent_text.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
-            agent_declared = set(re.findall(r"^- `([A-Z_]+)`(?: \(tuỳ chọn\))?:", agent_inputs, flags=re.MULTILINE))
+            found = re.findall(r"^- `([A-Z_]+)`( \(tuỳ chọn\))?:", agent_inputs, flags=re.MULTILINE)
+            required, optional = input_contract[name]
+            agent_declared = {input_name for input_name, _ in found}
             spawn = next(item for item in re.split(r"\n\d\. ", step) if f"`{name}` mới" in item)
             passed = set(re.findall(r"`([A-Z_]{2,})`", spawn)) - {"HEAD"}
             with self.subTest(agent=name):
+                self.assertEqual({input_name for input_name, mark in found if not mark}, required)
+                self.assertEqual({input_name for input_name, mark in found if mark}, optional)
                 self.assertEqual(passed, agent_declared)
 
         agent = read("agents", "fw-6-evidence.md")
-        inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
-        declared = set(re.findall(r"^- `([A-Z_]+)`(?: \(tuỳ chọn\))?:", inputs, flags=re.MULTILINE))
-        self.assertEqual(declared, {"REQUIREMENTS", "BASE", "EVIDENCE_DIR", "UI"})
+        declared = set().union(*input_contract["fw-6-evidence"])
         for name in declared:
             with self.subTest(input=name):
                 self.assertIn(f"`{name}`", section)
@@ -2020,18 +2026,61 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(step=4, token=token):
                 self.assertIn(token, items["4"])
 
+    def test_feature_workflow_boots_device_early_in_b3(self):
+        """Verify B3 points to b3-device-boot.md, which boots only an emulator or simulator in the background and records its id, and B6 passes that id as the optional DEVICE input that fw-6-evidence falls back from when offline (issue #92)."""
+        skill = read("skills", "feature-workflow", "SKILL.md")
+        b3 = flat(section(skill, "## B3. Chọn giải pháp và code"))
+        branch_step = b3.split(" 4. ", 1)[1].split(" 5. ", 1)[0]
+        for token in ("[`b3-device-boot.md`](b3-device-boot.md)", "`${CLAUDE_SKILL_DIR}/b3-device-boot.md`"):
+            with self.subTest(token=token):
+                self.assertIn(token, branch_step)
+        self.assertLess(branch_step.index("`git switch -c feature/<SLUG>`"), branch_step.index("`b3-device-boot.md`"))
+
+        boot = flat(read("skills", "feature-workflow", "b3-device-boot.md"))
+        for token in (
+            "Đọc bởi B3 của `/feature-workflow`",
+            "`UI` là Android hoặc iOS",
+            "`Môi trường chạy` ghi emulator hoặc simulator",
+            "Thiết bị thật, Web, CLI/TUI hay `UI: không`: không boot",
+            "`run_in_background: true`",
+            "không chờ boot xong, không chặn B3",
+            "`emulator -avd <avd> -port <port>`",
+            "`sys.boot_completed`",
+            "`xcrun simctl boot <udid>`",
+            "`xcrun simctl bootstatus <udid>`",
+            "`Thiết bị: <id>, boot <giờ bắt đầu>`",
+            "`sẵn sàng sau <s>s`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, boot)
+
+        b6 = flat(section(skill, "## B6. Bằng chứng"))
+        spawn = b6.split(" 3. ", 1)[1].split(" 4. ", 1)[0]
+        self.assertIn("`DEVICE` = id trong dòng `Thiết bị` mà B3 ghi, nếu có", spawn)
+
+        agent = read("agents", "fw-6-evidence.md")
+        inputs = flat(agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0])
+        for token in (
+            "- `DEVICE` (tuỳ chọn): id emulator hoặc simulator session chính boot sớm ở B3",
+            "online (`adb devices`, `xcrun simctl list devices booted`) thì dùng nó",
+            "không thì dùng thiết bị ghi ở `Môi trường chạy`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, inputs)
+
     def test_evidence_step_stays_under_line_budget(self):
-        """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 102 lines.
+        """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 105 lines.
 
         The ceiling was 97, below the 63 + 34 baseline of the per-AC evidence step; issue #92 raised it to the
-        measured size plus 1 for the parallel variant build rule. Keep a fixed ceiling so the step cannot grow unseen.
+        measured size plus 1 for the parallel variant build rule and the early-boot `DEVICE` input. Keep a fixed
+        ceiling so the step cannot grow unseen.
         """
         agent = (ROOT_DIR / "agents" / "fw-6-evidence.md").read_text(encoding="utf-8")
         skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
         lines = skill.splitlines()
         b6 = lines.index("## Không làm") - lines.index("## B6. Bằng chứng")
         total = len(agent.splitlines()) + b6
-        self.assertLess(total, 102)
+        self.assertLess(total, 105)
 
     def test_feature_workflow_b6_status_set_is_shared(self):
         """Verify the B6 statuses defined by fw-6-evidence are copied verbatim by B6, Làm tiếp, and Báo cáo cuối, and that `chưa kiểm` holds back done."""

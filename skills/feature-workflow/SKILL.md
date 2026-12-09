@@ -285,11 +285,12 @@ và mục `Lệnh build và test`.
    thì thêm một câu nêu lý do lệch vào đánh giá này; luật chọn ở bước 1 không đổi.
 3. Phương án đã chọn chưa có phần chi tiết (layers/files, skeleton) trong `02-solution.md`: tự viết phần
    đó trước khi code.
-4. Đang ở nhánh mặc định hoặc detached HEAD thì `git switch -c feature/<SLUG>`. Trước commit đầu tiên,
-   ghi ngay vào `03-implementation.md` (chưa có dòng trạng thái): phương án, đánh giá, thiết kế ở bước 3
-   nếu có, nhánh, `BASE` = `git rev-parse HEAD`, dòng `Số lô`, `Bảng bước` và `Việc phát sinh` theo khung
-   dưới. Làm lại B3 mà `03-implementation.md` đã có `BASE` thì giữ `BASE` cũ, không ghi đè, để review vẫn
-   thấy các commit đã có.
+4. Đang ở nhánh mặc định hoặc detached HEAD thì `git switch -c feature/<SLUG>`. `UI` cần emulator hoặc simulator
+   (Android, iOS) thì boot nó chạy nền ngay lúc này theo [`b3-device-boot.md`](b3-device-boot.md) (cùng thư mục,
+   `${CLAUDE_SKILL_DIR}/b3-device-boot.md`). Trước commit đầu tiên, ghi ngay vào `03-implementation.md` (chưa có
+   dòng trạng thái): phương án, đánh giá, thiết kế ở bước 3 nếu có, nhánh, `BASE` = `git rev-parse HEAD`,
+   dòng `Số lô`, `Bảng bước` và `Việc phát sinh` theo khung dưới. Làm lại B3 mà `03-implementation.md` đã có
+   `BASE` thì giữ `BASE` cũ, không ghi đè, để review vẫn thấy các commit đã có.
 
    ```markdown
    Số lô: <n> - <lý do>
@@ -456,10 +457,10 @@ Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã g
    agent, ghi lần chạy vào `06-evidence.md` với `HEAD` và trạng thái `không có UI`, rồi sang bước 5.
 3. Có UI: spawn một `fw-6-evidence` mới (trong plugin: `workflow:fw-6-evidence`), không dùng
    `subagent_type: "fork"`, truyền `REQUIREMENTS`, `BASE`, `EVIDENCE_DIR` = `DIR/evidence/`, `UI` nếu lấy ở
-   bước 2. Session chính không tự quay hay chụp, chỉ chép kết quả agent trả. `lỗi working tree bẩn`: liệt kê
-   thay đổi, đề nghị stash hoặc bỏ (không commit), chạy agent mới khi đã sạch. `lỗi không có UI`: hỏi `UI`
-   như bước 2 rồi làm lại bước 2. Lỗi khác: thử lại một lần bằng agent mới; vẫn lỗi thì ghi vào
-   `06-evidence.md`, dừng, báo người dùng.
+   bước 2, `DEVICE` = id trong dòng `Thiết bị` mà B3 ghi, nếu có. Session chính không tự quay hay chụp, chỉ
+   chép kết quả agent trả. `lỗi working tree bẩn`: liệt kê thay đổi, đề nghị stash hoặc bỏ (không commit),
+   chạy agent mới khi đã sạch. `lỗi không có UI`: hỏi `UI` như bước 2 rồi làm lại bước 2. Lỗi khác:
+   thử lại một lần bằng agent mới; vẫn lỗi thì ghi vào `06-evidence.md`, dừng, báo người dùng.
 4. Ghi lần chạy vào `06-evidence.md`: `HEAD`, `RUN_DIR` agent trả, trạng thái chép nguyên (`video: <file>`,
    `chỉ có ảnh: <lý do>` hoặc `chưa kiểm: <lý do>`) và các file. File không nằm trong `RUN_DIR` của lần chạy
    này (kiểm bằng `ls`) thì bỏ; không còn file nào thì ghi `chưa kiểm: không có file bằng chứng`.

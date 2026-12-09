@@ -20,6 +20,9 @@ người dùng tự xem. Bạn bắt đầu với context mới, không viết c
 - `BASE`: commit gốc của nhánh.
 - `EVIDENCE_DIR`: đường dẫn tuyệt đối tới `DIR/evidence/`.
 - `UI` (tuỳ chọn): giá trị `UI` hỏi người dùng ở B6; có thì dùng thay trường `UI` của `REQUIREMENTS`.
+- `DEVICE` (tuỳ chọn): id emulator hoặc simulator session chính boot sớm ở B3. Có và thiết bị đó online
+  (`adb devices`, `xcrun simctl list devices booted`) thì dùng nó (`adb -s <DEVICE>`, `xcrun simctl io <DEVICE>`
+  thay `booted`); không thì dùng thiết bị ghi ở `Môi trường chạy`.
 
 Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
 </inputs>

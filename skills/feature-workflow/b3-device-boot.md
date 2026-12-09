@@ -1,0 +1,25 @@
+# Boot thiết bị sớm
+
+Đọc bởi B3 của `/feature-workflow` ngay sau khi có nhánh. Emulator hay simulator cold boot mất vài phút; boot chạy
+nền từ B3 thì tới B6 thiết bị đã sẵn sàng thay vì bắt `fw-6-evidence` chờ (issue #92).
+
+## Khi nào boot
+
+- Chỉ khi `UI` là Android hoặc iOS và `Môi trường chạy` ghi emulator hoặc simulator kèm tên AVD hay simulator.
+  Không ghi tên thì không boot: B6 làm như khi không có thiết bị boot sớm.
+- Thiết bị thật, Web, CLI/TUI hay `UI: không`: không boot, không ghi dòng `Thiết bị`.
+- Làm lại B3 mà `03-implementation.md` đã có dòng `Thiết bị`: giữ dòng đó, không boot lại; `fw-6-evidence` tự
+  kiểm thiết bị còn online.
+
+## Cách boot
+
+1. Thiết bị đó đã chạy (`adb devices` có emulator, `xcrun simctl list devices booted` có simulator): chỉ ghi id,
+   không boot.
+2. Chưa chạy: chạy một lệnh Bash với `run_in_background: true`, không chờ boot xong, không chặn B3, rồi làm tiếp B3.
+   Lệnh đo giây từ lúc bắt đầu tới lúc thiết bị sẵn sàng (`date +%s`) và in số đó.
+   - Android: `emulator -avd <avd> -port <port>` tách khỏi lệnh (`nohup ... &`, `<port>` chẵn còn trống, id là
+     `emulator-<port>`), rồi `adb -s emulator-<port> wait-for-device` và chờ tới khi `sys.boot_completed` là `1`.
+   - iOS: `xcrun simctl boot <udid>`, rồi `xcrun simctl bootstatus <udid>`; id là `<udid>`.
+3. Ghi ngay vào `03-implementation.md`, dưới dòng `BASE`, dòng `Thiết bị: <id>, boot <giờ bắt đầu>`
+   (`date +%H:%M:%S`); thiết bị đã chạy ở bước 1 thì `Thiết bị: <id>, đã chạy`. Lệnh nền báo xong thì thêm
+   `sẵn sàng sau <s>s` vào cuối dòng đó; lệnh nền lỗi thì thêm `boot lỗi: <dòng lỗi>` và không dừng B3.
