@@ -23,11 +23,11 @@ Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 6 bước."
   thì dùng tên đó; còn lại kebab-case tối đa 4 từ.
 - `DIR` không có file thì theo mục `Chuyển ticket cũ` của `ticket-dir.md` trước. `DIR` đã có file, hoặc
   nhánh `feature/<SLUG>` đã tồn tại: hỏi người dùng muốn làm tiếp (theo mục
-  `Làm tiếp`), đặt slug mới, hay chạy lại từ đầu (ghi đè file; nhánh cũ do người dùng tự xoá/đổi tên trước). Chạy lại mà `03-implementation.md` cũ có `BASE` và `BASE..HEAD` còn commit trên nhánh hiện tại:
-  liệt kê các commit đó và hỏi người dùng giữ hay bỏ trước khi ghi đè. Không ghi đè im lặng.
-- `git status --porcelain` có thay đổi chưa commit: liệt kê và hỏi người dùng
-  commit hoặc stash trước. Không commit lẫn thay đổi có sẵn của người dùng. Người dùng chọn làm tiếp thì
-  theo bước 2 của mục `Làm tiếp` thay cho dòng này.
+  `Làm tiếp`), đặt slug mới, hay chạy lại từ đầu (ghi đè file; nhánh cũ do người dùng tự xoá/đổi tên trước).
+  Chạy lại mà `03-implementation.md` cũ có `BASE` và `BASE..HEAD` còn commit trên nhánh hiện tại: liệt kê
+  các commit đó và hỏi người dùng giữ hay bỏ trước khi ghi đè. Không ghi đè im lặng.
+- `git status --porcelain` có thay đổi chưa commit: liệt kê, hỏi người dùng commit hoặc stash trước, không
+  commit lẫn chúng. Người dùng chọn làm tiếp thì theo bước 2 của mục `Làm tiếp` thay cho dòng này.
 
 ## Luật chuyển bước
 
