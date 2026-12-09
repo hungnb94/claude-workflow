@@ -968,6 +968,69 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertNotIn("the existing code layout) > the standards", text)
                 self.assertNotIn("Project conventions: CLAUDE.md, AGENTS.md, docs/adr, and the existing code layout", text)
 
+    def test_legacy_rules_moved_to_legacy_refactoring_skill(self):
+        """Verify the legacy rules live only in skills/legacy-refactoring and nothing points at the old file."""
+        self.assertFalse((ROOT_DIR / "skills" / "solution-brainstorm" / "legacy-techniques.md").exists())
+        base = ROOT_DIR / "skills" / "legacy-refactoring"
+        for name in ("SKILL.md", "techniques.md", "references.md"):
+            with self.subTest(file=name):
+                self.assertTrue((base / name).is_file())
+
+        scanned = [
+            ROOT_DIR / "README.md",
+            *ROOT_DIR.glob("skills/**/*"),
+            *ROOT_DIR.glob("agents/**/*"),
+            *ROOT_DIR.glob(".claude-plugin/**/*"),
+        ]
+        for path in scanned:
+            if path.is_file() and path.suffix in (".md", ".json", ".sh", ".py"):
+                with self.subTest(path=str(path.relative_to(ROOT_DIR))):
+                    self.assertNotIn("legacy-techniques", path.read_text(encoding="utf-8"))
+
+        skill = read("skills", "legacy-refactoring", "SKILL.md")
+        rules = (
+            "## Code cũ bị chạm",
+            "## Kiểm tra SRP",
+            "## Kiểm tra phạm vi owner",
+            "## Thang chi phí",
+            "## Quy ước chung",
+            "## Test đầy đủ cho code mới",
+        )
+        for heading in rules:
+            with self.subTest(heading=heading):
+                self.assertIn(f"\n{heading}\n", skill)
+        self.assertIn("Luật mũ (Two Hats)", skill)
+        self.assertIn("`techniques.md`", skill)
+        self.assertIn("`references.md`", skill)
+
+        techniques = read("skills", "legacy-refactoring", "techniques.md")
+        moved = (
+            "## Kỹ thuật",
+            "### Sprout Method",
+            "### Sprout Class",
+            "### Wrap Method",
+            "### Wrap Class",
+            "### Parameterize Constructor",
+            "### Extract Interface",
+            "### Extract and Override Call",
+            "### Branch by Abstraction",
+            "### Strangler Fig",
+            "### Mikado Method",
+        )
+        for heading in moved:
+            with self.subTest(heading=heading):
+                self.assertIn(f"\n{heading}\n", techniques)
+
+        sources = read("skills", "legacy-refactoring", "references.md")
+        for author in ("Feathers", "Fowler", "Hammant", "Ellnestam", "Brolund"):
+            with self.subTest(author=author):
+                self.assertIn(author, sources)
+
+        fm = vi.parse_frontmatter(skill)
+        self.assertEqual(fm["name"], "legacy-refactoring")
+        self.assertLessEqual(len(fm["description"]), 400)
+        self.assertIn("Do not use", fm["description"])
+
     def test_cost_ladder_guardrails(self):
         """Verify the cheapest-first cost ladder in the shared legacy catalog."""
 
