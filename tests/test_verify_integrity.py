@@ -1549,12 +1549,15 @@ class TestVerifyIntegrity(unittest.TestCase):
         init = body.split("## Khởi tạo", 1)[1].split("\n## ", 1)[0]
         self.assertIn("làm tiếp (theo mục\n  `Làm tiếp`)", init)
         self.assertIn("`STORY` trùng tên một thư mục trong `<ROOT><PROJECT>/`", init)
-        self.assertIn("theo mục `Thư mục ticket`", init)
+        self.assertIn("`DIR`: theo [`ticket-dir.md`](ticket-dir.md)", init)
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("ticket-dir.md"), "skills/feature-workflow/ticket-dir.md")
+        ticket_file = read("skills", "feature-workflow", "ticket-dir.md")
         self.assertNotIn("git check-ignore", body)
         self.assertNotIn(".git/info/exclude", body)
         self.assertIn("(ngoài `DIR`)", init)
-        self.assertEqual(body.count("\n## Thư mục ticket\n"), 1)
-        ticket_dir = body.split("\n## Thư mục ticket\n", 1)[1].split("\n## ", 1)[0]
+        self.assertNotIn("\n## Thư mục ticket\n", body)
+        self.assertEqual(ticket_file.count("\n## Chuyển ticket cũ\n"), 1)
+        ticket_dir, move_old = ticket_file.split("\n## Chuyển ticket cũ\n", 1)
         for token in (
             "`ROOT` = `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.workflows/`",
             "`git remote get-url origin`",
@@ -1569,10 +1572,11 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         self.assertEqual(body.count("\n## Làm tiếp\n"), 1)
         resume = body.split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
-        flat_resume = " ".join(resume.split())
+        self.assertIn("theo mục `Chuyển ticket cũ` của [`ticket-dir.md`](ticket-dir.md)", " ".join(resume.split()))
+        flat_move_old = " ".join(move_old.split())
         for token in ("`<repo root>/.workflows/<SLUG>/`", "hỏi người dùng có chuyển sang `DIR`", "Không tự chuyển", "không đọc song song"):
             with self.subTest(token=token):
-                self.assertIn(token, flat_resume)
+                self.assertIn(token, flat_move_old)
         for token in ("`Trạng thái: xong`", "git merge-base --is-ancestor", "nhánh ghi trong file đó", "stash hoặc bỏ, không commit", "chạy vòng 2 của B4", "`Báo cáo cuối`"):
             with self.subTest(token=token):
                 self.assertIn(token, resume)
