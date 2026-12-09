@@ -835,6 +835,39 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("3-4 choices", readme)
         self.assertNotIn("along one axis", readme)
 
+    def test_deliverable_routing_file(self):
+        """Verify deliverable-routing.md classifies by intent, routes all 5 types, asks a choice question, and stops on mid-run contradiction."""
+        routing = read("skills", "feature-workflow", "deliverable-routing.md")
+        for heading in ("## Phân loại", "## Câu hỏi", "## Routes", "## Ví dụ", "## Mâu thuẫn giữa run"):
+            with self.subTest(heading=heading):
+                self.assertIn(f"\n{heading}\n", routing)
+        classify = flat(section(routing, "## Phân loại"))
+        self.assertIn("ý định", classify)
+        self.assertIn("không theo từ khoá", classify)
+        self.assertIn("tạo ticket thay vì dùng .workflow", classify)
+        self.assertIn("tạo 1 issue, 0 commit", classify)
+        routes = section(routing, "## Routes")
+        for kind in ("`code`", "`artifact`", "`answer`", "`review`", "`mixed`"):
+            with self.subTest(kind=kind):
+                self.assertRegex(routes, rf"\n\| {re.escape(kind)} \|")
+        for target in ("`issue-writing`", "`gh issue create`", "`bio:jira-ticket`", "`pr-explainer`",
+                       "`solution-brainstorm`", "`deep-research`", "`code-review`", "`review-pr-solid`"):
+            with self.subTest(target=target):
+                self.assertIn(target, routes)
+        ask = flat(section(routing, "## Câu hỏi"))
+        self.assertIn("không hỏi có/không", ask)
+        self.assertIn("Chỉ `code` mới chạy B1-B6", ask)
+        self.assertIn("không tạo nhánh, không commit", ask)
+        examples = section(routing, "## Ví dụ")
+        for kind in ("`artifact`", "`answer`", "`review`"):
+            with self.subTest(example=kind):
+                self.assertIn(kind, examples)
+        self.assertGreaterEqual(examples.count("không tạo nhánh"), 3)
+        conflict = flat(section(routing, "## Mâu thuẫn giữa run"))
+        self.assertIn("`Kết quả bàn giao`", conflict)
+        self.assertIn("dừng trước bước kế tiếp", conflict)
+        self.assertIn("quay lại `## Phân loại`", conflict)
+
     def test_standards_lookup_is_single_source(self):
         """Verify both callers detect standards through the shared lookup and every pointer resolves to a skill."""
 
