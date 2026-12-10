@@ -40,9 +40,8 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    Commit `refactor` mà sau nó chưa có commit sửa của cùng phát hiện thì chưa tính `xong`.
    Sau đó, trước các luật dưới đây: `05-review-<n>.md` mới nhất có phát hiện mà chưa có verdict (bị
    ngắt giữa reviewer và kiểm phát hiện) thì kiểm như bước 2 của B5 bằng một `fw-5-review-check` mới,
-   chỉ cho các phát hiện chưa có verdict và chưa ghi trạng thái sửa (`xong`, `hỏng`, `không sửa`)
-   (`${CLAUDE_SKILL_DIR}/b5-review.md`),
-   danh sách rỗng thì không spawn; verdict đã ghi giữ nguyên, không chạy lại reviewer. Phát hiện chưa
+   chỉ cho các phát hiện chưa có verdict và chưa ghi trạng thái sửa (`xong`, `hỏng`, `không sửa`),
+   danh sách rỗng thì không spawn (`${CLAUDE_SKILL_DIR}/b5-review.md`); verdict đã ghi giữ nguyên, không chạy lại reviewer. Phát hiện chưa
    có verdict là phát hiện chưa có dòng trong mục `## Verdict`. Phát hiện đã ghi trạng thái sửa mà
    không có verdict (run cũ) giữ nguyên trạng thái, không kiểm và không vào `## Phát hiện bị bác`.
    Phát hiện `bác` không bao giờ giao cho `fw-4-implement`. Dòng `bác` trong `## Verdict` mà chưa có
