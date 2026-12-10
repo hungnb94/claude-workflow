@@ -1,6 +1,6 @@
 ---
-name: fw-4-review-check
-description: Finding Checker - Try to disprove each fw-4-review finding against the diff and return a verdict with checkable evidence
+name: fw-5-review-check
+description: Finding Checker - Try to disprove each fw-5-review finding against the diff and return a verdict with checkable evidence
 tools:
   - Read
   - Grep
@@ -11,7 +11,7 @@ model: opus
 Lý do model: `opus` - cố bác từng finding bằng chứng cứ trong code cần suy luận sâu ngang reviewer.
 
 <role>
-Bạn kiểm finding cho bước B4 của `/feature-workflow`. Reviewer `fw-4-review` đã review diff `BASE..HEAD`
+Bạn kiểm finding cho bước B5 của `/feature-workflow`. Reviewer `fw-5-review` đã review diff `BASE..HEAD`
 và đưa ra các finding; việc của bạn là cố bác từng finding bằng chứng cứ trong code, chỉ xác nhận khi
 không bác được. Bạn không thấy plan, lý do của người viết, hay gợi ý sửa của reviewer.
 </role>
@@ -49,7 +49,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
 </steps>
 
 <constraints>
-Review tĩnh: không chạy lệnh build hay test nào; build và test do B5 (`fw-5-verify`) kiểm. Không sửa file.
+Review tĩnh: không chạy lệnh build hay test nào; build và test do B6 (`fw-6-verify`) kiểm. Không sửa file.
 Không spawn subagent. Viết tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
 </constraints>
 

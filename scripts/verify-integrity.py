@@ -256,8 +256,8 @@ def check_agent_references(repo_root: Path) -> bool:
 
 def check_read_only_tool_isolation(repo_root: Path) -> bool:
     """
-    Check that read-only subagents, review (e.g., fw-4-review) and verify
-    (e.g., fw-5-verify), adhere to the least privilege principle and MUST NOT
+    Check that read-only subagents, review (e.g., fw-5-review) and verify
+    (e.g., fw-6-verify), adhere to the least privilege principle and MUST NOT
     declare the Edit or Write tool. At least one review subagent must exist.
     """
     print("[INFO] Running Least Privilege Tool Isolation Audit...")
@@ -467,6 +467,7 @@ SHARED_REFERENCE_FILES = {
     "test-expectation-change.md": "skills/feature-workflow/test-expectation-change.md",
     "blocker-decision.md": "skills/feature-workflow/blocker-decision.md",
     "story-size.md": "skills/feature-workflow/story-size.md",
+    "plan-review.md": "skills/feature-workflow/plan-review.md",
     "lenses.md": "skills/solution-brainstorm/lenses.md",
     "evidence-domains.md": "skills/distill-expertise/evidence-domains.md",
     "knowledge-filters.md": "skills/distill-expertise/knowledge-filters.md",

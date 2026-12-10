@@ -1,0 +1,61 @@
+# Xử lý review kế hoạch
+
+Đọc bởi `/feature-workflow` ở bước 4 của B3: ghi `03-plan.md`, chia lô, review kế hoạch và xử lý phát hiện.
+Review kế hoạch chạy đúng một vòng, không có checker.
+
+## Ghi 03-plan.md
+
+Ghi vào `03-plan.md` (chưa có dòng trạng thái): phương án đã chọn, đánh giá, thiết kế ở bước 3 nếu có (mục
+`## Thiết kế`), dòng `Số lô`, `Bảng bước` và `Việc phát sinh` theo khung dưới. Chia các dòng thành lô và ghi
+vào cột `Lô` và dòng `Số lô`. Mặc định 1 lô cho mọi dòng: việc nhỏ thì một agent vừa nhanh vừa chính xác.
+Chia 2-3 lô khi việc nhiều: các phần không chung file, hoặc một agent không đọc hết context cho mọi dòng.
+Tối đa 3 lô.
+
+```markdown
+Số lô: <n> - <lý do>
+
+## Bảng bước
+
+| # | Mục tiêu | File dự kiến | Lô | Trạng thái |
+|---|---|---|---|---|
+| 1 | <một thay đổi, một commit> | <file> | 1 | chưa |
+
+## Việc phát sinh
+
+- <việc ngoài phạm vi thấy trong lúc code, chưa làm>
+```
+
+## Spawn reviewer
+
+Review kế hoạch theo `Quy mô`: `nhỏ` thì không spawn, ghi `bỏ qua: nhỏ, review kế hoạch không cần` vào
+`03-plan.md` (`story-size.md`). Còn lại spawn một agent `fw-3-plan-review` mới (trong plugin:
+`workflow:fw-3-plan-review`), không dùng `subagent_type: "fork"`. Chỉ truyền `REQUIREMENTS` (đường dẫn
+tuyệt đối tới `01-requirements.md`), `SOLUTION` (`02-solution.md`), `PLAN` (`03-plan.md`) và `STANDARDS`
+(các đường dẫn trong `Chuẩn áp dụng`, hoặc `không có`); không truyền gì khác.
+
+## Ghi kết quả
+
+Khi `fw-3-plan-review` trả về, ghi vào mục `## Review kế hoạch` của `03-plan.md` ngay, trước khi sửa, theo bảng:
+
+```markdown
+| # | Mức | Dòng kế hoạch hoặc AC | Vấn đề | Bằng chứng | Trạng thái |
+|---|---|---|---|---|---|
+| 1 | Major | <dòng `#` của Bảng bước hoặc AC> | <vấn đề> | <file:line hoặc trích dòng> | mở |
+```
+
+Phát hiện thiếu bằng chứng hoặc thiếu dòng kế hoạch hoặc AC thì hạ thành Minor, ghi lý do hạ vào cột
+`Vấn đề`.
+
+## Xử lý theo Mức
+
+- Blocker và Major: sửa `03-plan.md` (`Bảng bước`, `Số lô`, thiết kế) rồi ghi `đã sửa: <thay đổi>` vào
+  cột `Trạng thái`.
+- Blocker không sửa được: dừng và hỏi người dùng, không sang B4.
+- Minor: ghi `không sửa` hoặc sửa nếu rẻ và ghi `đã sửa: <thay đổi>`.
+
+Không chạy vòng 2, không spawn checker. Sửa xong không gọi lại `fw-3-plan-review`.
+
+## Kết thúc
+
+Ghi `Trạng thái: xong` vào dòng đầu của `03-plan.md` chỉ khi không còn Blocker hay Major ở trạng thái
+`mở`. Không có phát hiện thì ghi `Không có phát hiện` vào `## Review kế hoạch`.

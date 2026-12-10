@@ -1,4 +1,4 @@
-Phần của skill `feature-workflow`. B1 tới B6 là các mục của `SKILL.md` cùng thư mục.
+Phần của skill `feature-workflow`. B1 tới B7 là các mục của `SKILL.md` cùng thư mục.
 
 ## Đổi kỳ vọng của test có sẵn
 
