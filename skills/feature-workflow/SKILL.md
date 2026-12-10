@@ -181,34 +181,9 @@ chi tiết, và khuyến nghị, chép từ output của brainstorm.
    thì thêm một câu nêu lý do lệch vào đánh giá này; luật chọn ở bước 1 không đổi.
 3. Phương án đã chọn chưa có phần chi tiết (layers/files, skeleton) trong `02-solution.md`: tự viết phần
    đó trước khi lập bảng bước.
-4. Ghi vào `03-plan.md` (chưa có dòng trạng thái): phương án đã chọn, đánh giá, thiết kế ở bước 3 nếu có
-   (mục `## Thiết kế`), dòng `Số lô`, `Bảng bước` và `Việc phát sinh` theo khung dưới. Chia các dòng thành
-   lô và ghi vào cột `Lô` và dòng `Số lô`. Mặc định 1 lô cho mọi dòng: việc nhỏ thì một agent vừa nhanh
-   vừa chính xác. Chia 2-3 lô khi việc nhiều: các phần không chung file, hoặc một agent không đọc hết
-   context cho mọi dòng. Tối đa 3 lô.
-
-   ```markdown
-   Số lô: <n> - <lý do>
-
-   ## Bảng bước
-
-   | # | Mục tiêu | File dự kiến | Lô | Trạng thái |
-   |---|---|---|---|---|
-   | 1 | <một thay đổi, một commit> | <file> | 1 | chưa |
-
-   ## Việc phát sinh
-
-   - <việc ngoài phạm vi thấy trong lúc code, chưa làm>
-   ```
-
-5. Review kế hoạch theo `Quy mô`: `nhỏ` thì không spawn, ghi `bỏ qua: nhỏ, review kế hoạch không cần` vào
-   `03-plan.md` (`story-size.md`). Còn lại spawn một agent `fw-3-plan-review` mới (trong plugin:
-   `workflow:fw-3-plan-review`), không dùng `subagent_type: "fork"`. Chỉ truyền `REQUIREMENTS` (đường dẫn
-   tuyệt đối tới `01-requirements.md`), `SOLUTION` (`02-solution.md`), `PLAN` (`03-plan.md`) và `STANDARDS`
-   (các đường dẫn trong `Chuẩn áp dụng`, hoặc `không có`); không truyền gì khác.
-6. Có phát hiện thì làm theo [`plan-review.md`](plan-review.md) (cùng thư mục,
-   `${CLAUDE_SKILL_DIR}/plan-review.md`): một vòng, không checker. Ghi `Trạng thái: xong` chỉ khi
-   `03-plan.md` không còn Blocker hay Major mở.
+4. Ghi `03-plan.md`, chia lô, review kế hoạch theo `Quy mô` và xử lý phát hiện theo
+   [`plan-review.md`](plan-review.md) (cùng thư mục, `${CLAUDE_SKILL_DIR}/plan-review.md`). Ghi
+   `Trạng thái: xong` chỉ khi `03-plan.md` không còn Blocker hay Major mở.
 
 **Ra:** `03-plan.md` gồm: phương án đã chọn và điểm; đánh giá maintain và mở rộng; thiết kế nếu phải tự
 viết; dòng `Số lô`; `Bảng bước`; `Việc phát sinh`; mục `## Review kế hoạch` (kết quả review hoặc dòng

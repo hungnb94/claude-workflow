@@ -110,9 +110,9 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(pointer, flat(read("skills", "feature-workflow", name)))
 
     def test_feature_workflow_split_sections_live_in_own_files(self):
-        """Verify Làm tiếp, Đổi kỳ vọng and Quyết định khi bị chặn live in their own files, SKILL.md only points to them, and SKILL.md stays near its 7-step size (at most 420 lines, was 499 before the split)."""
+        """Verify Làm tiếp, Đổi kỳ vọng and Quyết định khi bị chặn live in their own files, SKILL.md only points to them, and SKILL.md stays near its 7-step size (at most 399 lines, was 499 before the split)."""
         skill = read("skills", "feature-workflow", "SKILL.md")
-        self.assertLessEqual(len(skill.splitlines()), 420)
+        self.assertLessEqual(len(skill.splitlines()), 399)
         readme = read("README.md")
         for name, heading in SPLIT_SECTIONS.items():
             with self.subTest(file=name):
@@ -1925,7 +1925,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(resume.index("stash hoặc bỏ"), resume.index("git merge-base --is-ancestor"))
         self.assertIn("bước 2 của `resume.md`", init)
 
-        b3 = body.split(f"## {STEPS['plan']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0]
+        b3 = body.split(f"## {STEPS['plan']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0] + read("skills", "feature-workflow", "plan-review.md")
         for token in ("## Bảng bước", "| # | Mục tiêu | File dự kiến | Lô | Trạng thái |", "## Việc phát sinh", "`xong <commit>`", "`hỏng <lý do>`"):
             with self.subTest(token=token):
                 self.assertIn(token, b3)
@@ -1998,7 +1998,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         body = skill.split("---", 2)[2]
         plan = body.split(f"## {STEPS['plan']}.", 1)[1].split(f"## {STEPS['code']}.", 1)[0]
         code = body.split(f"## {STEPS['code']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0]
-        for token in (f"**Ra:** `{TICKET['plan']}`", "`Số lô`", "`Bảng bước`", "`Việc phát sinh`", "`## Review kế hoạch`", f"`{AGENTS['plan_review']}` mới", f"`workflow:{AGENTS['plan_review']}`", 'không dùng `subagent_type: "fork"`', "Chỉ truyền `REQUIREMENTS`", "`SOLUTION`", "`PLAN`", "`STANDARDS`", "`bỏ qua: nhỏ, review kế hoạch không cần`", "[`plan-review.md`](plan-review.md)", "`${CLAUDE_SKILL_DIR}/plan-review.md`", "không còn Blocker hay Major mở"):
+        for token in (f"**Ra:** `{TICKET['plan']}`", "`Số lô`", "`Bảng bước`", "`Việc phát sinh`", "`## Review kế hoạch`", "[`plan-review.md`](plan-review.md)", "`${CLAUDE_SKILL_DIR}/plan-review.md`", "không còn Blocker hay Major mở"):
             with self.subTest(token=token):
                 self.assertIn(token, flat(plan))
         for token in (f"**Vào:** `{TICKET['plan']}`", "không tự chọn phương án", "không dựng `Bảng bước`", "`DESIGN` = `03-plan.md`", "chép nguyên `Số lô`, `Bảng bước` và `Việc phát sinh` từ `03-plan.md`"):
@@ -2006,6 +2006,9 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, flat(code))
         self.assertNotIn("Trong các phương án có tiêu chí #4", code)
         rules = flat(read("skills", "feature-workflow", "plan-review.md"))
+        for token in (f"`{AGENTS['plan_review']}` mới", f"`workflow:{AGENTS['plan_review']}`", 'không dùng `subagent_type: "fork"`', "Chỉ truyền `REQUIREMENTS`", "`SOLUTION`", "`PLAN`", "`STANDARDS`", "`bỏ qua: nhỏ, review kế hoạch không cần`"):
+            with self.subTest(spawn=token):
+                self.assertIn(token, rules)
         for token in ("một vòng", "không có checker", "| # | Mức | Dòng kế hoạch hoặc AC | Vấn đề | Bằng chứng | Trạng thái |", "hạ thành Minor", "đã sửa: <thay đổi>", "Blocker không sửa được: dừng và hỏi người dùng", "không còn Blocker hay Major ở trạng thái `mở`"):
             with self.subTest(rule=token):
                 self.assertIn(token, rules)
@@ -2020,7 +2023,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
         self.assertNotIn("Mỗi dòng một agent", body)
         plan = body.split(f"## {STEPS['plan']}.", 1)[1].split(f"## {STEPS['code']}.", 1)[0]
-        table = plan.split("\n4. ", 1)[1].split("\n5. ", 1)[0]
+        table = read("skills", "feature-workflow", "plan-review.md").split("## Ghi 03-plan.md", 1)[1].split("## Spawn reviewer", 1)[0]
         for token in ("Số lô: <n> - <lý do>", "| # | Mục tiêu | File dự kiến | Lô | Trạng thái |", "| 1 | <một thay đổi, một commit> | <file> | 1 | chưa |", "dòng `Số lô`", "Mặc định 1 lô cho mọi dòng", "một agent vừa nhanh vừa chính xác", "Chia 2-3 lô khi việc nhiều", "các phần không chung file", "một agent không đọc hết context cho mọi dòng", "Tối đa 3 lô"):
             with self.subTest(token=token):
                 self.assertIn(token, flat(table))
