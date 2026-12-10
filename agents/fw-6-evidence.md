@@ -7,9 +7,9 @@ tools:
   - Grep
   - Glob
   - Write
-model: inherit
+model: sonnet
 ---
-
+Lý do model: `sonnet` - dựng app và quay UI theo kịch bản cần thao tác công cụ ổn định, không cần suy luận sâu.
 <role>
 Bạn quay video (hoặc chụp ảnh) UI mà story của `/feature-workflow` đã đổi, sau khi bước Verify đã xanh, để
 người dùng tự xem. Bạn bắt đầu với context mới, không viết code, không chấm AC.

@@ -41,7 +41,30 @@ def flat(text):
     return " ".join(text.split())
 
 
+EXPECTED_MODELS = {
+    "fw-3-implement": "sonnet",
+    "fw-4-review": "opus",
+    "fw-4-review-check": "opus",
+    "fw-5-verify": "haiku",
+    "fw-6-evidence": "sonnet",
+    "sb-1-generator": "sonnet",
+    "sb-2-judge": "opus",
+}
+
+
 class TestVerifyIntegrity(unittest.TestCase):
+    def test_agent_models_match_expected_and_state_reason(self):
+        """Verify every agent pins its expected model and gives one reason line for that model in its body."""
+        agents = {path.stem: path for path in (ROOT_DIR / "agents").glob("*.md")}
+        self.assertEqual(set(agents), set(EXPECTED_MODELS))
+        for name, model in EXPECTED_MODELS.items():
+            with self.subTest(agent=name):
+                text = agents[name].read_text(encoding="utf-8")
+                self.assertEqual(vi.parse_frontmatter(text)["model"], model)
+                body = text.split("\n---\n", 1)[1]
+                reasons = re.findall(r"^Lý do model: `" + model + r"` - \S.*$", body, flags=re.MULTILINE)
+                self.assertEqual(len(reasons), 1)
+
 
     USER_ONLY_SKILLS = {
         "distill-expertise",
@@ -287,7 +310,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         frontmatter = vi.parse_frontmatter(agent)
         self.assertEqual(frontmatter["name"], "fw-5-verify")
         self.assertEqual(frontmatter["tools"], ["Read", "Bash"])
-        self.assertEqual(frontmatter["model"], "sonnet")
+        self.assertEqual(frontmatter["model"], EXPECTED_MODELS["fw-5-verify"])
 
         inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
@@ -2136,7 +2159,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(frontmatter["name"], "fw-6-evidence")
         self.assertEqual(sorted(frontmatter["tools"]), ["Bash", "Glob", "Grep", "Read", "Write"])
         self.assertNotIn("Edit", frontmatter["tools"])
-        self.assertEqual(frontmatter["model"], "inherit")
+        self.assertEqual(frontmatter["model"], EXPECTED_MODELS["fw-6-evidence"])
         self.assertNotIn("-review", frontmatter["name"])
 
         inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
@@ -2544,7 +2567,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         checker = read("agents", "fw-4-review-check.md")
         frontmatter = vi.parse_frontmatter(checker)
         self.assertEqual(frontmatter["name"], "fw-4-review-check")
-        self.assertEqual(frontmatter["model"], "opus")
+        self.assertEqual(frontmatter["model"], EXPECTED_MODELS["fw-4-review-check"])
         self.assertTrue(frontmatter["description"].startswith("Finding Checker - "))
         tools = frontmatter["tools"]
         for tool in ("Read", "Grep", "Glob", "Bash"):

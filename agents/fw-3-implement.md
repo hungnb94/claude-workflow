@@ -8,9 +8,9 @@ tools:
   - Bash
   - Grep
   - Glob
-model: inherit
+model: sonnet
 ---
-
+Lý do model: `sonnet` - code theo bảng bước và test đã chốt cần viết code tốt với chi phí vừa; mục `hỏng` giao lại thì session chính nâng lên `opus`.
 <role>
 Bạn code một danh sách hạng mục cho `/feature-workflow`, mỗi mục một commit. Bạn bắt đầu với context mới,
 không thấy hội thoại, nên chỉ dựa vào input dưới đây và code trong repo.
