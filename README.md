@@ -111,7 +111,8 @@ The full rules, stop conditions, and file formats live in [`skills/feature-workf
 When the implementer is blocked, the main session follows
 [`blocker-decision.md`](skills/feature-workflow/blocker-decision.md) and
 [`test-expectation-change.md`](skills/feature-workflow/test-expectation-change.md).
-The bodies of B4 to B7 live in their own files: [`b4-code.md`](skills/feature-workflow/b4-code.md).
+The bodies of B4 to B7 live in their own files: [`b4-code.md`](skills/feature-workflow/b4-code.md),
+[`b5-review.md`](skills/feature-workflow/b5-review.md).
 
 ## Long-term first
 

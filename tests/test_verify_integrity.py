@@ -96,6 +96,7 @@ SPLIT_SECTIONS = {
 
 STEP_FILES = {
     "b4-code.md": f"## {STEPS['code']}. Code",
+    "b5-review.md": f"## {STEPS['review']}. Review và sửa",
 }
 
 
@@ -1086,7 +1087,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_skill_points_to_story_size(self):
         """Verify SKILL.md records Quy mô in the B1 summary and Ra, points to story-size.md in the step rules, and stays under 500 lines."""
-        skill = read("skills", "feature-workflow", "SKILL.md")
+        skill = workflow_text()
         rules = flat(section(skill, "## Luật chuyển bước"))
         self.assertIn("`${CLAUDE_SKILL_DIR}/story-size.md`", rules)
         self.assertIn("`bỏ qua: <lý do>`", rules)
@@ -2257,7 +2258,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
         self.assertEqual(declared, {"REQUIREMENTS", "BASE", "COMMENT_POLICY", "COMMENT_CHECK", "STANDARDS"})
 
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         spawn = b4.split("\n1. ", 1)[1].split("\n2. ", 1)[0]
         self.assertEqual(set(re.findall(r"`([A-Z_]{2,})`", spawn)), declared)
@@ -2771,7 +2772,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_b4_fixes_each_round_with_one_agent(self):
         """Verify each B5 round hands every Blocker, Major, and in-diff Minor to one implementer and has no final Minor pass."""
-        skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
+        skill = workflow_text()
         body = skill.split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         self.assertNotIn("Sửa Minor khi sửa nhỏ", body)
@@ -2847,7 +2848,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_b4_checks_findings_before_fixing(self):
         """Verify B5 runs fw-5-review-check only when there are findings, downgrades verdicts without evidence, sends only confirmed or unclear findings to the fixer, and lists rejected ones."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         check = flat(b4.split("\n2. ", 1)[1].split("\n3. ", 1)[0])
         for token in (
@@ -2880,7 +2881,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_b4_records_verdicts_in_fixed_table(self):
         """Verify B5 writes every verdict into a fixed `## Verdict` table and resume detects missing verdicts from that table."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         check = flat(b4.split("\n2. ", 1)[1].split("\n3. ", 1)[0])
         self.assertIn(f"vào mục `## Verdict` của `{TICKET['review']}` theo khung ở **Ra**", check)
@@ -2906,7 +2907,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_b4_keeps_reviewer_numbers(self):
         """Verify B5 passes findings with the reviewer's numbers and the Minor table keeps those numbers instead of renumbering from 1."""
-        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         fix_step = b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0]
         self.assertIn("kèm số `#` reviewer đặt", fix_step)
@@ -3176,7 +3177,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_out_of_diff_minor_skips_rejected_findings(self):
         """Verify B5 and its resume mark only non-rejected Minor findings `không sửa: ngoài diff`, so a rejected Minor is not also listed as skipped."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         fix_step = flat(body.split(f"\n## {STEPS['review']}.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0])
         self.assertIn(
             "Trong các phát hiện không bị bác, Minor có file ngoài danh sách đó ghi `không sửa: ngoài diff`", fix_step
@@ -3198,7 +3199,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_resume_round_two_skips_rejected_findings(self):
         """Verify resuming after B5 starts round 2 only for Blocker or Major findings that were not rejected, as B5 step 4 does."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
         resume_b5 = flat(resume.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
         self.assertIn(
@@ -3282,7 +3283,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         self.assertIn("comment-policy.md", read("skills", "solution-brainstorm", "SKILL.md"))
         self.assertIn("comment-policy.md", read("skills", "solution-brainstorm", "templates.md"))
-        self.assertIn("COMMENT_POLICY", read("skills", "feature-workflow", "SKILL.md"))
+        self.assertIn("COMMENT_POLICY", workflow_text())
         reviewer = read("agents", f"{AGENTS['review']}.md")
         self.assertIn("COMMENT_POLICY", reviewer)
         self.assertNotIn("nhãn/banner", reviewer)
