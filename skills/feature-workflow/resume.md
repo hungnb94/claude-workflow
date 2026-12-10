@@ -9,7 +9,9 @@ Context đầy hoặc session bị ngắt thì người dùng có thể mở ses
 Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` theo luật `Retry trên Opus` của
 `## Luật chuyển bước` trong `SKILL.md`):
 
-1. Đọc file Ra theo thứ tự `01` tới `06`. Bước làm tiếp là bước đầu tiên có file Ra thiếu hoặc thiếu
+1. `DIR` có `03-implementation.md` mà không có `03-plan.md` (bố cục 6 bước cũ): dừng, báo người dùng chạy
+   lại bằng slug mới hoặc dùng plugin bản cũ, không đọc tiếp. Không thì đọc file Ra theo thứ tự `01` tới
+   `07`. Bước làm tiếp là bước đầu tiên có file Ra thiếu hoặc thiếu
    `Trạng thái: xong`. Không dựa vào trí nhớ hay bản tóm tắt hội thoại cho bước đã xong. Làm tiếp từ B1
    mà `$ARGUMENTS` chỉ là slug: hỏi lại người dùng nội dung story.
 2. Có thay đổi chưa commit: đó thường là việc dở của một `fw-4-implement` bị ngắt, chưa qua test của
@@ -18,7 +20,11 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
 3. Đã có `04-implementation.md`: nhánh ghi trong file đó (mặc định `feature/<SLUG>`) phải còn và chứa
    `BASE` (`git merge-base --is-ancestor <BASE> <nhánh>`); switch sang nhánh đó. Không thoả thì dừng và
    hỏi người dùng.
-4. Đang ở B4: đọc `Số lô`, `Bảng bước` và `Việc phát sinh` của `04-implementation.md`, cùng
+4. Đang ở B3 (thiếu `03-plan.md`, hoặc chưa có `Trạng thái: xong`): làm tiếp từ việc còn thiếu. Kế hoạch chưa
+   đủ (phương án, `Số lô`, `Bảng bước`) thì làm tiếp bước 1-4 của B3; chưa có kết quả review trong
+   `## Review kế hoạch` (và chưa có dòng `bỏ qua:`) thì chạy bước 5 của B3; đã có phát hiện chưa xử lý thì
+   làm theo `plan-review.md`, không chạy lại review đã có kết quả.
+   Đang ở B4: đọc `Số lô`, `Bảng bước` và `Việc phát sinh` của `04-implementation.md`, cùng
    `git log --oneline BASE..HEAD`. Commit có trên nhánh mà bảng chưa ghi: ghi `xong <commit>` vào dòng
    tương ứng trước. Commit `refactor` mà sau nó chưa có commit tính năng của cùng dòng thì chưa tính
    `xong`: dòng đó giữ `chưa`. Dòng `hỏng` thì hỏi người dùng làm lại hay dừng; dòng

@@ -1979,6 +1979,15 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, output)
 
+    def test_resume_continues_from_b3_and_stops_on_old_layout(self):
+        """Verify resume.md reads Ra files 01 to 07, continues a run stopped at B3, and stops without reading on the old 6-step layout."""
+        resume = flat(read("skills", "feature-workflow", "resume.md"))
+        for token in ("theo thứ tự `01` tới `07`", f"Đang ở {STEPS['plan']} (thiếu `{TICKET['plan']}`, hoặc chưa có `Trạng thái: xong`)", "làm tiếp từ việc còn thiếu", "`## Review kế hoạch`", "`plan-review.md`", "không chạy lại review đã có kết quả", "`DIR` có `03-implementation.md` mà không có `03-plan.md` (bố cục 6 bước cũ): dừng, báo người dùng chạy lại bằng slug mới hoặc dùng plugin bản cũ, không đọc tiếp"):
+            with self.subTest(token=token):
+                self.assertIn(token, resume)
+        self.assertLess(resume.index("bố cục 6 bước cũ"), resume.index("theo thứ tự `01` tới `07`"))
+        self.assertNotIn("`01` tới `06`", resume)
+
     def test_feature_workflow_b3_plans_and_reviews_once(self):
         """Verify B3 writes 03-plan.md, spawns a fresh fw-3-plan-review with only four inputs (skipped for small stories), points to plan-review.md, and B4 only reads the plan."""
         skill = read("skills", "feature-workflow", "SKILL.md")
