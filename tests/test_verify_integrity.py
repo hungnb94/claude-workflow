@@ -177,9 +177,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertGreater(checked, 10)
 
     def test_feature_workflow_split_sections_live_in_own_files(self):
-        """Verify Làm tiếp, Đổi kỳ vọng and Quyết định khi bị chặn live in their own files, SKILL.md only points to them, and SKILL.md stays near its 7-step size (at most 399 lines, was 499 before the split)."""
+        """Verify Làm tiếp, Đổi kỳ vọng and Quyết định khi bị chặn live in their own files, SKILL.md only points to them, and SKILL.md stays near its 7-step size (under 300 lines, was 499 before the split)."""
         skill = read("skills", "feature-workflow", "SKILL.md")
-        self.assertLessEqual(len(skill.splitlines()), 399)
+        self.assertLess(len(skill.splitlines()), 300)
         readme = read("README.md")
         for name, heading in SPLIT_SECTIONS.items():
             with self.subTest(file=name):
