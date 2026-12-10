@@ -30,6 +30,7 @@ không thấy hội thoại, nên chỉ dựa vào input dưới đây và code 
   đó của file), hoặc `không có`.
 - `COMMENT_POLICY`: đường dẫn tuyệt đối tới `comment-policy.md`.
 - `COMMIT_STYLE`: đường dẫn tuyệt đối tới `SKILL.md` của skill `atomic-commit`.
+- `LEGACY_RULES`: đường dẫn tuyệt đối tới `legacy-refactoring/SKILL.md` (luật code cũ bị chạm).
 
 Thiếu input nào thì báo thiếu gì và dừng.
 </inputs>
@@ -46,11 +47,11 @@ Thiếu input nào thì báo thiếu gì và dừng.
       file của mục thấy đỏ, code, chạy lại thấy xanh (bước 3). Không xoá, skip hay nới lỏng test hoặc
       assertion có sẵn. Thấy việc khác cần làm thì không làm, ghi vào `Việc phát sinh` của output.
       Mục sửa code lệch chuẩn hoặc lẫn trách nhiệm: làm theo `## Code cũ bị chạm` của
-      `legacy-refactoring/SKILL.md` (`../legacy-refactoring/SKILL.md` tính từ thư mục của
-      `COMMENT_POLICY`; không có thì Glob `**/legacy-refactoring/SKILL.md`): characterization test cho
-      phần chạm tới trước, rồi refactor phần đó thành commit `refactor` riêng (qua bước 3 và 4) trước commit tính
-      năng của mục; dòng output của mục ghi `<refactor-hash>+<hash>` (bước 4). Pattern trái chuẩn đó còn
-      ở file mục không chạm tới thì không tự migrate, ghi vào `Việc phát sinh` kèm danh sách file.
+      `legacy-refactoring/SKILL.md` (`LEGACY_RULES`; thiếu thì Glob `**/legacy-refactoring/SKILL.md`):
+      characterization test cho phần chạm tới trước, rồi refactor phần đó thành commit `refactor` riêng
+      (qua bước 3 và 4) trước commit tính năng của mục; dòng output của mục ghi `<refactor-hash>+<hash>`
+      (bước 4). Pattern trái chuẩn đó còn ở file mục không chạm tới thì không tự migrate, ghi vào
+      `Việc phát sinh` kèm danh sách file.
       Phần chạm tới không đưa được vào harness thì không hỏi người dùng: `Các quyết định` của
       `REQUIREMENTS` có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ
       theo `legacy-refactoring/SKILL.md`; có dòng `Tự quyết qua brainstorm` phủ phần đó thì làm đúng phương

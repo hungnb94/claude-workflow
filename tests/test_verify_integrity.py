@@ -703,6 +703,10 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         implementer = read("agents", "fw-3-implement.md")
         code = " ".join(implementer.split("<steps>", 1)[1].split("</steps>", 1)[0].split("\n   2. ", 1)[1].split("\n   3. ", 1)[0].split())
+        inputs = implementer.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
+        self.assertIn("- `LEGACY_RULES`: đường dẫn tuyệt đối tới `legacy-refactoring/SKILL.md`", inputs)
+        self.assertIn("`legacy-refactoring/SKILL.md` (`LEGACY_RULES`; thiếu thì Glob `**/legacy-refactoring/SKILL.md`)", code)
+        self.assertIn("- `LEGACY_RULES`: `<Base directory của skill này>/../legacy-refactoring/SKILL.md`.", workflow)
         for token in (
             "Phần chạm tới không đưa được vào harness thì không hỏi người dùng",
             "có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ theo `legacy-refactoring/SKILL.md`;",
@@ -2059,7 +2063,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
         code = " ".join(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0].split())
         for token in (
-            "làm theo `## Code cũ bị chạm` của `legacy-refactoring/SKILL.md` (`../legacy-refactoring/SKILL.md` tính từ thư mục của `COMMENT_POLICY`; không có thì Glob `**/legacy-refactoring/SKILL.md`)",
+            "làm theo `## Code cũ bị chạm` của `legacy-refactoring/SKILL.md` (`LEGACY_RULES`; thiếu thì Glob `**/legacy-refactoring/SKILL.md`)",
             "characterization test cho phần chạm tới trước",
             "refactor phần đó thành commit `refactor` riêng (qua bước 3 và 4) trước commit tính năng của mục",
             "dòng output của mục ghi `<refactor-hash>+<hash>` (bước 4)",
