@@ -17,16 +17,19 @@ tr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tr)
 
 
-def usage_line(inp, out, cread=0, ccreate=0):
-    return json.dumps({
-        "type": "assistant",
-        "message": {"usage": {
-            "input_tokens": inp,
-            "output_tokens": out,
-            "cache_read_input_tokens": cread,
-            "cache_creation_input_tokens": ccreate,
-        }},
-    })
+def usage_line(inp, out, cread=0, ccreate=0, msg_id=None, request_id=None):
+    message = {"usage": {
+        "input_tokens": inp,
+        "output_tokens": out,
+        "cache_read_input_tokens": cread,
+        "cache_creation_input_tokens": ccreate,
+    }}
+    if msg_id:
+        message["id"] = msg_id
+    record = {"type": "assistant", "message": message}
+    if request_id:
+        record["requestId"] = request_id
+    return json.dumps(record)
 
 
 class TokenReportTest(unittest.TestCase):
@@ -52,6 +55,19 @@ class TokenReportTest(unittest.TestCase):
     def test_summarize_single_file_counts_as_main(self):
         summary = tr.summarize([self.main_file])
         self.assertEqual(summary["main"], {"input": 11, "output": 7, "cache_read": 103, "cache_creation": 24})
+
+    def test_summarize_counts_repeated_message_id_once(self):
+        path = Path(self.tmp.name) / "dup.jsonl"
+        path.write_text("\n".join([
+            usage_line(5, 1, msg_id="m1"),
+            usage_line(5, 3, msg_id="m1"),
+            usage_line(2, 2, request_id="r1"),
+            usage_line(2, 2, request_id="r1"),
+            usage_line(1, 1),
+        ]) + "\n")
+        summary = tr.summarize([path])
+        self.assertEqual(summary["main"]["input"], 8)
+        self.assertEqual(summary["main"]["output"], 6)
 
     def test_session_dir_includes_subagents_named_by_meta_or_file(self):
         paths = tr.collect_paths(self.session)

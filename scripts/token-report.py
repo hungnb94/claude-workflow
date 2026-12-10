@@ -47,6 +47,9 @@ def summarize(paths):
     summary = {}
     for path in paths:
         totals = summary.setdefault(agent_name(path), {key: 0 for key in USAGE_FIELDS})
+        # Claude Code writes each content block of one message as its own
+        # line repeating the same usage, so count each message id once.
+        by_id = {}
         with open(path, encoding="utf-8") as handle:
             for line in handle:
                 try:
@@ -57,8 +60,11 @@ def summarize(paths):
                 usage = message.get("usage") if isinstance(message, dict) else None
                 if not isinstance(usage, dict):
                     continue
-                for key, field in USAGE_FIELDS.items():
-                    totals[key] += usage.get(field) or 0
+                key = message.get("id") or record.get("requestId") or len(by_id)
+                by_id[key] = usage
+        for usage in by_id.values():
+            for key, field in USAGE_FIELDS.items():
+                totals[key] += usage.get(field) or 0
     return summary
 
 
