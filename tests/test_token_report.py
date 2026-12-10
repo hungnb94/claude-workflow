@@ -76,6 +76,12 @@ class TokenReportTest(unittest.TestCase):
         self.assertEqual(summary["agent-y2"]["output"], 1)
         self.assertIn("main", summary)
 
+    def test_project_dir_labels_other_sessions_by_file(self):
+        (self.session / "other.jsonl").write_text(usage_line(3, 3) + "\n")
+        summary = tr.summarize(tr.collect_paths(self.session))
+        self.assertEqual(summary["main"]["input"], 11)
+        self.assertEqual(summary["other"]["input"], 3)
+
     def test_format_report_has_total_row(self):
         summary = {"main": {"input": 1, "output": 2, "cache_read": 3, "cache_creation": 4},
                    "a": {"input": 10, "output": 20, "cache_read": 30, "cache_creation": 40}}

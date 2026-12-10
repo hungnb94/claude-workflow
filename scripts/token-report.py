@@ -4,6 +4,7 @@
 Usage: token-report.py <session.jsonl | session-dir> [...]
 A session dir is <projects>/<project>/<session-id>/; its main transcript is
 the sibling <session-id>.jsonl and subagent transcripts are subagents/*.jsonl.
+Other *.jsonl files directly in a given dir are reported by file name.
 """
 
 import json
@@ -20,6 +21,7 @@ MAIN_AGENT = "main"
 
 
 def collect_paths(target):
+    """Return paths, or (path, label) pairs for files that are not the main session."""
     target = Path(target)
     if target.is_file():
         return [target]
@@ -27,7 +29,7 @@ def collect_paths(target):
     sibling = target.with_suffix(".jsonl")
     if sibling.is_file():
         paths.append(sibling)
-    paths.extend(sorted(target.glob("*.jsonl")))
+    paths.extend((path, path.stem) for path in sorted(target.glob("*.jsonl")))
     paths.extend(sorted((target / "subagents").glob("*.jsonl")))
     return paths
 
@@ -45,8 +47,9 @@ def agent_name(path):
 
 def summarize(paths):
     summary = {}
-    for path in paths:
-        totals = summary.setdefault(agent_name(path), {key: 0 for key in USAGE_FIELDS})
+    for item in paths:
+        path, name = item if isinstance(item, tuple) else (item, agent_name(item))
+        totals = summary.setdefault(name, {key: 0 for key in USAGE_FIELDS})
         # Claude Code writes each content block of one message as its own
         # line repeating the same usage, so count each message id once.
         by_id = {}
