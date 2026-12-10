@@ -2961,6 +2961,18 @@ class TestVerifyIntegrity(unittest.TestCase):
             resume_b4,
         )
 
+    def test_resume_b3_points_only_to_existing_b3_steps(self):
+        """Verify the resume rule for B3 names only steps that exist in B3 and sends the review to plan-review.md."""
+        skill = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        b3 = skill.split(f"\n## {STEPS['plan']}.", 1)[1].split("\n## ", 1)[0]
+        last = max(int(n) for n in re.findall(r"(?m)^(\d+)\. ", b3))
+        resume = section(read("skills", "feature-workflow", "resume.md"), "## Làm tiếp")
+        resume_b3 = flat(resume.split("\n4. ", 1)[1].split("\n5. ", 1)[0])
+        self.assertIn(f"bước 1-{last - 1} của {STEPS['plan']} rồi bước {last}", resume_b3)
+        self.assertIn("mục `Spawn reviewer` của `plan-review.md`", resume_b3)
+        for n in re.findall(rf"bước (?:\d+-)?(\d+) của {STEPS['plan']}", resume_b3):
+            self.assertLessEqual(int(n), last)
+
     def test_feature_workflow_decides_blockers_with_brainstorm(self):
         """Verify one rule section runs solution-brainstorm on a design blocker, decides alone only on a clear and safe winner, and otherwise asks with a shortlist."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]

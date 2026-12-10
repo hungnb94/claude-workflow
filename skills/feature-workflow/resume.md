@@ -21,9 +21,10 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    `BASE` (`git merge-base --is-ancestor <BASE> <nhánh>`); switch sang nhánh đó. Không thoả thì dừng và
    hỏi người dùng.
 4. Đang ở B3 (thiếu `03-plan.md`, hoặc chưa có `Trạng thái: xong`): làm tiếp từ việc còn thiếu. Kế hoạch chưa
-   đủ (phương án, `Số lô`, `Bảng bước`) thì làm tiếp bước 1-4 của B3; chưa có kết quả review trong
-   `## Review kế hoạch` (và chưa có dòng `bỏ qua:`) thì chạy bước 5 của B3; đã có phát hiện chưa xử lý thì
-   làm theo `plan-review.md`, không chạy lại review đã có kết quả.
+   đủ (phương án, `Số lô`, `Bảng bước`) thì làm tiếp bước 1-3 của B3 rồi bước 4; chưa có kết quả review
+   trong `## Review kế hoạch` (và chưa có dòng `bỏ qua:`) thì chạy mục `Spawn reviewer` của
+   `plan-review.md`; đã có phát hiện chưa xử lý thì làm theo `plan-review.md`, không chạy lại review đã
+   có kết quả.
    Đang ở B4: đọc `Số lô`, `Bảng bước` và `Việc phát sinh` của `04-implementation.md`, cùng
    `git log --oneline BASE..HEAD`. Commit có trên nhánh mà bảng chưa ghi: ghi `xong <commit>` vào dòng
    tương ứng trước. Commit `refactor` mà sau nó chưa có commit tính năng của cùng dòng thì chưa tính
