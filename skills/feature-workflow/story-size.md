@@ -28,7 +28,7 @@ Mỗi dòng là một rút gọn; cột `Quy mô` ghi quy mô được dùng nó
 
 | Bước/việc | Quy mô | Rút gọn | Lý do ghi `bỏ qua:` |
 |---|---|---|---|
-| B2 tìm giải pháp | `nhỏ` | Chạy chế độ nhẹ: 1 generator, không judge (truyền qua args nếu skill hỗ trợ). Vẫn chạy B2, không bỏ | `bỏ qua: không có, B2 luôn chạy` |
+| B2 tìm giải pháp | `nhỏ` | Chạy chế độ nhẹ: 1 generator, không judge (truyền qua args nếu skill hỗ trợ). Vẫn chạy B2, không bỏ | `—` |
 | B3 bước 1-2 (chọn phương án) | `nhỏ` | Chỉ có một phương án thì bỏ bước 1-2, dùng phương án đó | `bỏ qua: nhỏ, chỉ một phương án` |
 | B3 review kế hoạch | `nhỏ` | Không spawn `fw-3-plan-review`; ghi dòng bỏ qua vào `03-plan.md` | `bỏ qua: nhỏ, review kế hoạch không cần` |
 | B5 kiểm phát hiện | `nhỏ` | Chỉ spawn `fw-5-review-check` cho phát hiện Blocker/Major; Minor vào thẳng danh sách sửa | `bỏ qua: nhỏ, Minor không cần kiểm` |
