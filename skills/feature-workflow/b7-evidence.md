@@ -1,4 +1,5 @@
-Đọc bởi B7 của `/feature-workflow` khi vào bước này.
+Đọc bởi B7 của `/feature-workflow` khi vào bước này. Bước 6 B4 nằm ở `${CLAUDE_SKILL_DIR}/b4-code.md`, bước 1 B5 ở
+`${CLAUDE_SKILL_DIR}/b5-review.md`.
 
 ## B7. Bằng chứng
 

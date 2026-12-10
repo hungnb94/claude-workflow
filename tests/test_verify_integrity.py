@@ -154,6 +154,28 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(len(STEP_POINTER.findall(skill)), len(STEP_FILES))
         self.assertEqual(len(STEP_POINTER.findall(workflow_text())), 0)
 
+    def test_feature_workflow_cross_step_references_carry_the_file_path(self):
+        """Verify every `bước <n> của B4-B7` outside the file holding that step names `${CLAUDE_SKILL_DIR}/<file>` in the same block or the file's opening paragraph."""
+        step_file = {heading.split(".")[0].removeprefix("## "): name for name, heading in STEP_FILES.items()}
+        reference = re.compile(r"bước \d+\s+(?:của\s+)?(B[4-7])\b")
+        paths = sorted((ROOT_DIR / "skills" / "feature-workflow").glob("*.md")) + sorted((ROOT_DIR / "agents").glob("*.md"))
+        checked = 0
+        for path in paths:
+            text = path.read_text(encoding="utf-8")
+            blocks = re.split(r"\n\n|\n(?=\s*(?:\d+\.|-) )", text)
+            for block in blocks:
+                for match in reference.finditer(block):
+                    target = step_file[match.group(1)]
+                    if path.name == target:
+                        continue
+                    checked += 1
+                    with self.subTest(file=str(path.relative_to(ROOT_DIR)), ref=flat(match.group(0))):
+                        opening = "\n".join(text.splitlines()[:3])
+                        self.assertTrue(
+                            f"${{CLAUDE_SKILL_DIR}}/{target}" in block or f"${{CLAUDE_SKILL_DIR}}/{target}" in opening
+                        )
+        self.assertGreater(checked, 10)
+
     def test_feature_workflow_split_sections_live_in_own_files(self):
         """Verify Làm tiếp, Đổi kỳ vọng and Quyết định khi bị chặn live in their own files, SKILL.md only points to them, and SKILL.md stays near its 7-step size (at most 399 lines, was 499 before the split)."""
         skill = read("skills", "feature-workflow", "SKILL.md")

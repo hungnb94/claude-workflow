@@ -26,21 +26,23 @@
    Mỗi vòng spawn đúng một `fw-4-implement` mới cho mọi Blocker, Major của vòng đó và mọi Minor của vòng
    đó có file nằm trong `git diff --name-only BASE..HEAD` (file story đã chạm), chỉ khi danh sách đó
    không rỗng (rỗng thì không spawn),
-   truyền như bước 5 của B4 với `STEP` là danh sách các phát hiện đó (mỗi mục kèm số `#` reviewer đặt,
+   truyền như bước 5 của B4 với `STEP` là danh sách các phát hiện đó (mỗi mục kèm số `#` reviewer đặt
+   (`${CLAUDE_SKILL_DIR}/b4-code.md`),
    file:line, vấn đề, gợi ý sửa), dòng đầu `LOẠI: phát hiện`; không đánh số lại.
    Trong các phát hiện không bị bác, Minor có file ngoài
    danh sách đó ghi `không sửa: ngoài diff` vào mục `## Minor` của `05-review-<n>.md`.
    Agent sửa mỗi phát hiện bằng một commit mới, test của phát hiện xanh. Agent trả về thì
    ghi ngay vào `05-review-<n>.md` từng phát hiện theo đúng dòng agent trả:
    `<#> xong <hash>` ghi `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, chép nguyên như bước 6
-   của B4. Blocker hoặc Major
+   của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`). Blocker hoặc Major
    `hỏng`: dừng và hỏi người dùng làm lại hay dừng, trừ lý do `hỏng không đưa được vào harness` hay
    `hỏng test có sẵn cần đổi kỳ vọng`: không hỏi câu đó mà xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md`.
    Minor `hỏng` chỉ ghi, không dừng. Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>`: xử lý theo
    `## Quyết định khi bị chặn` của `blocker-decision.md`, ở mọi mức kể cả Minor. Agent trả `lỗi` mà
-   không có dòng nào cho các phát hiện: dừng và báo người dùng như bước 6 của B4. Sửa xong thì kiểm diff
+   không có dòng nào cho các phát hiện: dừng và báo người dùng như bước 6 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`). Sửa
+   xong thì kiểm diff
    của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng, kể cả luật thay đổi tự quyết
-   ở bước 7 của B4); diff có vấn đề thì ghi
+   ở bước 7 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`)); diff có vấn đề thì ghi
    vào `05-review-<n>.md` và nêu trong báo cáo cuối. Vòng này không chạy B6 hay B7, và
    không thêm dòng vào `Bảng bước` của `04-implementation.md` đã xong.
 4. Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major không bị bác. Không có vòng 3: còn Blocker hoặc Major
