@@ -1019,6 +1019,8 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, rows)
         self.assertNotIn("B1 đã chốt cách làm", size)
         self.assertNotIn("bỏ B2", size)
+        b2_row = next(line for line in section(size, "## Rút gọn").splitlines() if line.startswith("| B2 tìm giải pháp"))
+        self.assertNotIn("bỏ qua:", b2_row)
         self.assertIn("B2 không bao giờ bị bỏ hẳn", flat(section(size, "## Không bao giờ bỏ")))
         never = flat(section(size, "## Không bao giờ bỏ"))
         self.assertIn(f"{STEPS['review']} và {STEPS['verify']} không bao giờ bị bỏ khi code đổi", never)
