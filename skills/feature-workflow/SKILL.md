@@ -60,16 +60,13 @@ Luật sửa lệnh đỏ của B6; B7 không có vòng sửa. "Xong", "xanh", "
 quả cũ hay lời tự đánh giá không tính. File của bước là `06-verify.md`.
 
 - Trước khi spawn, ghi `HEAD` lúc đó vào file của bước làm mốc của lần sửa. Spawn một `fw-4-implement`
-  mới, truyền như bước 5 của B4 với `STEP` là các mục đỏ của bước (mỗi mục kèm exit code và dòng lỗi)
-  (`${CLAUDE_SKILL_DIR}/b4-code.md`),
-  dòng đầu `LOẠI: verify`.
+  mới, truyền như bước 5 của B4 với `STEP` là các mục đỏ của bước (mỗi mục kèm exit code và dòng lỗi),
+  dòng đầu `LOẠI: verify` (`${CLAUDE_SKILL_DIR}/b4-code.md`).
 - Ghi lần sửa và các dòng agent trả (`<#> xong <hash>`, `<#> hỏng <lý do>`, chép nguyên `<hash>` kể cả
   dạng `<refactor-hash>+<hash>`) vào file của bước, rồi kiểm diff của lần sửa: đọc `git diff <mốc>..HEAD`
-  và kiểm như bước 7 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`) (không test hay assertion nào bị xoá, skip hay nới lỏng,
-  không file nào nằm
-  ngoài yêu cầu, kể cả luật thay đổi tự quyết ở bước 7 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`)). Diff có vấn đề: ghi
-  vào file của bước,
-  không chạy lại, dừng và báo người dùng, không báo xong. Diff ổn thì chạy lại B6 bằng một `fw-6-verify` mới.
+  và kiểm như bước 7 của B4 (không test hay assertion nào bị xoá, skip hay nới lỏng, không file nào nằm
+  ngoài yêu cầu, kể cả luật thay đổi tự quyết ở bước 7 của B4) (`${CLAUDE_SKILL_DIR}/b4-code.md`). Diff có
+  vấn đề: ghi vào file của bước, không chạy lại, dừng và báo người dùng, không báo xong. Diff ổn thì chạy lại B6 bằng một `fw-6-verify` mới.
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
 - Tối đa 2 lần sửa, đếm trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm output.
 - Mục `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, xử lý
