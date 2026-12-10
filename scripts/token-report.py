@@ -4,7 +4,9 @@
 Usage: token-report.py <session.jsonl | session-dir> [...]
 A session dir is <projects>/<project>/<session-id>/; its main transcript is
 the sibling <session-id>.jsonl and subagent transcripts are subagents/*.jsonl.
-Other *.jsonl files directly in a given dir are reported by file name.
+Other *.jsonl files directly in a given dir are reported by file name, and
+their <name>/subagents/*.jsonl are included too. A file reached twice is
+counted once.
 """
 
 import json
@@ -29,7 +31,9 @@ def collect_paths(target):
     sibling = target.with_suffix(".jsonl")
     if sibling.is_file():
         paths.append(sibling)
-    paths.extend((path, path.stem) for path in sorted(target.glob("*.jsonl")))
+    for path in sorted(target.glob("*.jsonl")):
+        paths.append((path, path.stem))
+        paths.extend(sorted((target / path.stem / "subagents").glob("*.jsonl")))
     paths.extend(sorted((target / "subagents").glob("*.jsonl")))
     return paths
 
@@ -93,7 +97,14 @@ def main(argv=None):
             print(f"not found: {arg}")
             return 2
         paths.extend(collect_paths(arg))
-    print(format_report(summarize(paths)))
+    seen = set()
+    unique = []
+    for item in paths:
+        resolved = Path(item[0] if isinstance(item, tuple) else item).resolve()
+        if resolved not in seen:
+            seen.add(resolved)
+            unique.append(item)
+    print(format_report(summarize(unique)))
     return 0
 
 

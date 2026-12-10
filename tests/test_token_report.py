@@ -82,6 +82,21 @@ class TokenReportTest(unittest.TestCase):
         self.assertEqual(summary["main"]["input"], 11)
         self.assertEqual(summary["other"]["input"], 3)
 
+    def test_project_dir_includes_subagents_of_each_session(self):
+        other_sub = self.session / "other" / "subagents"
+        other_sub.mkdir(parents=True)
+        (self.session / "other.jsonl").write_text(usage_line(3, 3) + "\n")
+        (other_sub / "agent-z3.jsonl").write_text(usage_line(4, 4) + "\n")
+        summary = tr.summarize(tr.collect_paths(self.session))
+        self.assertEqual(summary["agent-z3"]["input"], 4)
+
+    def test_main_counts_file_given_twice_once(self):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            tr.main([str(self.main_file), str(self.session)])
+        main_row = [l for l in buf.getvalue().splitlines() if l.startswith("main")][0]
+        self.assertEqual(main_row.split()[1], "11")
+
     def test_format_report_has_total_row(self):
         summary = {"main": {"input": 1, "output": 2, "cache_read": 3, "cache_creation": 4},
                    "a": {"input": 10, "output": 20, "cache_read": 30, "cache_creation": 40}}
