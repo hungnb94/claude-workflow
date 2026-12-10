@@ -1010,12 +1010,16 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, choose)
         rows = flat(section(size, "## Rút gọn"))
-        for token in ("thêm một dòng", "1 generator, không judge", f"`{TICKET['implementation']}`", "bỏ bước 1-2",
+        for token in ("thêm một dòng", "1 generator, không judge", "bỏ bước 1-2",
                       f"`{AGENTS['review_check']}`", "Blocker/Major", "Minor", "`BASE` = mốc sửa",
                       "`Lệnh build và test`", "`git diff --name-only BASE..HEAD`", "không chắc thì chạy hết",
-                      "file test hoặc định dạng"):
+                      "file test hoặc định dạng", f"B3 review kế hoạch | `nhỏ` | Không spawn `{AGENTS['plan_review']}`",
+                      "`bỏ qua: nhỏ, review kế hoạch không cần`", "B3 bước 1-2"):
             with self.subTest(token=token):
                 self.assertIn(token, rows)
+        self.assertNotIn("B1 đã chốt cách làm", size)
+        self.assertNotIn("bỏ B2", size)
+        self.assertIn("B2 không bao giờ bị bỏ hẳn", flat(section(size, "## Không bao giờ bỏ")))
         never = flat(section(size, "## Không bao giờ bỏ"))
         self.assertIn(f"{STEPS['review']} và {STEPS['verify']} không bao giờ bị bỏ khi code đổi", never)
         skip = flat(section(size, "## Ghi bỏ qua"))
@@ -1024,7 +1028,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"`{TICKET['review']}`", skip)
         self.assertNotIn(f"`{TICKET['review_plain']}`", skip)
         count = flat(section(size, "## Số subagent"))
-        for token in ("Trước", "Sau", f"`{AGENTS['implement']}`", f"`{AGENTS['review']}`", f"`{AGENTS['verify']}`", "judge"):
+        for token in ("Trước", "Sau", f"`{AGENTS['plan_review']}`", f"`{AGENTS['implement']}`", f"`{AGENTS['review']}`", f"`{AGENTS['verify']}`", "judge"):
             with self.subTest(token=token):
                 self.assertIn(token, count)
 

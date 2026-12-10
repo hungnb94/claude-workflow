@@ -28,8 +28,9 @@ Mỗi dòng là một rút gọn; cột `Quy mô` ghi quy mô được dùng nó
 
 | Bước/việc | Quy mô | Rút gọn | Lý do ghi `bỏ qua:` |
 |---|---|---|---|
-| B2 tìm giải pháp | `nhỏ` | Chạy chế độ nhẹ: 1 generator, không judge (truyền qua args nếu skill hỗ trợ, không thì session ghi thiết kế thẳng). B1 đã chốt cách làm thì bỏ B2 và viết thiết kế thẳng vào `04-implementation.md` | `bỏ qua: nhỏ, B1 đã chốt cách làm` |
-| B4 bước 1-2 (chọn phương án) | `nhỏ` | Chỉ có một phương án thì bỏ bước 1-2, dùng phương án đó | `bỏ qua: nhỏ, chỉ một phương án` |
+| B2 tìm giải pháp | `nhỏ` | Chạy chế độ nhẹ: 1 generator, không judge (truyền qua args nếu skill hỗ trợ). Vẫn chạy B2, không bỏ | `bỏ qua: không có, B2 luôn chạy` |
+| B3 bước 1-2 (chọn phương án) | `nhỏ` | Chỉ có một phương án thì bỏ bước 1-2, dùng phương án đó | `bỏ qua: nhỏ, chỉ một phương án` |
+| B3 review kế hoạch | `nhỏ` | Không spawn `fw-3-plan-review`; ghi dòng bỏ qua vào `03-plan.md` | `bỏ qua: nhỏ, review kế hoạch không cần` |
 | B5 kiểm phát hiện | `nhỏ` | Chỉ spawn `fw-5-review-check` cho phát hiện Blocker/Major; Minor vào thẳng danh sách sửa | `bỏ qua: nhỏ, Minor không cần kiểm` |
 | B5 vòng 2 trở đi | mọi quy mô | Chỉ review các commit sửa: `BASE` = mốc sửa (HEAD trước vòng sửa) | `bỏ qua: đã review ở vòng trước` |
 | B6 lệnh build và test | mọi quy mô | Chạy tập con lệnh chỉ khi `Lệnh build và test` có mapping đường dẫn → lệnh rõ ràng và mọi file của `git diff --name-only BASE..HEAD` khớp mapping; không có mapping hoặc không chắc thì chạy hết | `bỏ qua: <lệnh> không khớp file đổi` |
@@ -37,12 +38,13 @@ Mỗi dòng là một rút gọn; cột `Quy mô` ghi quy mô được dùng nó
 
 ## Không bao giờ bỏ
 
-B5 và B6 không bao giờ bị bỏ khi code đổi, ở mọi quy mô: rút gọn chỉ thu hẹp phạm vi của chúng (commit
-được review, lệnh được chạy), không bỏ cả bước. Không chắc một rút gọn có áp dụng không thì không rút gọn.
+B2 không bao giờ bị bỏ hẳn, ở mọi quy mô. B5 và B6 không bao giờ bị bỏ khi code đổi, ở mọi quy mô:
+rút gọn chỉ thu hẹp phạm vi của chúng (commit được review, lệnh được chạy), không bỏ cả bước.
+Không chắc một rút gọn có áp dụng không thì không rút gọn.
 
 ## Ghi bỏ qua
 
-Mỗi việc bị bỏ ghi một dòng `bỏ qua: <lý do>` vào file Ra của bước đó (ví dụ `02-solution.md` cho B2,
+Mỗi việc bị bỏ ghi một dòng `bỏ qua: <lý do>` vào file Ra của bước đó (ví dụ `03-plan.md` cho B3,
 `05-review-<n>.md` cho B5), kèm tên việc. `Làm tiếp` coi việc đó là xong: dòng `bỏ qua:` thay cho kết quả của
 việc, không chạy lại nó.
 
@@ -51,9 +53,9 @@ việc, không chạy lại nó.
 Số subagent tối đa cho một story `nhỏ`, giả định không UI và một vòng review. `fw-5-review-check` spawn
 một lần mỗi vòng review (không mỗi phát hiện). Số này dùng trong PR; wall time chưa đo.
 
-| | B2 | B4 | B5 | B6 | Tổng |
-|---|---|---|---|---|---|
-| Trước | 2 generator + 1 judge | 1 `fw-4-implement` | 1 `fw-5-review` + 1 `fw-5-review-check` | 1 `fw-6-verify` | 7 |
-| Sau | 0-1 generator, không judge (0 khi B1 đã chốt cách làm) | 1 `fw-4-implement` | 1 `fw-5-review` (+ 1 `fw-5-review-check` chỉ khi có Blocker/Major) | 1 `fw-6-verify` | 3-5 |
+| | B2 | B3 | B4 | B5 | B6 | Tổng |
+|---|---|---|---|---|---|---|
+| Trước | 2 generator + 1 judge | 1 `fw-3-plan-review` | 1 `fw-4-implement` | 1 `fw-5-review` + 1 `fw-5-review-check` | 1 `fw-6-verify` | 8 |
+| Sau | 1 generator, không judge | 0 (bỏ review kế hoạch) | 1 `fw-4-implement` | 1 `fw-5-review` (+ 1 `fw-5-review-check` chỉ khi có Blocker/Major) | 1 `fw-6-verify` | 4-5 |
 
-Không có Blocker/Major: ≤ 1 B2 agent, 1 `fw-4-implement`, 1 `fw-5-review`, 1 `fw-6-verify` (tối đa 4).
+Không có Blocker/Major: 1 B2 agent, 1 `fw-4-implement`, 1 `fw-5-review`, 1 `fw-6-verify` (tối đa 4).
