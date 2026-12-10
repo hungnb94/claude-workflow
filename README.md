@@ -91,7 +91,8 @@ Principles:
   `${CLAUDE_CONFIG_DIR:-~/.claude}/.workflows/<owner>/<repo>/<slug>/` (`<owner>/<repo>` from the `origin`
   remote, or `local/<repo folder>` without one): `01-requirements.md` to `06-evidence.md`, and the next
   step starts only from that file.
-  Run `/feature-workflow <slug>` in a fresh session to resume.
+  Run `/feature-workflow <slug>` in a fresh session to resume
+  ([`resume.md`](skills/feature-workflow/resume.md)).
 - **Blind reviewer**: `fw-4-review` sees the requirements, the standards, and the diff, not the plan;
   it has no Edit or Write tool and runs no build or test command (B5 checks those).
 - **One writer at a time**: only `fw-3-implement` writes code, one fresh agent at a time;
@@ -101,6 +102,9 @@ Principles:
 - Commits stay local on `feature/<slug>`; nothing is pushed.
 
 The full rules, stop conditions, and file formats live in [`skills/feature-workflow/SKILL.md`](skills/feature-workflow/SKILL.md).
+When the implementer is blocked, the main session follows
+[`blocker-decision.md`](skills/feature-workflow/blocker-decision.md) and
+[`test-expectation-change.md`](skills/feature-workflow/test-expectation-change.md).
 
 ## Long-term first
 

@@ -54,7 +54,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
       theo `legacy-refactoring/SKILL.md`; có dòng `Tự quyết qua brainstorm` phủ phần đó thì làm đúng phương
       án của dòng đó trong `DESIGN`; không có dòng nào thì không commit mục, khôi phục như bước 5 và ghi
       `<#> hỏng không đưa được vào harness: <file hoặc vùng>`, để session chính xử lý theo
-      `## Quyết định khi bị chặn` của `/feature-workflow`.
+      `## Quyết định khi bị chặn` của `feature-workflow/blocker-decision.md`.
       Test có sẵn đỏ vì mục mà cách sửa là đổi kỳ vọng của nó (assertion, expected value) hoặc đổi hành
       vi nó kiểm trái với mục: không đổi, trừ khi `Các quyết định` của `REQUIREMENTS` có dòng
       `Đổi kỳ vọng được đồng ý` phủ test đó thì chỉ đổi kỳ vọng của riêng test đó, hoặc có dòng
@@ -65,7 +65,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
       `<#> hỏng test có sẵn cần đổi kỳ vọng: <test>; history: <hash> <subject>, <hash> <subject>`
       (tối đa 3 commit, ngăn bằng `, `), không có commit nào thì ghi
       `<#> hỏng test có sẵn cần đổi kỳ vọng: <test>; history: không tìm thấy commit liên quan`, để
-      session chính xử lý theo `## Quyết định khi bị chặn` của `/feature-workflow`.
+      session chính xử lý theo `## Quyết định khi bị chặn` của `feature-workflow/blocker-decision.md`.
    3. Chạy riêng test file của mục (lệnh của repo chạy một file test). Đỏ thì sửa rồi chạy lại. Không
       chạy lệnh kiểm nào khác (build đầy đủ, cả bộ test, lint): bước Verify chạy chúng sau, một lần.
       Mục không có hành vi mới (doc, config) hoặc repo không có test thì bỏ qua bước này và ghi

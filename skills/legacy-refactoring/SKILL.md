@@ -31,7 +31,7 @@ Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính nă
   có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu;
   có dòng `Tự quyết qua brainstorm` phủ phần đó thì làm theo phương án của dòng đó;
   không có dòng nào thì ghi `<#> hỏng không đưa được vào harness: <file hoặc vùng>` cho mục đó;
-  session chính xử lý theo `## Quyết định khi bị chặn` của `/feature-workflow`.
+  session chính xử lý theo `## Quyết định khi bị chặn` của `feature-workflow/blocker-decision.md`.
 - Phần lệch chuẩn ngoài phạm vi chạm tới không refactor; ghi vào `Đề xuất refactor tiếp`
   (trong `/feature-workflow`: `fw-3-implement` ghi vào `Việc phát sinh` kèm danh sách file, không ghi hai nơi).
 - Luật không dựng abstraction mới khi <2 consumer (mục Quy ước chung) vẫn giữ: refactor về chuẩn không phải lý do dựng abstraction.

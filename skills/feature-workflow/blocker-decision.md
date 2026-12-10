@@ -1,0 +1,38 @@
+Phần của skill `feature-workflow`. B1 tới B6, `Vòng sửa` và `Báo cáo cuối` là các mục của `SKILL.md`
+cùng thư mục.
+
+## Quyết định khi bị chặn
+
+Luật cho dòng `hỏng test có sẵn cần đổi kỳ vọng` và `hỏng không đưa được vào harness` mà agent code trả, ở
+B3, B4, `Vòng sửa` và `Làm tiếp` (`resume.md`). Chạy trước mọi câu hỏi gửi người dùng về blocker đó. Dòng `hỏng` khác
+vẫn theo luật của bước đó.
+
+1. Tra history: với test, theo bước 1 của `## Đổi kỳ vọng của test có sẵn` của `test-expectation-change.md`; với vùng, `git log -L` và/hoặc
+   `git log -S` trên vùng đó. Giữ hash + subject của tối đa 3 commit, hoặc "không tìm thấy commit liên quan".
+2. Gọi Skill `solution-brainstorm` (trong plugin: `workflow:solution-brainstorm`). Dòng đầu của args là
+   `CALLER: feature-workflow`; tiếp theo là blocker (dòng `hỏng` agent trả), history ở bước 1 và đường dẫn
+   tuyệt đối tới `01-requirements.md`. Ghi output vào `DIR/blocker-<bước>-<#>.md` (`<bước>` là `b3`,
+   `b4-<vòng>` hoặc `b5-<lần sửa>`; `<#>` là số của dòng, phát hiện hay mục). Không đụng `02-solution.md`.
+3. Tự quyết khi đủ cả ba:
+   (a) cùng một phương án đứng đầu ở mọi judge ordering trong `Recommendation` của file đó, và hơn phương án
+   thứ hai ít nhất **Auto-decide margin** điểm ở từng ordering (con số nằm trong `## Counts` của
+   `<Base directory của skill này>/../solution-brainstorm/templates.md`);
+   (b) phương án giữ ý định mà history cho thấy: trường hợp guard chặn vẫn bị bắt, không chỉ xoá hay nới
+   guard;
+   (c) không đổi AC, `Ngoài phạm vi` hay ràng buộc bất biến của `01-requirements.md`.
+   Đủ thì ghi dòng
+   `Tự quyết qua brainstorm: <blocker> → <phương án> (<Total>, margin <n>); history: <hash> <subject>`
+   vào `Các quyết định` của `01-requirements.md` (`<n>` là margin nhỏ nhất qua các ordering), không hỏi
+   người dùng, rồi giao lại cho một `fw-3-implement` mới với `DESIGN` là file blocker kèm heading của
+   phương án đó: ở B3 `STEP` chỉ có dòng đó; dòng đó `xong` rồi mới giao các dòng `chưa` còn lại của lô
+   như bước 5 của B3 với `DESIGN` gốc; ở B4 giao lại phát hiện đó; ở B5 (`Vòng sửa`) giao lại mục đó, vẫn
+   là lần sửa đó.
+4. Không đủ: hỏi người dùng một câu kèm shortlist top 3 của file blocker (Total và một dòng mỗi phương
+   án), khuyến nghị, history ở bước 1 và điều kiện nào chưa đạt. Không hỏi câu chỉ đồng ý hay không đồng ý
+   một thay đổi. Người dùng chọn đổi kỳ vọng thì làm theo bước 5 của `## Đổi kỳ vọng của test có sẵn` của `test-expectation-change.md`;
+   chọn sửa tại chỗ thì làm theo bước 6 của B3; chọn phương án khác thì giao lại như bước 3 với `DESIGN` là
+   file blocker kèm heading phương án đó; không chọn phương án nào thì dừng và báo người dùng.
+5. Làm tiếp: chưa có file blocker thì làm từ bước 1; file blocker đã có mà `Các quyết định` chưa có quyết
+   định cho blocker đó thì không chạy lại brainstorm, kiểm điều kiện ở bước 3 trên file đó rồi làm bước 3
+   hoặc 4. Đã có dòng `Tự quyết qua brainstorm` cho blocker đó mà dòng, phát hiện hay mục vẫn `hỏng` thì
+   giao cho một `fw-3-implement` mới như bước 3, không hỏi lại.
