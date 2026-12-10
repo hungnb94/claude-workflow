@@ -471,6 +471,7 @@ SHARED_REFERENCE_FILES = {
     "b4-code.md": "skills/feature-workflow/b4-code.md",
     "b5-review.md": "skills/feature-workflow/b5-review.md",
     "b6-verify.md": "skills/feature-workflow/b6-verify.md",
+    "b7-evidence.md": "skills/feature-workflow/b7-evidence.md",
     "lenses.md": "skills/solution-brainstorm/lenses.md",
     "evidence-domains.md": "skills/distill-expertise/evidence-domains.md",
     "knowledge-filters.md": "skills/distill-expertise/knowledge-filters.md",

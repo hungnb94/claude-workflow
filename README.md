@@ -113,7 +113,8 @@ When the implementer is blocked, the main session follows
 [`test-expectation-change.md`](skills/feature-workflow/test-expectation-change.md).
 The bodies of B4 to B7 live in their own files: [`b4-code.md`](skills/feature-workflow/b4-code.md),
 [`b5-review.md`](skills/feature-workflow/b5-review.md),
-[`b6-verify.md`](skills/feature-workflow/b6-verify.md).
+[`b6-verify.md`](skills/feature-workflow/b6-verify.md),
+[`b7-evidence.md`](skills/feature-workflow/b7-evidence.md).
 
 ## Long-term first
 
