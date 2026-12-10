@@ -21,7 +21,7 @@ Each judge reads the kept options in as many orders as **Judge orderings**.
 The first order is label order, `O1` first.
 The second order reverses the first; any later order is a new shuffle.
 
-**Auto-decide margin** is read by `## Quyết định khi bị chặn` of `/feature-workflow`:
+**Auto-decide margin** is read by `## Quyết định khi bị chặn` of `feature-workflow/blocker-decision.md`:
 it decides without the user only when one option is top in every judge ordering
 and beats the second option by at least this many points in each ordering.
 

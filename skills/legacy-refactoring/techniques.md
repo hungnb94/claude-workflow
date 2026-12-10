@@ -2,6 +2,11 @@
 
 Catalog kỹ thuật của skill `legacy-refactoring`; luật dùng chúng nằm trong `SKILL.md`.
 
+## Contents
+
+- Kỹ thuật: Sprout Method, Sprout Class, Wrap Method, Wrap Class, Parameterize Constructor, Extract Interface,
+  Extract and Override Call, Branch by Abstraction, Strangler Fig, Mikado Method
+
 ## Kỹ thuật
 
 ### Sprout Method

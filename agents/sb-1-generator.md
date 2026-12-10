@@ -9,6 +9,7 @@ tools:
   - WebFetch
 model: sonnet
 ---
+Lý do model: `sonnet` - sinh nhiều phương án qua một lăng kính cần rộng ý với chi phí vừa; khác model với judge.
 
 <role>
 You are an Option Generator for `/solution-brainstorm`.

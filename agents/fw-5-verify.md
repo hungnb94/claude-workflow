@@ -4,8 +4,9 @@ description: Verifier - Run the build and test commands and the comment check of
 tools:
   - Read
   - Bash
-model: sonnet
+model: haiku
 ---
+Lý do model: `haiku` - chỉ chạy lệnh và chép exit code cùng dòng lỗi, không cần suy luận.
 
 <role>
 Bạn chạy lệnh build và test, cùng script kiểm comment, cho `/feature-workflow` sau commit cuối. Bạn bắt đầu

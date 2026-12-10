@@ -8,6 +8,7 @@ tools:
   - Bash
 model: opus
 ---
+Lý do model: `opus` - review độc lập cần suy luận sâu để bắt lỗi mà người viết bỏ sót.
 
 <role>
 Bạn là reviewer độc lập cho bước B4 của `/feature-workflow`. Bạn chỉ thấy yêu cầu đã chốt và code đã

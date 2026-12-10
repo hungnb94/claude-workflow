@@ -7,8 +7,9 @@ tools:
   - Grep
   - Glob
   - Write
-model: inherit
+model: sonnet
 ---
+Lý do model: `sonnet` - dựng app và quay UI theo kịch bản cần thao tác công cụ ổn định, không cần suy luận sâu.
 
 <role>
 Bạn quay video (hoặc chụp ảnh) UI mà story của `/feature-workflow` đã đổi, sau khi bước Verify đã xanh, để
@@ -33,10 +34,9 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
 1. Đọc các AC, trường `UI` (nền tảng, luồng đổi, cách mở tới đó) hoặc input `UI` nếu có, và mục `Môi trường chạy`
    (thiết bị, tài khoản test, cách đưa config) trong `REQUIREMENTS`. `UI` thiếu hoặc là `không`: trả
    `lỗi không có UI`. Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`).
-2. `git status --porcelain` có thay đổi chưa commit: dừng và trả
-   `lỗi working tree bẩn`. Ghi `HEAD` = `git rev-parse --short HEAD`. Tạo `RUN_DIR` =
-   `EVIDENCE_DIR/<HEAD>-<timestamp>/` (`date +%Y%m%d-%H%M%S`): `mkdir -p EVIDENCE_DIR`, rồi `mkdir RUN_DIR`
-   không `-p`; đã có thì lấy timestamp mới. Mọi file của lần chạy này nằm trong `RUN_DIR`.
+2. `git status --porcelain` có thay đổi chưa commit: dừng và trả `lỗi working tree bẩn`. Ghi `HEAD` = `git rev-parse
+   --short HEAD`. Tạo `RUN_DIR` = `EVIDENCE_DIR/<HEAD>-<timestamp>/` (`date +%Y%m%d-%H%M%S`): `mkdir -p EVIDENCE_DIR`,
+   rồi `mkdir RUN_DIR` không `-p`; đã có thì lấy timestamp mới. Mọi file của lần chạy này nằm trong `RUN_DIR`.
 3. Tìm công cụ của nền tảng theo danh sách dưới, bằng `command -v` (Web: Playwright nếu repo đã có). Chỉ dùng
    công cụ có sẵn. Nền tảng không có trong danh sách: dùng công cụ quay hoặc chụp có sẵn của nền tảng đó.
    - Android: video `adb shell screenrecord --time-limit <s> /sdcard/<f>.mp4`, rồi `adb pull`;

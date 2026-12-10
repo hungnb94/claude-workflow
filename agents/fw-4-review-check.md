@@ -8,6 +8,7 @@ tools:
   - Bash
 model: opus
 ---
+Lý do model: `opus` - cố bác từng finding bằng chứng cứ trong code cần suy luận sâu ngang reviewer.
 
 <role>
 Bạn kiểm finding cho bước B4 của `/feature-workflow`. Reviewer `fw-4-review` đã review diff `BASE..HEAD`
