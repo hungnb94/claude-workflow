@@ -25,10 +25,9 @@
    `fw-4-implement`.
    Mỗi vòng spawn đúng một `fw-4-implement` mới cho mọi Blocker, Major của vòng đó và mọi Minor của vòng
    đó có file nằm trong `git diff --name-only BASE..HEAD` (file story đã chạm), chỉ khi danh sách đó
-   không rỗng (rỗng thì không spawn),
-   truyền như bước 5 của B4 với `STEP` là danh sách các phát hiện đó (mỗi mục kèm số `#` reviewer đặt
-   (`${CLAUDE_SKILL_DIR}/b4-code.md`),
-   file:line, vấn đề, gợi ý sửa), dòng đầu `LOẠI: phát hiện`; không đánh số lại.
+   không rỗng (rỗng thì không spawn), truyền như bước 5 của B4 với `STEP` là danh sách các phát hiện đó
+   (mỗi mục kèm số `#` reviewer đặt, file:line, vấn đề, gợi ý sửa), dòng đầu `LOẠI: phát hiện`
+   (`${CLAUDE_SKILL_DIR}/b4-code.md`); không đánh số lại.
    Trong các phát hiện không bị bác, Minor có file ngoài
    danh sách đó ghi `không sửa: ngoài diff` vào mục `## Minor` của `05-review-<n>.md`.
    Agent sửa mỗi phát hiện bằng một commit mới, test của phát hiện xanh. Agent trả về thì
