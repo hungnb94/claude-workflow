@@ -66,7 +66,8 @@ quả cũ hay lời tự đánh giá không tính. File của bước là `06-ve
   dạng `<refactor-hash>+<hash>`) vào file của bước, rồi kiểm diff của lần sửa: đọc `git diff <mốc>..HEAD`
   và kiểm như bước 7 của B4 (không test hay assertion nào bị xoá, skip hay nới lỏng, không file nào nằm
   ngoài yêu cầu, kể cả luật thay đổi tự quyết ở bước 7 của B4) (`${CLAUDE_SKILL_DIR}/b4-code.md`). Diff có
-  vấn đề: ghi vào file của bước, không chạy lại, dừng và báo người dùng, không báo xong. Diff ổn thì chạy lại B6 bằng một `fw-6-verify` mới.
+  vấn đề: ghi vào file của bước, không chạy lại, dừng và báo người dùng, không báo xong. Diff ổn thì chạy lại B6 bằng
+  một `fw-6-verify` mới.
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
 - Tối đa 2 lần sửa, đếm trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm output.
 - Mục `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, xử lý
