@@ -1,0 +1,95 @@
+---
+name: legacy-refactoring
+description: Rules for changing untested or legacy code - characterization tests, Sprout/Wrap, seams, Branch by Abstraction, Strangler Fig, Mikado, cost ladder, SRP check, owner scope check. Use when a task touches legacy code, or when planning, coding, or reviewing an incremental refactor. Do not use for platform rules (use android-standards or kmp-standards).
+---
+
+# Legacy refactoring
+
+Nguồn duy nhất cho cách xử lý code cũ bị chạm, thang chi phí, Kiểm tra SRP,
+Kiểm tra phạm vi owner và định nghĩa kỹ thuật.
+Đọc khi code đích là legacy chưa test (không có test bao phủ, hoặc không khởi tạo được trong test),
+hoặc khi cần Kiểm tra SRP/phạm vi owner.
+Đây là heuristic tổng hợp từ Feathers, Fowler, Hammant, Ellnestam/Brolund, không phải quy tắc chuẩn ngành.
+
+Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính năng; task refactor thuần
+(ví dụ phương án refactor của `/solution-brainstorm`) chỉ dùng mục `Mũ: chung`.
+
+## Code cũ bị chạm
+
+- Phạm vi: code mà task sửa (không tính code chỉ đọc/gọi tới) đang lệch chuẩn hoặc lẫn trách nhiệm.
+  Sửa một base kém về sau tốn hơn làm đúng ngay khi chạm tới.
+- Chưa có test: viết characterization test cho phần chạm tới trước, chốt hành vi hiện tại.
+- Rồi refactor phần chạm tới về chuẩn thành commit `refactor` riêng, trước commit tính năng;
+  commit tính năng chỉ thêm hành vi lên phần đã refactor.
+- Sửa tại chỗ tối thiểu (không refactor) chỉ khi người dùng đồng ý ở B1 của `/feature-workflow`,
+  tức `Các quyết định` của `01-requirements.md` có dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>` phủ phần chạm tới
+  (chạy riêng `/solution-brainstorm` thì hỏi ở Step 3); ghi nợ như cũ: `nợ SRP` theo mục Kiểm tra SRP,
+  `nợ chưa test` theo mục Test đầy đủ cho code mới.
+- Phần chạm tới không đưa được vào harness: không refactor nó, ghi `nợ chưa test: <symbol>`.
+  Chạy riêng `/solution-brainstorm` thì hỏi người dùng ở Step 3.
+  Trong `/feature-workflow`, `fw-3-implement` không hỏi được người dùng:
+  có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu;
+  có dòng `Tự quyết qua brainstorm` phủ phần đó thì làm theo phương án của dòng đó;
+  không có dòng nào thì ghi `<#> hỏng không đưa được vào harness: <file hoặc vùng>` cho mục đó;
+  session chính xử lý theo `## Quyết định khi bị chặn` của `feature-workflow/blocker-decision.md`.
+- Phần lệch chuẩn ngoài phạm vi chạm tới không refactor; ghi vào `Đề xuất refactor tiếp`
+  (trong `/feature-workflow`: `fw-3-implement` ghi vào `Việc phát sinh` kèm danh sách file, không ghi hai nơi).
+- Luật không dựng abstraction mới khi <2 consumer (mục Quy ước chung) vẫn giữ: refactor về chuẩn không phải lý do dựng abstraction.
+
+## Kiểm tra SRP
+
+- Phạm vi: class/module và function mà task sửa hoặc thêm code vào, có test hay chưa (không tính code chỉ đọc/gọi tới).
+  Đích lẫn trách nhiệm khi có ≥2 lý do thay đổi độc lập; ranh giới YAGNI:
+  không tính helper private nhỏ dùng state, không tách chỉ vì file dài.
+- Quy tắc cứng: không đặt trách nhiệm MỚI vào đích;
+  trách nhiệm mới ở class mới (Sprout Class/Wrap Class, không Sprout/Wrap Method).
+- Task sửa logic trong vùng lẫn: đích chưa có lưới test thì viết characterization test trước (mục Code cũ bị chạm);
+  rồi Extract Method/Class (Fowler) phần chạm tới ở commit `refactor` riêng trước commit tính năng,
+  code tách ra có unit test happy/edge/error, rồi mới sửa ở code mới.
+- Sửa tại chỗ tối thiểu chỉ khi người dùng đồng ý ở B1 (dòng `Sửa tại chỗ được đồng ý` như mục Code cũ bị chạm;
+  ví dụ phần tách vượt ngân sách story): ghi `nợ SRP: <đích> - <lý do không tách>`.
+  Không Extract Class bằng tay trên code chưa có characterization test.
+- Chỉ tách trách nhiệm task chạm tới; trách nhiệm còn lại ghi vào `Đề xuất refactor tiếp` (trách nhiệm, file:line, kỹ thuật).
+
+## Kiểm tra phạm vi owner
+
+- Phạm vi: phụ thuộc vòng đời/đăng ký mà task thêm hoặc đổi chỗ gắn (lifecycle owner, listener host, scope, Context).
+  Liệt kê owner ứng viên từ hẹp tới rộng, kèm nguyên nhân gắn đích với từng owner.
+- Quy tắc cứng: dùng owner hẹp nhất dừng đúng lúc và đúng nguyên nhân đích phải dừng, do caller truyền vào;
+  đích không nhận object rộng hơn rồi tự lấy owner ra.
+- Hành vi hôm nay giống nhau không phải hòa: owner hẹp hơn thắng.
+  Owner rộng hơn phải ghi `Lý do scope rộng hơn`; "ít phải truyền thêm" không phải lý do.
+
+## Thang chi phí
+
+| Bậc | fw (thêm tính năng) | Đủ khi | Leo bậc kế khi |
+|---|---|---|---|
+| 1 | Sprout/Wrap | Thay đổi nhỏ, độc lập, không cần sửa logic cũ | Phải sửa logic đang có, hoặc điểm gọi buộc thêm nhánh điều kiện |
+| 2 | dependency-breaking Feathers | Sửa/tạo seam được trong phạm vi một story | Phải thay thành phần có ≥2 consumer, đường cũ/mới cùng tồn tại qua nhiều commit |
+| 3 | Branch by Abstraction | Phần thay thế nằm trong codebase | Thay cả hệ thống con qua ranh giới ngoài |
+| 4 | Strangler Fig | Bậc cuối | Không có - đề nghị chẻ story |
+
+Mikado Method là lớp phủ áp dụng ở mọi bậc, không phải một bậc.
+Thứ tự chi phí trong bậc 1 của fw: Sprout Method < Sprout Class < Wrap Method < Wrap Class.
+
+## Quy ước chung
+
+- Leo bậc phải ghi `Lý do bậc rẻ hơn không đủ`; thiếu thông tin thì ghi câu hỏi, không đoán.
+- Chỉ so bậc giữa các option cùng phạm vi owner; bậc rẻ hơn không bù cho owner rộng hơn.
+- Sprout/Wrap chỉ chèn MỘT điểm gọi không điều kiện (hoặc rename + method bọc), không thêm nhánh if-else vào method cũ.
+- Không dựng abstraction mới khi <2 consumer; Branch by Abstraction chỉ khi ≥2 consumer.
+- Seam Extract Interface có fake trong test không tính là abstraction 1 consumer.
+- Không tự leo bậc khi thực thi; không đạt thì ghi lý do và BLOCKED.
+
+## Test đầy đủ cho code mới
+
+- Code sprout/wrap/extract mới có unit test viết TRƯỚC (TDD), phủ happy/edge/error, nằm cùng commit.
+- Điểm gọi vào legacy có characterization test nếu đưa vào harness được; nếu không, ghi `nợ chưa test: <symbol>` vào plan/output.
+- Không đặt ngưỡng coverage số.
+
+## Đọc thêm khi cần
+
+| Task | Đọc |
+|---|---|
+| Cần định nghĩa, các bước, test bắt buộc của một kỹ thuật (Sprout Method tới Mikado Method) | `techniques.md` |
+| Cần nguồn của các luật | `references.md` |

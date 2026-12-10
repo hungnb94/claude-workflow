@@ -21,7 +21,7 @@ Each judge reads the kept options in as many orders as **Judge orderings**.
 The first order is label order, `O1` first.
 The second order reverses the first; any later order is a new shuffle.
 
-**Auto-decide margin** is read by `## Quyết định khi bị chặn` of `/feature-workflow`:
+**Auto-decide margin** is read by `## Quyết định khi bị chặn` of `feature-workflow/blocker-decision.md`:
 it decides without the user only when one option is top in every judge ordering
 and beats the second option by at least this many points in each ordering.
 
@@ -176,7 +176,7 @@ Full block, for a top option:
 - Pros:
 - Cons:
 - When to choose:
-- Legacy technique & tests (only when Step 1 found an untested legacy target or the SRP check fired): technique and rung from `legacy-techniques.md`; new-code tests written first (TDD) covering happy/edge/error; call-site characterization test, or the untested debt; why a cheaper rung is not enough (`Lý do bậc rẻ hơn không đủ`) if it climbs.
+- Legacy technique & tests (only when Step 1 found an untested legacy target or the SRP check fired): technique and rung from the `legacy-refactoring` skill; new-code tests written first (TDD) covering happy/edge/error; call-site characterization test, or the untested debt; why a cheaper rung is not enough (`Lý do bậc rẻ hơn không đủ`) if it climbs.
 - Effort: S | M | L
 ```
 

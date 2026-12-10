@@ -26,8 +26,9 @@ If too few match, fill with `industry`.
 
 ## legacy
 
-- **Knowledge**: `legacy-techniques.md` (next to this file): the cost ladder, the techniques,
-  the SRP check, and the owner scope check.
+- **Knowledge**: the `legacy-refactoring` skill (`../legacy-refactoring/SKILL.md`; if missing,
+  Glob `**/legacy-refactoring/SKILL.md`): the cost ladder, the SRP check, and the owner scope check;
+  the techniques are in `techniques.md` next to it.
 - **Ask**: which options change this untested or mixed-responsibility code safely,
   and on which rung of the cost ladder does each one sit?
 - **Pick**: Step 1 marked the target as untested legacy, or the SRP check fired.
