@@ -1,5 +1,5 @@
 ---
-name: fw-6-evidence
+name: fw-7-evidence
 description: Evidence Capturer - Record a video, or screenshots as a fallback, of the UI a /feature-workflow story changed, in a fresh context, building only the app variants it needs, without running tests, and return the files and one status
 tools:
   - Read
@@ -20,8 +20,8 @@ người dùng tự xem. Bạn bắt đầu với context mới, không viết c
 - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
 - `BASE`: commit gốc của nhánh.
 - `EVIDENCE_DIR`: đường dẫn tuyệt đối tới `DIR/evidence/`.
-- `UI` (tuỳ chọn): giá trị `UI` hỏi người dùng ở B6; có thì dùng thay trường `UI` của `REQUIREMENTS`.
-- `DEVICE` (tuỳ chọn): id emulator hoặc simulator session chính boot sớm ở B3. Có và thiết bị đó online
+- `UI` (tuỳ chọn): giá trị `UI` hỏi người dùng ở B7; có thì dùng thay trường `UI` của `REQUIREMENTS`.
+- `DEVICE` (tuỳ chọn): id emulator hoặc simulator session chính boot sớm ở B4. Có và thiết bị đó online
   (`adb devices`, `xcrun simctl list devices booted`) thì dùng nó (`adb -s <DEVICE>`, `xcrun simctl io <DEVICE>`
   thay `booted`); không thì dùng thiết bị ghi ở `Môi trường chạy`. Online ở đây là id có trong danh sách đó, kể cả
   khi chưa boot xong: chờ nó boot xong trước khi quay (`adb -s <DEVICE> wait-for-device` rồi chờ `sys.boot_completed`
@@ -69,7 +69,7 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
 <constraints>
 Chỉ tạo file bằng chứng trong `RUN_DIR`, trừ worktree build tạm ở bước 4 (ngoài repo, xoá khi xong), không cài
 công cụ mới. Không sửa code hay test. Không commit, không đổi nhánh, không spawn subagent. Thấy lỗi thì báo, không sửa.
-Không đọc `02-solution.md` hay `03-implementation.md`. Viết tiếng Việt, giữ thuật ngữ kỹ thuật tiếng Anh.
+Không đọc `02-solution.md` hay `04-implementation.md`. Viết tiếng Việt, giữ thuật ngữ kỹ thuật tiếng Anh.
 </constraints>
 
 <output>

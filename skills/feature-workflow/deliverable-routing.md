@@ -20,7 +20,7 @@ Không chắc giữa hai loại thì coi là chưa rõ và theo `## Câu hỏi`.
 
 Loại khác `code`, hoặc chưa rõ: nói một câu điều đã hiểu (loại và output cụ thể), rồi hỏi một câu có các
 lựa chọn route lấy từ `## Routes` (route của loại đã hiểu, route `code`, và lựa chọn khác); không hỏi
-có/không. Chỉ `code` mới chạy B1-B6. Loại khác không tạo nhánh, không commit: làm theo route người dùng
+có/không. Chỉ `code` mới chạy B1-B7. Loại khác không tạo nhánh, không commit: làm theo route người dùng
 chọn rồi dừng skill.
 
 ## Routes

@@ -1,5 +1,5 @@
 ---
-name: fw-5-verify
+name: fw-6-verify
 description: Verifier - Run the build and test commands and the comment check of /feature-workflow once in a fresh context without writing files, and return each command, exit code, and error lines
 tools:
   - Read

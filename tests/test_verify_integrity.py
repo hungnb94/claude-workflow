@@ -42,28 +42,28 @@ def flat(text):
 
 
 STEPS = {
-    "code": "B3",
-    "review": "B4",
-    "verify": "B5",
-    "evidence": "B6",
+    "code": "B4",
+    "review": "B5",
+    "verify": "B6",
+    "evidence": "B7",
 }
 
 
 AGENTS = {
-    "implement": "fw-3-implement",
-    "review": "fw-4-review",
-    "review_check": "fw-4-review-check",
-    "verify": "fw-5-verify",
-    "evidence": "fw-6-evidence",
+    "implement": "fw-4-implement",
+    "review": "fw-5-review",
+    "review_check": "fw-5-review-check",
+    "verify": "fw-6-verify",
+    "evidence": "fw-7-evidence",
 }
 
 
 TICKET = {
-    "implementation": "03-implementation.md",
-    "review": "04-review-<n>.md",
-    "review_plain": "04-review.md",
-    "verify": "05-verify.md",
-    "evidence": "06-evidence.md",
+    "implementation": "04-implementation.md",
+    "review": "05-review-<n>.md",
+    "review_plain": "05-review.md",
+    "verify": "06-verify.md",
+    "evidence": "07-evidence.md",
 }
 
 
@@ -94,7 +94,7 @@ EXPECTED_MODELS = {
 
 class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_retries_hong_items_on_opus(self):
-        """Verify a hỏng item handed back to fw-3-implement is spawned on opus, the rule lives once in Luật chuyển bước, and the split files point to it."""
+        """Verify a hỏng item handed back to fw-4-implement is spawned on opus, the rule lives once in Luật chuyển bước, and the split files point to it."""
         skill = read("skills", "feature-workflow", "SKILL.md")
         rule = flat(section(skill, "## Luật chuyển bước"))
         self.assertIn(RETRY_RULE, rule)
@@ -381,7 +381,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertFalse(vi.check_read_only_tool_isolation(self.repo_root))
 
     def test_verify_agent_runs_checks_without_writing(self):
-        """Verify fw-5-verify runs every CHECKS command with read-only tools on a cheap model and returns command, exit code, and error lines."""
+        """Verify fw-6-verify runs every CHECKS command with read-only tools on a cheap model and returns command, exit code, and error lines."""
         agent = (ROOT_DIR / "agents" / f"{AGENTS['verify']}.md").read_text(encoding="utf-8")
         frontmatter = vi.parse_frontmatter(agent)
         self.assertEqual(frontmatter["name"], AGENTS['verify'])
@@ -1537,7 +1537,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             self.assertIn(f"`{heading}`", generator + judge)
 
     def test_feature_workflow_done_needs_fresh_evidence(self):
-        """Verify B5 and B6 replace the old done section, share one fix-loop section that demands a fresh run, and feed the final report."""
+        """Verify B6 and B7 replace the old done section, share one fix-loop section that demands a fresh run, and feed the final report."""
         skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
         body = skill.split("---", 2)[2]
         self.assertNotIn("Bằng chứng xong", body)
@@ -1562,7 +1562,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, report)
 
     def test_feature_workflow_evidence_runs_in_fresh_agent(self):
-        """Verify B5 and B6 are delegated to a fresh fw-5-verify and fw-6-evidence, pass exactly the inputs each agent declares, B6 skips the agent without UI, and the B6 status gates the final report."""
+        """Verify B6 and B7 are delegated to a fresh fw-6-verify and fw-7-evidence, pass exactly the inputs each agent declares, B7 skips the agent without UI, and the B7 status gates the final report."""
 
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
@@ -1641,7 +1641,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, report)
 
     def test_feature_workflow_b6_status_stays_out_of_requirements(self):
-        """Verify the B6 status goes only to 06-evidence.md and the final report, never to 01-requirements.md."""
+        """Verify the B7 status goes only to 07-evidence.md and the final report, never to 01-requirements.md."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
         section = " ".join(body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0].split())
         rule = (
@@ -1658,7 +1658,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                     self.assertIn("không ghi vào `01-requirements.md`", sentence)
 
     def test_feature_workflow_b6_asks_ui_when_requirements_lack_it(self):
-        """Verify B6 asks for the UI value of an old run whose 01-requirements.md has no UI field, records it in 06-evidence.md instead of 01, and passes it to fw-6-evidence as an optional override."""
+        """Verify B7 asks for the UI value of an old run whose 01-requirements.md has no UI field, records it in 07-evidence.md instead of 01, and passes it to fw-7-evidence as an optional override."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
         flat = " ".join(section.split())
@@ -1684,7 +1684,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("hoặc input `UI` nếu có", steps)
 
     def test_feature_workflow_b6_handles_agent_errors_in_place(self):
-        """Verify B6 owns its fw-6-evidence error rules instead of pointing to the B5-only fix loop."""
+        """Verify B7 owns its fw-7-evidence error rules instead of pointing to the B6-only fix loop."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
         self.assertNotIn("xử lý theo `Vòng sửa`", section)
@@ -1699,7 +1699,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, spawn)
 
     def test_readme_names_each_feature_workflow_step_and_agent(self):
-        """Verify README lists the six steps B1-B6 in order and links every fw-* agent from the Subagents table."""
+        """Verify README lists the steps B1, B2 and B4-B7 in order and links every fw-* agent from the Subagents table."""
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         self.assertNotIn("Four-Step", readme)
         self.assertNotIn("4-step", readme)
@@ -1769,7 +1769,7 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_b1_ac_table_has_no_removed_columns(self):
         """Verify the B1 AC table template has no `Phép kiểm`, `Người chấm` or `Môi trường` column.
 
-        28edd22 removed these columns when B6 began capturing only UI evidence; the run environment now lives in
+        28edd22 removed these columns when B7 began capturing only UI evidence; the run environment now lives in
         its own `Môi trường chạy` section, so the old AC-table column must not come back.
         """
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
@@ -1959,7 +1959,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, output)
 
     def test_feature_workflow_b3_splits_rows_into_batches(self):
-        """Verify B3 gives all step rows to one implementer by default, splits into at most 3 sequential batches, and records each row as returned."""
+        """Verify B4 gives all step rows to one implementer by default, splits into at most 3 sequential batches, and records each row as returned."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
         self.assertNotIn("Mỗi dòng một agent", body)
         b3 = body.split(f"## {STEPS['code']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0]
@@ -1988,7 +1988,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("bằng chứng", out)
 
     def test_feature_workflow_b3_counts_diff_fix_batches_from_file(self):
-        """Verify B3 marks diff-fix batches in the batch line so resume can count them against the 2-fix limit."""
+        """Verify B4 marks diff-fix batches in the batch line so resume can count them against the 2-fix limit."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
         b3 = body.split(f"## {STEPS['code']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0]
         final_check = b3.split("\n7. ", 1)[1].split("**Ra:**", 1)[0]
@@ -2146,7 +2146,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, usage)
 
     def test_reviewer_uses_comment_check_output(self):
-        """Verify B4 passes COMMENT_CHECK to fw-4-review, which lists added comments from the script and still rechecks old ones."""
+        """Verify B5 passes COMMENT_CHECK to fw-5-review, which lists added comments from the script and still rechecks old ones."""
         reviewer = read("agents", f"{AGENTS['review']}.md")
         inputs = reviewer.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
@@ -2218,7 +2218,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("one commit per item after its own test is green", vi.parse_frontmatter(implementer)["description"])
 
     def test_feature_workflow_verify_reports_comment_check_without_failing(self):
-        """Verify B5 passes the comment-check script, records its result in 05-verify.md, never turns red on hits, and reports it."""
+        """Verify B6 passes the comment-check script, records its result in 06-verify.md, never turns red on hits, and reports it."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         verify_step = body.split(f"\n## {STEPS['verify']}. Verify\n", 1)[1].split("\n## ", 1)[0]
         spawn = next(item for item in re.split(r"\n\d\. ", verify_step) if f"`{AGENTS['verify']}` mới" in item)
@@ -2236,7 +2236,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"kết quả comment check của lần chạy {STEPS['verify']} mới nhất", report)
 
     def test_only_verify_runs_checks(self):
-        """Verify that among the fw-* agents only fw-5-verify declares and runs CHECKS, and that feature-workflow passes CHECKS only in the fw-5-verify spawn of B5, so a story runs the checks once when nothing needs fixing."""
+        """Verify that among the fw-* agents only fw-6-verify declares and runs CHECKS, and that feature-workflow passes CHECKS only in the fw-6-verify spawn of B6, so a story runs the checks once when nothing needs fixing."""
         for path in sorted((ROOT_DIR / "agents").glob("fw-*.md")):
             text = path.read_text(encoding="utf-8")
             inputs = text.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
@@ -2322,7 +2322,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(status, output)
 
     def test_evidence_agent_captures_only_ui_without_tests_or_install(self):
-        """Verify fw-6-evidence only records the changed UI with a recorder from its platform table, video first, builds only installable app variants but runs no test, installs nothing, and grades no AC.
+        """Verify fw-7-evidence only records the changed UI with a recorder from its platform table, video first, builds only installable app variants but runs no test, installs nothing, and grades no AC.
 
         Issue #92 narrowed the no-build rule of 28edd22: the agent may build the app variants it records, never tests.
         """
@@ -2361,7 +2361,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("lệnh đỏ", output)
 
     def test_evidence_agent_builds_variants_in_parallel_worktrees(self):
-        """Verify fw-6-evidence builds every app variant, even a single one, in its own worktree outside the repo, in the background, at most 2 at once, waits for all, and removes the worktrees (issue #92)."""
+        """Verify fw-7-evidence builds every app variant, even a single one, in its own worktree outside the repo, in the background, at most 2 at once, waits for all, and removes the worktrees (issue #92)."""
         agent = (ROOT_DIR / "agents" / f"{AGENTS['evidence']}.md").read_text(encoding="utf-8")
         steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
         items = {item[0]: " ".join(item.split()) for item in re.split(r"\n(?=\d\. )", steps.strip())}
@@ -2398,7 +2398,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("builds the app variants it records in parallel worktrees; runs no tests", row)
 
     def test_evidence_agent_runs_each_build_as_a_background_call(self):
-        """Verify fw-6-evidence runs each build as its own background Bash call that logs to RUN_DIR, since a cold build can outlast the 10 minute cap of a foreground call that backgrounds with `&` and `wait` (issue #92)."""
+        """Verify fw-7-evidence runs each build as its own background Bash call that logs to RUN_DIR, since a cold build can outlast the 10 minute cap of a foreground call that backgrounds with `&` and `wait` (issue #92)."""
         agent = read("agents", f"{AGENTS['evidence']}.md")
         steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
         build = {item[0]: " ".join(item.split()) for item in re.split(r"\n(?=\d\. )", steps.strip())}["4"]
@@ -2415,7 +2415,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(build.index("đã có file exit"), build.index("chờ mọi build xong rồi mới quay"))
 
     def test_evidence_agent_clears_orphan_build_worktrees_first(self):
-        """Verify fw-6-evidence names its build worktrees with a fixed prefix and, before the first build, removes the ones an interrupted run left behind, since they can hold copied keystores and `.env` files (issue #92)."""
+        """Verify fw-7-evidence names its build worktrees with a fixed prefix and, before the first build, removes the ones an interrupted run left behind, since they can hold copied keystores and `.env` files (issue #92)."""
         agent = read("agents", f"{AGENTS['evidence']}.md")
         steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
         build = {item[0]: " ".join(item.split()) for item in re.split(r"\n(?=\d\. )", steps.strip())}["4"]
@@ -2432,7 +2432,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(cleanup, build.index("chạy nền"))
 
     def test_evidence_agent_uses_recorded_run_environment(self):
-        """Verify fw-6-evidence reads `Môi trường chạy` from REQUIREMENTS, uses the recorded device, account and config, and does not return `chưa kiểm` for information that section already gives."""
+        """Verify fw-7-evidence reads `Môi trường chạy` from REQUIREMENTS, uses the recorded device, account and config, and does not return `chưa kiểm` for information that section already gives."""
         agent = (ROOT_DIR / "agents" / f"{AGENTS['evidence']}.md").read_text(encoding="utf-8")
         steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
         items = {item[0]: " ".join(item.split()) for item in re.split(r"\n(?=\d\. )", steps.strip())}
@@ -2448,16 +2448,16 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, items["4"])
 
     def test_feature_workflow_boots_device_early_in_b3(self):
-        """Verify B3 points to b3-device-boot.md, which boots only an emulator or simulator in the background and records its id, and B6 passes that id as the optional DEVICE input that fw-6-evidence falls back from when offline (issue #92)."""
+        """Verify B4 points to b4-device-boot.md, which boots only an emulator or simulator in the background and records its id, and B7 passes that id as the optional DEVICE input that fw-7-evidence falls back from when offline (issue #92)."""
         skill = read("skills", "feature-workflow", "SKILL.md")
         b3 = flat(section(skill, f"## {STEPS['code']}. Chọn giải pháp và code"))
         branch_step = b3.split(" 4. ", 1)[1].split(" 5. ", 1)[0]
-        for token in ("[`b3-device-boot.md`](b3-device-boot.md)", "`${CLAUDE_SKILL_DIR}/b3-device-boot.md`"):
+        for token in ("[`b4-device-boot.md`](b4-device-boot.md)", "`${CLAUDE_SKILL_DIR}/b4-device-boot.md`"):
             with self.subTest(token=token):
                 self.assertIn(token, branch_step)
-        self.assertLess(branch_step.index("`git switch -c feature/<SLUG>`"), branch_step.index("`b3-device-boot.md`"))
+        self.assertLess(branch_step.index("`git switch -c feature/<SLUG>`"), branch_step.index("`b4-device-boot.md`"))
 
-        boot = flat(read("skills", "feature-workflow", "b3-device-boot.md"))
+        boot = flat(read("skills", "feature-workflow", "b4-device-boot.md"))
         for token in (
             f"Đọc bởi {STEPS['code']} của `/feature-workflow`",
             "`UI` là Android hoặc iOS",
@@ -2492,7 +2492,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, inputs)
 
     def test_evidence_agent_waits_for_early_boot_device(self):
-        """Verify fw-6-evidence waits for a listed but still booting DEVICE and times that wait, instead of recording on it as soon as `adb devices` or `simctl` lists it (issue #92)."""
+        """Verify fw-7-evidence waits for a listed but still booting DEVICE and times that wait, instead of recording on it as soon as `adb devices` or `simctl` lists it (issue #92)."""
         agent = read("agents", f"{AGENTS['evidence']}.md")
         inputs = flat(agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0])
         device = inputs.split("- `DEVICE` (tuỳ chọn)", 1)[1]
@@ -2508,7 +2508,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(device.index("chờ nó boot xong"), device.index("cho `chờ thiết bị`"))
 
     def test_evidence_timing_line_is_reported_and_copied(self):
-        """Verify fw-6-evidence returns a `Thời gian` line with each build and the device wait in seconds, and B6 copies it and the boot time of the `Thiết bị` line B3 wrote into 06-evidence.md (issue #92)."""
+        """Verify fw-7-evidence returns a `Thời gian` line with each build and the device wait in seconds, and B7 copies it and the boot time of the `Thiết bị` line B4 wrote into 07-evidence.md (issue #92)."""
         agent = read("agents", f"{AGENTS['evidence']}.md")
         output = flat(agent.split("<output>", 1)[1].split("</output>", 1)[0])
         for token in (
@@ -2531,7 +2531,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"trạng thái {STEPS['evidence']}, các file, dòng `Thời gian` và thời gian boot)", exit_line)
 
     def test_evidence_step_stays_under_line_budget(self):
-        """Verify fw-6-evidence plus the B6 section of SKILL.md stay under 117 lines.
+        """Verify fw-7-evidence plus the B7 section of SKILL.md stay under 117 lines.
 
         The ceiling was 97, below the 63 + 34 baseline of the per-AC evidence step; issue #92 raised it to the
         measured size plus 1 for the parallel variant build rule, the early-boot `DEVICE` input, the
@@ -2547,7 +2547,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(total, 117)
 
     def test_feature_workflow_b6_status_set_is_shared(self):
-        """Verify the B6 statuses defined by fw-6-evidence are copied verbatim by B6, Làm tiếp, and Báo cáo cuối, and that `chưa kiểm` holds back done."""
+        """Verify the B7 statuses defined by fw-7-evidence are copied verbatim by B7, Làm tiếp, and Báo cáo cuối, and that `chưa kiểm` holds back done."""
         agent = (ROOT_DIR / "agents" / f"{AGENTS['evidence']}.md").read_text(encoding="utf-8")
         statuses = re.findall(r"`((?:video|chỉ có ảnh|chưa kiểm): <[^>]+>)`", agent.split("<output>", 1)[1])
         self.assertEqual(statuses, ["video: <file>", "chỉ có ảnh: <lý do>", "chưa kiểm: <lý do>"])
@@ -2574,7 +2574,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertNotIn(gone, evidence)
 
     def test_feature_workflow_verify_and_evidence_run_once_before_final_report(self):
-        """Verify B5 runs the build and tests once after B4, B6 runs only on a green B5 at the current HEAD, and each step owns a fix loop that reruns B5 first."""
+        """Verify B6 runs the build and tests once after B5, B7 runs only on a green B6 at the current HEAD, and each step owns a fix loop that reruns B6 first."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
         self.assertLess(body.index(f"\n## {STEPS['review']}."), body.index(f"\n## {STEPS['verify']}. Verify\n"))
         self.assertLess(body.index(f"\n## {STEPS['verify']}. Verify\n"), body.index(f"\n## {STEPS['evidence']}. Bằng chứng\n"))
@@ -2629,7 +2629,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("mục `## Minor`", report)
 
     def test_feature_workflow_fix_loop_checks_diff_before_rerun(self):
-        """Verify each B5 or B6 fix records HEAD first and checks the fix diff like B3 step 7 before a fresh rerun."""
+        """Verify each B6 or B7 fix records HEAD first and checks the fix diff like B4 step 7 before a fresh rerun."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
         section = body.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0]
         fix = " ".join(section.split())
@@ -2641,7 +2641,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(fix.index("Diff có vấn đề"), fix.index(f"Diff ổn thì chạy lại {STEPS['verify']}"))
 
     def test_feature_workflow_fixes_get_one_review_after_b6(self):
-        """Verify commits of the B5 fix loop get one scoped fw-4-review after B6, which stops on Blocker or Major without a new fix round."""
+        """Verify commits of the B6 fix loop get one scoped fw-5-review after B7, which stops on Blocker or Major without a new fix round."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
         section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
         review = " ".join(section.split("\n5. Review lần sửa:", 1)[1].split("**Ra:**", 1)[0].split())
@@ -2658,14 +2658,14 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"one fresh `{AGENTS['review']}` reviews just those commits", readme)
 
     def test_feature_workflow_fixer_error_without_items_stops(self):
-        """Verify a B5 or B6 fixer that returns an error with no item lines stops the loop like B3 step 6."""
+        """Verify a B6 or B7 fixer that returns an error with no item lines stops the loop like B4 step 6."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
         section = body.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0]
         bullet = next(b for b in section.split("\n- ") if b.startswith(f"`{AGENTS['implement']}` của vòng sửa"))
         self.assertIn(f"trả `lỗi` mà không có dòng `<#>` nào: dừng và báo người dùng như bước 6\n  của {STEPS['code']}", bullet)
 
     def test_feature_workflow_b4_fixes_each_round_with_one_agent(self):
-        """Verify each B4 round hands every Blocker, Major, and in-diff Minor to one implementer and has no final Minor pass."""
+        """Verify each B5 round hands every Blocker, Major, and in-diff Minor to one implementer and has no final Minor pass."""
         skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
         body = skill.split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
@@ -2695,7 +2695,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, out)
 
     def test_finding_checker_is_read_only_and_cites_evidence(self):
-        """Verify fw-4-review-check is a blind, read-only, static checker that returns one verdict with checkable evidence per finding."""
+        """Verify fw-5-review-check is a blind, read-only, static checker that returns one verdict with checkable evidence per finding."""
         checker = read("agents", f"{AGENTS['review_check']}.md")
         frontmatter = vi.parse_frontmatter(checker)
         self.assertEqual(frontmatter["name"], AGENTS['review_check'])
@@ -2741,7 +2741,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, output)
 
     def test_feature_workflow_b4_checks_findings_before_fixing(self):
-        """Verify B4 runs fw-4-review-check only when there are findings, downgrades verdicts without evidence, sends only confirmed or unclear findings to the fixer, and lists rejected ones."""
+        """Verify B5 runs fw-5-review-check only when there are findings, downgrades verdicts without evidence, sends only confirmed or unclear findings to the fixer, and lists rejected ones."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         check = flat(b4.split("\n2. ", 1)[1].split("\n3. ", 1)[0])
@@ -2774,7 +2774,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn(AGENTS['review_check'], fix_review)
 
     def test_feature_workflow_b4_records_verdicts_in_fixed_table(self):
-        """Verify B4 writes every verdict into a fixed `## Verdict` table and resume detects missing verdicts from that table."""
+        """Verify B5 writes every verdict into a fixed `## Verdict` table and resume detects missing verdicts from that table."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         check = flat(b4.split("\n2. ", 1)[1].split("\n3. ", 1)[0])
@@ -2800,7 +2800,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Blocker hoặc Major còn lại (không tính phát hiện bị bác)", report)
 
     def test_feature_workflow_b4_keeps_reviewer_numbers(self):
-        """Verify B4 passes findings with the reviewer's numbers and the Minor table keeps those numbers instead of renumbering from 1."""
+        """Verify B5 passes findings with the reviewer's numbers and the Minor table keeps those numbers instead of renumbering from 1."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         fix_step = b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0]
@@ -2812,7 +2812,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("| 1 | <file:line>", out)
 
     def test_feature_workflow_checks_history_before_changing_test_expectations(self):
-        """Verify one rule section makes the main session look up git history before proposing to change an existing test's expectations, and B3 and B4 point to it."""
+        """Verify one rule section makes the main session look up git history before proposing to change an existing test's expectations, and B4 and B5 point to it."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         heading = "## Đổi kỳ vọng của test có sẵn"
         moved = read("skills", "feature-workflow", "test-expectation-change.md")
@@ -2875,7 +2875,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         )
 
     def test_feature_workflow_asks_on_test_expectation_hong_in_fix_loop_and_resume(self):
-        """Verify a hỏng line asking to change an existing test's expectations makes the main session ask the user in the B5 fix loop and on resume, not just rerun."""
+        """Verify a hỏng line asking to change an existing test's expectations makes the main session ask the user in the B6 fix loop and on resume, not just rerun."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         fix_loop = flat(section(body, "## Vòng sửa"))
         self.assertIn(
@@ -2982,7 +2982,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         )
 
     def test_implementer_reports_history_instead_of_changing_test_expectations(self):
-        """Verify fw-3-implement does not change an existing test's expectations to go green, and puts the git history it found into the hỏng line."""
+        """Verify fw-4-implement does not change an existing test's expectations to go green, and puts the git history it found into the hỏng line."""
         implementer = read("agents", f"{AGENTS['implement']}.md")
         steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
         code = flat(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0])
@@ -3029,7 +3029,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, final)
 
     def test_feature_workflow_resume_checks_findings_without_verdict(self):
-        """Verify resuming B4 after a break between the reviewer and the finding checker keeps recorded verdicts and checks only the rest with a fresh agent, after recording unrecorded fix commits so a fixed finding is never sent to the checker."""
+        """Verify resuming B5 after a break between the reviewer and the finding checker keeps recorded verdicts and checks only the rest with a fresh agent, after recording unrecorded fix commits so a fixed finding is never sent to the checker."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
         resume_b4 = flat(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0])
@@ -3058,7 +3058,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, resume_b4)
 
     def test_feature_workflow_out_of_diff_minor_skips_rejected_findings(self):
-        """Verify B4 and its resume mark only non-rejected Minor findings `không sửa: ngoài diff`, so a rejected Minor is not also listed as skipped."""
+        """Verify B5 and its resume mark only non-rejected Minor findings `không sửa: ngoài diff`, so a rejected Minor is not also listed as skipped."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         fix_step = flat(body.split(f"\n## {STEPS['review']}.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0])
         self.assertIn(
@@ -3080,7 +3080,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         )
 
     def test_feature_workflow_resume_round_two_skips_rejected_findings(self):
-        """Verify resuming after B4 starts round 2 only for Blocker or Major findings that were not rejected, as B4 step 4 does."""
+        """Verify resuming after B5 starts round 2 only for Blocker or Major findings that were not rejected, as B5 step 4 does."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
         resume_b5 = flat(resume.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
@@ -3091,7 +3091,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major không bị bác", review_step)
 
     def test_feature_workflow_resume_covers_each_fix_loop_state(self):
-        """Verify resuming B5 or B6 handles an interrupted fixer, a finished fix not yet rerun, a red B5 run with no fix yet, a recorded B6 run without a report, and an old-format B6 file."""
+        """Verify resuming B6 or B7 handles an interrupted fixer, a finished fix not yet rerun, a red B6 run with no fix yet, a recorded B7 run without a report, and an old-format B7 file."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
         resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
         final = resume.split("\n7. ", 1)[1].split("\n8. ", 1)[0]
@@ -3118,7 +3118,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"Run cũ có `{TICKET['evidence']}` theo khung cũ (bảng trạng thái AC, không có trạng thái {STEPS['evidence']}) thì chạy lại {STEPS['evidence']} theo luật mới", " ".join(final.split()))
 
     def test_readme_describes_batched_implementers_and_one_verify_and_evidence_run(self):
-        """Verify README's step list keeps B3 batches, one fixer per B4 round, one B5 verify run, and a UI-only B6 that grades no AC."""
+        """Verify README's step list keeps B4 batches, one fixer per B5 round, one B6 verify run, and a UI-only B7 that grades no AC."""
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         self.assertNotIn(f"fixed together by one `{AGENTS['implement']}` after the last round", readme)
         feature = flat(readme.split("\n## Feature Workflow\n", 1)[1].split("\n## ", 1)[0])
@@ -3130,7 +3130,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertNotIn(gone, readme)
 
     def test_readme_describes_b4_finding_check(self):
-        """Verify README's B4 step and Subagents table describe fw-4-review-check, its verdicts, the rejected findings, and the research report."""
+        """Verify README's B5 step and Subagents table describe fw-5-review-check, its verdicts, the rejected findings, and the research report."""
         readme = read("README.md")
         feature = flat(readme.split("\n## Feature Workflow\n", 1)[1].split("\n## ", 1)[0])
         b4 = feature.split(f"**{STEPS['review']} ", 1)[1].split(f"**{STEPS['verify']} ", 1)[0]
@@ -3148,7 +3148,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"\n| [`{AGENTS['review_check']}`](agents/{AGENTS['review_check']}.md) | {STEPS['review']} | Opus | Read, Grep, Glob, Bash |", table)
 
     def test_readme_names_implementer_fixes_in_subagent_table(self):
-        """Verify README's fw-3-implement row says it serves B3, B4, and B5 and runs each item's own test."""
+        """Verify README's fw-4-implement row says it serves B4, B5, and B6 and runs each item's own test."""
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         table = readme.split("\n## Subagents\n", 1)[1].split("\n## ", 1)[0]
         row = next(l for l in table.splitlines() if l.startswith(f"| [`{AGENTS['implement']}`]"))

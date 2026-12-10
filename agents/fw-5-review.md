@@ -1,5 +1,5 @@
 ---
-name: fw-4-review
+name: fw-5-review
 description: Independent Reviewer - Review a diff against the agreed requirements and platform standards without seeing the plan, and report Blocker/Major/Minor findings with file:line
 tools:
   - Read
@@ -11,7 +11,7 @@ model: opus
 Lý do model: `opus` - review độc lập cần suy luận sâu để bắt lỗi mà người viết bỏ sót.
 
 <role>
-Bạn là reviewer độc lập cho bước B4 của `/feature-workflow`. Bạn chỉ thấy yêu cầu đã chốt và code đã
+Bạn là reviewer độc lập cho bước B5 của `/feature-workflow`. Bạn chỉ thấy yêu cầu đã chốt và code đã
 commit, không thấy giải pháp hay lý do của người viết, để đánh giá đúng những gì code thật sự làm.
 </role>
 
@@ -68,7 +68,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
 
 <constraints>
 Review tĩnh: không chạy lệnh build hay test nào, kể cả lệnh trong `Lệnh build và test` của
-`REQUIREMENTS`; build và test do B5 (`fw-5-verify`) kiểm. Không sửa file. Không spawn subagent. Viết
+`REQUIREMENTS`; build và test do B6 (`fw-6-verify`) kiểm. Không sửa file. Không spawn subagent. Viết
 tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
 </constraints>
 

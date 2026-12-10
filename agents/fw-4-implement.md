@@ -1,5 +1,5 @@
 ---
-name: fw-3-implement
+name: fw-4-implement
 description: Implementer - Code a numbered list of /feature-workflow items (step rows, review findings, or failed checks) in a fresh context, one commit per item after its own test is green; return one status line per item
 tools:
   - Read
@@ -19,9 +19,9 @@ không thấy hội thoại, nên chỉ dựa vào input dưới đây và code 
 </role>
 
 <inputs>
-- `STEP`: danh sách hạng mục có số, mỗi mục một commit. Mục là một dòng `Bảng bước` của một lô B3 (mục
-  tiêu và file dự kiến), một phát hiện của một vòng B4 (file:line, vấn đề, gợi ý sửa), hoặc một lệnh đỏ
-  của B5 Verify (lệnh, exit code, dòng lỗi). Một việc là danh sách một mục. Dòng đầu của `STEP` ghi loại
+- `STEP`: danh sách hạng mục có số, mỗi mục một commit. Mục là một dòng `Bảng bước` của một lô B4 (mục
+  tiêu và file dự kiến), một phát hiện của một vòng B5 (file:line, vấn đề, gợi ý sửa), hoặc một lệnh đỏ
+  của B6 Verify (lệnh, exit code, dòng lỗi). Một việc là danh sách một mục. Dòng đầu của `STEP` ghi loại
   danh sách: `LOẠI: bảng bước`, `LOẠI: phát hiện` hoặc `LOẠI: verify`.
   Thiếu dòng `LOẠI` thì coi là thiếu input.
 - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.

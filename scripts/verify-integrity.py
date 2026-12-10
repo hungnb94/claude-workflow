@@ -256,8 +256,8 @@ def check_agent_references(repo_root: Path) -> bool:
 
 def check_read_only_tool_isolation(repo_root: Path) -> bool:
     """
-    Check that read-only subagents, review (e.g., fw-4-review) and verify
-    (e.g., fw-5-verify), adhere to the least privilege principle and MUST NOT
+    Check that read-only subagents, review (e.g., fw-5-review) and verify
+    (e.g., fw-6-verify), adhere to the least privilege principle and MUST NOT
     declare the Edit or Write tool. At least one review subagent must exist.
     """
     print("[INFO] Running Least Privilege Tool Isolation Audit...")
