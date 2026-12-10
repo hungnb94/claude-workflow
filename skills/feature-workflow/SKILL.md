@@ -61,19 +61,20 @@ quả cũ hay lời tự đánh giá không tính. File của bước là `06-ve
 
 - Trước khi spawn, ghi `HEAD` lúc đó vào file của bước làm mốc của lần sửa. Spawn một `fw-4-implement`
   mới, truyền như bước 5 của B4 với `STEP` là các mục đỏ của bước (mỗi mục kèm exit code và dòng lỗi),
-  dòng đầu `LOẠI: verify`.
+  dòng đầu `LOẠI: verify` (`${CLAUDE_SKILL_DIR}/b4-code.md`).
 - Ghi lần sửa và các dòng agent trả (`<#> xong <hash>`, `<#> hỏng <lý do>`, chép nguyên `<hash>` kể cả
   dạng `<refactor-hash>+<hash>`) vào file của bước, rồi kiểm diff của lần sửa: đọc `git diff <mốc>..HEAD`
   và kiểm như bước 7 của B4 (không test hay assertion nào bị xoá, skip hay nới lỏng, không file nào nằm
-  ngoài yêu cầu, kể cả luật thay đổi tự quyết ở bước 7 của B4). Diff có vấn đề: ghi vào file của bước,
-  không chạy lại, dừng và báo người dùng, không báo xong. Diff ổn thì chạy lại B6 bằng một `fw-6-verify` mới.
+  ngoài yêu cầu, kể cả luật thay đổi tự quyết ở bước 7 của B4) (`${CLAUDE_SKILL_DIR}/b4-code.md`). Diff có
+  vấn đề: ghi vào file của bước, không chạy lại, dừng và báo người dùng, không báo xong. Diff ổn thì chạy lại B6 bằng
+  một `fw-6-verify` mới.
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
 - Tối đa 2 lần sửa, đếm trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm output.
 - Mục `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, xử lý
   theo `## Quyết định khi bị chặn` của `blocker-decision.md`; mục giao lại vẫn là lần sửa đó.
   Người dùng không chọn phương án nào thì dừng và báo người dùng.
 - `fw-4-implement` của vòng sửa trả `lỗi` mà không có dòng `<#>` nào: dừng và báo người dùng như bước 6
-  của B4.
+  của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`).
 - Agent trả `lỗi` vì working tree bẩn: liệt kê thay đổi, đề nghị người dùng stash hoặc bỏ, không commit
   nó; chỉ chạy lại bằng agent mới khi working tree đã sạch. Lỗi khác: chạy lại một lần bằng agent mới;
   vẫn lỗi thì dừng và báo người dùng.
@@ -194,57 +195,7 @@ viết; dòng `Số lô`; `Bảng bước`; `Việc phát sinh`; mục `## Revie
 **Vào:** `03-plan.md`, và `01-requirements.md` để lấy acceptance criteria, ràng buộc, `Chuẩn áp dụng` và
 mục `Lệnh build và test`.
 
-1. Đọc `03-plan.md`. Thiếu dòng `Trạng thái: xong`, hoặc còn Blocker hay Major mở trong
-   `## Review kế hoạch`: quay lại B3, không code. B4 không tự chọn phương án và không dựng `Bảng bước`.
-2. `Bảng bước`, `Số lô` và `Việc phát sinh` lấy từ `03-plan.md`. Kế hoạch sai với code thật thì dừng và
-   báo người dùng, không tự sửa bảng.
-3. `DESIGN` = `03-plan.md` kèm heading `## Thiết kế`.
-4. Đang ở nhánh mặc định hoặc detached HEAD thì `git switch -c feature/<SLUG>`. `UI` cần emulator hoặc simulator
-   (Android, iOS) thì boot nó chạy nền ngay lúc này theo [`b4-device-boot.md`](b4-device-boot.md) (cùng thư mục,
-   `${CLAUDE_SKILL_DIR}/b4-device-boot.md`). Trước commit đầu tiên, ghi ngay vào `04-implementation.md` (chưa có
-   dòng trạng thái): phương án, nhánh, `BASE` = `git rev-parse HEAD`, rồi chép nguyên `Số lô`, `Bảng bước` và
-   `Việc phát sinh` từ `03-plan.md`. Làm lại B4 mà `04-implementation.md` đã có `BASE` thì giữ `BASE` cũ,
-   không ghi đè, để review vẫn thấy các commit đã có.
-5. Lần lượt với từng lô còn dòng `chưa`, spawn một agent `fw-4-implement` mới (trong plugin:
-   `workflow:fw-4-implement`). Mỗi lô một agent. Lô sau chỉ bắt đầu khi lô trước trả về; không chạy hai
-   agent cùng lúc, không dùng `subagent_type: "fork"`: agent code trong context mới, chỉ biết những gì
-   được truyền. Truyền:
-   - `STEP`: các dòng `chưa` của lô, mỗi dòng giữ số `#`, mục tiêu và file dự kiến; dòng đầu
-     `LOẠI: bảng bước`.
-   - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
-   - `DESIGN`: đường dẫn tuyệt đối tới `03-plan.md` kèm heading `## Thiết kế`.
-   - `STANDARDS`: các đường dẫn trong `Chuẩn áp dụng`, hoặc `không có`.
-   - `COMMENT_POLICY`: `<Base directory của skill này>/../solution-brainstorm/comment-policy.md`.
-   - `COMMIT_STYLE`: `<Base directory của skill này>/../atomic-commit/SKILL.md`.
-   - `LEGACY_RULES`: `<Base directory của skill này>/../legacy-refactoring/SKILL.md`.
-
-   Agent làm lần lượt từng dòng: code theo TDD nếu repo có test (test của dòng đỏ rồi xanh), chỉ chạy
-   test của dòng, không chạy lệnh của `Lệnh build và test` (B6 chạy chúng), xanh mới tự commit dòng đó
-   (chỉ `git add -- <file>`, không `--no-verify`), rồi sang dòng sau.
-6. Agent trả về thì ghi ngay từng dòng trong `Bảng bước` theo đúng dòng agent trả: `<#> xong <hash>` ghi
-   `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, `<#> chưa` giữ `chưa`. `<commit>` chép
-   nguyên `<hash>`, kể cả dạng `<refactor-hash>+<hash>` của mục có commit `refactor` riêng; `<lý do>`
-   chép nguyên, kể cả `(giữ refactor <refactor-hash>)`. Chép các việc trong
-   `Việc phát sinh` của nó vào mục cùng tên của `04-implementation.md`; không làm luôn việc ngoài phạm vi.
-   Có dòng `hỏng` hoặc agent trả `lỗi`: dừng, không chạy lô sau, báo người dùng lỗi và những gì đã thử.
-   Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>` và dòng `hỏng không đưa được vào harness: <vùng>`:
-   xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md` trước khi hỏi người dùng.
-   Người dùng chọn sửa tại chỗ tối thiểu cho vùng đó thì ghi dòng `Sửa tại chỗ được đồng ý: <vùng>` vào
-   `Các quyết định` của `01-requirements.md`, rồi giao lại như bước 3 của `## Quyết định khi bị chặn` của
-   `blocker-decision.md`; không chọn thì dừng.
-7. Mọi dòng đã `xong`: đọc `git log --oneline BASE..HEAD` và `git diff BASE..HEAD`, kiểm không test hay
-   assertion nào bị xoá, skip hay nới lỏng và không file nào nằm ngoài yêu cầu. Thay đổi theo một dòng
-   `Tự quyết qua brainstorm` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không tính là nới lỏng khi trường
-   hợp được guard vẫn bị bắt. B4 không chạy
-   B6 hay B7: hai bước đó chạy một lần sau B5. Diff có vấn đề: thêm dòng vào
-   `Bảng bước`, ghi vào một lô mới (số lô kế tiếp) và cập nhật `Số lô`; lô sửa này không tính vào giới
-   hạn 3 lô. Ghi lô đó trong `Số lô` là lô sửa diff kèm lần sửa (ví dụ `lô 2: sửa diff lần 1`).
-   Sửa bằng một `fw-4-implement` mới, truyền như bước 5 với `STEP` là các dòng mới, rồi làm lại bước
-   này; sau 2 lần vẫn chưa ổn (đếm các lô sửa diff trong `Số lô`) thì dừng và báo người dùng.
-   Commit trộn nhiều thay đổi thì không sửa được vì không viết lại commit: ghi vào `Việc phát sinh` và
-   nói trong báo cáo cuối. Không tự
-   sửa code trong session chính. Ghi `Trạng thái: xong` khi mọi dòng `xong` và diff đã kiểm; không
-   dựa vào kết quả kiểm của agent code, vì nó chỉ chạy test của dòng: build và test chạy ở B6.
+Làm theo [`b4-code.md`](b4-code.md) (`${CLAUDE_SKILL_DIR}/b4-code.md`) khi vào bước này.
 
 **Ra:** `04-implementation.md` gồm: phương án đã chọn; nhánh; `BASE`; dòng `Số lô`; `Bảng bước` với mọi dòng
 `xong`; `Việc phát sinh`; danh sách commit (`git log --oneline BASE..HEAD`).
@@ -253,88 +204,19 @@ mục `Lệnh build và test`.
 
 **Vào:** `04-implementation.md`.
 
-1. Spawn agent `fw-5-review` (trong plugin: `workflow:fw-5-review`). Chỉ truyền `REQUIREMENTS` (đường dẫn tuyệt
-   đối tới `01-requirements.md`), `BASE`, `COMMENT_POLICY` (đường dẫn tuyệt đối), `COMMENT_CHECK`
-   (`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`), và `STANDARDS` (các đường dẫn
-   trong `Chuẩn áp dụng`, hoặc `không có`). Không truyền `02-solution.md` hay `04-implementation.md`, không dùng
-   `subagent_type: "fork"`: reviewer phải đánh giá code mà không biết ý định của người viết.
-2. Ghi kết quả vào `05-review-<n>.md` (n là số vòng) ngay khi reviewer trả về, trước khi sửa, rồi kiểm
-   phát hiện. Reviewer có ≥ 1 phát hiện thì spawn một `fw-5-review-check` mới (trong plugin:
-   `workflow:fw-5-review-check`), không dùng `subagent_type: "fork"`; 0 phát hiện thì không spawn.
-   Truyền `REQUIREMENTS`, `BASE`, `COMMENT_POLICY`, `STANDARDS` như bước 1, và `FINDINGS` là bảng phát
-   hiện của vòng (cột `#`, `Mức`, `file:line`, `Vấn đề`; bỏ gợi ý sửa). Không truyền `02-solution.md` hay
-   `04-implementation.md`. Rút gọn theo `Quy mô`: `story-size.md`.
-   Ghi verdict và bằng chứng của mỗi phát hiện vào mục `## Verdict` của `05-review-<n>.md` theo khung ở
-   **Ra**, ngay khi agent trả về, trước khi sửa. Đếm verdict từ bảng, không từ dòng tổng. Verdict
-   `xác nhận` hay `bác` mà bằng chứng không có file:line, đường gọi hay `input → output` thì hạ thành
-   `chưa rõ`. Phát hiện không có dòng verdict là `chưa rõ`. Agent trả `lỗi`: chạy lại một lần bằng agent
-   mới; vẫn lỗi thì mọi phát hiện chưa có verdict là `chưa rõ`, ghi lý do vào file. Sau bước này mỗi phát
-   hiện có đúng một dòng trong `## Verdict`, kể cả dòng hạ thành `chưa rõ`.
-   Phát hiện `bác` chép vào mục `## Phát hiện bị bác` của
-   `05-review-<n>.md` theo khung `| # | Mức | file:line | Vấn đề | Bằng chứng bác |`.
-3. Chỉ phát hiện `xác nhận` hoặc `chưa rõ` vào `STEP`; phát hiện `bác` không bao giờ giao cho
-   `fw-4-implement`.
-   Mỗi vòng spawn đúng một `fw-4-implement` mới cho mọi Blocker, Major của vòng đó và mọi Minor của vòng
-   đó có file nằm trong `git diff --name-only BASE..HEAD` (file story đã chạm), chỉ khi danh sách đó
-   không rỗng (rỗng thì không spawn),
-   truyền như bước 5 của B4 với `STEP` là danh sách các phát hiện đó (mỗi mục kèm số `#` reviewer đặt,
-   file:line, vấn đề, gợi ý sửa), dòng đầu `LOẠI: phát hiện`; không đánh số lại.
-   Trong các phát hiện không bị bác, Minor có file ngoài
-   danh sách đó ghi `không sửa: ngoài diff` vào mục `## Minor` của `05-review-<n>.md`.
-   Agent sửa mỗi phát hiện bằng một commit mới, test của phát hiện xanh. Agent trả về thì
-   ghi ngay vào `05-review-<n>.md` từng phát hiện theo đúng dòng agent trả:
-   `<#> xong <hash>` ghi `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, chép nguyên như bước 6
-   của B4. Blocker hoặc Major
-   `hỏng`: dừng và hỏi người dùng làm lại hay dừng, trừ lý do `hỏng không đưa được vào harness` hay
-   `hỏng test có sẵn cần đổi kỳ vọng`: không hỏi câu đó mà xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md`.
-   Minor `hỏng` chỉ ghi, không dừng. Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>`: xử lý theo
-   `## Quyết định khi bị chặn` của `blocker-decision.md`, ở mọi mức kể cả Minor. Agent trả `lỗi` mà
-   không có dòng nào cho các phát hiện: dừng và báo người dùng như bước 6 của B4. Sửa xong thì kiểm diff
-   của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng, kể cả luật thay đổi tự quyết
-   ở bước 7 của B4); diff có vấn đề thì ghi
-   vào `05-review-<n>.md` và nêu trong báo cáo cuối. Vòng này không chạy B6 hay B7, và
-   không thêm dòng vào `Bảng bước` của `04-implementation.md` đã xong.
-4. Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major không bị bác. Không có vòng 3: còn Blocker hoặc Major
-   sau vòng 2 (trừ phát hiện bị bác) thì báo người dùng. Rút gọn theo `Quy mô`: `story-size.md`.
+Làm theo [`b5-review.md`](b5-review.md) (`${CLAUDE_SKILL_DIR}/b5-review.md`) khi vào bước này.
 
 **Ra:** `05-review-<n>.md` gồm: các phát hiện của reviewer, verdict và bằng chứng của mỗi phát hiện trong
-mục `## Verdict` theo khung dưới, mục `## Phát hiện bị bác`, và với mỗi phát hiện không bị bác: đã sửa
-(commit nào), `hỏng` (lý do) hay không sửa (lý do); Minor ghi trong mục `## Minor` theo khung, cột `#` giữ đúng số
-`#` reviewer đặt (cũng là số trong `STEP`):
-
-   ```markdown
-   ## Verdict
-
-   | # | Verdict | Bằng chứng |
-   |---|---|---|
-   | <# của reviewer> | <xác nhận, chưa rõ hoặc bác> | <file:line, đường gọi hoặc input → output> |
-
-   ## Minor
-
-   | # | file:line | Vấn đề | Trạng thái |
-   |---|---|---|---|
-   | <# của reviewer> | <file:line> | <vấn đề> | xong <commit> |
-   ```
-
-Trạng thái Minor: `xong <commit>`, `hỏng <lý do>`, `không sửa: <lý do>`.
+mục `## Verdict` theo khung `## Verdict` và `## Minor` trong `b5-review.md`, mục `## Phát hiện bị bác`, và với
+mỗi phát hiện không bị bác: đã sửa (commit nào), `hỏng` (lý do) hay không sửa (lý do); Minor ghi trong mục
+`## Minor` theo khung, cột `#` giữ đúng số
+`#` reviewer đặt (cũng là số trong `STEP`).
 
 ## B6. Verify
 
 **Vào:** `05-review-<n>.md` mới nhất.
 
-Build và test chỉ chạy ở bước này, sau B5 kể cả khi B5 không sửa gì: một lần, cộng các lần chạy lại sau mỗi lần
-sửa của B6. B4, B5 và agent code không chạy chúng. Hit của comment check không làm B6 đỏ và không mở `Vòng sửa`.
-
-1. Spawn một agent `fw-6-verify` mới (trong plugin: `workflow:fw-6-verify`), không dùng
-   `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `CHECKS` (các
-   lệnh trong `Lệnh build và test`, hoặc `không có`), `BASE` và `COMMENT_CHECK`
-   (`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`). Session chính không tự chạy lệnh
-   kiểm, chỉ chép kết quả agent trả. Rút gọn theo `Quy mô`: `story-size.md`.
-2. Ghi lần chạy vào `06-verify.md` ngay khi agent trả về: `HEAD` lúc chạy, từng lệnh, exit code, dòng tóm tắt chép
-   từ output, dòng lỗi của lệnh đỏ, và kết quả comment check (exit code, số hit, các dòng hit). Agent ghi
-   `không có lệnh kiểm` thì nói rõ trong báo cáo cuối là chưa có lần chạy nào.
-3. Có lệnh đỏ: không sang B7, không báo xong. Sửa theo `Vòng sửa` với dòng đầu `LOẠI: verify`, `STEP`
-   là các lệnh đỏ (mỗi mục kèm exit code và dòng lỗi). Agent trả `lỗi`: xử lý theo `Vòng sửa`.
+Làm theo [`b6-verify.md`](b6-verify.md) (`${CLAUDE_SKILL_DIR}/b6-verify.md`) khi vào bước này.
 
 **Ra:** `06-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi, comment check) và các
 lần sửa (mốc, dòng agent trả, kết quả kiểm diff). Ghi `Trạng thái: xong` khi lần chạy mới nhất không có lệnh
@@ -344,32 +226,7 @@ lần sửa (mốc, dòng agent trả, kết quả kiểm diff). Ghi `Trạng th
 
 **Vào:** `06-verify.md`.
 
-1. Chỉ chạy khi lần chạy mới nhất trong `06-verify.md` không có lệnh đỏ và có `HEAD` bằng
-   `git rev-parse --short HEAD`. Không thì làm B6 trước (chạy lại, hoặc sửa theo `Vòng sửa` nếu đỏ), không
-   lấy bằng chứng trên code chưa qua build và test.
-2. `01-requirements.md` không có trường `UI` (run cũ): hỏi người dùng giá trị `UI` theo định dạng của B1,
-   ghi `UI: <giá trị>` vào `07-evidence.md` thay trường đó (đã có thì dùng lại), không sửa
-   `01-requirements.md`. `UI` (trong `01-requirements.md` hoặc ghi ở bước này) là `UI: không`: không spawn
-   agent, ghi lần chạy vào `07-evidence.md` với `HEAD` và trạng thái `không có UI`, rồi sang bước 5.
-3. Có UI: spawn một `fw-7-evidence` mới (trong plugin: `workflow:fw-7-evidence`), không dùng `subagent_type: "fork"`,
-   truyền `REQUIREMENTS`, `BASE`, `EVIDENCE_DIR` = `DIR/evidence/`, `UI` nếu lấy ở bước 2, `DEVICE` = id trong dòng
-   `Thiết bị` mà B4 ghi, nếu có (bước 4 chép cả thời gian boot của dòng đó). Session chính không tự quay hay chụp, chỉ
-   chép kết quả agent trả. `lỗi working tree bẩn`: liệt kê thay đổi, đề nghị stash hoặc bỏ (không commit), chạy agent
-   mới khi đã sạch. `lỗi không có UI`: hỏi `UI` như bước 2 rồi làm lại bước 2. Lỗi khác: thử lại một lần bằng agent mới;
-   vẫn lỗi thì ghi vào `07-evidence.md`, dừng, báo người dùng.
-4. Ghi lần chạy vào `07-evidence.md`: `HEAD`, `RUN_DIR` agent trả, trạng thái chép nguyên (`video: <file>`,
-   `chỉ có ảnh: <lý do>` hoặc `chưa kiểm: <lý do>`) và các file, dòng `Thời gian` agent trả. File không nằm trong
-   `RUN_DIR` của lần chạy này (kiểm bằng `ls`) thì bỏ; không còn file nào thì ghi `chưa kiểm: không có file bằng chứng`.
-   `chưa kiểm` không chặn và không mở vòng sửa, chỉ đổi lời báo cuối. Trạng thái B7 chỉ ghi vào `07-evidence.md` và báo
-   cáo cuối, không ghi vào `01-requirements.md`; file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` của bước 6
-   B4 (kể cả khi hỏi ở B5, `Làm tiếp` hay `Vòng sửa`), dòng `Đổi kỳ vọng được đồng ý` của `test-expectation-change.md`
-   và dòng `Tự quyết qua brainstorm` của `blocker-decision.md`.
-5. Review lần sửa: commit sửa có sau B5, reviewer chưa thấy. Khi B6 có ít nhất một commit sửa hoặc `06-verify.md` có
-   dòng `Mốc sửa từ run cũ`: spawn một `fw-5-review` mới, truyền như bước 1 B5 nhưng `BASE` là mốc của lần sửa đầu tiên
-   (sớm nhất trong `06-verify.md`, kể cả `Mốc sửa từ run cũ`), để chỉ review các commit sửa. Ghi kết quả vào `### Review
-   lần sửa` trong `07-evidence.md`. Không sửa tiếp các phát hiện này, vì không có vòng review thứ 3: còn Blocker hoặc
-   Major thì không báo xong, dừng, báo người dùng kèm chúng; Minor vào "Minor đã bỏ qua" của `Báo cáo cuối`. Không có
-   commit sửa nào thì không spawn. Rút gọn theo `Quy mô`: `story-size.md`.
+Làm theo [`b7-evidence.md`](b7-evidence.md) (`${CLAUDE_SKILL_DIR}/b7-evidence.md`) khi vào bước này.
 
 **Ra:** `07-evidence.md` gồm: các lần chạy (`HEAD`, `RUN_DIR` nếu có, trạng thái B7, các file, dòng `Thời gian` và
 thời gian boot) và `### Review lần sửa` nếu có. Ghi `Trạng thái: xong` khi đã ghi lần chạy và `Review lần sửa` nếu cần.

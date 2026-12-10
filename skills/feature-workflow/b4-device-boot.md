@@ -21,6 +21,7 @@ nền từ B4 thì tới B7 thiết bị đã sẵn sàng thay vì bắt `fw-7-e
      `emulator-<port>`), rồi `adb -s emulator-<port> wait-for-device` và chờ tới khi `sys.boot_completed` là `1`.
    - iOS: `xcrun simctl boot <udid>`, rồi `xcrun simctl bootstatus <udid>`; id là `<udid>`.
 3. Nhớ id và giờ bắt đầu (`date +%H:%M:%S`), rồi ghi dòng `Thiết bị: <id>, boot <giờ bắt đầu>` ngay dưới dòng `BASE`,
-   cùng lúc với `BASE` ở bước 4 của B4, khi ghi `04-implementation.md` lần đầu; thiết bị đã chạy ở bước 1 thì
+   cùng lúc với `BASE` ở bước 4 của B4, khi ghi `04-implementation.md` lần đầu (`${CLAUDE_SKILL_DIR}/b4-code.md`); thiết
+   bị đã chạy ở bước 1 thì
    `Thiết bị: <id>, đã chạy`. Lệnh nền báo xong thì thêm `sẵn sàng sau <s>s` vào cuối dòng đó (báo trước khi file có
    dòng đó thì ghi luôn khi ghi dòng); lệnh nền lỗi thì thêm `boot lỗi: <dòng lỗi>` và không dừng B4.

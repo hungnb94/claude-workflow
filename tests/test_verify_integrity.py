@@ -41,6 +41,23 @@ def flat(text):
     return " ".join(text.split())
 
 
+STEP_POINTER = re.compile(
+    r"^Làm theo \[`(?P<name>[^`]+)`\]\([^)]*\) \(`\$\{CLAUDE_SKILL_DIR\}/[^`]+`\) khi vào bước này\.$",
+    re.MULTILINE,
+)
+
+
+def workflow_text():
+    """Return SKILL.md with each step pointer line replaced by the body of its step file."""
+    skill = read("skills", "feature-workflow", "SKILL.md")
+
+    def body(match):
+        name = match.group("name")
+        return section(read("skills", "feature-workflow", name), STEP_FILES[name]).strip("\n")
+
+    return STEP_POINTER.sub(body, skill)
+
+
 STEPS = {
     "plan": "B3",
     "code": "B4",
@@ -77,6 +94,14 @@ SPLIT_SECTIONS = {
 }
 
 
+STEP_FILES = {
+    "b4-code.md": f"## {STEPS['code']}. Code",
+    "b5-review.md": f"## {STEPS['review']}. Review và sửa",
+    "b6-verify.md": f"## {STEPS['verify']}. Verify",
+    "b7-evidence.md": f"## {STEPS['evidence']}. Bằng chứng",
+}
+
+
 RETRY_RULE = (
     f"Retry trên Opus: giao lại cho `{AGENTS['implement']}` một dòng, phát hiện hay mục đã `hỏng` (ở {STEPS['code']}, {STEPS['review']}, "
     "`Vòng sửa`, `Làm tiếp` hay `Quyết định khi bị chặn`) thì spawn agent đó với tham số `model: \"opus\"`; "
@@ -109,10 +134,52 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(file=name):
                 self.assertIn(pointer, flat(read("skills", "feature-workflow", name)))
 
-    def test_feature_workflow_split_sections_live_in_own_files(self):
-        """Verify Làm tiếp, Đổi kỳ vọng and Quyết định khi bị chặn live in their own files, SKILL.md only points to them, and SKILL.md stays near its 7-step size (at most 399 lines, was 499 before the split)."""
+    def test_feature_workflow_step_files_live_in_own_files(self):
+        """Verify each of B4-B7 has its body in its own file, SKILL.md keeps Vào and Ra and points to the file where the step runs."""
+        self.assertTrue(STEP_FILES)
         skill = read("skills", "feature-workflow", "SKILL.md")
-        self.assertLessEqual(len(skill.splitlines()), 399)
+        readme = read("README.md")
+        for name, heading in STEP_FILES.items():
+            with self.subTest(file=name):
+                moved = read("skills", "feature-workflow", name)
+                self.assertEqual(moved.count(f"\n{heading}\n"), 1)
+                self.assertGreater(len(section(moved, heading).splitlines()), 10)
+                step = section(skill, heading)
+                self.assertIn("**Vào:**", step)
+                self.assertIn("**Ra:**", step)
+                self.assertIn(f"[`{name}`]({name})", step)
+                self.assertIn(f"`${{CLAUDE_SKILL_DIR}}/{name}`", step)
+                self.assertEqual(vi.SHARED_REFERENCE_FILES.get(name), f"skills/feature-workflow/{name}")
+                self.assertIn(f"(skills/feature-workflow/{name})", readme)
+        self.assertEqual(len(STEP_POINTER.findall(skill)), len(STEP_FILES))
+        self.assertEqual(len(STEP_POINTER.findall(workflow_text())), 0)
+
+    def test_feature_workflow_cross_step_references_carry_the_file_path(self):
+        """Verify every `bước <n> của B4-B7` outside the file holding that step names `${CLAUDE_SKILL_DIR}/<file>` in the same block or the file's opening paragraph."""
+        step_file = {heading.split(".")[0].removeprefix("## "): name for name, heading in STEP_FILES.items()}
+        reference = re.compile(r"bước \d+\s+(?:của\s+)?(B[4-7])\b")
+        paths = sorted((ROOT_DIR / "skills" / "feature-workflow").glob("*.md")) + sorted((ROOT_DIR / "agents").glob("*.md"))
+        checked = 0
+        for path in paths:
+            text = path.read_text(encoding="utf-8")
+            blocks = re.split(r"\n\n|\n(?=\s*(?:\d+\.|-) )", text)
+            for block in blocks:
+                for match in reference.finditer(block):
+                    target = step_file[match.group(1)]
+                    if path.name == target:
+                        continue
+                    checked += 1
+                    with self.subTest(file=str(path.relative_to(ROOT_DIR)), ref=flat(match.group(0))):
+                        opening = "\n".join(text.splitlines()[:3])
+                        self.assertTrue(
+                            f"${{CLAUDE_SKILL_DIR}}/{target}" in block or f"${{CLAUDE_SKILL_DIR}}/{target}" in opening
+                        )
+        self.assertGreater(checked, 10)
+
+    def test_feature_workflow_split_sections_live_in_own_files(self):
+        """Verify Làm tiếp, Đổi kỳ vọng and Quyết định khi bị chặn live in their own files, SKILL.md only points to them, and SKILL.md stays near its 7-step size (under 300 lines, was 499 before the split)."""
+        skill = read("skills", "feature-workflow", "SKILL.md")
+        self.assertLess(len(skill.splitlines()), 300)
         readme = read("README.md")
         for name, heading in SPLIT_SECTIONS.items():
             with self.subTest(file=name):
@@ -741,7 +808,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"ghi vào `Đề xuất refactor tiếp` (trong `/feature-workflow`: `{AGENTS['implement']}` ghi vào `Việc phát sinh` kèm danh sách file, không ghi hai nơi)", flat_touched)
         self.assertIn("dòng `Sửa tại chỗ được đồng ý` như mục Code cũ bị chạm", srp)
 
-        workflow = read("skills", "feature-workflow", "SKILL.md")
+        workflow = workflow_text()
         b1 = " ".join(workflow.split("\n## B1.", 1)[1].split("\n## B2.", 1)[0].split())
         self.assertIn("ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>`", b1)
         self.assertIn("`<Base directory của skill này>/../legacy-refactoring/SKILL.md`", b1)
@@ -787,7 +854,7 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_six_steps(self):
         """Verify the seven steps, their artifact gates, and the blind read-only reviewer."""
 
-        skill = read("skills", "feature-workflow", "SKILL.md")
+        skill = workflow_text()
         body = skill.split("---", 2)[2]
         headings = re.findall(r"^## (B\d)\. ", body, flags=re.MULTILINE)
         self.assertEqual(headings, ["B1", "B2", STEPS['plan'], STEPS['code'], STEPS['review'], STEPS['verify'], STEPS['evidence']])
@@ -1044,7 +1111,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_skill_points_to_story_size(self):
         """Verify SKILL.md records Quy mô in the B1 summary and Ra, points to story-size.md in the step rules, and stays under 500 lines."""
-        skill = read("skills", "feature-workflow", "SKILL.md")
+        skill = workflow_text()
         rules = flat(section(skill, "## Luật chuyển bước"))
         self.assertIn("`${CLAUDE_SKILL_DIR}/story-size.md`", rules)
         self.assertIn("`bỏ qua: <lý do>`", rules)
@@ -1565,7 +1632,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_done_needs_fresh_evidence(self):
         """Verify B6 and B7 replace the old done section, share one fix-loop section that demands a fresh run, and feed the final report."""
-        skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
+        skill = workflow_text()
         body = skill.split("---", 2)[2]
         self.assertNotIn("Bằng chứng xong", body)
         self.assertEqual(body.count("\n## Vòng sửa\n"), 1)
@@ -1591,7 +1658,7 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_evidence_runs_in_fresh_agent(self):
         """Verify B6 and B7 are delegated to a fresh fw-6-verify and fw-7-evidence, pass exactly the inputs each agent declares, B7 skips the agent without UI, and the B7 status gates the final report."""
 
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
         flat = " ".join(section.split())
         self.assertNotIn("Chạy lại mọi lệnh", section)
@@ -1669,7 +1736,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_b6_status_stays_out_of_requirements(self):
         """Verify the B7 status goes only to 07-evidence.md and the final report, never to 01-requirements.md."""
-        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         section = " ".join(body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0].split())
         rule = (
             f"Trạng thái {STEPS['evidence']} chỉ ghi vào `{TICKET['evidence']}` và báo cáo cuối, không ghi vào `01-requirements.md`; "
@@ -1686,7 +1753,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_b6_asks_ui_when_requirements_lack_it(self):
         """Verify B7 asks for the UI value of an old run whose 01-requirements.md has no UI field, records it in 07-evidence.md instead of 01, and passes it to fw-7-evidence as an optional override."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
         flat = " ".join(section.split())
         for token in (
@@ -1712,7 +1779,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_b6_handles_agent_errors_in_place(self):
         """Verify B7 owns its fw-7-evidence error rules instead of pointing to the B6-only fix loop."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
         self.assertNotIn("xử lý theo `Vòng sửa`", section)
         spawn = " ".join(next(item for item in re.split(r"\n\d\. ", section) if f"`{AGENTS['evidence']}` mới" in item).split())
@@ -1871,7 +1938,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_keeps_state_in_files(self):
         """Verify the workflow resumes from its files and writes progress to them as it happens."""
-        skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
+        skill = workflow_text()
         body = skill.split("---", 2)[2]
         init = body.split("## Khởi tạo", 1)[1].split("\n## ", 1)[0]
         self.assertIn("làm tiếp (theo mục\n  `Làm tiếp` của `resume.md`)", init)
@@ -1940,7 +2007,7 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_codes_in_fresh_subagents(self):
         """Verify each code step runs in a fresh, sequential implementer that cannot delegate or touch workflow files."""
 
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         rules = body.split("## Luật chuyển bước", 1)[1].split("\n## ", 1)[0]
         self.assertIn("`Explore`", rules)
         self.assertIn("dòng tóm tắt và các dòng\n  lỗi", rules)
@@ -1996,7 +2063,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_b3_plans_and_reviews_once(self):
         """Verify B3 writes 03-plan.md, spawns a fresh fw-3-plan-review with only four inputs (skipped for small stories), points to plan-review.md, and B4 only reads the plan."""
-        skill = read("skills", "feature-workflow", "SKILL.md")
+        skill = workflow_text()
         body = skill.split("---", 2)[2]
         plan = body.split(f"## {STEPS['plan']}.", 1)[1].split(f"## {STEPS['code']}.", 1)[0]
         code = body.split(f"## {STEPS['code']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0]
@@ -2022,7 +2089,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_b3_splits_rows_into_batches(self):
         """Verify B4 gives all step rows to one implementer by default, splits into at most 3 sequential batches, and records each row as returned."""
-        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         self.assertNotIn("Mỗi dòng một agent", body)
         plan = body.split(f"## {STEPS['plan']}.", 1)[1].split(f"## {STEPS['code']}.", 1)[0]
         table = read("skills", "feature-workflow", "plan-review.md").split("## Ghi 03-plan.md", 1)[1].split("## Spawn reviewer", 1)[0]
@@ -2052,7 +2119,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_b3_counts_diff_fix_batches_from_file(self):
         """Verify B4 marks diff-fix batches in the batch line so resume can count them against the 2-fix limit."""
-        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         b3 = body.split(f"## {STEPS['code']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0]
         final_check = b3.split("\n7. ", 1)[1].split("**Ra:**", 1)[0]
         for token in ("Ghi lô đó trong `Số lô` là lô sửa diff kèm lần sửa", "`lô 2: sửa diff lần 1`", "sau 2 lần vẫn chưa ổn (đếm các lô sửa diff trong `Số lô`)"):
@@ -2098,7 +2165,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(kind, inputs)
         self.assertIn("Thiếu dòng `LOẠI` thì coi là thiếu input", inputs)
         self.assertIn("Thiếu input nào thì báo thiếu gì và dừng", inputs)
-        skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        skill = workflow_text().split("---", 2)[2]
         b3_spawn = skill.split(f"## {STEPS['code']}.", 1)[1].split("\n5. ", 1)[1].split("\n6. ", 1)[0]
         self.assertIn("dòng đầu\n     `LOẠI: bảng bước`", b3_spawn)
         b4_fix = skill.split(f"## {STEPS['review']}.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0]
@@ -2173,7 +2240,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         output = " ".join(implementer.split("<output>", 1)[1].split())
         self.assertIn("`<hash>` là `<refactor-hash>+<hash>`", output)
         self.assertIn("`(giữ refactor <refactor-hash>)`", output)
-        skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
+        skill = workflow_text()
         flat = " ".join((skill + read("skills", "feature-workflow", "resume.md")).split())
         b3_record = " ".join(skill.split(f"## {STEPS['code']}.", 1)[1].split("\n6. ", 1)[1].split("\n7. ", 1)[0].split())
         self.assertIn("`<commit>` chép nguyên `<hash>`, kể cả dạng `<refactor-hash>+<hash>`", b3_record)
@@ -2215,7 +2282,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
         self.assertEqual(declared, {"REQUIREMENTS", "BASE", "COMMENT_POLICY", "COMMENT_CHECK", "STANDARDS"})
 
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         spawn = b4.split("\n1. ", 1)[1].split("\n2. ", 1)[0]
         self.assertEqual(set(re.findall(r"`([A-Z_]{2,})`", spawn)), declared)
@@ -2282,7 +2349,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_verify_reports_comment_check_without_failing(self):
         """Verify B6 passes the comment-check script, records its result in 06-verify.md, never turns red on hits, and reports it."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         verify_step = body.split(f"\n## {STEPS['verify']}. Verify\n", 1)[1].split("\n## ", 1)[0]
         spawn = next(item for item in re.split(r"\n\d\. ", verify_step) if f"`{AGENTS['verify']}` mới" in item)
         flat_spawn = " ".join(spawn.split())
@@ -2332,7 +2399,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("the reviewer's run", readme)
         self.assertIn(f"runs no build or test command ({STEPS['verify']} checks those)", readme)
 
-        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         self.assertEqual(body.count("CHECKS"), 1)
         self.assertNotIn("test của reviewer", body)
         self.assertIn(f"`{AGENTS['review']}` review tĩnh, không chạy lệnh build hay test nào", " ".join(body.split()))
@@ -2512,7 +2579,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_boots_device_early_in_b3(self):
         """Verify B4 points to b4-device-boot.md, which boots only an emulator or simulator in the background and records its id, and B7 passes that id as the optional DEVICE input that fw-7-evidence falls back from when offline (issue #92)."""
-        skill = read("skills", "feature-workflow", "SKILL.md")
+        skill = workflow_text()
         b3 = flat(section(skill, f"## {STEPS['code']}. Code"))
         branch_step = b3.split(" 4. ", 1)[1].split(" 5. ", 1)[0]
         for token in ("[`b4-device-boot.md`](b4-device-boot.md)", "`${CLAUDE_SKILL_DIR}/b4-device-boot.md`"):
@@ -2583,7 +2650,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, output)
         self.assertIn("Trả tối đa 20 dòng.", output)
 
-        b6 = flat(section(read("skills", "feature-workflow", "SKILL.md"), f"## {STEPS['evidence']}. Bằng chứng"))
+        b6 = flat(section(workflow_text(), f"## {STEPS['evidence']}. Bằng chứng"))
         spawn = b6.split(" 3. ", 1)[1].split(" 4. ", 1)[0]
         self.assertIn(f"dòng `Thiết bị` mà {STEPS['code']} ghi, nếu có (bước 4 chép cả thời gian boot của dòng đó)", spawn)
         record = b6.split(" 4. ", 1)[1].split(" 5. ", 1)[0]
@@ -2603,8 +2670,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         left behind. Keep a fixed ceiling so the step cannot grow unseen.
         """
         agent = (ROOT_DIR / "agents" / f"{AGENTS['evidence']}.md").read_text(encoding="utf-8")
-        skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
-        lines = skill.splitlines()
+        lines = workflow_text().splitlines()
         b6 = lines.index("## Không làm") - lines.index(f"## {STEPS['evidence']}. Bằng chứng")
         total = len(agent.splitlines()) + b6
         self.assertLess(total, 117)
@@ -2614,7 +2680,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         agent = (ROOT_DIR / "agents" / f"{AGENTS['evidence']}.md").read_text(encoding="utf-8")
         statuses = re.findall(r"`((?:video|chỉ có ảnh|chưa kiểm): <[^>]+>)`", agent.split("<output>", 1)[1])
         self.assertEqual(statuses, ["video: <file>", "chỉ có ảnh: <lý do>", "chưa kiểm: <lý do>"])
-        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         evidence = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
         resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
         report = " ".join(body.split("\n## Báo cáo cuối\n", 1)[1].split())
@@ -2638,7 +2704,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_verify_and_evidence_run_once_before_final_report(self):
         """Verify B6 runs the build and tests once after B5, B7 runs only on a green B6 at the current HEAD, and each step owns a fix loop that reruns B6 first."""
-        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         self.assertLess(body.index(f"\n## {STEPS['review']}."), body.index(f"\n## {STEPS['verify']}. Verify\n"))
         self.assertLess(body.index(f"\n## {STEPS['verify']}. Verify\n"), body.index(f"\n## {STEPS['evidence']}. Bằng chứng\n"))
         self.assertEqual(body.count("`## Bằng chứng cuối`") + read("skills", "feature-workflow", "resume.md").count("`## Bằng chứng cuối`"), 1)
@@ -2705,7 +2771,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_fixes_get_one_review_after_b6(self):
         """Verify commits of the B6 fix loop get one scoped fw-5-review after B7, which stops on Blocker or Major without a new fix round."""
-        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
         review = " ".join(section.split("\n5. Review lần sửa:", 1)[1].split("**Ra:**", 1)[0].split())
         for token in (f"Khi {STEPS['verify']} có ít nhất một commit sửa hoặc `{TICKET['verify']}` có dòng `Mốc sửa từ run cũ`", f"spawn một `{AGENTS['review']}` mới", f"`BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `{TICKET['verify']}`, kể cả `Mốc sửa từ run cũ`)", f"hoặc `{TICKET['verify']}` có dòng `Mốc sửa từ run cũ`", f"`### Review lần sửa` trong `{TICKET['evidence']}`", "Không sửa tiếp các phát hiện này", "còn Blocker hoặc Major thì không báo xong", "Không có commit sửa nào thì không spawn"):
@@ -2729,7 +2795,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_b4_fixes_each_round_with_one_agent(self):
         """Verify each B5 round hands every Blocker, Major, and in-diff Minor to one implementer and has no final Minor pass."""
-        skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
+        skill = workflow_text()
         body = skill.split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         self.assertNotIn("Sửa Minor khi sửa nhỏ", body)
@@ -2805,7 +2871,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_b4_checks_findings_before_fixing(self):
         """Verify B5 runs fw-5-review-check only when there are findings, downgrades verdicts without evidence, sends only confirmed or unclear findings to the fixer, and lists rejected ones."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         check = flat(b4.split("\n2. ", 1)[1].split("\n3. ", 1)[0])
         for token in (
@@ -2838,7 +2904,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_b4_records_verdicts_in_fixed_table(self):
         """Verify B5 writes every verdict into a fixed `## Verdict` table and resume detects missing verdicts from that table."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         check = flat(b4.split("\n2. ", 1)[1].split("\n3. ", 1)[0])
         self.assertIn(f"vào mục `## Verdict` của `{TICKET['review']}` theo khung ở **Ra**", check)
@@ -2864,7 +2930,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_b4_keeps_reviewer_numbers(self):
         """Verify B5 passes findings with the reviewer's numbers and the Minor table keeps those numbers instead of renumbering from 1."""
-        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         fix_step = b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0]
         self.assertIn("kèm số `#` reviewer đặt", fix_step)
@@ -2876,7 +2942,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_checks_history_before_changing_test_expectations(self):
         """Verify one rule section makes the main session look up git history before proposing to change an existing test's expectations, and B4 and B5 point to it."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         heading = "## Đổi kỳ vọng của test có sẵn"
         moved = read("skills", "feature-workflow", "test-expectation-change.md")
         self.assertEqual(moved.count(f"\n{heading}\n"), 1)
@@ -2977,7 +3043,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_decides_blockers_with_brainstorm(self):
         """Verify one rule section runs solution-brainstorm on a design blocker, decides alone only on a clear and safe winner, and otherwise asks with a shortlist."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         heading = "## Quyết định khi bị chặn"
         moved = read("skills", "feature-workflow", "blocker-decision.md")
         self.assertEqual(moved.count(f"\n{heading}\n"), 1)
@@ -3014,7 +3080,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_resume_and_diff_check_handle_auto_decisions(self):
         """Verify resume reuses an existing blocker file without rerunning brainstorm, re-hands an auto-decided hỏng item, and the diff check does not count a narrowed guard as loosening."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         rule = section(read("skills", "feature-workflow", "blocker-decision.md"), "## Quyết định khi bị chặn")
         resume_rule = flat(rule.split("\n5. ", 1)[1])
         for token in (
@@ -3134,7 +3200,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_out_of_diff_minor_skips_rejected_findings(self):
         """Verify B5 and its resume mark only non-rejected Minor findings `không sửa: ngoài diff`, so a rejected Minor is not also listed as skipped."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         fix_step = flat(body.split(f"\n## {STEPS['review']}.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0])
         self.assertIn(
             "Trong các phát hiện không bị bác, Minor có file ngoài danh sách đó ghi `không sửa: ngoài diff`", fix_step
@@ -3156,7 +3222,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_resume_round_two_skips_rejected_findings(self):
         """Verify resuming after B5 starts round 2 only for Blocker or Major findings that were not rejected, as B5 step 4 does."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
         resume_b5 = flat(resume.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
         self.assertIn(
@@ -3240,7 +3306,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         self.assertIn("comment-policy.md", read("skills", "solution-brainstorm", "SKILL.md"))
         self.assertIn("comment-policy.md", read("skills", "solution-brainstorm", "templates.md"))
-        self.assertIn("COMMENT_POLICY", read("skills", "feature-workflow", "SKILL.md"))
+        self.assertIn("COMMENT_POLICY", workflow_text())
         reviewer = read("agents", f"{AGENTS['review']}.md")
         self.assertIn("COMMENT_POLICY", reviewer)
         self.assertNotIn("nhãn/banner", reviewer)
