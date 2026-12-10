@@ -27,7 +27,7 @@ chọn rồi dừng skill.
 
 | Loại | Dấu hiệu ý định | Route |
 |---|---|---|
-| `code` | Muốn thay đổi hành vi của code, nhận về commit | Chạy 6 bước của `/feature-workflow` |
+| `code` | Muốn thay đổi hành vi của code, nhận về commit | Chạy 7 bước của `/feature-workflow` |
 | `artifact` | Muốn một sản phẩm không phải code: ticket, mô tả PR, tài liệu | Ticket: skill `issue-writing` rồi `gh issue create` (GitHub) hoặc skill `bio:jira-ticket` (Jira); mô tả PR: skill `pr-explainer`; tài liệu: ghi một file doc |
 | `answer` | Muốn hiểu, so sánh hay chọn hướng, chưa muốn đổi gì | Trả lời trực tiếp; cần so phương án thì skill `solution-brainstorm`; cần tra cứu sâu thì skill `deep-research` |
 | `review` | Muốn nhận xét về code hay PR đã có | Skill `code-review`; review theo SOLID thì skill `review-pr-solid` |

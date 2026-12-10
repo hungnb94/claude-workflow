@@ -3,13 +3,13 @@ name: feature-workflow
 description: Làm trọn một story hoặc tính năng, từ lúc chốt yêu cầu tới khi code đã được review độc lập và commit local. Dùng khi người dùng gõ /feature-workflow, yêu cầu rõ kiểu "chạy quy trình feature", "chạy quy trình story". Không dùng cho yêu cầu tính năng thông thường, sửa vài dòng, hay điều tra bug đã xảy ra.
 ---
 
-# Feature Workflow (6 bước)
+# Feature Workflow (7 bước)
 
-Làm một story theo 6 bước cố định: chốt yêu cầu, tìm giải pháp, code, review rồi sửa, verify (build và
-test), lấy bằng chứng UI (video hoặc ảnh của UI đã đổi). Mỗi bước ghi một file, và bước sau chỉ chạy khi
-đã đọc được file của bước trước.
+Làm một story theo 7 bước cố định: chốt yêu cầu, tìm giải pháp, lập kế hoạch, code, review rồi sửa, verify (build
+và test), lấy bằng chứng UI (video hoặc ảnh của UI đã đổi). Mỗi bước ghi một file, và bước sau chỉ chạy
+khi đã đọc được file của bước trước.
 
-Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 6 bước."
+Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 7 bước."
 
 ## Khởi tạo
 
@@ -168,10 +168,9 @@ Không dừng hỏi người dùng sau bước này. Rút gọn theo `Quy mô`: 
 **Ra:** `02-solution.md` gồm: bảng các phương án giữ lại kèm Total, bảng điểm theo tiêu chí, các phương án
 chi tiết, và khuyến nghị, chép từ output của brainstorm.
 
-## B4. Chọn giải pháp và code
+## B3. Lập kế hoạch
 
-**Vào:** `02-solution.md`, và `01-requirements.md` để lấy acceptance criteria, ràng buộc, `Chuẩn áp dụng`
-và mục `Lệnh build và test`.
+**Vào:** `02-solution.md`, và `01-requirements.md` để lấy acceptance criteria, `Chuẩn áp dụng` và `Quy mô`.
 
 1. Trong các phương án có tiêu chí #4 (Extensibility) và #7 (Maintainability) đều ≥ 4, chọn phương án có
    #4+#7 cao nhất; hoà thì Total cao hơn thắng, vẫn hoà thì theo luật hoà ở `## Weights` của
@@ -181,13 +180,12 @@ và mục `Lệnh build và test`.
    có thể thành nợ. Phương án chọn ở bước 1 khác phương án trong `Recommendation` của `02-solution.md`
    thì thêm một câu nêu lý do lệch vào đánh giá này; luật chọn ở bước 1 không đổi.
 3. Phương án đã chọn chưa có phần chi tiết (layers/files, skeleton) trong `02-solution.md`: tự viết phần
-   đó trước khi code.
-4. Đang ở nhánh mặc định hoặc detached HEAD thì `git switch -c feature/<SLUG>`. `UI` cần emulator hoặc simulator
-   (Android, iOS) thì boot nó chạy nền ngay lúc này theo [`b4-device-boot.md`](b4-device-boot.md) (cùng thư mục,
-   `${CLAUDE_SKILL_DIR}/b4-device-boot.md`). Trước commit đầu tiên, ghi ngay vào `04-implementation.md` (chưa có
-   dòng trạng thái): phương án, đánh giá, thiết kế ở bước 3 nếu có, nhánh, `BASE` = `git rev-parse HEAD`,
-   dòng `Số lô`, `Bảng bước` và `Việc phát sinh` theo khung dưới. Làm lại B4 mà `04-implementation.md` đã có
-   `BASE` thì giữ `BASE` cũ, không ghi đè, để review vẫn thấy các commit đã có.
+   đó trước khi lập bảng bước.
+4. Ghi vào `03-plan.md` (chưa có dòng trạng thái): phương án đã chọn, đánh giá, thiết kế ở bước 3 nếu có
+   (mục `## Thiết kế`), dòng `Số lô`, `Bảng bước` và `Việc phát sinh` theo khung dưới. Chia các dòng thành
+   lô và ghi vào cột `Lô` và dòng `Số lô`. Mặc định 1 lô cho mọi dòng: việc nhỏ thì một agent vừa nhanh
+   vừa chính xác. Chia 2-3 lô khi việc nhiều: các phần không chung file, hoặc một agent không đọc hết
+   context cho mọi dòng. Tối đa 3 lô.
 
    ```markdown
    Số lô: <n> - <lý do>
@@ -203,19 +201,43 @@ và mục `Lệnh build và test`.
    - <việc ngoài phạm vi thấy trong lúc code, chưa làm>
    ```
 
-5. Chia các dòng của `Bảng bước` thành lô và ghi vào cột `Lô` và dòng `Số lô` trước khi spawn. Mặc định
-   1 lô cho mọi dòng: việc nhỏ thì một agent vừa nhanh vừa chính xác. Chia 2-3 lô khi việc nhiều: các
-   phần không chung file, hoặc một agent không đọc hết context cho mọi dòng. Tối đa 3 lô.
+5. Review kế hoạch theo `Quy mô`: `nhỏ` thì không spawn, ghi `bỏ qua: nhỏ, review kế hoạch không cần` vào
+   `03-plan.md` (`story-size.md`). Còn lại spawn một agent `fw-3-plan-review` mới (trong plugin:
+   `workflow:fw-3-plan-review`), không dùng `subagent_type: "fork"`. Chỉ truyền `REQUIREMENTS` (đường dẫn
+   tuyệt đối tới `01-requirements.md`), `SOLUTION` (`02-solution.md`), `PLAN` (`03-plan.md`) và `STANDARDS`
+   (các đường dẫn trong `Chuẩn áp dụng`, hoặc `không có`); không truyền gì khác.
+6. Có phát hiện thì làm theo [`plan-review.md`](plan-review.md) (cùng thư mục,
+   `${CLAUDE_SKILL_DIR}/plan-review.md`): một vòng, không checker. Ghi `Trạng thái: xong` chỉ khi
+   `03-plan.md` không còn Blocker hay Major mở.
 
-   Lần lượt với từng lô còn dòng `chưa`, spawn một agent `fw-4-implement` mới (trong plugin:
+**Ra:** `03-plan.md` gồm: phương án đã chọn và điểm; đánh giá maintain và mở rộng; thiết kế nếu phải tự
+viết; dòng `Số lô`; `Bảng bước`; `Việc phát sinh`; mục `## Review kế hoạch` (kết quả review hoặc dòng
+`bỏ qua:`).
+
+## B4. Code
+
+**Vào:** `03-plan.md`, và `01-requirements.md` để lấy acceptance criteria, ràng buộc, `Chuẩn áp dụng` và
+mục `Lệnh build và test`.
+
+1. Đọc `03-plan.md`. Thiếu dòng `Trạng thái: xong`, hoặc còn Blocker hay Major mở trong
+   `## Review kế hoạch`: quay lại B3, không code. B4 không tự chọn phương án và không dựng `Bảng bước`.
+2. `Bảng bước`, `Số lô` và `Việc phát sinh` lấy từ `03-plan.md`. Kế hoạch sai với code thật thì dừng và
+   báo người dùng, không tự sửa bảng.
+3. `DESIGN` = `03-plan.md` kèm heading `## Thiết kế`.
+4. Đang ở nhánh mặc định hoặc detached HEAD thì `git switch -c feature/<SLUG>`. `UI` cần emulator hoặc simulator
+   (Android, iOS) thì boot nó chạy nền ngay lúc này theo [`b4-device-boot.md`](b4-device-boot.md) (cùng thư mục,
+   `${CLAUDE_SKILL_DIR}/b4-device-boot.md`). Trước commit đầu tiên, ghi ngay vào `04-implementation.md` (chưa có
+   dòng trạng thái): phương án, nhánh, `BASE` = `git rev-parse HEAD`, rồi chép nguyên `Số lô`, `Bảng bước` và
+   `Việc phát sinh` từ `03-plan.md`. Làm lại B4 mà `04-implementation.md` đã có `BASE` thì giữ `BASE` cũ,
+   không ghi đè, để review vẫn thấy các commit đã có.
+5. Lần lượt với từng lô còn dòng `chưa`, spawn một agent `fw-4-implement` mới (trong plugin:
    `workflow:fw-4-implement`). Mỗi lô một agent. Lô sau chỉ bắt đầu khi lô trước trả về; không chạy hai
    agent cùng lúc, không dùng `subagent_type: "fork"`: agent code trong context mới, chỉ biết những gì
    được truyền. Truyền:
    - `STEP`: các dòng `chưa` của lô, mỗi dòng giữ số `#`, mục tiêu và file dự kiến; dòng đầu
      `LOẠI: bảng bước`.
    - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
-   - `DESIGN`: đường dẫn tuyệt đối tới `02-solution.md` kèm heading của phương án đã chọn, hoặc tới
-     `04-implementation.md` kèm heading thiết kế nếu đã tự viết ở bước 3.
+   - `DESIGN`: đường dẫn tuyệt đối tới `03-plan.md` kèm heading `## Thiết kế`.
    - `STANDARDS`: các đường dẫn trong `Chuẩn áp dụng`, hoặc `không có`.
    - `COMMENT_POLICY`: `<Base directory của skill này>/../solution-brainstorm/comment-policy.md`.
    - `COMMIT_STYLE`: `<Base directory của skill này>/../atomic-commit/SKILL.md`.
@@ -249,9 +271,8 @@ và mục `Lệnh build và test`.
    sửa code trong session chính. Ghi `Trạng thái: xong` khi mọi dòng `xong` và diff đã kiểm; không
    dựa vào kết quả kiểm của agent code, vì nó chỉ chạy test của dòng: build và test chạy ở B6.
 
-**Ra:** `04-implementation.md` gồm: phương án đã chọn và điểm; đánh giá maintain và mở rộng; thiết kế nếu
-phải tự viết; nhánh; `BASE`; dòng `Số lô`; `Bảng bước` với mọi dòng `xong`; `Việc phát sinh`; danh sách
-commit (`git log --oneline BASE..HEAD`).
+**Ra:** `04-implementation.md` gồm: phương án đã chọn; nhánh; `BASE`; dòng `Số lô`; `Bảng bước` với mọi dòng
+`xong`; `Việc phát sinh`; danh sách commit (`git log --oneline BASE..HEAD`).
 
 ## B5. Review và sửa
 

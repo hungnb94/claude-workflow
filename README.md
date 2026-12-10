@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/hungnb94/claude-workflow/actions/workflows/ci.yml/badge.svg)](https://github.com/hungnb94/claude-workflow/actions/workflows/ci.yml)
 
-A Claude Code plugin (`workflow`) with a six-step feature workflow that agrees the requirements before code,
+A Claude Code plugin (`workflow`) with a seven-step feature workflow that agrees the requirements before code,
 scores options before choosing one, keeps every commit green, and reviews with an agent that never saw the plan.
 It also ships platform standards for Android and Kotlin Multiplatform, ten smaller skills for everyday work
 (issues, PRs, commits, research, learning, status line), desktop notifications, and a ktlint hook.
@@ -37,7 +37,7 @@ the others can also be loaded by the model when the request fits.
 
 | Skill | What it does |
 |---|---|
-| [`/feature-workflow`](skills/feature-workflow/SKILL.md) | Takes one story from requirements to reviewed, verified local commits in six steps (see below). |
+| [`/feature-workflow`](skills/feature-workflow/SKILL.md) | Takes one story from requirements to reviewed, verified local commits in seven steps (see below). |
 | [`/solution-brainstorm`](skills/solution-brainstorm/SKILL.md) | Reads the codebase, lists 18 options from two knowledge-lens generators, narrows them to 9, has a blind judge score them, details the top 3, and asks you to choose. Never edits files. |
 | [`/android-standards`](skills/android-standards/SKILL.md) | Android and Kotlin standards (coroutines, Flow, Clean Architecture, MVVM, Hilt, Compose, testing, Java to Kotlin migration). Loaded on its own when an Android project is detected. |
 | [`/kmp-standards`](skills/kmp-standards/SKILL.md) | Kotlin Multiplatform standards (source sets, expect/actual, Gradle, cross-target coroutines, performance). Loaded on its own when a KMP project is detected. |
@@ -72,19 +72,22 @@ The workflow asks you questions in B1 and waits for you to confirm the requireme
    ([`b1-questions.md`](skills/feature-workflow/b1-questions.md)) until the acceptance criteria are measurable,
    and records whether the story has UI.
 2. **B2 Solution**: runs Solution Brainstorm in caller mode.
-3. **B4 Code**: one fresh `fw-4-implement` codes the step table test first,
+3. **B3 Plan**: picks the option, writes the step table in `03-plan.md`, then a blind `fw-3-plan-review`
+   tries to break the plan once (no checker); Blockers and Majors are fixed in the plan before any code.
+   A small story skips the plan review.
+4. **B4 Code**: one fresh `fw-4-implement` codes the step table test first,
    one commit per row (max 3 batches for large work, one after another).
-4. **B5 Review + fix**: a blind `fw-5-review` checks the diff, taking the added comment lines from `comment-check.sh`;
+5. **B5 Review + fix**: a blind `fw-5-review` checks the diff, taking the added comment lines from `comment-check.sh`;
    only when the reviewer has at least one finding, a fresh `fw-5-review-check` tries to disprove each finding
    and gives it confirm, unclear, or reject with checkable evidence (a verdict without evidence counts as unclear);
    one fresh `fw-4-implement` per round fixes the findings, at most 2 rounds.
    Rejected findings never reach `fw-4-implement`; they are listed with their evidence in the final report.
-5. **B6 Verify**: a fresh `fw-6-verify` runs every build and test command once;
+6. **B6 Verify**: a fresh `fw-6-verify` runs every build and test command once;
    red commands go back to `fw-4-implement`, at most 2 fix rounds.
    It also runs `comment-check.sh` once per run; its hits go to `06-verify.md` and the final report
    but never turn B6 red.
    If fixes added commits, one fresh `fw-5-review` reviews just those commits after B7.
-6. **B7 Evidence**: only on a green B6 at the current `HEAD` and only when the story has UI,
+7. **B7 Evidence**: only on a green B6 at the current `HEAD` and only when the story has UI,
    a fresh `fw-7-evidence` records a video (or screenshots) of the changed UI.
    It grades no acceptance criterion.
 
@@ -119,7 +122,7 @@ over one that copies whatever the repo already does:
   a pattern found only in code comes last ([`standards-lookup.md`](skills/solution-brainstorm/standards-lookup.md)).
 - **Weighted score**: Extensibility and Maintainability count double,
   for a weighted total out of 45 ([`## Weights` in `templates.md`](skills/solution-brainstorm/templates.md));
-  B4 picks among options that score at least 4 on both.
+  B3 picks among options that score at least 4 on both.
 - **Touched legacy code**: characterization tests first, then a separate `refactor` commit,
   using the cost ladder in [`legacy-refactoring`](skills/legacy-refactoring/SKILL.md).
   Untouched files are listed as follow-up work, not migrated.
@@ -175,6 +178,7 @@ then `export` in the shell that starts Claude Code.
 
 | Subagent | Used by | Model | Tools | Job |
 |---|---|---|---|---|
+| [`fw-3-plan-review`](agents/fw-3-plan-review.md) | B3 | Opus | Read, Grep, Glob | Tries to break the plan without the author's reasoning; reports Blocker/Major/Minor with evidence per finding |
 | [`fw-4-implement`](agents/fw-4-implement.md) | B4, B5, B6 | Inherit | Read, Edit, Write, Bash, Grep, Glob | Codes a numbered list of items (step rows, review findings, or failed checks), runs each item's own test, commits each when green |
 | [`fw-5-review`](agents/fw-5-review.md) | B5, B7 | Opus | Read, Grep, Glob, Bash | Reviews the diff against requirements and standards without the plan; reports Blocker/Major/Minor |
 | [`fw-5-review-check`](agents/fw-5-review-check.md) | B5 | Opus | Read, Grep, Glob, Bash | Tries to disprove each review finding without the plan; returns confirm, unclear, or reject with file:line, call path, or input → output evidence |
