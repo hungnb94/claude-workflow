@@ -69,8 +69,8 @@ quả cũ hay lời tự đánh giá không tính. File của bước là `05-ve
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
 - Tối đa 2 lần sửa, đếm trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm output.
 - Mục `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, xử lý
-  theo `## Quyết định khi bị chặn` của `blocker-decision.md`; mục giao lại vẫn là lần sửa đó. Người dùng không chọn phương án nào thì
-  dừng và báo người dùng.
+  theo `## Quyết định khi bị chặn` của `blocker-decision.md`; mục giao lại vẫn là lần sửa đó.
+  Người dùng không chọn phương án nào thì dừng và báo người dùng.
 - `fw-3-implement` của vòng sửa trả `lỗi` mà không có dòng `<#>` nào: dừng và báo người dùng như bước 6
   của B3.
 - Agent trả `lỗi` vì working tree bẩn: liệt kê thay đổi, đề nghị người dùng stash hoặc bỏ, không commit
@@ -229,9 +229,10 @@ và mục `Lệnh build và test`.
    `Việc phát sinh` của nó vào mục cùng tên của `03-implementation.md`; không làm luôn việc ngoài phạm vi.
    Có dòng `hỏng` hoặc agent trả `lỗi`: dừng, không chạy lô sau, báo người dùng lỗi và những gì đã thử.
    Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>` và dòng `hỏng không đưa được vào harness: <vùng>`:
-   xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md` trước khi hỏi người dùng. Người dùng chọn sửa tại chỗ tối thiểu cho
-   vùng đó thì ghi dòng `Sửa tại chỗ được đồng ý: <vùng>` vào `Các quyết định` của `01-requirements.md`,
-   rồi giao lại như bước 3 của `## Quyết định khi bị chặn` của `blocker-decision.md`; không chọn thì dừng.
+   xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md` trước khi hỏi người dùng.
+   Người dùng chọn sửa tại chỗ tối thiểu cho vùng đó thì ghi dòng `Sửa tại chỗ được đồng ý: <vùng>` vào
+   `Các quyết định` của `01-requirements.md`, rồi giao lại như bước 3 của `## Quyết định khi bị chặn` của
+   `blocker-decision.md`; không chọn thì dừng.
 7. Mọi dòng đã `xong`: đọc `git log --oneline BASE..HEAD` và `git diff BASE..HEAD`, kiểm không test hay
    assertion nào bị xoá, skip hay nới lỏng và không file nào nằm ngoài yêu cầu. Thay đổi theo một dòng
    `Tự quyết qua brainstorm` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không tính là nới lỏng khi trường
@@ -363,8 +364,8 @@ lần sửa (mốc, dòng agent trả, kết quả kiểm diff). Ghi `Trạng th
    `RUN_DIR` của lần chạy này (kiểm bằng `ls`) thì bỏ; không còn file nào thì ghi `chưa kiểm: không có file bằng chứng`.
    `chưa kiểm` không chặn và không mở vòng sửa, chỉ đổi lời báo cuối. Trạng thái B6 chỉ ghi vào `06-evidence.md` và báo
    cáo cuối, không ghi vào `01-requirements.md`; file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` của bước 6
-   B3 (kể cả khi hỏi ở B4, `Làm tiếp` (`resume.md`) hay `Vòng sửa`), dòng `Đổi kỳ vọng được đồng ý` của
-   `## Đổi kỳ vọng của test có sẵn` của `test-expectation-change.md` và dòng `Tự quyết qua brainstorm` của `## Quyết định khi bị chặn` của `blocker-decision.md`.
+   B3 (kể cả khi hỏi ở B4, `Làm tiếp` hay `Vòng sửa`), dòng `Đổi kỳ vọng được đồng ý` của `test-expectation-change.md`
+   và dòng `Tự quyết qua brainstorm` của `blocker-decision.md`.
 5. Review lần sửa: commit sửa có sau B4, reviewer chưa thấy. Khi B5 có ít nhất một commit sửa hoặc
    `05-verify.md` có dòng `Mốc sửa từ run cũ`: spawn một `fw-4-review` mới, truyền như bước 1 B4 nhưng
    `BASE` là mốc của lần sửa đầu tiên (sớm nhất trong `05-verify.md`, kể cả `Mốc sửa từ run cũ`), để chỉ

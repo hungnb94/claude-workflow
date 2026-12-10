@@ -1564,9 +1564,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         rule = (
             "Trạng thái B6 chỉ ghi vào `06-evidence.md` và báo cáo cuối, không ghi vào `01-requirements.md`; "
             "file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` của bước 6 B3 (kể cả khi "
-            "hỏi ở B4, `Làm tiếp` (`resume.md`) hay `Vòng sửa`), dòng `Đổi kỳ vọng được đồng ý` của "
-            "`## Đổi kỳ vọng của test có sẵn` của `test-expectation-change.md` và dòng `Tự quyết qua brainstorm` của "
-            "`## Quyết định khi bị chặn` của `blocker-decision.md`."
+            "hỏi ở B4, `Làm tiếp` hay `Vòng sửa`), dòng `Đổi kỳ vọng được đồng ý` của "
+            "`test-expectation-change.md` và dòng `Tự quyết qua brainstorm` của `blocker-decision.md`."
         )
         self.assertIn(rule, section)
         sentences = re.split(r"(?<=[.:;])\s", body.replace("\n", " "))

@@ -55,8 +55,8 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
 7. Đang ở B5 hoặc B6: đọc `05-verify.md`, `06-evidence.md` (nếu có) và `git log --oneline BASE..HEAD`.
    Các lần sửa đã ghi trong `05-verify.md` được tính vào giới hạn lần sửa của B5. Commit trên nhánh mà
    chưa file nào ghi thì ghi vào lần sửa tương ứng trước. Lần sửa có mục `hỏng không đưa được vào harness`
-   hoặc `hỏng test có sẵn cần đổi kỳ vọng` thì xử lý theo bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md` (vẫn là
-   lần sửa đó) trước, rồi:
+   hoặc `hỏng test có sẵn cần đổi kỳ vọng` thì xử lý theo bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`
+   (vẫn là lần sửa đó) trước, rồi:
    - Lần sửa bị ngắt (còn mục chưa `xong` hay `hỏng`): các mục đó giao cho một `fw-3-implement` mới,
      vẫn là lần sửa đó, rồi chạy lại B5 bằng một `fw-5-verify` mới.
    - Lần sửa đã xong mà chưa chạy lại: chạy lại B5 bằng một `fw-5-verify` mới.

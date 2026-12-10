@@ -9,8 +9,9 @@ vẫn theo luật của bước đó.
 Mọi lần giao lại cho `fw-3-implement` ở đây theo luật `Retry trên Opus` của `## Luật chuyển bước` trong
 `SKILL.md`.
 
-1. Tra history: với test, theo bước 1 của `## Đổi kỳ vọng của test có sẵn` của `test-expectation-change.md`; với vùng, `git log -L` và/hoặc
-   `git log -S` trên vùng đó. Giữ hash + subject của tối đa 3 commit, hoặc "không tìm thấy commit liên quan".
+1. Tra history: với test, theo bước 1 của `## Đổi kỳ vọng của test có sẵn` của `test-expectation-change.md`;
+   với vùng, `git log -L` và/hoặc `git log -S` trên vùng đó.
+   Giữ hash + subject của tối đa 3 commit, hoặc "không tìm thấy commit liên quan".
 2. Gọi Skill `solution-brainstorm` (trong plugin: `workflow:solution-brainstorm`). Dòng đầu của args là
    `CALLER: feature-workflow`; tiếp theo là blocker (dòng `hỏng` agent trả), history ở bước 1 và đường dẫn
    tuyệt đối tới `01-requirements.md`. Ghi output vào `DIR/blocker-<bước>-<#>.md` (`<bước>` là `b3`,
