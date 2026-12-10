@@ -466,6 +466,7 @@ SHARED_REFERENCE_FILES = {
     "resume.md": "skills/feature-workflow/resume.md",
     "test-expectation-change.md": "skills/feature-workflow/test-expectation-change.md",
     "blocker-decision.md": "skills/feature-workflow/blocker-decision.md",
+    "story-size.md": "skills/feature-workflow/story-size.md",
     "lenses.md": "skills/solution-brainstorm/lenses.md",
     "evidence-domains.md": "skills/distill-expertise/evidence-domains.md",
     "knowledge-filters.md": "skills/distill-expertise/knowledge-filters.md",
