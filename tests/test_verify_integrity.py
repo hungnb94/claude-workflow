@@ -48,6 +48,13 @@ SPLIT_SECTIONS = {
 }
 
 
+RETRY_RULE = (
+    "Retry trên Opus: giao lại cho `fw-3-implement` một dòng, phát hiện hay mục đã `hỏng` (ở B3, B4, "
+    "`Vòng sửa`, `Làm tiếp` hay `Quyết định khi bị chặn`) thì spawn agent đó với tham số `model: \"opus\"`; "
+    "mục chưa từng `hỏng` dùng model của agent."
+)
+
+
 EXPECTED_MODELS = {
     "fw-3-implement": "sonnet",
     "fw-4-review": "opus",
@@ -60,6 +67,18 @@ EXPECTED_MODELS = {
 
 
 class TestVerifyIntegrity(unittest.TestCase):
+    def test_feature_workflow_retries_hong_items_on_opus(self):
+        """Verify a hỏng item handed back to fw-3-implement is spawned on opus, the rule lives once in Luật chuyển bước, and the split files point to it."""
+        skill = read("skills", "feature-workflow", "SKILL.md")
+        rule = flat(section(skill, "## Luật chuyển bước"))
+        self.assertIn(RETRY_RULE, rule)
+        pointer = "luật `Retry trên Opus` của `## Luật chuyển bước` trong `SKILL.md`"
+        texts = [skill] + [read("skills", "feature-workflow", name) for name in SPLIT_SECTIONS]
+        self.assertEqual(sum(flat(text).count('`model: "opus"`') for text in texts), 1)
+        for name in ("resume.md", "blocker-decision.md"):
+            with self.subTest(file=name):
+                self.assertIn(pointer, flat(read("skills", "feature-workflow", name)))
+
     def test_feature_workflow_split_sections_live_in_own_files(self):
         """Verify Làm tiếp, Đổi kỳ vọng and Quyết định khi bị chặn live in their own files, SKILL.md only points to them, and SKILL.md shrank by at least 100 lines from 499."""
         skill = read("skills", "feature-workflow", "SKILL.md")

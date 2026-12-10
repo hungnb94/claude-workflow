@@ -6,6 +6,8 @@ cùng thư mục.
 Luật cho dòng `hỏng test có sẵn cần đổi kỳ vọng` và `hỏng không đưa được vào harness` mà agent code trả, ở
 B3, B4, `Vòng sửa` và `Làm tiếp` (`resume.md`). Chạy trước mọi câu hỏi gửi người dùng về blocker đó. Dòng `hỏng` khác
 vẫn theo luật của bước đó.
+Mọi lần giao lại cho `fw-3-implement` ở đây theo luật `Retry trên Opus` của `## Luật chuyển bước` trong
+`SKILL.md`.
 
 1. Tra history: với test, theo bước 1 của `## Đổi kỳ vọng của test có sẵn` của `test-expectation-change.md`; với vùng, `git log -L` và/hoặc
    `git log -S` trên vùng đó. Giữ hash + subject của tối đa 3 commit, hoặc "không tìm thấy commit liên quan".
