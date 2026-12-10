@@ -50,6 +50,7 @@ STEPS = {
 
 
 AGENTS = {
+    "plan_review": "fw-3-plan-review",
     "implement": "fw-4-implement",
     "review": "fw-5-review",
     "review_check": "fw-5-review-check",
@@ -82,6 +83,7 @@ RETRY_RULE = (
 
 
 EXPECTED_MODELS = {
+    AGENTS['plan_review']: "opus",
     AGENTS['implement']: "sonnet",
     AGENTS['review']: "opus",
     AGENTS['review_check']: "opus",
@@ -128,6 +130,23 @@ class TestVerifyIntegrity(unittest.TestCase):
                 for match in re.finditer(re.escape(f"`{heading}`"), text):
                     with self.subTest(file=str(path.relative_to(ROOT_DIR)), heading=heading):
                         self.assertIn(f"{name}`", text[match.end():match.end() + 60])
+
+    def test_plan_review_agent_is_read_only_and_self_contained(self):
+        """Verify fw-3-plan-review reads only, takes the four plan inputs, defines the severity and evidence rules itself, and lists every check."""
+        agent = read("agents", f"{AGENTS['plan_review']}.md")
+        frontmatter = vi.parse_frontmatter(agent)
+        self.assertEqual(frontmatter["name"], AGENTS['plan_review'])
+        self.assertEqual(frontmatter["tools"], ["Read", "Grep", "Glob"])
+        inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
+        self.assertEqual(set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE)), {"REQUIREMENTS", "SOLUTION", "PLAN", "STANDARDS"})
+        severity = flat(agent.split("<severity>", 1)[1].split("</severity>", 1)[0])
+        for token in ("Blocker:", "Major:", "Minor:", "dòng kế hoạch hoặc AC", "bằng chứng", "Phát hiện thiếu bằng chứng thì không báo"):
+            with self.subTest(token=token):
+                self.assertIn(token, severity)
+        steps = flat(agent.split("<steps>", 1)[1].split("</steps>", 1)[0])
+        for token in ("AC không dòng nào", "Dòng không test được", "File thiếu hoặc sai", "Thứ tự sai", "Lan phạm vi", "test có sẵn", "`Chuẩn áp dụng`"):
+            with self.subTest(token=token):
+                self.assertIn(token, steps)
 
     def test_agent_models_match_expected_and_state_reason(self):
         """Verify every agent pins its expected model and gives one reason line for that model in its body."""
@@ -795,7 +814,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for name in fw_agents:
             with self.subTest(agent=name):
                 self.assertNotIn("`.workflows/`", read("agents", f"{name}.md"))
-        self.assertEqual(fw_agents, [AGENTS['implement'], AGENTS['review'], AGENTS['review_check'], AGENTS['verify'], AGENTS['evidence']])
+        self.assertEqual(fw_agents, [AGENTS['plan_review'], AGENTS['implement'], AGENTS['review'], AGENTS['review_check'], AGENTS['verify'], AGENTS['evidence']])
         self.assertIn(f"`{AGENTS['review']}`", body)
         reviewer = read("agents", f"{AGENTS['review']}.md")
         tools = vi.parse_frontmatter(reviewer)["tools"]
