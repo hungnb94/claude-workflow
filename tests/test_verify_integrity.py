@@ -97,6 +97,7 @@ SPLIT_SECTIONS = {
 STEP_FILES = {
     "b4-code.md": f"## {STEPS['code']}. Code",
     "b5-review.md": f"## {STEPS['review']}. Review và sửa",
+    "b6-verify.md": f"## {STEPS['verify']}. Verify",
 }
 
 
@@ -2325,7 +2326,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_verify_reports_comment_check_without_failing(self):
         """Verify B6 passes the comment-check script, records its result in 06-verify.md, never turns red on hits, and reports it."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         verify_step = body.split(f"\n## {STEPS['verify']}. Verify\n", 1)[1].split("\n## ", 1)[0]
         spawn = next(item for item in re.split(r"\n\d\. ", verify_step) if f"`{AGENTS['verify']}` mới" in item)
         flat_spawn = " ".join(spawn.split())
@@ -2375,7 +2376,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("the reviewer's run", readme)
         self.assertIn(f"runs no build or test command ({STEPS['verify']} checks those)", readme)
 
-        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         self.assertEqual(body.count("CHECKS"), 1)
         self.assertNotIn("test của reviewer", body)
         self.assertIn(f"`{AGENTS['review']}` review tĩnh, không chạy lệnh build hay test nào", " ".join(body.split()))
@@ -2681,7 +2682,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_verify_and_evidence_run_once_before_final_report(self):
         """Verify B6 runs the build and tests once after B5, B7 runs only on a green B6 at the current HEAD, and each step owns a fix loop that reruns B6 first."""
-        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
+        body = workflow_text().split("---", 2)[2]
         self.assertLess(body.index(f"\n## {STEPS['review']}."), body.index(f"\n## {STEPS['verify']}. Verify\n"))
         self.assertLess(body.index(f"\n## {STEPS['verify']}. Verify\n"), body.index(f"\n## {STEPS['evidence']}. Bằng chứng\n"))
         self.assertEqual(body.count("`## Bằng chứng cuối`") + read("skills", "feature-workflow", "resume.md").count("`## Bằng chứng cuối`"), 1)
