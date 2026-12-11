@@ -306,6 +306,59 @@ class TestVerifyIntegrity(unittest.TestCase):
         (self.repo_root / "agents" / "fw-9-x.md").write_text(f"---\nname: fw-9-x\n---\n{vi.RETURN_HEADING}\n{body}\n", encoding="utf-8")
         self.assertTrue(vi.check_return_frame(self.repo_root))
 
+    def _write_feature_workflow(self, skill_body, coordinator="x"):
+        folder = self.repo_root / "skills" / "feature-workflow"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "SKILL.md").write_text(skill_body, encoding="utf-8")
+        if coordinator is not None:
+            (folder / "coordinator.md").write_text(coordinator, encoding="utf-8")
+
+    def _coordinator_skill_body(self, drop=None):
+        rules = "\n".join(f"- {token}" for token in vi.COORDINATOR_RULES if token != drop)
+        return f"# X\n\n{vi.COORDINATOR_HEADING}\n\n{rules}\n\n{vi.COORDINATOR_LINK}\n"
+
+    def test_skill_md_has_every_coordinator_rule_and_links_the_table(self):
+        """Verify SKILL.md of feature-workflow holds each coordinator rule (allowed, forbidden, the three short git commands), links coordinator.md, and coordinator.md lists every fw agent with the return frame."""
+        self.assertTrue(vi.check_coordinator_rules(ROOT_DIR))
+        table = flat(read("skills", "feature-workflow", "coordinator.md"))
+        for name in AGENTS.values():
+            with self.subTest(agent=name):
+                self.assertIn(f"`{name}`", table)
+        for line in vi.RETURN_FRAME:
+            with self.subTest(line=line):
+                self.assertIn(line, table)
+        self.assertIn("`git status --porcelain`", flat(section(read("skills", "feature-workflow", "SKILL.md"), vi.COORDINATOR_HEADING)))
+
+    def test_feature_workflow_b1_reads_standards_through_explore_and_b3_hands_the_plan_to_fw_3_plan(self):
+        """Verify B1 has Explore read platforms.md and the standards while the main session records only paths, and B3 gives the plan to fw-3-plan."""
+        text = flat(workflow_text())
+        b1 = text.split("## B1. Chốt yêu cầu", 1)[1].split("## B2.", 1)[0]
+        b3 = text.split("## B3. Lập kế hoạch", 1)[1].split("## B4.", 1)[0]
+        for token in ("`Explore`", "`platforms.md`", "chỉ ghi đường dẫn vào `Chuẩn áp dụng`"):
+            with self.subTest(token=token):
+                self.assertIn(token, b1)
+        self.assertIn(f"`{AGENTS['plan']}`", b3)
+
+    def test_coordinator_rules_fail_when_a_rule_is_missing(self):
+        self._write_feature_workflow(self._coordinator_skill_body(drop=vi.COORDINATOR_RULES[0]))
+        self.assertFalse(vi.check_coordinator_rules(self.repo_root))
+
+    def test_coordinator_rules_fail_without_the_table_file(self):
+        self._write_feature_workflow(self._coordinator_skill_body(), coordinator=None)
+        self.assertFalse(vi.check_coordinator_rules(self.repo_root))
+
+    def test_coordinator_rules_fail_when_the_table_lacks_the_frame(self):
+        self._write_feature_workflow(self._coordinator_skill_body(), coordinator="| a | fw-3-plan |\n")
+        self.assertFalse(vi.check_coordinator_rules(self.repo_root))
+
+    def test_coordinator_rules_pass_with_rules_link_and_table(self):
+        for existing in (self.repo_root / "agents").glob("fw-*.md"):
+            existing.unlink()
+        names = " ".join(f"`{n}`" for n in AGENTS.values())
+        (self.repo_root / "agents" / "fw-3-plan.md").write_text("---\nname: fw-3-plan\n---\n", encoding="utf-8")
+        self._write_feature_workflow(self._coordinator_skill_body(), coordinator=names + "\n" + "\n".join(vi.RETURN_FRAME) + "\n")
+        self.assertTrue(vi.check_coordinator_rules(self.repo_root))
+
     def _write_skill_agent(self, skills):
         lines = "".join(f"  - {s}\n" for s in skills)
         (self.repo_root / "agents" / "fw-4-implement.md").write_text(

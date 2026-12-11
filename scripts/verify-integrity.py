@@ -468,6 +468,7 @@ SHARED_REFERENCE_FILES = {
     "test-expectation-change.md": "skills/feature-workflow/test-expectation-change.md",
     "blocker-decision.md": "skills/feature-workflow/blocker-decision.md",
     "story-size.md": "skills/feature-workflow/story-size.md",
+    "coordinator.md": "skills/feature-workflow/coordinator.md",
     "plan-review.md": "skills/feature-workflow/plan-review.md",
     "b4-code.md": "skills/feature-workflow/b4-code.md",
     "b5-review.md": "skills/feature-workflow/b5-review.md",
@@ -592,6 +593,57 @@ def check_return_frame(repo_root: Path) -> bool:
     return all_valid
 
 
+COORDINATOR_HEADING = "## Session chính là coordinator"
+COORDINATOR_LINK = "[`coordinator.md`](coordinator.md) (`${CLAUDE_SKILL_DIR}/coordinator.md`)"
+COORDINATOR_RULES = (
+    "chỉ hỏi người dùng, giao việc cho subagent, ghi trạng thái trong `DIR` và báo cáo",
+    "`git status --porcelain`",
+    "`git log --oneline`",
+    "`git diff --name-only`",
+    "không đọc source",
+    "không đọc nội dung `git diff`",
+    "không sửa code",
+    "không chạy build hay test",
+    "không nạp skill chuẩn",
+)
+
+
+def check_coordinator_rules(repo_root: Path) -> bool:
+    """
+    Check that feature-workflow SKILL.md keeps every coordinator rule and links
+    coordinator.md, and that coordinator.md names every fw-* agent and the
+    shared return frame.
+    """
+    print("[INFO] Running Coordinator Rules Check...")
+    folder = repo_root / "skills" / "feature-workflow"
+    skill_file = folder / "SKILL.md"
+    if not skill_file.is_file():
+        print("[FAIL] skills/feature-workflow/SKILL.md is missing")
+        return False
+    block = " ".join(section(skill_file.read_text(encoding="utf-8"), COORDINATOR_HEADING).split())
+    all_valid = True
+    if not block:
+        print(f"[FAIL] SKILL.md lacks the '{COORDINATOR_HEADING}' section")
+        return False
+    for token in (*COORDINATOR_RULES, COORDINATOR_LINK):
+        if token not in block:
+            print(f"[FAIL] SKILL.md coordinator section lacks: {token}")
+            all_valid = False
+    table_file = folder / "coordinator.md"
+    if not table_file.is_file():
+        print("[FAIL] skills/feature-workflow/coordinator.md is missing")
+        return False
+    table = " ".join(table_file.read_text(encoding="utf-8").split())
+    agents = [f.stem for f in sorted((repo_root / "agents").glob("fw-*.md"))]
+    for needed in (*(f"`{name}`" for name in agents), *RETURN_FRAME):
+        if needed not in table:
+            print(f"[FAIL] coordinator.md lacks: {needed}")
+            all_valid = False
+    if all_valid:
+        print("[PASS] SKILL.md has the coordinator rules and coordinator.md has the table and return frame")
+    return all_valid
+
+
 FORBIDDEN_WORKFLOW_TRIGGERS = ("pull_request_target",)
 WORKFLOW_GLOBS = (".github/workflows/*.yml", ".github/workflows/*.yaml")
 YAML_COMMENT = re.compile(r"(^|\s)#.*$")
@@ -667,6 +719,7 @@ def main():
         ("Workflow Triggers", lambda: check_workflow_triggers(repo_root)),
         ("Agent Preloaded Skills", lambda: check_agent_skills(repo_root)),
         ("Agent Return Frame", lambda: check_return_frame(repo_root)),
+        ("Coordinator Rules", lambda: check_coordinator_rules(repo_root)),
     ]
 
     failed_checks = []
