@@ -72,7 +72,7 @@ The workflow asks you questions in B1 and waits for you to confirm the requireme
    ([`b1-questions.md`](skills/feature-workflow/b1-questions.md)) until the acceptance criteria are measurable,
    and records whether the story has UI.
 2. **B2 Solution**: runs Solution Brainstorm in caller mode.
-3. **B3 Plan**: picks the option, writes the step table in `03-plan.md`, then a blind `fw-3-plan-review`
+3. **B3 Plan**: a fresh `fw-3-plan` picks the option and writes the step table in `03-plan.md`, then a blind `fw-3-plan-review`
    tries to break the plan once (no checker); Blockers and Majors are fixed in the plan before any code.
    A small story skips the plan review.
 4. **B4 Code**: one fresh `fw-4-implement` codes the step table test first,
@@ -182,6 +182,7 @@ then `export` in the shell that starts Claude Code.
 
 | Subagent | Used by | Model | Tools | Job |
 |---|---|---|---|---|
+| [`fw-3-plan`](agents/fw-3-plan.md) | B3 | Opus | Read, Grep, Glob, Write | Picks the option by the maintainability rule, writes `03-plan.md` with the step table, and applies the Blocker and Major findings of the plan review |
 | [`fw-3-plan-review`](agents/fw-3-plan-review.md) | B3 | Opus | Read, Grep, Glob | Tries to break the plan without the author's reasoning; reports Blocker/Major/Minor with evidence per finding |
 | [`fw-4-implement`](agents/fw-4-implement.md) | B4, B5, B6 | Inherit | Read, Edit, Write, Bash, Grep, Glob | Codes a numbered list of items (step rows, review findings, or failed checks), runs each item's own test, commits each when green |
 | [`fw-5-review`](agents/fw-5-review.md) | B5, B7 | Opus | Read, Grep, Glob, Bash | Reviews the diff against requirements and standards without the plan; reports Blocker/Major/Minor |

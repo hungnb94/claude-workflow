@@ -68,6 +68,7 @@ STEPS = {
 
 
 AGENTS = {
+    "plan": "fw-3-plan",
     "plan_review": "fw-3-plan-review",
     "implement": "fw-4-implement",
     "review": "fw-5-review",
@@ -110,6 +111,7 @@ RETRY_RULE = (
 
 
 EXPECTED_MODELS = {
+    AGENTS['plan']: "opus",
     AGENTS['plan_review']: "opus",
     AGENTS['implement']: "sonnet",
     AGENTS['review']: "opus",
@@ -217,6 +219,20 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
 
+    def test_plan_agent_writes_the_plan_with_only_plan_tools_and_applies_findings(self):
+        """Verify fw-3-plan can write but not run commands, takes the plan inputs plus optional FINDINGS, picks the option by the #4 and #7 rule, writes the Bảng bước frame, and leaves Review kế hoạch and Trạng thái to the main session."""
+        agent = read("agents", f"{AGENTS['plan']}.md")
+        frontmatter = vi.parse_frontmatter(agent)
+        self.assertEqual(frontmatter["name"], AGENTS['plan'])
+        self.assertEqual(frontmatter["tools"], ["Read", "Grep", "Glob", "Write"])
+        self.assertEqual(frontmatter["skills"], ["android-standards", "kmp-standards", "legacy-refactoring"])
+        inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
+        self.assertEqual(set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE)), {"REQUIREMENTS", "SOLUTION", "PLAN", "STANDARDS", "FINDINGS"})
+        steps = flat(agent.split("<steps>", 1)[1].split("</steps>", 1)[0])
+        for token in ("#4+#7", "`Số lô: <n> - <lý do>`", "| # | Mục tiêu | File dự kiến | Lô | Trạng thái |", "Blocker và Major", "Không ghi mục `## Review kế hoạch`", "và không ghi dòng `Trạng thái`"):
+            with self.subTest(token=token):
+                self.assertIn(token, steps)
+
     def test_agent_models_match_expected_and_state_reason(self):
         """Verify every agent pins its expected model and gives one reason line for that model in its body."""
         agents = {path.stem: path for path in (ROOT_DIR / "agents").glob("*.md")}
@@ -234,6 +250,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify the code-reading fw agents preload the standard skills by role, fw-4-implement adds atomic-commit, every preloaded name matches a skills/<name>/SKILL.md, and STANDARDS stays an input that wins over the preload."""
         base = ["android-standards", "kmp-standards", "legacy-refactoring"]
         expected = {
+            AGENTS['plan']: base,
             AGENTS['plan_review']: base,
             AGENTS['implement']: base + ["atomic-commit"],
             AGENTS['review']: base,
@@ -924,7 +941,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for name in fw_agents:
             with self.subTest(agent=name):
                 self.assertNotIn("`.workflows/`", read("agents", f"{name}.md"))
-        self.assertEqual(fw_agents, [AGENTS['plan_review'], AGENTS['implement'], AGENTS['review'], AGENTS['review_check'], AGENTS['verify'], AGENTS['evidence']])
+        self.assertEqual(fw_agents, [AGENTS['plan'], AGENTS['plan_review'], AGENTS['implement'], AGENTS['review'], AGENTS['review_check'], AGENTS['verify'], AGENTS['evidence']])
         self.assertIn(f"`{AGENTS['review']}`", body)
         reviewer = read("agents", f"{AGENTS['review']}.md")
         tools = vi.parse_frontmatter(reviewer)["tools"]

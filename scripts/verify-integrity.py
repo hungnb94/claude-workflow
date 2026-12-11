@@ -515,6 +515,7 @@ def check_catalog_references(repo_root: Path) -> bool:
 
 STANDARD_SKILLS = ["android-standards", "kmp-standards", "legacy-refactoring"]
 ROLE_SKILLS = {
+    "fw-3-plan": STANDARD_SKILLS,
     "fw-3-plan-review": STANDARD_SKILLS,
     "fw-4-implement": STANDARD_SKILLS + ["atomic-commit"],
     "fw-5-review": STANDARD_SKILLS,
