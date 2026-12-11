@@ -102,7 +102,7 @@ Principles:
 - **Blind reviewer**: `fw-5-review` sees the requirements, the standards, and the diff, not the plan;
   it has no Edit or Write tool and runs no build or test command (B6 checks those).
 - **One writer at a time**: only `fw-4-implement` writes code, one fresh agent at a time;
-  the main session writes the workflow files and reads the diff.
+  the main session writes the workflow files; diff checks go to `fw-5-review-check` (`LOẠI: diff-check`).
 - **Blockers go to an agent**: when a code agent returns a `hỏng` line that needs a decision, a fresh
   `fw-0-blocker` traces the git history, runs Solution Brainstorm in caller mode, and writes `blocker-<n>.md`.
 - **Fresh verify and evidence agents**: B6 and B7 each run in a new context,
