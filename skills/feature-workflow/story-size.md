@@ -51,11 +51,13 @@ việc, không chạy lại nó.
 ## Số subagent
 
 Số subagent tối đa cho một story `nhỏ`, giả định không UI và một vòng review. `fw-5-review-check` spawn
-một lần mỗi vòng review (không mỗi phát hiện). Số này dùng trong PR; wall time chưa đo.
+một lần mỗi vòng review (không mỗi phát hiện), cộng một lần `LOẠI: diff-check` ở bước 7 của B4
+(`${CLAUDE_SKILL_DIR}/b4-code.md`). `fw-0-blocker` chỉ spawn khi có dòng bị chặn nên không tính. Số này dùng trong PR; wall time chưa đo.
 
-| | B2 | B3 | B4 | B5 | B6 | Tổng |
-|---|---|---|---|---|---|---|
-| Trước | 2 generator + 1 judge | 1 `fw-3-plan-review` | 1 `fw-4-implement` | 1 `fw-5-review` + 1 `fw-5-review-check` | 1 `fw-6-verify` | 8 |
-| Sau | 1 generator, không judge | 0 (bỏ review kế hoạch) | 1 `fw-4-implement` | 1 `fw-5-review` (+ 1 `fw-5-review-check` chỉ khi có Blocker/Major) | 1 `fw-6-verify` | 4-5 |
+| | B1 | B2 | B3 | B4 | B5 | B6 | Tổng |
+|---|---|---|---|---|---|---|---|
+| Trước | 1 `Explore` | 2 generator + 1 judge | 1 `fw-3-plan` + 1 `fw-3-plan-review` | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-5-review` + 1 `fw-5-review-check` | 1 `fw-6-verify` | 11 |
+| Sau | 1 `Explore` | 1 generator, không judge | 1 `fw-3-plan` (bỏ review kế hoạch) | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-5-review` (+ 1 `fw-5-review-check` chỉ khi có Blocker/Major) | 1 `fw-6-verify` | 7-8 |
 
-Không có Blocker/Major: 1 B2 agent, 1 `fw-4-implement`, 1 `fw-5-review`, 1 `fw-6-verify` (tối đa 4).
+Không có Blocker/Major: 1 `Explore`, 1 B2 agent, 1 `fw-3-plan`, 1 `fw-4-implement`, 1 `fw-5-review-check`
+(`diff-check`), 1 `fw-5-review`, 1 `fw-6-verify` (tối đa 7).
