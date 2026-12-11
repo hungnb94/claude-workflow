@@ -52,7 +52,8 @@ việc, không chạy lại nó.
 
 Số subagent tối đa cho một story `nhỏ`, giả định không UI và một vòng review. `fw-5-review-check` spawn
 một lần mỗi vòng review (không mỗi phát hiện), cộng một lần `LOẠI: diff-check` ở bước 7 của B4
-(`${CLAUDE_SKILL_DIR}/b4-code.md`). `fw-0-blocker` chỉ spawn khi có dòng bị chặn nên không tính. Số này dùng trong PR; wall time chưa đo.
+(`${CLAUDE_SKILL_DIR}/b4-code.md`). `fw-0-blocker` chỉ spawn khi có dòng bị chặn nên không tính. Số này dùng trong PR;
+wall time chưa đo.
 
 | | B1 | B2 | B3 | B4 | B5 | B6 | Tổng |
 |---|---|---|---|---|---|---|---|
