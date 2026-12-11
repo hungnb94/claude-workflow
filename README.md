@@ -103,6 +103,8 @@ Principles:
   it has no Edit or Write tool and runs no build or test command (B6 checks those).
 - **One writer at a time**: only `fw-4-implement` writes code, one fresh agent at a time;
   the main session writes the workflow files and reads the diff.
+- **Blockers go to an agent**: when a code agent returns a `hỏng` line that needs a decision, a fresh
+  `fw-0-blocker` traces the git history, runs Solution Brainstorm in caller mode, and writes `blocker-<n>.md`.
 - **Fresh verify and evidence agents**: B6 and B7 each run in a new context,
   so a passing result is never the implementer's own claim.
 - Commits stay local on `feature/<slug>`; nothing is pushed.
@@ -182,6 +184,7 @@ then `export` in the shell that starts Claude Code.
 
 | Subagent | Used by | Model | Tools | Job |
 |---|---|---|---|---|
+| [`fw-0-blocker`](agents/fw-0-blocker.md) | B3-B6 | Opus | Read, Grep, Glob, Bash, Write, Skill | Traces git history of a blocked item, runs Solution Brainstorm in caller mode, writes `blocker-<n>.md`, and returns the recommendation and whether it clears the auto-decide margin |
 | [`fw-3-plan`](agents/fw-3-plan.md) | B3 | Opus | Read, Grep, Glob, Write | Picks the option by the maintainability rule, writes `03-plan.md` with the step table, and applies the Blocker and Major findings of the plan review |
 | [`fw-3-plan-review`](agents/fw-3-plan-review.md) | B3 | Opus | Read, Grep, Glob | Tries to break the plan without the author's reasoning; reports Blocker/Major/Minor with evidence per finding |
 | [`fw-4-implement`](agents/fw-4-implement.md) | B4, B5, B6 | Inherit | Read, Edit, Write, Bash, Grep, Glob | Codes a numbered list of items (step rows, review findings, or failed checks), runs each item's own test, commits each when green |

@@ -68,6 +68,7 @@ STEPS = {
 
 
 AGENTS = {
+    "blocker": "fw-0-blocker",
     "plan": "fw-3-plan",
     "plan_review": "fw-3-plan-review",
     "implement": "fw-4-implement",
@@ -111,6 +112,7 @@ RETRY_RULE = (
 
 
 EXPECTED_MODELS = {
+    AGENTS['blocker']: "opus",
     AGENTS['plan']: "opus",
     AGENTS['plan_review']: "opus",
     AGENTS['implement']: "sonnet",
@@ -232,6 +234,22 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("#4+#7", "`Số lô: <n> - <lý do>`", "| # | Mục tiêu | File dự kiến | Lô | Trạng thái |", "Blocker và Major", "Không ghi mục `## Review kế hoạch`", "và không ghi dòng `Trạng thái`"):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
+
+    def test_blocker_agent_can_skill_and_write_but_stays_off_the_edit_tool_and_degrades_without_spawn(self):
+        """Verify fw-0-blocker has the Skill and Write tools but not Edit, matches the fw agent name pattern, calls solution-brainstorm in caller mode, falls back to inline brainstorm when it cannot spawn, fails on a Skill error, and returns the auto-decide verdict."""
+        agent = read("agents", f"{AGENTS['blocker']}.md")
+        frontmatter = vi.parse_frontmatter(agent)
+        self.assertEqual(frontmatter["name"], AGENTS['blocker'])
+        self.assertEqual(frontmatter["tools"], ["Read", "Grep", "Glob", "Bash", "Write", "Skill"])
+        self.assertNotIn("skills", frontmatter)
+        self.assertRegex(AGENTS['blocker'], r"^[a-z]+-[0-9]+-[a-z0-9-]+$")
+        inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
+        self.assertEqual(set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE)), {"BLOCKER", "REQUIREMENTS", "OUT", "SUBJECT"})
+        steps = flat(agent.split("<steps>", 1)[1].split("</steps>", 1)[0])
+        for token in ("git log -S", "git log -L", "workflow:solution-brainstorm", "`CALLER: feature-workflow`", "`brainstorm: inline`", "Skill tool lỗi", "Auto-decide margin"):
+            with self.subTest(token=token):
+                self.assertIn(token, steps)
+        self.assertIn("auto-decide: đạt", flat(agent.split("<output>", 1)[1]))
 
     def test_agent_models_match_expected_and_state_reason(self):
         """Verify every agent pins its expected model and gives one reason line for that model in its body."""
@@ -941,7 +959,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for name in fw_agents:
             with self.subTest(agent=name):
                 self.assertNotIn("`.workflows/`", read("agents", f"{name}.md"))
-        self.assertEqual(fw_agents, [AGENTS['plan'], AGENTS['plan_review'], AGENTS['implement'], AGENTS['review'], AGENTS['review_check'], AGENTS['verify'], AGENTS['evidence']])
+        self.assertEqual(fw_agents, [AGENTS['blocker'], AGENTS['plan'], AGENTS['plan_review'], AGENTS['implement'], AGENTS['review'], AGENTS['review_check'], AGENTS['verify'], AGENTS['evidence']])
         self.assertIn(f"`{AGENTS['review']}`", body)
         reviewer = read("agents", f"{AGENTS['review']}.md")
         tools = vi.parse_frontmatter(reviewer)["tools"]
