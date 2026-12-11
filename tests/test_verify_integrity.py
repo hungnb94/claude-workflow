@@ -283,6 +283,29 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn("- `STANDARDS`:", inputs)
         self.assertTrue(vi.check_agent_skills(ROOT_DIR))
 
+    def test_every_fw_agent_has_return_frame(self):
+        """Verify every fw-* agent ends with a `## Trả về` section holding the shared three-line frame."""
+        self.assertTrue(vi.check_return_frame(ROOT_DIR))
+        implement = vi.section((ROOT_DIR / "agents" / f"{AGENTS['implement']}.md").read_text(encoding="utf-8"), vi.RETURN_HEADING)
+        self.assertIn("`<#> xong <hash>`", implement)
+        self.assertIn("`<#> hỏng <lý do>`", implement)
+
+    def test_return_frame_fails_when_section_missing(self):
+        (self.repo_root / "agents" / "fw-9-x.md").write_text("---\nname: fw-9-x\n---\n<output>\n</output>\n", encoding="utf-8")
+        self.assertFalse(vi.check_return_frame(self.repo_root))
+
+    def test_return_frame_fails_when_a_frame_line_missing(self):
+        body = "\n".join(vi.RETURN_FRAME[:-1])
+        (self.repo_root / "agents" / "fw-9-x.md").write_text(f"---\nname: fw-9-x\n---\n{vi.RETURN_HEADING}\n{body}\n", encoding="utf-8")
+        self.assertFalse(vi.check_return_frame(self.repo_root))
+
+    def test_return_frame_passes_with_full_frame(self):
+        for existing in (self.repo_root / "agents").glob("fw-*.md"):
+            existing.unlink()
+        body = "\n".join(vi.RETURN_FRAME)
+        (self.repo_root / "agents" / "fw-9-x.md").write_text(f"---\nname: fw-9-x\n---\n{vi.RETURN_HEADING}\n{body}\n", encoding="utf-8")
+        self.assertTrue(vi.check_return_frame(self.repo_root))
+
     def _write_skill_agent(self, skills):
         lines = "".join(f"  - {s}\n" for s in skills)
         (self.repo_root / "agents" / "fw-4-implement.md").write_text(
@@ -2737,15 +2760,18 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"trạng thái {STEPS['evidence']}, các file, dòng `Thời gian` và thời gian boot)", exit_line)
 
     def test_evidence_step_stays_under_line_budget(self):
-        """Verify fw-7-evidence plus the B7 section of SKILL.md stay under 117 lines.
+        """Verify fw-7-evidence, without its shared `## Trả về` frame, plus the B7 section of SKILL.md stay under 117 lines.
 
         The ceiling was 97, below the 63 + 34 baseline of the per-AC evidence step; issue #92 raised it to the
         measured size plus 1 for the parallel variant build rule, the early-boot `DEVICE` input, the
         `Thời gian` line, copying the gitignored build files into each worktree, waiting for a still booting
         `DEVICE`, running each build as its own background call, and clearing build worktrees an interrupted run
-        left behind. Keep a fixed ceiling so the step cannot grow unseen.
+        left behind. Keep a fixed ceiling so the step cannot grow unseen. The `## Trả về` frame is guarded by
+        check_return_frame, so it does not count.
         """
         agent = (ROOT_DIR / "agents" / f"{AGENTS['evidence']}.md").read_text(encoding="utf-8")
+        frame = vi.section(agent, vi.RETURN_HEADING)
+        agent = agent.replace(frame, "").rstrip("\n")
         lines = workflow_text().splitlines()
         b6 = lines.index("## Không làm") - lines.index(f"## {STEPS['evidence']}. Bằng chứng")
         total = len(agent.splitlines()) + b6

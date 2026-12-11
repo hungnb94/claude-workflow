@@ -117,3 +117,13 @@ Trả tối đa 30 dòng. Với output dài, chỉ chép dòng tóm tắt và c�
    hoặc `<#> | không có test của mục`. Mục `hỏng`: thêm tối đa 10 dòng lỗi và những gì đã thử.
 4. `Việc phát sinh`: mỗi việc một dòng, hoặc `không có`.
 </output>
+
+## Trả về
+
+Báo cáo ở trên mở đầu bằng khung chung mà session chính đọc:
+
+- `Trạng thái: xong | hỏng <lý do> | lỗi <lý do>`
+- `Dữ kiện: <≤5 dòng, file:line nếu có>`
+- `File: <đường dẫn tuyệt đối trong DIR, hoặc không>`
+
+Dưới `Dữ kiện` giữ các dòng `<#> xong <hash>` / `<#> hỏng <lý do>` của từng mục.

@@ -87,3 +87,11 @@ Trả tối đa 80 dòng:
 4. Mục `Vi phạm chuẩn`: mỗi vi phạm kèm file:line, hoặc `không có`.
 5. `Comment check: <exit code> | <dòng tổng>`, kèm lý do khi exit 2.
 </output>
+
+## Trả về
+
+Báo cáo ở trên mở đầu bằng khung chung mà session chính đọc:
+
+- `Trạng thái: xong | hỏng <lý do> | lỗi <lý do>`
+- `Dữ kiện: <≤5 dòng, file:line nếu có>`
+- `File: <đường dẫn tuyệt đối trong DIR, hoặc không>`

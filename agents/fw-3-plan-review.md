@@ -73,3 +73,11 @@ Trả tối đa 60 dòng:
 3. Danh sách AC, mỗi dòng: AC nào được dòng nào phủ, hoặc `không phủ`.
 4. Mục `Vi phạm chuẩn`: mỗi vi phạm kèm bằng chứng, hoặc `không có`.
 </output>
+
+## Trả về
+
+Báo cáo ở trên mở đầu bằng khung chung mà session chính đọc:
+
+- `Trạng thái: xong | hỏng <lý do> | lỗi <lý do>`
+- `Dữ kiện: <≤5 dòng, file:line nếu có>`
+- `File: <đường dẫn tuyệt đối trong DIR, hoặc không>`

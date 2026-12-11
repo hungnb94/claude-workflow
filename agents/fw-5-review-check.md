@@ -83,3 +83,11 @@ Trả tối đa 40 dòng:
 1. Một dòng tổng: `xác nhận=<n> chưa rõ=<n> bác=<n>`.
 2. Bảng `| # | Verdict | Bằng chứng |`, giữ nguyên số `#` reviewer đặt, mỗi finding một dòng.
 </output>
+
+## Trả về
+
+Báo cáo ở trên mở đầu bằng khung chung mà session chính đọc:
+
+- `Trạng thái: xong | hỏng <lý do> | lỗi <lý do>`
+- `Dữ kiện: <≤5 dòng, file:line nếu có>`
+- `File: <đường dẫn tuyệt đối trong DIR, hoặc không>`

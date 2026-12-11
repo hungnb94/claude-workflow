@@ -66,3 +66,11 @@ thuật bằng tiếng Anh.
 Trả tối đa 20 dòng: `Trạng thái: xong` hoặc `hỏng <lý do>`, đường dẫn `PLAN`, phương án đã chọn, số lô, số dòng
 `Bảng bước`, và (khi có `FINDINGS`) mỗi phát hiện một dòng như bước 4.
 </output>
+
+## Trả về
+
+Báo cáo ở trên mở đầu bằng khung chung mà session chính đọc:
+
+- `Trạng thái: xong | hỏng <lý do> | lỗi <lý do>`
+- `Dữ kiện: <≤5 dòng, file:line nếu có>`
+- `File: <đường dẫn tuyệt đối trong DIR, hoặc không>`

@@ -556,6 +556,42 @@ def check_agent_skills(repo_root: Path, role_skills: dict = None) -> bool:
     return all_valid
 
 
+RETURN_HEADING = "## Trả về"
+RETURN_FRAME = (
+    "`Trạng thái: xong | hỏng <lý do> | lỗi <lý do>`",
+    "`Dữ kiện: <≤5 dòng, file:line nếu có>`",
+    "`File: <đường dẫn tuyệt đối trong DIR, hoặc không>`",
+)
+
+
+def section(content: str, heading: str) -> str:
+    """Return the block from the `heading` line up to the next `## ` heading or the end, or "" when absent."""
+    lines = content.splitlines(keepends=True)
+    for start, line in enumerate(lines):
+        if line.rstrip("\n") == heading:
+            end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+            return "".join(lines[start:end])
+    return ""
+
+
+def check_return_frame(repo_root: Path) -> bool:
+    """
+    Check that every agents/fw-*.md has a `## Trả về` section with the shared
+    frame lines, so the coordinator session parses every fw agent the same way.
+    """
+    print("[INFO] Running Agent Return Frame Check...")
+    all_valid = True
+    for agent_file in sorted((repo_root / "agents").glob("fw-*.md")):
+        block = section(agent_file.read_text(encoding="utf-8"), RETURN_HEADING)
+        missing = [line for line in RETURN_FRAME if line not in block]
+        if not block or missing:
+            print(f"[FAIL] agents/{agent_file.name}: '{RETURN_HEADING}' missing or lacks {missing}")
+            all_valid = False
+    if all_valid:
+        print("[PASS] every fw-* agent has the shared return frame")
+    return all_valid
+
+
 FORBIDDEN_WORKFLOW_TRIGGERS = ("pull_request_target",)
 WORKFLOW_GLOBS = (".github/workflows/*.yml", ".github/workflows/*.yaml")
 YAML_COMMENT = re.compile(r"(^|\s)#.*$")
@@ -630,6 +666,7 @@ def main():
         ("Shared Catalog References", lambda: check_catalog_references(repo_root)),
         ("Workflow Triggers", lambda: check_workflow_triggers(repo_root)),
         ("Agent Preloaded Skills", lambda: check_agent_skills(repo_root)),
+        ("Agent Return Frame", lambda: check_return_frame(repo_root)),
     ]
 
     failed_checks = []
