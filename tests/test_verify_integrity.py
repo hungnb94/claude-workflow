@@ -359,6 +359,25 @@ class TestVerifyIntegrity(unittest.TestCase):
         self._write_feature_workflow(self._coordinator_skill_body(), coordinator=names + "\n" + "\n".join(vi.RETURN_FRAME) + "\n")
         self.assertTrue(vi.check_coordinator_rules(self.repo_root))
 
+    def test_step_files_hand_diff_check_plan_and_blocker_work_to_agents(self):
+        """Verify Vòng sửa and B4 step 7 give the diff check to fw-5-review-check LOẠI: diff-check without the main session reading the diff, plan-review.md has fw-3-plan write and fix the plan from FINDINGS, and blocker-decision.md and test-expectation-change.md give the history trace and brainstorm to fw-0-blocker."""
+        review_check = f"`{AGENTS['review_check']}`"
+        fix_loop = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## Vòng sửa"))
+        b4 = flat(read("skills", "feature-workflow", "b4-code.md").split("\n7. ", 1)[1])
+        for name, text in (("Vòng sửa", fix_loop), ("B4 bước 7", b4)):
+            for token in (review_check, "`LOẠI: diff-check`", "session chính không đọc diff"):
+                with self.subTest(part=name, token=token):
+                    self.assertIn(token, text)
+        plan_review = flat(read("skills", "feature-workflow", "plan-review.md"))
+        for token in (f"`{AGENTS['plan']}`", "`FINDINGS`", "`PLAN`"):
+            with self.subTest(plan_review=token):
+                self.assertIn(token, plan_review)
+        blocker = flat(read("skills", "feature-workflow", "blocker-decision.md"))
+        for token in (f"`{AGENTS['blocker']}`", "`OUT`", "`SUBJECT`", "`brainstorm: inline`", "`auto-decide: đạt`"):
+            with self.subTest(blocker=token):
+                self.assertIn(token, blocker)
+        self.assertIn(f"`{AGENTS['blocker']}`", flat(read("skills", "feature-workflow", "test-expectation-change.md")))
+
     def _write_skill_agent(self, skills):
         lines = "".join(f"  - {s}\n" for s in skills)
         (self.repo_root / "agents" / "fw-4-implement.md").write_text(
@@ -3232,10 +3251,11 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Chạy trước mọi câu hỏi gửi người dùng về blocker đó",
             "Dòng `hỏng` khác vẫn theo luật của bước đó",
             "theo bước 1 của `## Đổi kỳ vọng của test có sẵn` của `test-expectation-change.md`",
-            "Dòng đầu của args là `CALLER: feature-workflow`",
-            "history ở bước 1 và đường dẫn tuyệt đối tới `01-requirements.md`",
-            "Ghi output vào `DIR/blocker-<bước>-<#>.md`",
-            "Không đụng `02-solution.md`",
+            "Tra history do `fw-0-blocker` làm ở bước 2",
+            "`REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`)",
+            "`OUT` là `DIR/blocker-<bước>-<#>.md`",
+            "với `CALLER: feature-workflow`",
+            "không đụng `02-solution.md`",
             "cùng một phương án đứng đầu ở mọi judge ordering",
             "hơn phương án thứ hai ít nhất **Auto-decide margin** điểm ở từng ordering",
             "`## Counts` của `<Base directory của skill này>/../solution-brainstorm/templates.md`",

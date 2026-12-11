@@ -40,8 +40,11 @@
    Người dùng chọn sửa tại chỗ tối thiểu cho vùng đó thì ghi dòng `Sửa tại chỗ được đồng ý: <vùng>` vào
    `Các quyết định` của `01-requirements.md`, rồi giao lại như bước 3 của `## Quyết định khi bị chặn` của
    `blocker-decision.md`; không chọn thì dừng.
-7. Mọi dòng đã `xong`: đọc `git log --oneline BASE..HEAD` và `git diff BASE..HEAD`, kiểm không test hay
-   assertion nào bị xoá, skip hay nới lỏng và không file nào nằm ngoài yêu cầu. Thay đổi theo một dòng
+7. Mọi dòng đã `xong`: đọc `git log --oneline BASE..HEAD`, rồi giao kiểm diff cho một `fw-5-review-check`
+   mới (trong plugin: `workflow:fw-5-review-check`) với `LOẠI: diff-check`, `BASE`, `REQUIREMENTS`,
+   `COMMENT_POLICY`, `STANDARDS` và `ITEMS` (các dòng của `Bảng bước`). Agent chạy `git diff BASE..HEAD`,
+   kiểm không test hay assertion nào bị xoá, skip hay nới lỏng và không file nào nằm ngoài yêu cầu; session
+   chính không đọc diff. Thay đổi theo một dòng
    `Tự quyết qua brainstorm` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không tính là nới lỏng khi trường
    hợp được guard vẫn bị bắt. B4 không chạy
    B6 hay B7: hai bước đó chạy một lần sau B5. Diff có vấn đề: thêm dòng vào
