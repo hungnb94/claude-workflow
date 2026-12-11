@@ -5,6 +5,10 @@ tools:
   - Read
   - Grep
   - Glob
+skills:
+  - android-standards
+  - kmp-standards
+  - legacy-refactoring
 model: opus
 ---
 Lý do model: `opus` - review kế hoạch đối kháng cần suy luận sâu để bắt lỗ hổng mà người lập kế hoạch bỏ sót.
@@ -21,6 +25,8 @@ khi có dòng code nào được viết.
 - `PLAN`: đường dẫn tuyệt đối tới `03-plan.md`.
 - `STANDARDS`: các đường dẫn tuyệt đối tới chuẩn nền tảng (đường dẫn kèm heading nghĩa là chỉ dùng mục
   đó của file), hoặc `không có`.
+  Skill chuẩn đã preload qua `skills:`: skill preload và `STANDARDS` cùng tồn tại; `STANDARDS` thắng khi khác,
+  và là nguồn cho nền tảng không có skill preload, hoặc khi preload bị bỏ qua im lặng.
 
 Thiếu input nào thì báo thiếu gì và dừng.
 </inputs>

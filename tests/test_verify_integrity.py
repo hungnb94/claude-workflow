@@ -230,6 +230,47 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertEqual(len(reasons), 1)
 
 
+    def test_agents_preload_role_skills_that_exist_in_repo(self):
+        """Verify the code-reading fw agents preload the standard skills by role, fw-4-implement adds atomic-commit, every preloaded name matches a skills/<name>/SKILL.md, and STANDARDS stays an input that wins over the preload."""
+        base = ["android-standards", "kmp-standards", "legacy-refactoring"]
+        expected = {
+            AGENTS['plan_review']: base,
+            AGENTS['implement']: base + ["atomic-commit"],
+            AGENTS['review']: base,
+            AGENTS['review_check']: base,
+        }
+        for name, skills in expected.items():
+            with self.subTest(agent=name):
+                text = read("agents", f"{name}.md")
+                self.assertEqual(vi.parse_frontmatter(text)["skills"], skills)
+                self.assertIn("skill preload và `STANDARDS` cùng tồn tại; `STANDARDS` thắng khi khác", flat(text))
+                inputs = text.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
+                self.assertIn("- `STANDARDS`:", inputs)
+        self.assertTrue(vi.check_agent_skills(ROOT_DIR))
+
+    def _write_skill_agent(self, skills):
+        lines = "".join(f"  - {s}\n" for s in skills)
+        (self.repo_root / "agents" / "fw-4-implement.md").write_text(
+            "---\nname: fw-4-implement\ndescription: Implementer\ntools:\n  - Read\nskills:\n" + lines + "---\n",
+            encoding="utf-8",
+        )
+
+    def test_agent_skills_pass_when_every_name_matches_a_skill(self):
+        (self.repo_root / "skills" / "atomic-commit").mkdir()
+        (self.repo_root / "skills" / "atomic-commit" / "SKILL.md").write_text("---\nname: atomic-commit\n---\n", encoding="utf-8")
+        self._write_skill_agent(["atomic-commit"])
+        self.assertTrue(vi.check_agent_skills(self.repo_root, role_skills={"fw-4-implement": ["atomic-commit"]}))
+
+    def test_agent_skills_fail_when_a_name_matches_no_skill(self):
+        self._write_skill_agent(["no-such-skill"])
+        self.assertFalse(vi.check_agent_skills(self.repo_root, role_skills={"fw-4-implement": ["no-such-skill"]}))
+
+    def test_agent_skills_fail_when_a_role_skill_is_missing(self):
+        (self.repo_root / "skills" / "atomic-commit").mkdir()
+        (self.repo_root / "skills" / "atomic-commit" / "SKILL.md").write_text("---\nname: atomic-commit\n---\n", encoding="utf-8")
+        self._write_skill_agent(["atomic-commit"])
+        self.assertFalse(vi.check_agent_skills(self.repo_root, role_skills={"fw-4-implement": ["atomic-commit", "legacy-refactoring"]}))
+
     USER_ONLY_SKILLS = {
         "distill-expertise",
         "grounded-answer",

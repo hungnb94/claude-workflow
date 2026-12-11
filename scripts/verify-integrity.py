@@ -10,6 +10,7 @@ Validates:
 6. Hook configuration: hooks/hooks.json is valid and its scripts exist and are executable.
 7. Shared reference files that skills/agents point to actually exist.
 8. No GitHub Actions workflow is triggered by pull_request_target.
+9. Subagent `skills:` frontmatter matches the role table and names real skills/<name>/SKILL.md.
 
 Usage:
   python3 scripts/verify-integrity.py
@@ -512,6 +513,48 @@ def check_catalog_references(repo_root: Path) -> bool:
     return all_valid
 
 
+STANDARD_SKILLS = ["android-standards", "kmp-standards", "legacy-refactoring"]
+ROLE_SKILLS = {
+    "fw-3-plan-review": STANDARD_SKILLS,
+    "fw-4-implement": STANDARD_SKILLS + ["atomic-commit"],
+    "fw-5-review": STANDARD_SKILLS,
+    "fw-5-review-check": STANDARD_SKILLS,
+}
+
+
+def check_agent_skills(repo_root: Path, role_skills: dict = None) -> bool:
+    """
+    Check that each role agent preloads exactly its skills (frontmatter `skills:`)
+    and that every preloaded name matches a skills/<name>/SKILL.md in the repo,
+    since an unresolved name is skipped silently at runtime.
+    """
+    print("[INFO] Running Agent Preloaded Skills Check...")
+    role_skills = ROLE_SKILLS if role_skills is None else role_skills
+    agents_dir = repo_root / "agents"
+    all_valid = True
+
+    for agent_name, expected in role_skills.items():
+        agent_file = agents_dir / f"{agent_name}.md"
+        if not agent_file.is_file():
+            print(f"[FAIL] agents/{agent_name}.md not found")
+            all_valid = False
+            continue
+        skills = parse_frontmatter(agent_file.read_text(encoding="utf-8")).get("skills", [])
+        if skills != expected:
+            print(f"[FAIL] agents/{agent_name}.md: skills {skills} != expected {expected}")
+            all_valid = False
+        else:
+            print(f"[PASS] agents/{agent_name}.md: skills match role ({', '.join(expected)})")
+
+    for agent_file in sorted(agents_dir.glob("*.md")):
+        skills = parse_frontmatter(agent_file.read_text(encoding="utf-8")).get("skills", [])
+        for skill in skills:
+            if not (repo_root / "skills" / skill / "SKILL.md").is_file():
+                print(f"[FAIL] agents/{agent_file.name}: preloaded skill '{skill}' has no skills/{skill}/SKILL.md")
+                all_valid = False
+    return all_valid
+
+
 FORBIDDEN_WORKFLOW_TRIGGERS = ("pull_request_target",)
 WORKFLOW_GLOBS = (".github/workflows/*.yml", ".github/workflows/*.yaml")
 YAML_COMMENT = re.compile(r"(^|\s)#.*$")
@@ -585,6 +628,7 @@ def main():
         ("Hook Configuration", lambda: check_hooks(repo_root)),
         ("Shared Catalog References", lambda: check_catalog_references(repo_root)),
         ("Workflow Triggers", lambda: check_workflow_triggers(repo_root)),
+        ("Agent Preloaded Skills", lambda: check_agent_skills(repo_root)),
     ]
 
     failed_checks = []

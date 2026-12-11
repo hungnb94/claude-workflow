@@ -6,6 +6,10 @@ tools:
   - Grep
   - Glob
   - Bash
+skills:
+  - android-standards
+  - kmp-standards
+  - legacy-refactoring
 model: opus
 ---
 Lý do model: `opus` - cố bác từng finding bằng chứng cứ trong code cần suy luận sâu ngang reviewer.
@@ -22,6 +26,8 @@ không bác được. Bạn không thấy plan, lý do của người viết, ha
 - `COMMENT_POLICY`: đường dẫn tuyệt đối tới `comment-policy.md`.
 - `STANDARDS`: các đường dẫn tuyệt đối tới chuẩn nền tảng (đường dẫn kèm heading nghĩa là chỉ dùng mục
   đó của file), hoặc `không có`.
+  Skill chuẩn đã preload qua `skills:`: skill preload và `STANDARDS` cùng tồn tại; `STANDARDS` thắng khi khác,
+  và là nguồn cho nền tảng không có skill preload, hoặc khi preload bị bỏ qua im lặng.
 - `FINDINGS`: bảng `| # | Mức | file:line | Vấn đề |` của reviewer, không có gợi ý sửa.
 
 Thiếu input nào thì báo thiếu gì và dừng.
