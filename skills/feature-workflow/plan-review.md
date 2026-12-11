@@ -6,8 +6,9 @@ Review kế hoạch chạy đúng một vòng, không có checker.
 ## Ghi 03-plan.md
 
 Giao `fw-3-plan` (trong plugin: `workflow:fw-3-plan`) ghi vào `03-plan.md` (chưa có dòng trạng thái); truyền
-`REQUIREMENTS`, `SOLUTION`, `PLAN` và `STANDARDS`, không truyền `FINDINGS`. Agent ghi: phương án đã chọn, đánh giá, thiết kế ở bước 3 nếu có
-(mục `## Thiết kế`), dòng `Số lô`, `Bảng bước` và `Việc phát sinh` theo khung dưới. Chia các dòng thành lô và ghi
+`REQUIREMENTS`, `SOLUTION`, `PLAN` và `STANDARDS`, không truyền `FINDINGS`. Agent ghi: phương án đã chọn,
+đánh giá, thiết kế ở bước 3 nếu có (mục `## Thiết kế`), dòng `Số lô`, `Bảng bước` và `Việc phát sinh` theo
+khung dưới. Chia các dòng thành lô và ghi
 vào cột `Lô` và dòng `Số lô`. Mặc định 1 lô cho mọi dòng: việc nhỏ thì một agent vừa nhanh vừa chính xác.
 Chia 2-3 lô khi việc nhiều: các phần không chung file, hoặc một agent không đọc hết context cho mọi dòng.
 Tối đa 3 lô.
