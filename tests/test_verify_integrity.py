@@ -2945,6 +2945,30 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, output)
 
+    def test_finding_checker_also_checks_the_diff_of_a_fix_round_read_only(self):
+        """Verify fw-5-review-check takes LOẠI: diff-check with BASE, REQUIREMENTS and the fixed items, runs git diff <mốc>..HEAD itself, applies the b4-code step 7 checks, returns ổn or each problem with file:line, states why the roles are merged, and stays without Edit and Write."""
+        checker = read("agents", f"{AGENTS['review_check']}.md")
+        tools = vi.parse_frontmatter(checker)["tools"]
+        for tool in ("Edit", "Write"):
+            self.assertNotIn(tool, tools)
+        inputs = flat(checker.split("<inputs>", 1)[1].split("</inputs>", 1)[0])
+        for token in ("`LOẠI`", "`LOẠI: diff-check`", "`ITEMS`", "`BASE` (mốc lần sửa)"):
+            with self.subTest(input=token):
+                self.assertIn(token, inputs)
+        diff_check = flat(checker.split("<diff-check>", 1)[1].split("</diff-check>", 1)[0])
+        for token in (
+            "`git diff <mốc>..HEAD`",
+            "test hay assertion nào bị xoá, skip hay nới lỏng",
+            "file nào nằm ngoài yêu cầu",
+            "`Tự quyết qua brainstorm`",
+            "trả `ổn`",
+            "file:line",
+            "cùng vai \"cố bác bỏ\"",
+            "cùng tool chỉ đọc",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, diff_check)
+
     def test_feature_workflow_b4_checks_findings_before_fixing(self):
         """Verify B5 runs fw-5-review-check only when there are findings, downgrades verdicts without evidence, sends only confirmed or unclear findings to the fixer, and lists rejected ones."""
         body = workflow_text().split("---", 2)[2]
