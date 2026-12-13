@@ -68,6 +68,8 @@ STEPS = {
 
 
 AGENTS = {
+    "blocker": "fw-0-blocker",
+    "plan": "fw-3-plan",
     "plan_review": "fw-3-plan-review",
     "implement": "fw-4-implement",
     "review": "fw-5-review",
@@ -110,6 +112,8 @@ RETRY_RULE = (
 
 
 EXPECTED_MODELS = {
+    AGENTS['blocker']: "opus",
+    AGENTS['plan']: "opus",
     AGENTS['plan_review']: "opus",
     AGENTS['implement']: "sonnet",
     AGENTS['review']: "opus",
@@ -217,6 +221,36 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
 
+    def test_plan_agent_writes_the_plan_with_only_plan_tools_and_applies_findings(self):
+        """Verify fw-3-plan can write but not run commands, takes the plan inputs plus optional FINDINGS, picks the option by the #4 and #7 rule, writes the Bảng bước frame, and leaves Review kế hoạch and Trạng thái to the main session."""
+        agent = read("agents", f"{AGENTS['plan']}.md")
+        frontmatter = vi.parse_frontmatter(agent)
+        self.assertEqual(frontmatter["name"], AGENTS['plan'])
+        self.assertEqual(frontmatter["tools"], ["Read", "Grep", "Glob", "Write"])
+        self.assertEqual(frontmatter["skills"], ["android-standards", "kmp-standards", "legacy-refactoring"])
+        inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
+        self.assertEqual(set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE)), {"REQUIREMENTS", "SOLUTION", "PLAN", "STANDARDS", "FINDINGS"})
+        steps = flat(agent.split("<steps>", 1)[1].split("</steps>", 1)[0])
+        for token in ("#4+#7", "`Số lô: <n> - <lý do>`", "| # | Mục tiêu | File dự kiến | Lô | Trạng thái |", "Blocker và Major", "Không ghi mục `## Review kế hoạch`", "và không ghi dòng `Trạng thái`"):
+            with self.subTest(token=token):
+                self.assertIn(token, steps)
+
+    def test_blocker_agent_can_skill_and_write_but_stays_off_the_edit_tool_and_degrades_without_spawn(self):
+        """Verify fw-0-blocker has the Skill and Write tools but not Edit, matches the fw agent name pattern, calls solution-brainstorm in caller mode, falls back to inline brainstorm when it cannot spawn, fails on a Skill error, and returns the auto-decide verdict."""
+        agent = read("agents", f"{AGENTS['blocker']}.md")
+        frontmatter = vi.parse_frontmatter(agent)
+        self.assertEqual(frontmatter["name"], AGENTS['blocker'])
+        self.assertEqual(frontmatter["tools"], ["Read", "Grep", "Glob", "Bash", "Write", "Skill"])
+        self.assertNotIn("skills", frontmatter)
+        self.assertRegex(AGENTS['blocker'], r"^[a-z]+-[0-9]+-[a-z0-9-]+$")
+        inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
+        self.assertEqual(set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE)), {"BLOCKER", "REQUIREMENTS", "OUT", "SUBJECT"})
+        steps = flat(agent.split("<steps>", 1)[1].split("</steps>", 1)[0])
+        for token in ("git log -S", "git log -L", "workflow:solution-brainstorm", "`CALLER: feature-workflow`", "`brainstorm: inline`", "Skill tool lỗi", "Auto-decide margin"):
+            with self.subTest(token=token):
+                self.assertIn(token, steps)
+        self.assertIn("auto-decide: đạt", flat(agent.split("<output>", 1)[1]))
+
     def test_agent_models_match_expected_and_state_reason(self):
         """Verify every agent pins its expected model and gives one reason line for that model in its body."""
         agents = {path.stem: path for path in (ROOT_DIR / "agents").glob("*.md")}
@@ -229,6 +263,143 @@ class TestVerifyIntegrity(unittest.TestCase):
                 reasons = re.findall(r"^Lý do model: `" + model + r"` - \S.*$", body, flags=re.MULTILINE)
                 self.assertEqual(len(reasons), 1)
 
+
+    def test_agents_preload_role_skills_that_exist_in_repo(self):
+        """Verify the code-reading fw agents preload the standard skills by role, fw-4-implement adds atomic-commit, every preloaded name matches a skills/<name>/SKILL.md, and STANDARDS stays an input that wins over the preload."""
+        base = ["android-standards", "kmp-standards", "legacy-refactoring"]
+        expected = {
+            AGENTS['plan']: base,
+            AGENTS['plan_review']: base,
+            AGENTS['implement']: base + ["atomic-commit"],
+            AGENTS['review']: base,
+            AGENTS['review_check']: base,
+        }
+        for name, skills in expected.items():
+            with self.subTest(agent=name):
+                text = read("agents", f"{name}.md")
+                self.assertEqual(vi.parse_frontmatter(text)["skills"], skills)
+                self.assertIn("skill preload và `STANDARDS` cùng tồn tại; `STANDARDS` thắng khi khác", flat(text))
+                inputs = text.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
+                self.assertIn("- `STANDARDS`:", inputs)
+        self.assertTrue(vi.check_agent_skills(ROOT_DIR))
+
+    def test_every_fw_agent_has_return_frame(self):
+        """Verify every fw-* agent ends with a `## Trả về` section holding the shared three-line frame."""
+        self.assertTrue(vi.check_return_frame(ROOT_DIR))
+        implement = vi.section((ROOT_DIR / "agents" / f"{AGENTS['implement']}.md").read_text(encoding="utf-8"), vi.RETURN_HEADING)
+        self.assertIn("`<#> xong <hash>`", implement)
+        self.assertIn("`<#> hỏng <lý do>`", implement)
+
+    def test_return_frame_fails_when_section_missing(self):
+        (self.repo_root / "agents" / "fw-9-x.md").write_text("---\nname: fw-9-x\n---\n<output>\n</output>\n", encoding="utf-8")
+        self.assertFalse(vi.check_return_frame(self.repo_root))
+
+    def test_return_frame_fails_when_a_frame_line_missing(self):
+        body = "\n".join(vi.RETURN_FRAME[:-1])
+        (self.repo_root / "agents" / "fw-9-x.md").write_text(f"---\nname: fw-9-x\n---\n{vi.RETURN_HEADING}\n{body}\n", encoding="utf-8")
+        self.assertFalse(vi.check_return_frame(self.repo_root))
+
+    def test_return_frame_passes_with_full_frame(self):
+        for existing in (self.repo_root / "agents").glob("fw-*.md"):
+            existing.unlink()
+        body = "\n".join(vi.RETURN_FRAME)
+        (self.repo_root / "agents" / "fw-9-x.md").write_text(f"---\nname: fw-9-x\n---\n{vi.RETURN_HEADING}\n{body}\n", encoding="utf-8")
+        self.assertTrue(vi.check_return_frame(self.repo_root))
+
+    def _write_feature_workflow(self, skill_body, coordinator="x"):
+        folder = self.repo_root / "skills" / "feature-workflow"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "SKILL.md").write_text(skill_body, encoding="utf-8")
+        if coordinator is not None:
+            (folder / "coordinator.md").write_text(coordinator, encoding="utf-8")
+
+    def _coordinator_skill_body(self, drop=None):
+        rules = "\n".join(f"- {token}" for token in vi.COORDINATOR_RULES if token != drop)
+        return f"# X\n\n{vi.COORDINATOR_HEADING}\n\n{rules}\n\n{vi.COORDINATOR_LINK}\n"
+
+    def test_skill_md_has_every_coordinator_rule_and_links_the_table(self):
+        """Verify SKILL.md of feature-workflow holds each coordinator rule (allowed, forbidden, the three short git commands), links coordinator.md, and coordinator.md lists every fw agent with the return frame."""
+        self.assertTrue(vi.check_coordinator_rules(ROOT_DIR))
+        table = flat(read("skills", "feature-workflow", "coordinator.md"))
+        for name in AGENTS.values():
+            with self.subTest(agent=name):
+                self.assertIn(f"`{name}`", table)
+        for line in vi.RETURN_FRAME:
+            with self.subTest(line=line):
+                self.assertIn(line, table)
+        self.assertIn("`git status --porcelain`", flat(section(read("skills", "feature-workflow", "SKILL.md"), vi.COORDINATOR_HEADING)))
+
+    def test_feature_workflow_b1_reads_standards_through_explore_and_b3_hands_the_plan_to_fw_3_plan(self):
+        """Verify B1 has Explore read platforms.md and the standards while the main session records only paths, and B3 gives the plan to fw-3-plan."""
+        text = flat(workflow_text())
+        b1 = text.split("## B1. Chốt yêu cầu", 1)[1].split("## B2.", 1)[0]
+        b3 = text.split("## B3. Lập kế hoạch", 1)[1].split("## B4.", 1)[0]
+        for token in ("`Explore`", "`platforms.md`", "chỉ ghi đường dẫn vào `Chuẩn áp dụng`"):
+            with self.subTest(token=token):
+                self.assertIn(token, b1)
+        self.assertIn(f"`{AGENTS['plan']}`", b3)
+
+    def test_coordinator_rules_fail_when_a_rule_is_missing(self):
+        self._write_feature_workflow(self._coordinator_skill_body(drop=vi.COORDINATOR_RULES[0]))
+        self.assertFalse(vi.check_coordinator_rules(self.repo_root))
+
+    def test_coordinator_rules_fail_without_the_table_file(self):
+        self._write_feature_workflow(self._coordinator_skill_body(), coordinator=None)
+        self.assertFalse(vi.check_coordinator_rules(self.repo_root))
+
+    def test_coordinator_rules_fail_when_the_table_lacks_the_frame(self):
+        self._write_feature_workflow(self._coordinator_skill_body(), coordinator="| a | fw-3-plan |\n")
+        self.assertFalse(vi.check_coordinator_rules(self.repo_root))
+
+    def test_coordinator_rules_pass_with_rules_link_and_table(self):
+        for existing in (self.repo_root / "agents").glob("fw-*.md"):
+            existing.unlink()
+        names = " ".join(f"`{n}`" for n in AGENTS.values())
+        (self.repo_root / "agents" / "fw-3-plan.md").write_text("---\nname: fw-3-plan\n---\n", encoding="utf-8")
+        self._write_feature_workflow(self._coordinator_skill_body(), coordinator=names + "\n" + "\n".join(vi.RETURN_FRAME) + "\n")
+        self.assertTrue(vi.check_coordinator_rules(self.repo_root))
+
+    def test_step_files_hand_diff_check_plan_and_blocker_work_to_agents(self):
+        """Verify Vòng sửa and B4 step 7 give the diff check to fw-5-review-check LOẠI: diff-check without the main session reading the diff, plan-review.md has fw-3-plan write and fix the plan from FINDINGS, and blocker-decision.md and test-expectation-change.md give the history trace and brainstorm to fw-0-blocker."""
+        review_check = f"`{AGENTS['review_check']}`"
+        fix_loop = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## Vòng sửa"))
+        b4 = flat(read("skills", "feature-workflow", "b4-code.md").split("\n7. ", 1)[1])
+        for name, text in (("Vòng sửa", fix_loop), ("B4 bước 7", b4)):
+            for token in (review_check, "`LOẠI: diff-check`", "session chính không đọc diff"):
+                with self.subTest(part=name, token=token):
+                    self.assertIn(token, text)
+        plan_review = flat(read("skills", "feature-workflow", "plan-review.md"))
+        for token in (f"`{AGENTS['plan']}`", "`FINDINGS`", "`PLAN`"):
+            with self.subTest(plan_review=token):
+                self.assertIn(token, plan_review)
+        blocker = flat(read("skills", "feature-workflow", "blocker-decision.md"))
+        for token in (f"`{AGENTS['blocker']}`", "`OUT`", "`SUBJECT`", "`brainstorm: inline`", "`auto-decide: đạt`"):
+            with self.subTest(blocker=token):
+                self.assertIn(token, blocker)
+        self.assertIn(f"`{AGENTS['blocker']}`", flat(read("skills", "feature-workflow", "test-expectation-change.md")))
+
+    def _write_skill_agent(self, skills):
+        lines = "".join(f"  - {s}\n" for s in skills)
+        (self.repo_root / "agents" / "fw-4-implement.md").write_text(
+            "---\nname: fw-4-implement\ndescription: Implementer\ntools:\n  - Read\nskills:\n" + lines + "---\n",
+            encoding="utf-8",
+        )
+
+    def test_agent_skills_pass_when_every_name_matches_a_skill(self):
+        (self.repo_root / "skills" / "atomic-commit").mkdir()
+        (self.repo_root / "skills" / "atomic-commit" / "SKILL.md").write_text("---\nname: atomic-commit\n---\n", encoding="utf-8")
+        self._write_skill_agent(["atomic-commit"])
+        self.assertTrue(vi.check_agent_skills(self.repo_root, role_skills={"fw-4-implement": ["atomic-commit"]}))
+
+    def test_agent_skills_fail_when_a_name_matches_no_skill(self):
+        self._write_skill_agent(["no-such-skill"])
+        self.assertFalse(vi.check_agent_skills(self.repo_root, role_skills={"fw-4-implement": ["no-such-skill"]}))
+
+    def test_agent_skills_fail_when_a_role_skill_is_missing(self):
+        (self.repo_root / "skills" / "atomic-commit").mkdir()
+        (self.repo_root / "skills" / "atomic-commit" / "SKILL.md").write_text("---\nname: atomic-commit\n---\n", encoding="utf-8")
+        self._write_skill_agent(["atomic-commit"])
+        self.assertFalse(vi.check_agent_skills(self.repo_root, role_skills={"fw-4-implement": ["atomic-commit", "legacy-refactoring"]}))
 
     USER_ONLY_SKILLS = {
         "distill-expertise",
@@ -883,7 +1054,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for name in fw_agents:
             with self.subTest(agent=name):
                 self.assertNotIn("`.workflows/`", read("agents", f"{name}.md"))
-        self.assertEqual(fw_agents, [AGENTS['plan_review'], AGENTS['implement'], AGENTS['review'], AGENTS['review_check'], AGENTS['verify'], AGENTS['evidence']])
+        self.assertEqual(fw_agents, [AGENTS['blocker'], AGENTS['plan'], AGENTS['plan_review'], AGENTS['implement'], AGENTS['review'], AGENTS['review_check'], AGENTS['verify'], AGENTS['evidence']])
         self.assertIn(f"`{AGENTS['review']}`", body)
         reviewer = read("agents", f"{AGENTS['review']}.md")
         tools = vi.parse_frontmatter(reviewer)["tools"]
@@ -2661,15 +2832,18 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"trạng thái {STEPS['evidence']}, các file, dòng `Thời gian` và thời gian boot)", exit_line)
 
     def test_evidence_step_stays_under_line_budget(self):
-        """Verify fw-7-evidence plus the B7 section of SKILL.md stay under 117 lines.
+        """Verify fw-7-evidence, without its shared `## Trả về` frame, plus the B7 section of SKILL.md stay under 117 lines.
 
         The ceiling was 97, below the 63 + 34 baseline of the per-AC evidence step; issue #92 raised it to the
         measured size plus 1 for the parallel variant build rule, the early-boot `DEVICE` input, the
         `Thời gian` line, copying the gitignored build files into each worktree, waiting for a still booting
         `DEVICE`, running each build as its own background call, and clearing build worktrees an interrupted run
-        left behind. Keep a fixed ceiling so the step cannot grow unseen.
+        left behind. Keep a fixed ceiling so the step cannot grow unseen. The `## Trả về` frame is guarded by
+        check_return_frame, so it does not count.
         """
         agent = (ROOT_DIR / "agents" / f"{AGENTS['evidence']}.md").read_text(encoding="utf-8")
+        frame = vi.section(agent, vi.RETURN_HEADING)
+        agent = agent.replace(frame, "").rstrip("\n")
         lines = workflow_text().splitlines()
         b6 = lines.index("## Không làm") - lines.index(f"## {STEPS['evidence']}. Bằng chứng")
         total = len(agent.splitlines()) + b6
@@ -2869,6 +3043,30 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, output)
 
+    def test_finding_checker_also_checks_the_diff_of_a_fix_round_read_only(self):
+        """Verify fw-5-review-check takes LOẠI: diff-check with BASE, REQUIREMENTS and the fixed items, runs git diff <mốc>..HEAD itself, applies the b4-code step 7 checks, returns ổn or each problem with file:line, states why the roles are merged, and stays without Edit and Write."""
+        checker = read("agents", f"{AGENTS['review_check']}.md")
+        tools = vi.parse_frontmatter(checker)["tools"]
+        for tool in ("Edit", "Write"):
+            self.assertNotIn(tool, tools)
+        inputs = flat(checker.split("<inputs>", 1)[1].split("</inputs>", 1)[0])
+        for token in ("`LOẠI`", "`LOẠI: diff-check`", "`ITEMS`", "`BASE` (mốc lần sửa)"):
+            with self.subTest(input=token):
+                self.assertIn(token, inputs)
+        diff_check = flat(checker.split("<diff-check>", 1)[1].split("</diff-check>", 1)[0])
+        for token in (
+            "`git diff <mốc>..HEAD`",
+            "test hay assertion nào bị xoá, skip hay nới lỏng",
+            "file nào nằm ngoài yêu cầu",
+            "`Tự quyết qua brainstorm`",
+            "trả `ổn`",
+            "file:line",
+            "cùng vai \"cố bác bỏ\"",
+            "cùng tool chỉ đọc",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, diff_check)
+
     def test_feature_workflow_b4_checks_findings_before_fixing(self):
         """Verify B5 runs fw-5-review-check only when there are findings, downgrades verdicts without evidence, sends only confirmed or unclear findings to the fixer, and lists rejected ones."""
         body = workflow_text().split("---", 2)[2]
@@ -3053,10 +3251,11 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Chạy trước mọi câu hỏi gửi người dùng về blocker đó",
             "Dòng `hỏng` khác vẫn theo luật của bước đó",
             "theo bước 1 của `## Đổi kỳ vọng của test có sẵn` của `test-expectation-change.md`",
-            "Dòng đầu của args là `CALLER: feature-workflow`",
-            "history ở bước 1 và đường dẫn tuyệt đối tới `01-requirements.md`",
-            "Ghi output vào `DIR/blocker-<bước>-<#>.md`",
-            "Không đụng `02-solution.md`",
+            "Tra history do `fw-0-blocker` làm ở bước 2",
+            "`REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`)",
+            "`OUT` là `DIR/blocker-<bước>-<#>.md`",
+            "với `CALLER: feature-workflow`",
+            "không đụng `02-solution.md`",
             "cùng một phương án đứng đầu ở mọi judge ordering",
             "hơn phương án thứ hai ít nhất **Auto-decide margin** điểm ở từng ordering",
             "`## Counts` của `<Base directory của skill này>/../solution-brainstorm/templates.md`",

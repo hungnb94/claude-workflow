@@ -28,6 +28,17 @@ Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 7 bước."
 - `git status --porcelain` có thay đổi chưa commit: liệt kê, hỏi người dùng commit hoặc stash trước, không
   commit lẫn chúng. Người dùng chọn làm tiếp thì theo bước 2 của `resume.md` thay cho dòng này.
 
+## Session chính là coordinator
+
+Session chính chỉ hỏi người dùng, giao việc cho subagent, ghi trạng thái trong `DIR` và báo cáo. Bảng việc →
+agent và khung trả về: [`coordinator.md`](coordinator.md) (`${CLAUDE_SKILL_DIR}/coordinator.md`).
+
+- Được làm: hỏi người dùng (B1), spawn agent, ghi file Ra vào `DIR` từ text agent trả, báo cáo.
+- Được chạy lệnh git ngắn chỉ trả tên file hay hash: `git status --porcelain`, `git log --oneline`,
+  `git diff --name-only`.
+- Cấm: không đọc source, không đọc nội dung `git diff`, không sửa code, không chạy build hay test, không nạp
+  skill chuẩn. Việc đó là của agent trong bảng.
+
 ## Luật chuyển bước
 
 Hội thoại dài sẽ bị tóm tắt và mất chi tiết; file trong `DIR` thì không. Vì vậy:
@@ -63,11 +74,13 @@ quả cũ hay lời tự đánh giá không tính. File của bước là `06-ve
   mới, truyền như bước 5 của B4 với `STEP` là các mục đỏ của bước (mỗi mục kèm exit code và dòng lỗi),
   dòng đầu `LOẠI: verify` (`${CLAUDE_SKILL_DIR}/b4-code.md`).
 - Ghi lần sửa và các dòng agent trả (`<#> xong <hash>`, `<#> hỏng <lý do>`, chép nguyên `<hash>` kể cả
-  dạng `<refactor-hash>+<hash>`) vào file của bước, rồi kiểm diff của lần sửa: đọc `git diff <mốc>..HEAD`
-  và kiểm như bước 7 của B4 (không test hay assertion nào bị xoá, skip hay nới lỏng, không file nào nằm
-  ngoài yêu cầu, kể cả luật thay đổi tự quyết ở bước 7 của B4) (`${CLAUDE_SKILL_DIR}/b4-code.md`). Diff có
-  vấn đề: ghi vào file của bước, không chạy lại, dừng và báo người dùng, không báo xong. Diff ổn thì chạy lại B6 bằng
-  một `fw-6-verify` mới.
+  dạng `<refactor-hash>+<hash>`) vào file của bước, rồi giao kiểm diff của lần sửa cho một `fw-5-review-check`
+  mới (trong plugin: `workflow:fw-5-review-check`) với `LOẠI: diff-check`, `BASE` là mốc, `REQUIREMENTS`,
+  `COMMENT_POLICY`, `STANDARDS` và `ITEMS` (các mục đã sửa). Agent chạy `git diff <mốc>..HEAD` và kiểm như bước 7
+  của B4 (không test hay assertion nào bị xoá, skip hay nới lỏng, không file nào nằm ngoài yêu cầu, kể cả luật
+  thay đổi tự quyết ở bước 7 của B4) (`${CLAUDE_SKILL_DIR}/b4-code.md`); session chính không đọc diff. Agent trả
+  vấn đề: ghi vào file của bước. Diff có vấn đề: ghi vào file của bước, không chạy lại, dừng và báo người dùng,
+  không báo xong. Agent trả `ổn` là diff ổn. Diff ổn thì chạy lại B6 bằng một `fw-6-verify` mới.
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
 - Tối đa 2 lần sửa, đếm trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm output.
 - Mục `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, xử lý
@@ -99,15 +112,16 @@ Agent code trả dòng `hỏng test có sẵn cần đổi kỳ vọng` hoặc `
 Trước câu hỏi đầu tiên, nhận diện nền tảng qua `platforms.md` theo `standards-lookup.md` (đường dẫn:
 `<Base directory của skill này>/../solution-brainstorm/standards-lookup.md`; không có thì Glob
 `**/solution-brainstorm/standards-lookup.md`) và đọc chuẩn tìm được, rồi đọc
-[`b1-questions.md`](b1-questions.md) (cùng thư mục, `${CLAUDE_SKILL_DIR}/b1-questions.md`). File này
+[`b1-questions.md`](b1-questions.md) (cùng thư mục, `${CLAUDE_SKILL_DIR}/b1-questions.md`). Việc nhận diện và
+đọc chuẩn giao cho `Explore`; session chính chỉ ghi đường dẫn vào `Chuẩn áp dụng`, không đọc nội dung chuẩn. File này
 giữ số câu mỗi vòng, số lựa chọn, luật lựa chọn, khung câu hỏi và cú pháp trả lời; mỗi câu hỏi viết theo
 `## Question card` của file đó.
 
 Phỏng vấn người dùng theo cây quyết định, như skill grilling: mỗi vòng hỏi mọi câu đã đủ điều kiện để
 hỏi, chờ trả lời rồi mới tính vòng sau. Người trả lời có thể gần như không biết gì về code, nên:
 
-- Tự tra mọi sự thật có trong code (dùng subagent `Explore` khi phải đọc rộng). Chỉ hỏi những gì người
-  dùng phải quyết định.
+- Mọi sự thật có trong code do `Explore` tra và trả lời; session chính không đọc source. Chỉ hỏi những gì
+  người dùng phải quyết định.
 - Story sửa code lệch chuẩn hoặc lẫn trách nhiệm (`## Code cũ bị chạm` của
   `<Base directory của skill này>/../legacy-refactoring/SKILL.md`): mặc định là
   characterization test rồi refactor phần chạm tới. Chỉ khi người dùng chọn sửa tại chỗ tối
@@ -180,11 +194,11 @@ chi tiết, và khuyến nghị, chép từ output của brainstorm.
 2. Viết 3-5 câu đánh giá vì sao phương án này giữ dự án dễ maintain và dễ mở rộng về lâu dài, và chỗ nào
    có thể thành nợ. Phương án chọn ở bước 1 khác phương án trong `Recommendation` của `02-solution.md`
    thì thêm một câu nêu lý do lệch vào đánh giá này; luật chọn ở bước 1 không đổi.
-3. Phương án đã chọn chưa có phần chi tiết (layers/files, skeleton) trong `02-solution.md`: tự viết phần
-   đó trước khi lập bảng bước.
-4. Ghi `03-plan.md`, chia lô, review kế hoạch theo `Quy mô` và xử lý phát hiện theo
-   [`plan-review.md`](plan-review.md) (cùng thư mục, `${CLAUDE_SKILL_DIR}/plan-review.md`). Ghi
-   `Trạng thái: xong` chỉ khi `03-plan.md` không còn Blocker hay Major mở.
+3. Phương án đã chọn chưa có phần chi tiết (layers/files, skeleton) trong `02-solution.md`: phần đó viết
+   trước khi lập bảng bước.
+4. Giao `fw-3-plan` (trong plugin: `workflow:fw-3-plan`) viết `03-plan.md` cùng bước 1-3 và chia lô; review
+   kế hoạch theo `Quy mô` và xử lý phát hiện theo [`plan-review.md`](plan-review.md) (cùng thư mục,
+   `${CLAUDE_SKILL_DIR}/plan-review.md`). Ghi `Trạng thái: xong` chỉ khi `03-plan.md` không còn Blocker hay Major mở.
 
 **Ra:** `03-plan.md` gồm: phương án đã chọn và điểm; đánh giá maintain và mở rộng; thiết kế nếu phải tự
 viết; dòng `Số lô`; `Bảng bước`; `Việc phát sinh`; mục `## Review kế hoạch` (kết quả review hoặc dòng

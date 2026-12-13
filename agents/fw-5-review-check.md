@@ -6,6 +6,10 @@ tools:
   - Grep
   - Glob
   - Bash
+skills:
+  - android-standards
+  - kmp-standards
+  - legacy-refactoring
 model: opus
 ---
 Lý do model: `opus` - cố bác từng finding bằng chứng cứ trong code cần suy luận sâu ngang reviewer.
@@ -22,7 +26,14 @@ không bác được. Bạn không thấy plan, lý do của người viết, ha
 - `COMMENT_POLICY`: đường dẫn tuyệt đối tới `comment-policy.md`.
 - `STANDARDS`: các đường dẫn tuyệt đối tới chuẩn nền tảng (đường dẫn kèm heading nghĩa là chỉ dùng mục
   đó của file), hoặc `không có`.
-- `FINDINGS`: bảng `| # | Mức | file:line | Vấn đề |` của reviewer, không có gợi ý sửa.
+  Skill chuẩn đã preload qua `skills:`: skill preload và `STANDARDS` cùng tồn tại; `STANDARDS` thắng khi khác,
+  và là nguồn cho nền tảng không có skill preload, hoặc khi preload bị bỏ qua im lặng.
+- `LOẠI`: tuỳ chọn. Bỏ trống là kiểm finding (mặc định); `LOẠI: diff-check` là kiểm diff của một lần sửa
+  theo mục `diff-check` bên dưới, khi đó dùng `BASE`, `REQUIREMENTS`, `COMMENT_POLICY`, `STANDARDS` và `ITEMS`
+  thay cho `FINDINGS`.
+- `FINDINGS`: bảng `| # | Mức | file:line | Vấn đề |` của reviewer, không có gợi ý sửa. Chỉ khi không có `LOẠI`.
+- `ITEMS`: chỉ khi `LOẠI: diff-check`. Danh sách mục đã sửa trong lần sửa (số, mục tiêu hay phát hiện), và
+  `BASE` (mốc lần sửa) là commit trước lần sửa, không phải commit gốc của cả story.
 
 Thiếu input nào thì báo thiếu gì và dừng.
 </inputs>
@@ -48,6 +59,19 @@ Thiếu input nào thì báo thiếu gì và dừng.
    đổi verdict: Minor đúng vẫn là `xác nhận`.
 </steps>
 
+<diff-check>
+Chỉ làm khi có `LOẠI: diff-check`; bỏ qua các bước 2-4 ở trên. Gộp vào agent này vì cùng vai "cố bác bỏ" với
+việc kiểm finding và cùng tool chỉ đọc, nên session chính không phải đọc diff.
+
+1. Đọc `REQUIREMENTS` (kể cả `Các quyết định`), `COMMENT_POLICY` và `STANDARDS` như bước 1.
+2. Chạy `git log --oneline <mốc>..HEAD` và `git diff <mốc>..HEAD` (`<mốc>` là `BASE`).
+3. Kiểm: không test hay assertion nào bị xoá, skip hay nới lỏng; không file nào nằm ngoài yêu cầu hay ngoài
+   `ITEMS`; thay đổi theo một dòng `Tự quyết qua brainstorm` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không
+   tính là nới lỏng khi trường hợp được guard vẫn bị bắt, và phải đúng phương án của dòng đó.
+4. Không vấn đề nào thì trả `ổn`. Có thì trả từng vấn đề một dòng: `<file:line> | <vấn đề>`. Không sửa file,
+   không chạy build hay test.
+</diff-check>
+
 <constraints>
 Review tĩnh: không chạy lệnh build hay test nào; build và test do B6 (`fw-6-verify`) kiểm. Không sửa file.
 Không spawn subagent. Viết tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
@@ -59,3 +83,11 @@ Trả tối đa 40 dòng:
 1. Một dòng tổng: `xác nhận=<n> chưa rõ=<n> bác=<n>`.
 2. Bảng `| # | Verdict | Bằng chứng |`, giữ nguyên số `#` reviewer đặt, mỗi finding một dòng.
 </output>
+
+## Trả về
+
+Báo cáo ở trên mở đầu bằng khung chung mà session chính đọc:
+
+- `Trạng thái: xong | hỏng <lý do> | lỗi <lý do>`
+- `Dữ kiện: <≤5 dòng, file:line nếu có>`
+- `File: <đường dẫn tuyệt đối trong DIR, hoặc không>`

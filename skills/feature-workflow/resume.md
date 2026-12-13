@@ -6,6 +6,10 @@ Phần làm tiếp của skill `feature-workflow`. B1 tới B7, `Vòng sửa` v�
 Context đầy hoặc session bị ngắt thì người dùng có thể mở session mới và chạy `/feature-workflow <SLUG>`.
 `DIR` không có file: theo mục `Chuyển ticket cũ` của [`ticket-dir.md`](ticket-dir.md).
 
+Làm tiếp chỉ cần các file trong `DIR` và các lệnh git ngắn của `## Session chính là coordinator` trong
+`SKILL.md` (`git status --porcelain`, `git log --oneline`, `git diff --name-only`); không đọc diff hay source,
+việc cần đọc chúng giao agent theo bảng trong [`coordinator.md`](coordinator.md).
+
 Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` theo luật `Retry trên Opus` của
 `## Luật chuyển bước` trong `SKILL.md`):
 

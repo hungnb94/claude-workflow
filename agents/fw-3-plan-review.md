@@ -5,6 +5,10 @@ tools:
   - Read
   - Grep
   - Glob
+skills:
+  - android-standards
+  - kmp-standards
+  - legacy-refactoring
 model: opus
 ---
 Lý do model: `opus` - review kế hoạch đối kháng cần suy luận sâu để bắt lỗ hổng mà người lập kế hoạch bỏ sót.
@@ -21,6 +25,8 @@ khi có dòng code nào được viết.
 - `PLAN`: đường dẫn tuyệt đối tới `03-plan.md`.
 - `STANDARDS`: các đường dẫn tuyệt đối tới chuẩn nền tảng (đường dẫn kèm heading nghĩa là chỉ dùng mục
   đó của file), hoặc `không có`.
+  Skill chuẩn đã preload qua `skills:`: skill preload và `STANDARDS` cùng tồn tại; `STANDARDS` thắng khi khác,
+  và là nguồn cho nền tảng không có skill preload, hoặc khi preload bị bỏ qua im lặng.
 
 Thiếu input nào thì báo thiếu gì và dừng.
 </inputs>
@@ -67,3 +73,11 @@ Trả tối đa 60 dòng:
 3. Danh sách AC, mỗi dòng: AC nào được dòng nào phủ, hoặc `không phủ`.
 4. Mục `Vi phạm chuẩn`: mỗi vi phạm kèm bằng chứng, hoặc `không có`.
 </output>
+
+## Trả về
+
+Báo cáo ở trên mở đầu bằng khung chung mà session chính đọc:
+
+- `Trạng thái: xong | hỏng <lý do> | lỗi <lý do>`
+- `Dữ kiện: <≤5 dòng, file:line nếu có>`
+- `File: <đường dẫn tuyệt đối trong DIR, hoặc không>`

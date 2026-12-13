@@ -72,7 +72,7 @@ The workflow asks you questions in B1 and waits for you to confirm the requireme
    ([`b1-questions.md`](skills/feature-workflow/b1-questions.md)) until the acceptance criteria are measurable,
    and records whether the story has UI.
 2. **B2 Solution**: runs Solution Brainstorm in caller mode.
-3. **B3 Plan**: picks the option, writes the step table in `03-plan.md`, then a blind `fw-3-plan-review`
+3. **B3 Plan**: a fresh `fw-3-plan` picks the option and writes the step table in `03-plan.md`, then a blind `fw-3-plan-review`
    tries to break the plan once (no checker); Blockers and Majors are fixed in the plan before any code.
    A small story skips the plan review.
 4. **B4 Code**: one fresh `fw-4-implement` codes the step table test first,
@@ -102,7 +102,9 @@ Principles:
 - **Blind reviewer**: `fw-5-review` sees the requirements, the standards, and the diff, not the plan;
   it has no Edit or Write tool and runs no build or test command (B6 checks those).
 - **One writer at a time**: only `fw-4-implement` writes code, one fresh agent at a time;
-  the main session writes the workflow files and reads the diff.
+  the main session writes the workflow files; diff checks go to `fw-5-review-check` (`LOẠI: diff-check`).
+- **Blockers go to an agent**: when a code agent returns a `hỏng` line that needs a decision, a fresh
+  `fw-0-blocker` traces the git history, runs Solution Brainstorm in caller mode, and writes `blocker-<n>.md`.
 - **Fresh verify and evidence agents**: B6 and B7 each run in a new context,
   so a passing result is never the implementer's own claim.
 - Commits stay local on `feature/<slug>`; nothing is pushed.
@@ -182,6 +184,8 @@ then `export` in the shell that starts Claude Code.
 
 | Subagent | Used by | Model | Tools | Job |
 |---|---|---|---|---|
+| [`fw-0-blocker`](agents/fw-0-blocker.md) | B3-B6 | Opus | Read, Grep, Glob, Bash, Write, Skill | Traces git history of a blocked item, runs Solution Brainstorm in caller mode, writes `blocker-<n>.md`, and returns the recommendation and whether it clears the auto-decide margin |
+| [`fw-3-plan`](agents/fw-3-plan.md) | B3 | Opus | Read, Grep, Glob, Write | Picks the option by the maintainability rule, writes `03-plan.md` with the step table, and applies the Blocker and Major findings of the plan review |
 | [`fw-3-plan-review`](agents/fw-3-plan-review.md) | B3 | Opus | Read, Grep, Glob | Tries to break the plan without the author's reasoning; reports Blocker/Major/Minor with evidence per finding |
 | [`fw-4-implement`](agents/fw-4-implement.md) | B4, B5, B6 | Inherit | Read, Edit, Write, Bash, Grep, Glob | Codes a numbered list of items (step rows, review findings, or failed checks), runs each item's own test, commits each when green |
 | [`fw-5-review`](agents/fw-5-review.md) | B5, B7 | Opus | Read, Grep, Glob, Bash | Reviews the diff against requirements and standards without the plan; reports Blocker/Major/Minor |

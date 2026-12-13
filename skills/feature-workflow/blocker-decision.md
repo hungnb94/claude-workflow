@@ -9,14 +9,17 @@ vẫn theo luật của bước đó.
 Mọi lần giao lại cho `fw-4-implement` ở đây theo luật `Retry trên Opus` của `## Luật chuyển bước` trong
 `SKILL.md`.
 
-1. Tra history: với test, theo bước 1 của `## Đổi kỳ vọng của test có sẵn` của `test-expectation-change.md`;
-   với vùng, `git log -L` và/hoặc `git log -S` trên vùng đó.
-   Giữ hash + subject của tối đa 3 commit, hoặc "không tìm thấy commit liên quan".
-2. Gọi Skill `solution-brainstorm` (trong plugin: `workflow:solution-brainstorm`). Dòng đầu của args là
-   `CALLER: feature-workflow`; tiếp theo là blocker (dòng `hỏng` agent trả), history ở bước 1 và đường dẫn
-   tuyệt đối tới `01-requirements.md`. Ghi output vào `DIR/blocker-<bước>-<#>.md` (`<bước>` là `b3`,
-   `b4-<vòng>` hoặc `b5-<lần sửa>`; `<#>` là số của dòng, phát hiện hay mục). Không đụng `02-solution.md`.
-3. Tự quyết khi đủ cả ba:
+1. Tra history do `fw-0-blocker` làm ở bước 2: với test, theo bước 1 của `## Đổi kỳ vọng của test có sẵn` của
+   `test-expectation-change.md`; với vùng, `git log -L` và/hoặc `git log -S` trên vùng đó. Agent giữ hash +
+   subject của tối đa 3 commit, hoặc "không tìm thấy commit liên quan".
+2. Giao một `fw-0-blocker` mới (trong plugin: `workflow:fw-0-blocker`), truyền `BLOCKER` (dòng `hỏng` agent
+   trả), `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `OUT` là `DIR/blocker-<bước>-<#>.md`
+   (`<bước>` là `b3`, `b4-<vòng>` hoặc `b5-<lần sửa>`; `<#>` là số của dòng, phát hiện hay mục) và `SUBJECT`
+   (`test` hoặc `vùng`, kèm `file:line` hay tên test). Agent chạy history rồi gọi Skill `solution-brainstorm`
+   với `CALLER: feature-workflow`, ghi `OUT`, không đụng `02-solution.md`, và trả khuyến nghị cùng dòng
+   `auto-decide: đạt` hoặc `auto-decide: không đạt (<điều kiện>)`. Agent không spawn được sb-1/sb-2 thì ghi
+   `brainstorm: inline` vào `OUT`; agent trả `hỏng` (Skill lỗi) thì dừng và báo người dùng.
+3. Tự quyết khi agent trả `auto-decide: đạt`, nghĩa là đủ cả ba:
    (a) cùng một phương án đứng đầu ở mọi judge ordering trong `Recommendation` của file đó, và hơn phương án
    thứ hai ít nhất **Auto-decide margin** điểm ở từng ordering (con số nằm trong `## Counts` của
    `<Base directory của skill này>/../solution-brainstorm/templates.md`);

@@ -8,6 +8,11 @@ tools:
   - Bash
   - Grep
   - Glob
+skills:
+  - android-standards
+  - kmp-standards
+  - legacy-refactoring
+  - atomic-commit
 model: sonnet
 ---
 Lý do model: `sonnet` - code theo bảng bước và test đã chốt cần viết code tốt với chi phí vừa;
@@ -28,6 +33,8 @@ không thấy hội thoại, nên chỉ dựa vào input dưới đây và code 
 - `DESIGN`: đường dẫn tuyệt đối tới file chứa thiết kế của phương án đã chọn, kèm heading của phần đó.
 - `STANDARDS`: các đường dẫn tuyệt đối tới chuẩn nền tảng (đường dẫn kèm heading nghĩa là chỉ dùng mục
   đó của file), hoặc `không có`.
+  Skill chuẩn đã preload qua `skills:`: skill preload và `STANDARDS` cùng tồn tại; `STANDARDS` thắng khi khác,
+  và là nguồn cho nền tảng không có skill preload, hoặc khi preload bị bỏ qua im lặng.
 - `COMMENT_POLICY`: đường dẫn tuyệt đối tới `comment-policy.md`.
 - `COMMIT_STYLE`: đường dẫn tuyệt đối tới `SKILL.md` của skill `atomic-commit`.
 - `LEGACY_RULES`: đường dẫn tuyệt đối tới `legacy-refactoring/SKILL.md` (luật code cũ bị chạm).
@@ -110,3 +117,13 @@ Trả tối đa 30 dòng. Với output dài, chỉ chép dòng tóm tắt và c�
    hoặc `<#> | không có test của mục`. Mục `hỏng`: thêm tối đa 10 dòng lỗi và những gì đã thử.
 4. `Việc phát sinh`: mỗi việc một dòng, hoặc `không có`.
 </output>
+
+## Trả về
+
+Báo cáo ở trên mở đầu bằng khung chung mà session chính đọc:
+
+- `Trạng thái: xong | hỏng <lý do> | lỗi <lý do>`
+- `Dữ kiện: <≤5 dòng, file:line nếu có>`
+- `File: <đường dẫn tuyệt đối trong DIR, hoặc không>`
+
+Dưới `Dữ kiện` giữ các dòng `<#> xong <hash>` / `<#> hỏng <lý do>` của từng mục.

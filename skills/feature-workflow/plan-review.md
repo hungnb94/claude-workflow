@@ -5,8 +5,10 @@ Review kế hoạch chạy đúng một vòng, không có checker.
 
 ## Ghi 03-plan.md
 
-Ghi vào `03-plan.md` (chưa có dòng trạng thái): phương án đã chọn, đánh giá, thiết kế ở bước 3 nếu có (mục
-`## Thiết kế`), dòng `Số lô`, `Bảng bước` và `Việc phát sinh` theo khung dưới. Chia các dòng thành lô và ghi
+Giao `fw-3-plan` (trong plugin: `workflow:fw-3-plan`) ghi vào `03-plan.md` (chưa có dòng trạng thái); truyền
+`REQUIREMENTS`, `SOLUTION`, `PLAN` và `STANDARDS`, không truyền `FINDINGS`. Agent ghi: phương án đã chọn,
+đánh giá, thiết kế ở bước 3 nếu có (mục `## Thiết kế`), dòng `Số lô`, `Bảng bước` và `Việc phát sinh` theo
+khung dưới. Chia các dòng thành lô và ghi
 vào cột `Lô` và dòng `Số lô`. Mặc định 1 lô cho mọi dòng: việc nhỏ thì một agent vừa nhanh vừa chính xác.
 Chia 2-3 lô khi việc nhiều: các phần không chung file, hoặc một agent không đọc hết context cho mọi dòng.
 Tối đa 3 lô.
@@ -48,8 +50,9 @@ Phát hiện thiếu bằng chứng hoặc thiếu dòng kế hoạch hoặc AC 
 
 ## Xử lý theo Mức
 
-- Blocker và Major: sửa `03-plan.md` (`Bảng bước`, `Số lô`, thiết kế) rồi ghi `đã sửa: <thay đổi>` vào
-  cột `Trạng thái`.
+- Blocker và Major: giao `fw-3-plan` mới sửa `03-plan.md` (`Bảng bước`, `Số lô`, thiết kế), truyền như
+  trên kèm `FINDINGS` là bảng phát hiện (không có cột `Trạng thái`), rồi ghi `đã sửa: <thay đổi>` vào cột
+  `Trạng thái`.
 - Blocker không sửa được: dừng và hỏi người dùng, không sang B4.
 - Minor: ghi `không sửa` hoặc sửa nếu rẻ và ghi `đã sửa: <thay đổi>`.
 
