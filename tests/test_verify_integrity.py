@@ -932,6 +932,43 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("http://", text)
         self.assertNotIn("https://", text)
 
+    def test_legacy_boy_scout_rule(self):
+        """Verify the Boy Scout section states unit, scope, allowed and banned kinds, commit order and the exit line."""
+
+        text = read_legacy_catalog()
+        section = " ".join(text.split("\n## Boy Scout\n", 1)[1].split("\n## ", 1)[0].split())
+        for token in (
+            "mỗi mục `STEP` sửa file có sẵn",
+            "doc và prompt",
+            "Config thuần",
+            "không cần ghi lý do",
+            "chỉ hàm hoặc class",
+            "đổi tên cho rõ",
+            "tách hàm",
+            "bỏ lặp",
+            "thay magic number bằng hằng có tên",
+            "xoá code chết hoặc comment cũ",
+            "đơn giản điều kiện",
+            "thêm test thiếu cho hành vi bị chạm",
+            "đổi hành vi",
+            "thêm abstraction mới",
+            "đổi chỉ format",
+            "đổi ngoài phạm vi chạm",
+            "Commit `refactor` riêng, test xanh, đứng trước commit tính năng",
+            "không tạo commit thứ hai",
+            "không có cải thiện: <lý do>",
+            "không đổi chỉ để đủ luật",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, section)
+        self.assertNotIn("http://", section)
+        self.assertNotIn("https://", section)
+        self.assertIn("Boy Scout", read("skills", "legacy-refactoring", "references.md"))
+        self.assertIn("Boy Scout", read("README.md"))
+        description = text.split("\n", 3)[2]
+        self.assertIn("Boy Scout", description)
+        self.assertLessEqual(len(description.removeprefix("description: ")), 400)
+
     def test_legacy_catalog_refactors_touched_code_first(self):
         """Verify touched weak code gets characterization tests and a separate refactor commit, and in-place fixes need user consent."""
 
@@ -1411,6 +1448,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         skill = read("skills", "legacy-refactoring", "SKILL.md")
         rules = (
             "## Code cũ bị chạm",
+            "## Boy Scout",
             "## Kiểm tra SRP",
             "## Kiểm tra phạm vi owner",
             "## Thang chi phí",
