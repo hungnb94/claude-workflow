@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""
+Static tests for .github/workflows/update-standards.yml.
+The unittest job of CI has no PyYAML, so these read the text of the workflow.
+"""
+
+import re
+import unittest
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+WORKFLOW = ROOT_DIR / ".github" / "workflows" / "update-standards.yml"
+
+
+def workflow_text():
+    return WORKFLOW.read_text(encoding="utf-8")
+
+
+def job_text(name):
+    match = re.search(rf"^  {name}:\n(.*?)(?=^  [a-z][\w-]*:\n|\Z)", workflow_text(), re.S | re.M)
+    if not match:
+        raise AssertionError(f"job '{name}' not found")
+    return match.group(1)
+
+
+def steps(job):
+    parts = re.split(r"^      - ", job, flags=re.M)
+    return ["      - " + part for part in parts[1:]]
+
+
+def step_with_id(job, step_id):
+    for step in steps(job):
+        if re.search(rf"^        id: {step_id}$", step, re.M):
+            return step
+    raise AssertionError(f"step '{step_id}' not found")
+
+
+def run_lines(text):
+    lines = text.splitlines()
+    result = []
+    for index, line in enumerate(lines):
+        match = re.match(r"^(\s*)(?:- )?run: (.*)$", line)
+        if not match:
+            continue
+        if match.group(2).strip() not in ("|", ">", "|-", ">-"):
+            result.append(match.group(2))
+            continue
+        indent = len(match.group(1))
+        for body in lines[index + 1:]:
+            if body.strip() and len(body) - len(body.lstrip()) <= indent:
+                break
+            result.append(body)
+    return result
+
+
+class TestWorkflowFrame(unittest.TestCase):
+
+    def test_header_comment_comes_before_the_triggers(self):
+        head = workflow_text().split("\non:\n")[0]
+        self.assertGreaterEqual(len([line for line in head.splitlines() if line.startswith("#")]), 3)
+
+    def test_runs_weekly_on_monday_and_by_hand_with_skill_and_topic(self):
+        text = workflow_text()
+        self.assertRegex(text, r"schedule:\n\s+- cron: '15 2 \* \* 1'")
+        dispatch = re.search(r"^  workflow_dispatch:\n((?:    .*\n)+)", text, re.M).group(1)
+        self.assertRegex(dispatch, re.compile(r"^      skill:$", re.M))
+        self.assertRegex(dispatch, re.compile(r"^      topic:$", re.M))
+
+    def test_only_one_permissions_block_and_it_is_read_only(self):
+        text = workflow_text()
+        self.assertEqual(len(re.findall(r"^\s*permissions:", text, re.M)), 1)
+        self.assertRegex(text, re.compile(r"^permissions:\n  contents: read$", re.M))
+
+    def test_runs_one_at_a_time_without_cancelling(self):
+        self.assertRegex(workflow_text(), r"concurrency:\n  group: update-standards\n  cancel-in-progress: false")
+
+    def test_no_pull_request_target(self):
+        self.assertNotIn("pull_request_target", workflow_text())
+
+    def test_every_action_is_pinned_to_a_full_sha_with_a_version_comment(self):
+        uses = re.findall(r"^\s*(?:- )?uses: (\S+)(.*)$", workflow_text(), re.M)
+        self.assertTrue(uses)
+        for ref, rest in uses:
+            self.assertRegex(ref, r"@[0-9a-f]{40}$", ref)
+            self.assertRegex(rest, r"^ # v\d", ref)
+
+    def test_nothing_merges_or_approves(self):
+        self.assertIsNone(re.search(r"merge|approve", workflow_text(), re.I))
+
+    def test_no_run_line_interpolates_an_expression(self):
+        for line in run_lines(workflow_text()):
+            self.assertNotIn("${{", line)
+
+
+class TestRunJobBeforeClaude(unittest.TestCase):
+
+    def test_run_job_is_limited_to_30_minutes_and_exports_base_and_skill(self):
+        job = job_text("run")
+        self.assertIn("timeout-minutes: 30", job)
+        self.assertIn("base: ${{ steps.base.outputs.sha }}", job)
+        self.assertIn("skill: ${{ steps.pick.outputs.skill }}", job)
+
+    def test_checkout_has_full_history_and_keeps_no_credentials(self):
+        checkout = steps(job_text("run"))[0]
+        self.assertIn("actions/checkout@", checkout)
+        self.assertIn("fetch-depth: 0", checkout)
+        self.assertIn("persist-credentials: false", checkout)
+
+    def test_base_is_recorded_before_the_pick_step(self):
+        job = job_text("run")
+        self.assertLess(job.index("id: base"), job.index("id: pick"))
+        self.assertIn("git rev-parse HEAD", step_with_id(job, "base"))
+
+    def test_pick_reads_the_inputs_through_env(self):
+        pick = step_with_id(job_text("run"), "pick")
+        self.assertIn("SKILL: ${{ inputs.skill }}", pick)
+        self.assertIn("TOPIC: ${{ inputs.topic }}", pick)
+        self.assertIn("python3 scripts/standards_week.py pick", pick)
+        self.assertIn('>> "$GITHUB_OUTPUT"', pick)
+
+    def test_git_identity_is_set_before_any_model_step(self):
+        job = job_text("run")
+        self.assertIn('git config user.name "github-actions[bot]"', job)
+        self.assertIn("41898282+github-actions[bot]@users.noreply.github.com", job)
+
+    def test_run_job_does_not_name_the_app_credentials(self):
+        self.assertNotIn("UPDATE_STANDARDS_APP", job_text("run"))
+
+
+if __name__ == "__main__":
+    unittest.main()

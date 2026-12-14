@@ -1,0 +1,73 @@
+name: Update Standards
+
+# Once a week this refreshes the rules of ONE standards skill from current sources and opens a PR
+# for a person to review. One skill per week (ISO week number modulo the skill count) keeps it to
+# one PR at a time, so PRs never race each other on the plugin version.
+#
+# The model runs on the Claude subscription (OAuth token), not on a metered API key.
+#
+# The work is split in two jobs on purpose. The model reads web pages, which cannot be trusted, so
+# the job that runs it only has read access and no GitHub App credentials. A second job holds the
+# App token but never runs a model: it takes the commits as a git bundle, checks them with the
+# scripts of the base commit, bumps the version once, and only then pushes and opens the PR.
+#
+# Needs the secret CLAUDE_CODE_OAUTH_TOKEN, the variable UPDATE_STANDARDS_APP_ID and the secret
+# UPDATE_STANDARDS_APP_PRIVATE_KEY. Schedules only fire from the default branch.
+
+on:
+  schedule:
+    - cron: '15 2 * * 1'
+  workflow_dispatch:
+    inputs:
+      skill:
+        description: Skill to update (empty picks this week's skill)
+        required: false
+        type: string
+      topic:
+        description: Topic slug (empty lets the skill choose)
+        required: false
+        type: string
+
+concurrency:
+  group: update-standards
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: Research and commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      base: ${{ steps.base.outputs.sha }}
+      skill: ${{ steps.pick.outputs.skill }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Record the base commit
+        id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Pick the skill
+        id: pick
+        env:
+          SKILL: ${{ inputs.skill }}
+          TOPIC: ${{ inputs.topic }}
+        run: |
+          python3 scripts/standards_week.py pick ${SKILL:+--skill "$SKILL"} ${TOPIC:+--topic "$TOPIC"} >> "$GITHUB_OUTPUT"
+
+      - name: Set the git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
