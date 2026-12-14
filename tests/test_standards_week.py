@@ -190,6 +190,92 @@ class TestPrMetaCli(GitRepo):
         self.assertEqual(result.stdout, "")
 
 
+class TestReleaseProblem(unittest.TestCase):
+
+    def test_one_last_matching_release_commit_is_fine(self):
+        self.assertEqual(sw.release_problem(["feat(x): a", "chore(release): bump version to 1.2.0"], "1.2.0"), None)
+
+    def test_no_release_commit(self):
+        self.assertIn("exactly one", sw.release_problem(["feat(x): a"], "1.2.0"))
+
+    def test_two_release_commits(self):
+        subjects = ["chore(release): bump version to 1.2.0"] * 2
+        self.assertIn("exactly one", sw.release_problem(subjects, "1.2.0"))
+
+    def test_release_commit_must_be_last(self):
+        subjects = ["chore(release): bump version to 1.2.0", "feat(x): a"]
+        self.assertIn("last", sw.release_problem(subjects, "1.2.0"))
+
+    def test_subject_without_version(self):
+        self.assertIn("subject", sw.release_problem(["chore(release): bump version to "], "1.2.0"))
+
+    def test_subject_version_must_match_manifest(self):
+        self.assertIn("subject", sw.release_problem(["chore(release): bump version to 1.1.0"], "1.2.0"))
+
+
+class TestVersionAndVerifyRelease(GitRepo):
+
+    def bump(self, subject="chore(release): bump version to 1.1.0", version="1.1.0"):
+        self.commit(subject, {".claude-plugin/plugin.json": '{"version": "%s"}\n' % version})
+
+    def verify(self):
+        return run_cli("verify-release", "--repo-root", str(self.root), "--base", self.base)
+
+    def test_version_reads_plugin_json(self):
+        result = run_cli("version", "--repo-root", str(self.root))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "version=1.0.0\n")
+
+    def test_version_without_the_file_exits_1(self):
+        (self.root / ".claude-plugin" / "plugin.json").unlink()
+        result = run_cli("version", "--repo-root", str(self.root))
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+
+    def test_version_without_the_key_exits_1(self):
+        (self.root / ".claude-plugin" / "plugin.json").write_text("{}\n")
+        self.assertEqual(run_cli("version", "--repo-root", str(self.root)).returncode, 1)
+
+    def test_good_release_prints_the_version(self):
+        self.commit("feat(x): refresh", {"skills/x/SKILL.md": "a\n"})
+        self.bump()
+        result = self.verify()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "version=1.1.0\n")
+
+    def test_no_bump_exits_1(self):
+        self.commit("feat(x): refresh", {"skills/x/SKILL.md": "a\n"})
+        self.assertEqual(self.verify().returncode, 1)
+
+    def test_two_bumps_exit_1(self):
+        self.commit("feat(x): refresh", {"skills/x/SKILL.md": "a\n"})
+        self.bump()
+        self.bump("chore(release): bump version to 1.2.0", "1.2.0")
+        self.assertEqual(self.verify().returncode, 1)
+
+    def test_bump_not_last_exits_1(self):
+        self.bump()
+        self.commit("feat(x): refresh", {"skills/x/SKILL.md": "a\n"})
+        self.assertEqual(self.verify().returncode, 1)
+
+    def test_subject_missing_the_version_exits_1(self):
+        self.commit("feat(x): refresh", {"skills/x/SKILL.md": "a\n"})
+        self.bump("chore(release): bump version to ")
+        self.assertEqual(self.verify().returncode, 1)
+
+    def test_subject_version_differs_from_manifest_exits_1(self):
+        self.commit("feat(x): refresh", {"skills/x/SKILL.md": "a\n"})
+        self.bump("chore(release): bump version to 1.1.0", "1.5.0")
+        self.assertEqual(self.verify().returncode, 1)
+
+    def test_file_outside_the_zone_exits_1(self):
+        self.commit("feat(x): refresh", {"scripts/evil.py": "1\n"})
+        self.bump()
+        result = self.verify()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("scripts/evil.py", result.stderr)
+
+
 class TestPickSkill(unittest.TestCase):
 
     SKILLS = ["alpha", "beta", "gamma"]

@@ -7,11 +7,14 @@ Usage:
   python3 scripts/standards_week.py pick [--week N] [--skill S] [--topic T]
   python3 scripts/standards_week.py check --base BASE [--head HEAD]
   python3 scripts/standards_week.py pr-meta --skill S
+  python3 scripts/standards_week.py version
+  python3 scripts/standards_week.py verify-release --base BASE
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -25,6 +28,8 @@ from standards_lib import covered_skills  # noqa: E402
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 SKILLS_PREFIX = "skills/"
 RELEASE_PREFIX = "chore(release):"
+MANIFESTS = (".claude-plugin/plugin.json", ".claude-plugin/marketplace.json")
+PLUGIN_MANIFEST = MANIFESTS[0]
 BRANCH_PREFIX = "update-standards/"
 MAX_TITLE = 72
 EXIT_BAD_INPUT = 2
@@ -53,8 +58,8 @@ def pick_skill(skills: list[str], week: int, override: str | None) -> str:
     return ordered[week % len(ordered)]
 
 
-def outside_skills(paths: list[str]) -> list[str]:
-    return [path for path in paths if not path.startswith(SKILLS_PREFIX)]
+def outside_skills(paths: list[str], allowed: tuple[str, ...] = ()) -> list[str]:
+    return [path for path in paths if not path.startswith(SKILLS_PREFIX) and path not in allowed]
 
 
 def check_problems(subjects: list[str], paths: list[str]) -> list[str]:
@@ -75,6 +80,28 @@ def branch_topic(branch: str, skill: str) -> str | None:
         return None
     topic = branch[len(prefix):]
     return topic if is_slug(topic) else None
+
+
+def release_problem(subjects: list[str], version: str) -> str | None:
+    releases = [subject for subject in subjects if subject.startswith(RELEASE_PREFIX)]
+    if len(releases) != 1:
+        return f"expected exactly one '{RELEASE_PREFIX}' commit, found {len(releases)}"
+    if subjects[-1] != releases[0]:
+        return f"the '{RELEASE_PREFIX}' commit must be the last commit"
+    expected = f"{RELEASE_PREFIX} bump version to {version}"
+    if releases[0] != expected:
+        return f"release subject is '{releases[0]}', expected '{expected}'"
+    return None
+
+
+def read_version(manifest_text: str) -> str:
+    try:
+        version = json.loads(manifest_text).get("version")
+    except (ValueError, AttributeError):
+        version = None
+    if not isinstance(version, str) or not version:
+        raise RuntimeError(f"{PLUGIN_MANIFEST} has no version")
+    return version
 
 
 def _git(repo_root: Path, *args: str) -> str:
@@ -153,6 +180,36 @@ def cmd_pr_meta(args, repo_root: Path) -> int:
     return 0
 
 
+def cmd_version(args, repo_root: Path) -> int:
+    try:
+        text = (repo_root / PLUGIN_MANIFEST).read_text(encoding="utf-8")
+        version = read_version(text)
+    except (OSError, RuntimeError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    print(f"version={version}")
+    return 0
+
+
+def cmd_verify_release(args, repo_root: Path) -> int:
+    try:
+        version = read_version(_git(repo_root, "show", f"HEAD:{PLUGIN_MANIFEST}"))
+        subjects = commit_subjects(repo_root, args.base, "HEAD")
+        paths = changed_paths(repo_root, args.base, "HEAD")
+    except RuntimeError as error:
+        print(error, file=sys.stderr)
+        return 1
+    problems = [f"path outside the allowed zone: {path}" for path in outside_skills(paths, MANIFESTS)]
+    problem = release_problem(subjects, version)
+    if problem:
+        problems.append(problem)
+    if problems:
+        print("\n".join(problems), file=sys.stderr)
+        return 1
+    print(f"version={version}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--repo-root", type=str, default=None, help="Path to repository root (auto-detected if omitted)")
@@ -174,6 +231,12 @@ def build_parser() -> argparse.ArgumentParser:
     meta = commands.add_parser("pr-meta", parents=[common], help="Derive the PR title from the current branch")
     meta.add_argument("--skill", required=True, help="Skill the branch was made for")
     meta.set_defaults(run=cmd_pr_meta)
+
+    commands.add_parser("version", parents=[common], help="Print the version in plugin.json").set_defaults(run=cmd_version)
+
+    release = commands.add_parser("verify-release", parents=[common], help="Check the commits after the version bump")
+    release.add_argument("--base", required=True, help="Commit the run started from")
+    release.set_defaults(run=cmd_verify_release)
     return parser
 
 
