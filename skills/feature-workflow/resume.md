@@ -17,7 +17,9 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    lại bằng slug mới hoặc dùng plugin bản cũ, không đọc tiếp. Không thì đọc file Ra theo thứ tự `01` tới
    `07`. Bước làm tiếp là bước đầu tiên có file Ra thiếu hoặc thiếu
    `Trạng thái: xong`. Không dựa vào trí nhớ hay bản tóm tắt hội thoại cho bước đã xong. Làm tiếp từ B1
-   mà `$ARGUMENTS` chỉ là slug: hỏi lại người dùng nội dung story.
+   mà `$ARGUMENTS` chỉ là slug: hỏi lại người dùng nội dung story. Ở mọi bước, việc có dòng
+   `bỏ qua: <lý do>` trong file Ra coi là xong, không chạy lại (`## Ghi bỏ qua` của
+   `${CLAUDE_SKILL_DIR}/story-size.md`).
 2. Có thay đổi chưa commit: đó thường là việc dở của một `fw-4-implement` bị ngắt, chưa qua test của
    mục. Đề nghị người dùng stash hoặc bỏ, không commit nó; bước đó làm lại bằng một agent mới. Làm bước
    này trước khi switch nhánh.

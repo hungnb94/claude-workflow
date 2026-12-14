@@ -65,7 +65,7 @@ steps; a ticket, doc, answer, or review goes to its own route with no branch and
 For a code change, B1 also sets a story size
 ([`story-size.md`](skills/feature-workflow/story-size.md)) and lists the steps it will run, with any cut steps, in
 a `Các bước` line you confirm: a small story runs fewer subagents, while code (B4), review (B5) and build/test (B6)
-always run when code changes.
+always run when code changes. A resumed run treats a step recorded as `bỏ qua: <reason>` as done.
 
 The workflow asks you questions in B1 and waits for you to confirm the requirements, then runs B2-B7 on its own:
 

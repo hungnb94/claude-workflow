@@ -1327,6 +1327,12 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, count)
 
+    def test_resume_treats_skip_as_done(self):
+        """Verify resume.md treats any task recorded as `bỏ qua:` as done at every step and points to story-size.md."""
+        resume = flat(read("skills", "feature-workflow", "resume.md"))
+        self.assertIn("Ở mọi bước, việc có dòng `bỏ qua: <lý do>` trong file Ra coi là xong, không chạy lại", resume)
+        self.assertIn("`## Ghi bỏ qua` của `${CLAUDE_SKILL_DIR}/story-size.md`", resume)
+
     def test_story_size_registered(self):
         """Verify story-size.md is a shared reference and README links it after deliverable-routing.md in the Feature Workflow section."""
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("story-size.md"), "skills/feature-workflow/story-size.md")
