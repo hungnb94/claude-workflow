@@ -113,3 +113,69 @@ jobs:
           path: ${{ runner.temp }}/out/
           retention-days: 1
           if-no-files-found: error
+
+  publish:
+    name: Check and publish
+    needs: run
+    if: needs.run.outputs.has_commits == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The base commit, not the model's branch: every script below is the reviewed one.
+      - name: Checkout the base commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.run.outputs.base }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Set the git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Download the commits
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: update-standards
+          path: ${{ runner.temp }}/in
+
+      - name: Fetch the branch from the bundle
+        id: fetch
+        run: |
+          in="$RUNNER_TEMP/in"
+          git bundle verify "$in/changes.bundle"
+          heads="$(git bundle list-heads "$in/changes.bundle" | awk '{print $2}')"
+          if [ "$(printf '%s\n' "$heads" | grep -c .)" -ne 1 ]; then
+            echo "the bundle must hold exactly one branch" >&2
+            exit 1
+          fi
+          ref="$heads"
+          if ! printf '%s\n' "$ref" | grep -Eq '^refs/heads/update-standards/[a-z0-9-]+$'; then
+            echo "unexpected branch name in the bundle: $ref" >&2
+            exit 1
+          fi
+          if [ ! -f "$in/PR_BODY.md" ]; then
+            echo "PR_BODY.md is missing from the artifact" >&2
+            exit 1
+          fi
+          git fetch "$in/changes.bundle" "$ref:$ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+      - name: Check the changed files
+        id: check
+        env:
+          BASE: ${{ needs.run.outputs.base }}
+          REF: ${{ steps.fetch.outputs.ref }}
+        run: python3 scripts/standards_week.py check --base "$BASE" --head "$REF" >> "$GITHUB_OUTPUT"
+
+      - name: Switch to the branch
+        if: steps.check.outputs.publish == 'true'
+        env:
+          REF: ${{ steps.fetch.outputs.ref }}
+        run: git switch "${REF#refs/heads/}"

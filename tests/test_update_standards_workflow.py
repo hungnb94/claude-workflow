@@ -251,5 +251,51 @@ class TestBundleStep(unittest.TestCase):
         self.assertNotIn("create-github-app-token", text)
 
 
+class TestPublishGuard(unittest.TestCase):
+
+    def test_job_waits_for_run_and_needs_commits(self):
+        job = job_text("publish")
+        self.assertIn("needs: run", job)
+        self.assertIn("if: needs.run.outputs.has_commits == 'true'", job)
+        self.assertIn("timeout-minutes: 10", job)
+
+    def test_job_never_runs_a_model(self):
+        self.assertNotIn("claude-code-action", job_text("publish"))
+        self.assertNotIn("CLAUDE_CODE_OAUTH_TOKEN", job_text("publish"))
+
+    def test_checkout_is_the_base_commit_without_credentials(self):
+        checkout = steps(job_text("publish"))[0]
+        self.assertIn("actions/checkout@", checkout)
+        self.assertIn("ref: ${{ needs.run.outputs.base }}", checkout)
+        self.assertIn("fetch-depth: 0", checkout)
+        self.assertIn("persist-credentials: false", checkout)
+
+    def test_artifact_is_downloaded_into_the_runner_temp_folder(self):
+        download = [step for step in steps(job_text("publish")) if "actions/download-artifact@" in step][0]
+        self.assertIn("name: update-standards", download)
+        self.assertIn("path: ${{ runner.temp }}/in", download)
+
+    def test_fetch_verifies_the_bundle_and_wants_one_update_standards_branch(self):
+        fetch = step_with_id(job_text("publish"), "fetch")
+        self.assertIn("git bundle verify", fetch)
+        self.assertIn("git bundle list-heads", fetch)
+        self.assertIn("^refs/heads/update-standards/[a-z0-9-]+$", fetch)
+        self.assertIn("PR_BODY.md", fetch)
+        self.assertIn("exit 1", fetch)
+        self.assertIn('echo "ref=$ref" >> "$GITHUB_OUTPUT"', fetch)
+
+    def test_check_runs_between_fetch_and_switch_with_the_base_scripts(self):
+        job = job_text("publish")
+        self.assertLess(job.index("id: fetch"), job.index("id: check"))
+        self.assertLess(job.index("id: check"), job.index("git switch"))
+        check = step_with_id(job, "check")
+        self.assertIn('python3 scripts/standards_week.py check --base "$BASE" --head "$REF"', check)
+        self.assertNotIn("if:", check)
+
+    def test_switch_only_when_check_says_publish(self):
+        switch = [step for step in steps(job_text("publish")) if "git switch" in step][0]
+        self.assertIn("if: steps.check.outputs.publish == 'true'", switch)
+
+
 if __name__ == "__main__":
     unittest.main()
