@@ -234,9 +234,8 @@ mỗi phát hiện không bị bác: đã sửa (commit nào), `hỏng` (lý do)
 Làm theo [`b6-verify.md`](b6-verify.md) (`${CLAUDE_SKILL_DIR}/b6-verify.md`) khi vào bước này.
 
 **Ra:** `06-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi, comment check) và các
-lần sửa (mốc, dòng agent trả, kết quả kiểm diff, `## Cải thiện`). Ghi
-`Trạng thái: xong` khi lần chạy mới nhất không có lệnh
-đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
+lần sửa (mốc, dòng agent trả, kết quả kiểm diff, `## Cải thiện`). Ghi `Trạng thái: xong` khi lần chạy mới nhất
+không có lệnh đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
 
 ## B7. Bằng chứng
 

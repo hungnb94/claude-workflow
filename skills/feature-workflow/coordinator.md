@@ -30,5 +30,4 @@ Mọi agent `fw-*` mở đầu báo cáo bằng khung này (mục `## Trả về
 
 `fw-4-implement` giữ các dòng `<#> xong <hash>` và `<#> hỏng <lý do>` dưới `Dữ kiện`,
 và giữ thêm khối `Cải thiện` dưới `Dữ kiện`.
-Session chính chỉ đọc
-khung và file trong `DIR`, không đọc lại output dài của agent.
+Session chính chỉ đọc khung và file trong `DIR`, không đọc lại output dài của agent.
