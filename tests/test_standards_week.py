@@ -4,6 +4,7 @@ Unit tests for scripts/standards_week.py.
 The pure layer is tested with plain values, the CLI and the git layer with temporary repos.
 """
 
+import re
 import shutil
 import subprocess
 import sys
@@ -113,6 +114,80 @@ class TestCheck(GitRepo):
         result = self.check("--head", "update-standards/x-y")
         self.assertEqual(result.returncode, 1)
         self.assertIn("scripts/evil.py", result.stderr)
+
+
+CONVENTIONAL_TITLE = re.compile(
+    r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: \S.*$"
+)
+
+
+class TestPrTitle(unittest.TestCase):
+
+    def test_title_has_skill_scope_and_topic(self):
+        self.assertEqual(
+            sw.pr_title("android-standards", "compose-state"),
+            "feat(android-standards): refresh compose-state standards",
+        )
+
+    def test_title_is_a_conventional_commit_header(self):
+        self.assertRegex(sw.pr_title("kmp-standards", "source-sets"), CONVENTIONAL_TITLE)
+
+    def test_long_topic_is_cut_to_72_characters(self):
+        title = sw.pr_title("android-standards", "a" * 80)
+        self.assertLessEqual(len(title), 72)
+        self.assertRegex(title, CONVENTIONAL_TITLE)
+        self.assertTrue(title.startswith("feat(android-standards): refresh a"))
+        self.assertTrue(title.endswith(" standards"))
+
+    def test_cut_topic_does_not_end_with_a_dash(self):
+        skill = "android-standards"
+        room = 72 - len(sw.pr_title(skill, ""))
+        topic = "a" * (room - 1) + "-" + "b" * 10
+        title = sw.pr_title(skill, topic)
+        self.assertNotIn("- standards", title)
+        self.assertLessEqual(len(title), 72)
+
+
+class TestBranchTopic(unittest.TestCase):
+
+    def test_topic_is_what_follows_the_skill(self):
+        self.assertEqual(sw.branch_topic("update-standards/kmp-standards-source-sets", "kmp-standards"), "source-sets")
+
+    def test_wrong_prefix_is_rejected(self):
+        for branch in ("main", "feature/x", "update-standards/other-topic", "update-standards/kmp-standards"):
+            self.assertIsNone(sw.branch_topic(branch, "kmp-standards"), branch)
+
+    def test_topic_that_is_not_a_slug_is_rejected(self):
+        for branch in ("update-standards/kmp-standards-v1.2", "update-standards/kmp-standards-", "update-standards/kmp-standards-A"):
+            self.assertIsNone(sw.branch_topic(branch, "kmp-standards"), branch)
+
+
+class TestPrMetaCli(GitRepo):
+
+    def meta(self, skill="x-standards"):
+        return run_cli("pr-meta", "--repo-root", str(self.root), "--skill", skill)
+
+    def test_reads_the_current_branch(self):
+        self.git("switch", "-q", "-c", "update-standards/x-standards-state-hoisting")
+        result = self.meta()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            result.stdout,
+            "branch=update-standards/x-standards-state-hoisting\n"
+            "topic=state-hoisting\n"
+            "title=feat(x-standards): refresh state-hoisting standards\n",
+        )
+
+    def test_wrong_branch_exits_1(self):
+        result = self.meta()
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+
+    def test_topic_with_a_dot_exits_1(self):
+        self.git("switch", "-q", "-c", "update-standards/x-standards-v1.2")
+        result = self.meta()
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
 
 
 class TestPickSkill(unittest.TestCase):

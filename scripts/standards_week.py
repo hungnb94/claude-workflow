@@ -6,6 +6,7 @@ Every subcommand prints key=value lines to stdout for $GITHUB_OUTPUT; errors go 
 Usage:
   python3 scripts/standards_week.py pick [--week N] [--skill S] [--topic T]
   python3 scripts/standards_week.py check --base BASE [--head HEAD]
+  python3 scripts/standards_week.py pr-meta --skill S
 """
 
 from __future__ import annotations
@@ -24,6 +25,8 @@ from standards_lib import covered_skills  # noqa: E402
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 SKILLS_PREFIX = "skills/"
 RELEASE_PREFIX = "chore(release):"
+BRANCH_PREFIX = "update-standards/"
+MAX_TITLE = 72
 EXIT_BAD_INPUT = 2
 
 
@@ -58,6 +61,20 @@ def check_problems(subjects: list[str], paths: list[str]) -> list[str]:
     problems = [f"path outside skills/**: {path}" for path in outside_skills(paths)]
     problems += [f"release commit made by the model: {subject}" for subject in subjects if subject.startswith(RELEASE_PREFIX)]
     return problems
+
+
+def pr_title(skill: str, topic: str) -> str:
+    template = f"feat({skill}): refresh {{}} standards"
+    room = MAX_TITLE - len(template.format(""))
+    return template.format(topic[:room].rstrip("-"))
+
+
+def branch_topic(branch: str, skill: str) -> str | None:
+    prefix = f"{BRANCH_PREFIX}{skill}-"
+    if not branch.startswith(prefix):
+        return None
+    topic = branch[len(prefix):]
+    return topic if is_slug(topic) else None
 
 
 def _git(repo_root: Path, *args: str) -> str:
@@ -120,6 +137,22 @@ def cmd_check(args, repo_root: Path) -> int:
     return 0
 
 
+def cmd_pr_meta(args, repo_root: Path) -> int:
+    try:
+        branch = _git(repo_root, "rev-parse", "--abbrev-ref", "HEAD").strip()
+    except RuntimeError as error:
+        print(error, file=sys.stderr)
+        return 1
+    topic = branch_topic(branch, args.skill)
+    if topic is None:
+        print(f"branch '{branch}' is not {BRANCH_PREFIX}{args.skill}-<topic> with a slug topic", file=sys.stderr)
+        return 1
+    print(f"branch={branch}")
+    print(f"topic={topic}")
+    print(f"title={pr_title(args.skill, topic)}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--repo-root", type=str, default=None, help="Path to repository root (auto-detected if omitted)")
@@ -137,6 +170,10 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--base", required=True, help="Commit the run started from")
     check.add_argument("--head", default="HEAD", help="Tip of the model's commits (default: HEAD)")
     check.set_defaults(run=cmd_check)
+
+    meta = commands.add_parser("pr-meta", parents=[common], help="Derive the PR title from the current branch")
+    meta.add_argument("--skill", required=True, help="Skill the branch was made for")
+    meta.set_defaults(run=cmd_pr_meta)
     return parser
 
 
