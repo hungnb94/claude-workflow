@@ -3473,7 +3473,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, code)
         self.assertEqual(code.count("`Tự quyết qua brainstorm`"), 2)
         self.assertNotIn("để session chính hỏi người dùng", code)
-        self.assertIn("Trả tối đa 30 dòng", implementer.split("<output>", 1)[1])
+        self.assertIn("Trả tối đa 45 dòng", implementer.split("<output>", 1)[1])
 
     def test_feature_workflow_resume_matches_batches_and_single_evidence(self):
         """Verify resume records commits before handing leftover rows or findings to a new implementer, and resumes the final evidence loop."""

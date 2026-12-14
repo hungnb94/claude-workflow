@@ -109,7 +109,9 @@ subagent. Viết tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng
 </constraints>
 
 <output>
-Trả tối đa 30 dòng. Với output dài, chỉ chép dòng tóm tắt và các dòng lỗi, không chép cả log.
+Trả tối đa 45 dòng, tính cả khung `Trả về` (`Trạng thái`, `Dữ kiện`, `File`) và khối `Cải thiện`; các dòng
+`<#> xong/hỏng` và `Cải thiện` giữ dưới `Dữ kiện` chỉ tính một lần. Với output dài, chỉ chép dòng
+tóm tắt và các dòng lỗi, không chép cả log.
 
 1. `Kết quả: xong` khi mọi mục `xong`, hoặc `Kết quả: lỗi <lý do một dòng>`. Sau đó một dòng mỗi mục của
    `STEP`, theo số của mục: `<#> xong <hash>`, `<#> hỏng <lý do>` hoặc `<#> chưa`. Mục có commit
