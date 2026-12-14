@@ -2332,7 +2332,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, record)
         final_check = b3.split("\n7. ", 1)[1].split("**Ra:**", 1)[0]
         self.assertIn("truyền như bước 5 với `STEP` là các dòng mới", final_check)
-        for token in ("ghi vào một lô mới (số lô kế tiếp)", "cập nhật `Số lô`", "lô sửa này không tính vào giới\n   hạn 3 lô"):
+        for token in ("ghi vào một lô mới (số lô kế tiếp)", "cập nhật `Số lô`", "lô sửa này không theo luật\n   kích thước lô của `plan-review.md`"):
             with self.subTest(token=token):
                 self.assertIn(token, final_check)
         self.assertLess(final_check.index("lô mới"), final_check.index("`STEP` là các dòng mới"))
