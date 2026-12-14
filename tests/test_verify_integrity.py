@@ -2463,6 +2463,19 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertTrue((ROOT_DIR / "skills" / "legacy-refactoring" / "SKILL.md").is_file())
         self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / "comment-policy.md").is_file())
 
+        self.assertIn("làm theo `## Boy Scout` của `legacy-refactoring/SKILL.md`", code)
+        self.assertLess(code.index("characterization test"), code.index("## Boy Scout"))
+        self.assertNotIn("Tự quyết qua brainstorm", code.split("## Boy Scout", 1)[1].split("Pattern trái chuẩn", 1)[0])
+        self.assertIn("body commit tính năng", commit)
+        self.assertIn("không có cải thiện: <lý do>", commit)
+        for part in (output, " ".join(implementer.split("## Trả về", 1)[1].split())):
+            with self.subTest(part=part[:20]):
+                self.assertIn("`<#> không có cải thiện: <lý do>`", part)
+        self.assertIn("5. `Cải thiện`", output)
+        self.assertIn("`Cải thiện: không có`", output)
+        self.assertIn("`<#>, <#> | không có test của mục`", output)
+        self.assertIn("Dưới `Dữ kiện` giữ", " ".join(implementer.split("## Trả về", 1)[1].split()))
+
     def test_reviewer_checks_every_listed_usage(self):
         """Verify the reviewer judges each usage listed in REQUIREMENTS against the code at HEAD, not the diff."""
         steps = read("agents", f"{AGENTS['review']}.md").split("<steps>", 1)[1].split("</steps>", 1)[0]
