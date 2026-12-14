@@ -2392,6 +2392,27 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, output)
 
+    def test_improvement_block_is_recorded_in_five_places(self):
+        """Verify the main session records the agent's Cải thiện block in B4, B5, the fix loop, the coordinator rule and the Ra of B4-B6."""
+        skill = workflow_text()
+        b4 = flat(read("skills", "feature-workflow", "b4-code.md").split("\n6. ", 1)[1].split("\n7. ", 1)[0])
+        self.assertIn("khối `Cải thiện`", b4)
+        self.assertIn("mục `## Cải thiện` của `04-implementation.md`", b4)
+        b5 = flat(read("skills", "feature-workflow", "b5-review.md").split("\n3. ", 1)[1].split("\n4. ", 1)[0])
+        self.assertIn("khối `Cải thiện`", b5)
+        self.assertIn("mục `## Cải thiện` của `05-review-<n>.md`", b5)
+        fix_loop = flat(skill.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0])
+        self.assertIn("khối `Cải thiện` của agent", fix_loop)
+        self.assertIn("mục `## Cải thiện` trong lần sửa của `06-verify.md`", fix_loop)
+        coordinator = flat(read("skills", "feature-workflow", "coordinator.md"))
+        self.assertIn("giữ thêm khối `Cải thiện` dưới `Dữ kiện`", coordinator)
+        for step, name in (("code", "04-implementation.md"), ("review", "05-review-<n>.md"), ("verify", "06-verify.md")):
+            heading = f"## {STEPS[step]}."
+            out = flat(skill.split(heading, 1)[1].split("**Ra:**", 1)[1].split("\n## ", 1)[0])
+            with self.subTest(step=step):
+                self.assertIn("`## Cải thiện`", out)
+        self.assertLess(len(read("skills", "feature-workflow", "SKILL.md").splitlines()), 300)
+
     def test_implementer_reuses_commit_of_an_earlier_item(self):
         """Verify an item already fixed by an earlier item's commit reports that commit instead of an extra one."""
         implementer = (ROOT_DIR / "agents" / f"{AGENTS['implement']}.md").read_text(encoding="utf-8")

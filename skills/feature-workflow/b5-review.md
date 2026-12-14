@@ -33,7 +33,8 @@
    Agent sửa mỗi phát hiện bằng một commit mới, test của phát hiện xanh. Agent trả về thì
    ghi ngay vào `05-review-<n>.md` từng phát hiện theo đúng dòng agent trả:
    `<#> xong <hash>` ghi `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, chép nguyên như bước 6
-   của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`). Blocker hoặc Major
+   của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`). Chép khối `Cải thiện` của agent vào mục `## Cải thiện` của
+   `05-review-<n>.md`. Blocker hoặc Major
    `hỏng`: dừng và hỏi người dùng làm lại hay dừng, trừ lý do `hỏng không đưa được vào harness` hay
    `hỏng test có sẵn cần đổi kỳ vọng`: không hỏi câu đó mà xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md`.
    Minor `hỏng` chỉ ghi, không dừng. Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>`: xử lý theo
