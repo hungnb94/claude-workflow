@@ -211,5 +211,45 @@ class TestClaudeStep(unittest.TestCase):
             self.assertIn(rule, denied)
 
 
+class TestBundleStep(unittest.TestCase):
+
+    def test_bundle_runs_after_the_model_and_upload_after_bundle(self):
+        job = job_text("run")
+        self.assertLess(job.index("anthropics/claude-code-action@"), job.index("id: bundle"))
+        self.assertLess(job.index("id: bundle"), job.index("actions/upload-artifact@"))
+
+    def test_job_exports_has_commits(self):
+        self.assertIn("has_commits: ${{ steps.bundle.outputs.has_commits }}", job_text("run"))
+
+    def test_bundle_counts_commits_since_base_and_bundles_only_that_range(self):
+        bundle = step_with_id(job_text("run"), "bundle")
+        self.assertIn("BASE: ${{ steps.base.outputs.sha }}", bundle)
+        self.assertIn('git rev-list --count "$BASE..HEAD"', bundle)
+        self.assertIn('"^$BASE"', bundle)
+        self.assertIn("has_commits=true", bundle)
+        self.assertIn("has_commits=false", bundle)
+
+    def test_bundle_ignores_hooks_and_fsmonitor(self):
+        bundle = step_with_id(job_text("run"), "bundle")
+        self.assertIn("-c core.hooksPath=/dev/null", bundle)
+        self.assertIn("-c core.fsmonitor=false", bundle)
+
+    def test_bundle_copies_the_pr_body_out_of_git(self):
+        bundle = step_with_id(job_text("run"), "bundle")
+        self.assertIn("update-standards/PR_BODY.md", bundle)
+        self.assertIn('"$RUNNER_TEMP/out/"', bundle)
+
+    def test_upload_only_when_there_are_commits_and_keeps_one_day(self):
+        upload = [step for step in steps(job_text("run")) if "actions/upload-artifact@" in step][0]
+        self.assertIn("if: steps.bundle.outputs.has_commits == 'true'", upload)
+        self.assertIn("retention-days: 1", upload)
+        self.assertIn("path: ${{ runner.temp }}/out/", upload)
+
+    def test_run_job_never_names_the_app_credentials(self):
+        text = job_text("run")
+        self.assertNotIn("UPDATE_STANDARDS_APP", text)
+        self.assertNotIn("create-github-app-token", text)
+
+
 if __name__ == "__main__":
     unittest.main()

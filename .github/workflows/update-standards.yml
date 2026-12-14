@@ -43,6 +43,7 @@ jobs:
     outputs:
       base: ${{ steps.base.outputs.sha }}
       skill: ${{ steps.pick.outputs.skill }}
+      has_commits: ${{ steps.bundle.outputs.has_commits }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -88,3 +89,27 @@ jobs:
             --max-turns 80 --max-budget-usd 5
             --allowedTools "WebSearch,WebFetch,Read(./**),Glob,Grep,Edit(./skills/**),Edit(./.git/update-standards/**),Bash(git status:*),Bash(git rev-parse:*),Bash(git branch:*),Bash(git checkout -b:*),Bash(git switch -c:*),Bash(git add:*),Bash(git commit:*),Bash(python3 scripts/verify-standards.py:*),Bash(mkdir -p:*)"
             --disallowedTools "Read(//proc/**),Edit(./scripts/**),Write(./scripts/**),Edit(./.github/**),Write(./.github/**),Edit(./tests/**),Write(./tests/**),Edit(./.claude/**),Write(./.claude/**),Bash(git push:*),Bash(git fetch:*),Bash(git diff:*),Bash(git log:*),Bash(git config:*),Bash(gh:*),Bash(curl:*)"
+
+      - name: Bundle the commits
+        id: bundle
+        env:
+          BASE: ${{ steps.base.outputs.sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          if [ "$(git rev-list --count "$BASE..HEAD")" -gt 0 ]; then
+            git -c core.hooksPath=/dev/null -c core.fsmonitor=false bundle create "$RUNNER_TEMP/out/changes.bundle" "$(git rev-parse --abbrev-ref HEAD)" "^$BASE"
+            body="$(git rev-parse --git-dir)/update-standards/PR_BODY.md"
+            if [ -f "$body" ]; then cp "$body" "$RUNNER_TEMP/out/"; fi
+            echo "has_commits=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_commits=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload the commits
+        if: steps.bundle.outputs.has_commits == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: update-standards
+          path: ${{ runner.temp }}/out/
+          retention-days: 1
+          if-no-files-found: error
