@@ -2430,6 +2430,20 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn("`<#> không có cải thiện: xem body <hash>`", text)
                 self.assertIn("không đọc body hay diff", text)
 
+    def test_final_report_lists_improvements(self):
+        """Verify Báo cáo cuối lists the improvements, one per line, from 04-implementation.md, every 05-review-<n>.md and the 06-verify.md fixes."""
+        report = flat(workflow_text().split("\n## Báo cáo cuối\n", 1)[1])
+        for token in (
+            "`Cải thiện`",
+            "mỗi cải thiện một dòng",
+            "`## Cải thiện` của `04-implementation.md`",
+            "mọi `05-review-<n>.md`",
+            "các lần sửa của `06-verify.md`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, report)
+        self.assertLess(len(read("skills", "feature-workflow", "SKILL.md").splitlines()), 300)
+
     def test_implementer_reuses_commit_of_an_earlier_item(self):
         """Verify an item already fixed by an earlier item's commit reports that commit instead of an extra one."""
         implementer = (ROOT_DIR / "agents" / f"{AGENTS['implement']}.md").read_text(encoding="utf-8")
