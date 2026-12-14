@@ -2308,14 +2308,15 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Chạy 7 bước", read("skills", "feature-workflow", "deliverable-routing.md"))
 
     def test_feature_workflow_b3_splits_rows_into_batches(self):
-        """Verify B4 gives all step rows to one implementer by default, splits into at most 3 sequential batches, and records each row as returned."""
+        """Verify B4 gives all step rows to one implementer by default, splits into sequential batches of about 9 rows each with no cap, and records each row as returned."""
         body = workflow_text().split("---", 2)[2]
         self.assertNotIn("Mỗi dòng một agent", body)
         plan = body.split(f"## {STEPS['plan']}.", 1)[1].split(f"## {STEPS['code']}.", 1)[0]
         table = read("skills", "feature-workflow", "plan-review.md").split("## Ghi 03-plan.md", 1)[1].split("## Spawn reviewer", 1)[0]
-        for token in ("Số lô: <n> - <lý do>", "| # | Mục tiêu | File dự kiến | Lô | Trạng thái |", "| 1 | <một thay đổi, một commit> | <file> | 1 | chưa |", "dòng `Số lô`", "Mặc định 1 lô cho mọi dòng", "một agent vừa nhanh vừa chính xác", "Chia 2-3 lô khi việc nhiều", "các phần không chung file", "một agent không đọc hết context cho mọi dòng", "Tối đa 3 lô"):
+        for token in ("Số lô: <n> - <lý do>", "| # | Mục tiêu | File dự kiến | Lô | Trạng thái |", "| 1 | <một thay đổi, một commit> | <file> | 1 | chưa |", "dòng `Số lô`", "số lô = số dòng / 9 làm tròn tới số nguyên gần nhất, tối thiểu 1", "14 dòng ra 2 lô mỗi lô 7", "không tách hay gộp dòng để đủ 9", "Chia đều các dòng giữa các lô", "cùng file nằm cùng lô hoặc ở lô trước", "Chỉ được tăng số lô, không giảm", "nêu nguồn context gây nặng", "Không có trần số lô"):
             with self.subTest(token=token):
                 self.assertIn(token, flat(table))
+        self.assertNotIn("Tối đa 3 lô", flat(table))
         b3 = body.split(f"## {STEPS['code']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0]
         spawn = b3.split("\n5. ", 1)[1].split("\n6. ", 1)[0]
         for token in ("Mỗi lô một agent", "Lô sau chỉ bắt đầu khi lô trước trả về", "`STEP`: các dòng `chưa` của lô", "commit dòng đó"):

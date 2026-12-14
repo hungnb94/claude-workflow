@@ -9,9 +9,11 @@ Giao `fw-3-plan` (trong plugin: `workflow:fw-3-plan`) ghi vào `03-plan.md` (ch�
 `REQUIREMENTS`, `SOLUTION`, `PLAN` và `STANDARDS`, không truyền `FINDINGS`. Agent ghi: phương án đã chọn,
 đánh giá, thiết kế ở bước 3 nếu có (mục `## Thiết kế`), dòng `Số lô`, `Bảng bước` và `Việc phát sinh` theo
 khung dưới. Chia các dòng thành lô và ghi
-vào cột `Lô` và dòng `Số lô`. Mặc định 1 lô cho mọi dòng: việc nhỏ thì một agent vừa nhanh vừa chính xác.
-Chia 2-3 lô khi việc nhiều: các phần không chung file, hoặc một agent không đọc hết context cho mọi dòng.
-Tối đa 3 lô.
+vào cột `Lô` và dòng `Số lô`. Mặc định số lô = số dòng / 9 làm tròn tới số nguyên gần nhất, tối thiểu 1:
+9-13 dòng ra 1 lô, 14 dòng ra 2 lô mỗi lô 7, 18 dòng ra 2 lô mỗi lô 9. Dưới 9 dòng thì 1 lô, không tách hay
+gộp dòng để đủ 9: mỗi dòng vẫn là một thay đổi một commit. Chia đều các dòng giữa các lô; dòng phụ thuộc
+nhau hoặc cùng file nằm cùng lô hoặc ở lô trước. Chỉ được tăng số lô, không giảm, khi một lô ước tính quá
+nặng context (nhiều file phải đọc, chuẩn dài); khi đó `<lý do>` nêu nguồn context gây nặng. Không có trần số lô.
 
 ```markdown
 Số lô: <n> - <lý do>
