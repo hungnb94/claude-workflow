@@ -40,6 +40,81 @@ class TempRoot(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
 
 
+class GitRepo(TempRoot):
+
+    def setUp(self):
+        super().setUp()
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.email", "t@example.com")
+        self.git("config", "user.name", "T")
+        self.git("config", "commit.gpgsign", "false")
+        self.commit("init", {"README.md": "x\n", ".claude-plugin/plugin.json": '{"version": "1.0.0"}\n'})
+        self.base = self.git("rev-parse", "HEAD").stdout.strip()
+
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=self.root, capture_output=True, text=True, check=True)
+
+    def commit(self, subject, files):
+        for name, text in files.items():
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        self.git("add", "--", *files)
+        self.git("commit", "-q", "-m", subject)
+
+    def check(self, *extra):
+        return run_cli("check", "--repo-root", str(self.root), "--base", self.base, *extra)
+
+
+class TestCheck(GitRepo):
+
+    def test_no_commit_means_nothing_to_publish(self):
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "publish=false\n")
+
+    def test_only_skill_files_pass(self):
+        self.commit("feat(x): refresh", {"skills/x/SKILL.md": "a\n", "skills/x/references.md": "b\n"})
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "publish=true\n")
+
+    def test_file_outside_the_zone_fails(self):
+        self.commit("feat(x): refresh", {"skills/x/SKILL.md": "a\n", "docs/notes.md": "b\n"})
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("docs/notes.md", result.stderr)
+
+    def test_script_file_fails(self):
+        self.commit("feat(x): refresh", {"scripts/standards_week.py": "print(1)\n"})
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("scripts/standards_week.py", result.stderr)
+
+    def test_model_edit_of_a_manifest_fails(self):
+        self.commit("feat(x): refresh", {".claude-plugin/plugin.json": '{"version": "1.1.0"}\n'})
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(".claude-plugin/plugin.json", result.stderr)
+
+    def test_model_release_commit_fails(self):
+        self.commit("feat(x): refresh", {"skills/x/SKILL.md": "a\n"})
+        self.commit("chore(release): bump version to 1.1.0", {"skills/x/SKILL.md": "b\n"})
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("chore(release)", result.stderr)
+
+    def test_head_can_be_another_ref(self):
+        self.git("switch", "-q", "-c", "update-standards/x-y")
+        self.commit("feat(x): refresh", {"scripts/evil.py": "1\n"})
+        self.git("switch", "-q", "main")
+        self.assertEqual(self.check().stdout, "publish=false\n")
+        result = self.check("--head", "update-standards/x-y")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("scripts/evil.py", result.stderr)
+
+
 class TestPickSkill(unittest.TestCase):
 
     SKILLS = ["alpha", "beta", "gamma"]

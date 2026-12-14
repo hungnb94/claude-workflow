@@ -5,12 +5,14 @@ Every subcommand prints key=value lines to stdout for $GITHUB_OUTPUT; errors go 
 
 Usage:
   python3 scripts/standards_week.py pick [--week N] [--skill S] [--topic T]
+  python3 scripts/standards_week.py check --base BASE [--head HEAD]
 """
 
 from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,6 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from standards_lib import covered_skills  # noqa: E402
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+SKILLS_PREFIX = "skills/"
+RELEASE_PREFIX = "chore(release):"
 EXIT_BAD_INPUT = 2
 
 
@@ -44,6 +48,31 @@ def pick_skill(skills: list[str], week: int, override: str | None) -> str:
         return override
     ordered = sorted(skills)
     return ordered[week % len(ordered)]
+
+
+def outside_skills(paths: list[str]) -> list[str]:
+    return [path for path in paths if not path.startswith(SKILLS_PREFIX)]
+
+
+def check_problems(subjects: list[str], paths: list[str]) -> list[str]:
+    problems = [f"path outside skills/**: {path}" for path in outside_skills(paths)]
+    problems += [f"release commit made by the model: {subject}" for subject in subjects if subject.startswith(RELEASE_PREFIX)]
+    return problems
+
+
+def _git(repo_root: Path, *args: str) -> str:
+    result = subprocess.run(["git", *args], cwd=repo_root, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} failed: {result.stderr.strip()}")
+    return result.stdout
+
+
+def commit_subjects(repo_root: Path, base: str, head: str) -> list[str]:
+    return _git(repo_root, "log", "--format=%s", "--reverse", f"{base}..{head}").splitlines()
+
+
+def changed_paths(repo_root: Path, base: str, head: str) -> list[str]:
+    return _git(repo_root, "diff", "--name-only", "--no-renames", base, head).splitlines()
 
 
 def find_repo_root() -> Path:
@@ -74,6 +103,23 @@ def cmd_pick(args, repo_root: Path) -> int:
     return 0
 
 
+def cmd_check(args, repo_root: Path) -> int:
+    try:
+        subjects = commit_subjects(repo_root, args.base, args.head)
+        if not subjects:
+            print("publish=false")
+            return 0
+        problems = check_problems(subjects, changed_paths(repo_root, args.base, args.head))
+    except RuntimeError as error:
+        print(error, file=sys.stderr)
+        return 1
+    if problems:
+        print("\n".join(problems), file=sys.stderr)
+        return 1
+    print("publish=true")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--repo-root", type=str, default=None, help="Path to repository root (auto-detected if omitted)")
@@ -86,6 +132,11 @@ def build_parser() -> argparse.ArgumentParser:
     pick.add_argument("--skill", default=None, help="Use this skill instead of the weekly one")
     pick.add_argument("--topic", default=None, help="Topic slug passed on to the skill")
     pick.set_defaults(run=cmd_pick)
+
+    check = commands.add_parser("check", parents=[common], help="Check the commits the model made on top of BASE")
+    check.add_argument("--base", required=True, help="Commit the run started from")
+    check.add_argument("--head", default="HEAD", help="Tip of the model's commits (default: HEAD)")
+    check.set_defaults(run=cmd_check)
     return parser
 
 
