@@ -1313,7 +1313,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("bỏ qua:", b2_row)
         self.assertIn("B2 không bao giờ bị bỏ hẳn", flat(section(size, "## Không bao giờ bỏ")))
         never = flat(section(size, "## Không bao giờ bỏ"))
-        self.assertIn(f"{STEPS['review']} và {STEPS['verify']} không bao giờ bị bỏ khi code đổi", never)
+        self.assertIn(f"{STEPS['code']}, {STEPS['review']} và {STEPS['verify']} không bao giờ bị bỏ khi code đổi", never)
+        self.assertIn(f"`Các bước: B1-{STEPS['evidence']}; rút gọn:", choose)
+        self.assertIn(f"không bao giờ có dòng `Các bước` thiếu {STEPS['code']}, {STEPS['review']} hay {STEPS['verify']}",
+                      choose)
         skip = flat(section(size, "## Ghi bỏ qua"))
         self.assertIn("`bỏ qua: <lý do>`", skip)
         self.assertIn("`Làm tiếp` coi việc đó là xong", skip)
@@ -1323,6 +1326,12 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("Trước", "Sau", f"`{AGENTS['plan_review']}`", f"`{AGENTS['implement']}`", f"`{AGENTS['review']}`", f"`{AGENTS['verify']}`", "judge"):
             with self.subTest(token=token):
                 self.assertIn(token, count)
+
+    def test_resume_treats_skip_as_done(self):
+        """Verify resume.md treats any task recorded as `bỏ qua:` as done at every step and points to story-size.md."""
+        resume = flat(read("skills", "feature-workflow", "resume.md"))
+        self.assertIn("Ở mọi bước, việc có dòng `bỏ qua: <lý do>` trong file Ra coi là xong, không chạy lại", resume)
+        self.assertIn("`## Ghi bỏ qua` của `${CLAUDE_SKILL_DIR}/story-size.md`", resume)
 
     def test_story_size_registered(self):
         """Verify story-size.md is a shared reference and README links it after deliverable-routing.md in the Feature Workflow section."""
@@ -1342,6 +1351,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         ra = b1[b1.index("**Ra:**"):]
         self.assertIn("dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>`", b1[:b1.index("**Ra:**")])
         self.assertIn("trường `Quy mô: <nhỏ|vừa|lớn> - <lý do>`", ra)
+        self.assertIn("dòng `Các bước` (theo `story-size.md`) để người dùng xác nhận cùng", b1[:b1.index("**Ra:**")])
+        self.assertIn("dòng `Các bước`; bảng AC", ra)
         for heading in ("## B2. Tìm giải pháp", f"## {STEPS['review']}. Review và sửa", f"## {STEPS['verify']}. Verify", f"## {STEPS['evidence']}. Bằng chứng"):
             with self.subTest(heading=heading):
                 self.assertIn("`story-size.md`", flat(section(skill, heading)))

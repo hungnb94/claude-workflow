@@ -9,6 +9,11 @@ trong `SKILL.md`.
 B1 ghi `Quy mô: <nhỏ|vừa|lớn> - <lý do>` vào bản tóm tắt và `01-requirements.md`; người dùng xác nhận
 cùng bản tóm tắt.
 
+Ngay dưới dòng đó, B1 ghi dòng `Các bước: B1-B7; rút gọn: <tên các việc trong ## Rút gọn có cột Quy mô
+khớp quy mô đã chọn, hoặc không>; B7: <lấy bằng chứng UI | không có UI>` để người dùng thấy trước việc nào
+bị cắt bớt. Rút gọn của `mọi quy mô` tuỳ lúc chạy nên không liệt kê. Story loại `code` không bao giờ có dòng
+`Các bước` thiếu B4, B5 hay B6 (`## Không bao giờ bỏ`).
+
 | Quy mô | Khi nào |
 |---|---|
 | `nhỏ` | Chạm tối đa 3 file, không đổi public API hay data (schema, format lưu, migration), rủi ro thấp: sai thì dễ thấy và dễ revert |
@@ -38,7 +43,7 @@ Mỗi dòng là một rút gọn; cột `Quy mô` ghi quy mô được dùng nó
 
 ## Không bao giờ bỏ
 
-B2 không bao giờ bị bỏ hẳn, ở mọi quy mô. B5 và B6 không bao giờ bị bỏ khi code đổi, ở mọi quy mô:
+B2 không bao giờ bị bỏ hẳn, ở mọi quy mô. B4, B5 và B6 không bao giờ bị bỏ khi code đổi, ở mọi quy mô:
 rút gọn chỉ thu hẹp phạm vi của chúng (commit được review, lệnh được chạy), không bỏ cả bước.
 Không chắc một rút gọn có áp dụng không thì không rút gọn.
 
