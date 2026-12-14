@@ -8,3 +8,5 @@ không phải quy tắc chuẩn ngành.
 - Martin Fowler, *Refactoring*: Extract Method/Class, Two Hats, Strangler Fig, Parallel Change.
 - Paul Hammant: Branch by Abstraction.
 - Ola Ellnestam, Daniel Brolund, *The Mikado Method*: Mikado Method.
+- Robert C. Martin, *Clean Code*: Boy Scout Rule (để code sạch hơn lúc đến).
+- Kent Beck, *Tidy First?*: tidying tách khỏi thay đổi hành vi.

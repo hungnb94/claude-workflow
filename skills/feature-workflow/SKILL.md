@@ -74,7 +74,8 @@ quả cũ hay lời tự đánh giá không tính. File của bước là `06-ve
   mới, truyền như bước 5 của B4 với `STEP` là các mục đỏ của bước (mỗi mục kèm exit code và dòng lỗi),
   dòng đầu `LOẠI: verify` (`${CLAUDE_SKILL_DIR}/b4-code.md`).
 - Ghi lần sửa và các dòng agent trả (`<#> xong <hash>`, `<#> hỏng <lý do>`, chép nguyên `<hash>` kể cả
-  dạng `<refactor-hash>+<hash>`) vào file của bước, rồi giao kiểm diff của lần sửa cho một `fw-5-review-check`
+  dạng `<refactor-hash>+<hash>`) vào file của bước, cùng khối `Cải thiện` của agent (mục `## Cải thiện`
+  trong lần sửa của `06-verify.md`), rồi giao kiểm diff của lần sửa cho một `fw-5-review-check`
   mới (trong plugin: `workflow:fw-5-review-check`) với `LOẠI: diff-check`, `BASE` là mốc, `REQUIREMENTS`,
   `COMMENT_POLICY`, `STANDARDS` và `ITEMS` (các mục đã sửa). Agent chạy `git diff <mốc>..HEAD` và kiểm như bước 7
   của B4 (không test hay assertion nào bị xoá, skip hay nới lỏng, không file nào nằm ngoài yêu cầu, kể cả luật
@@ -212,7 +213,7 @@ mục `Lệnh build và test`.
 Làm theo [`b4-code.md`](b4-code.md) (`${CLAUDE_SKILL_DIR}/b4-code.md`) khi vào bước này.
 
 **Ra:** `04-implementation.md` gồm: phương án đã chọn; nhánh; `BASE`; dòng `Số lô`; `Bảng bước` với mọi dòng
-`xong`; `Việc phát sinh`; danh sách commit (`git log --oneline BASE..HEAD`).
+`xong`; `Việc phát sinh`; `## Cải thiện`; danh sách commit (`git log --oneline BASE..HEAD`).
 
 ## B5. Review và sửa
 
@@ -224,7 +225,7 @@ Làm theo [`b5-review.md`](b5-review.md) (`${CLAUDE_SKILL_DIR}/b5-review.md`) kh
 mục `## Verdict` theo khung `## Verdict` và `## Minor` trong `b5-review.md`, mục `## Phát hiện bị bác`, và với
 mỗi phát hiện không bị bác: đã sửa (commit nào), `hỏng` (lý do) hay không sửa (lý do); Minor ghi trong mục
 `## Minor` theo khung, cột `#` giữ đúng số
-`#` reviewer đặt (cũng là số trong `STEP`).
+`#` reviewer đặt (cũng là số trong `STEP`); dòng `Mốc sửa vòng <n>`; `## Cải thiện`.
 
 ## B6. Verify
 
@@ -233,8 +234,8 @@ mỗi phát hiện không bị bác: đã sửa (commit nào), `hỏng` (lý do)
 Làm theo [`b6-verify.md`](b6-verify.md) (`${CLAUDE_SKILL_DIR}/b6-verify.md`) khi vào bước này.
 
 **Ra:** `06-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi, comment check) và các
-lần sửa (mốc, dòng agent trả, kết quả kiểm diff). Ghi `Trạng thái: xong` khi lần chạy mới nhất không có lệnh
-đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
+lần sửa (mốc, dòng agent trả, kết quả kiểm diff, `## Cải thiện`). Ghi `Trạng thái: xong` khi lần chạy mới nhất
+không có lệnh đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
 
 ## B7. Bằng chứng
 
@@ -259,6 +260,8 @@ hoặc ảnh để người dùng tự xem, các commit sửa của B6 (từ m�
 Blocker hoặc Major còn lại (không tính phát hiện bị bác), Minor đã bỏ qua (các dòng `hỏng` và `không sửa` trong
 mục `## Minor` của các `05-review-<n>.md`, và Minor của `### Review lần sửa`), "Phát hiện bị bác" (các dòng trong mục
 `## Phát hiện bị bác` của mọi `05-review-<n>.md`, kèm bằng chứng bác, để người dùng tự xem lại), `Việc phát sinh`,
+`Cải thiện` (các dòng `## Cải thiện` của `04-implementation.md`, mọi `05-review-<n>.md` và các lần sửa của
+`06-verify.md`, mỗi cải thiện một dòng),
 đường dẫn `DIR`, và lệnh `git push -u origin <nhánh>` để họ tự push. Báo cáo có một khối riêng chép nguyên mọi dòng
 `Tự quyết qua brainstorm` trong `Các quyết định` của `01-requirements.md`, kèm history, để người dùng chép vào PR
 body.

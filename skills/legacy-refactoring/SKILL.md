@@ -1,14 +1,14 @@
 ---
 name: legacy-refactoring
-description: Rules for changing untested or legacy code - characterization tests, Sprout/Wrap, seams, Branch by Abstraction, Strangler Fig, Mikado, cost ladder, SRP check, owner scope check. Use when a task touches legacy code, or when planning, coding, or reviewing an incremental refactor. Do not use for platform rules (use android-standards or kmp-standards).
+description: Rules for changing untested or legacy code - characterization tests, Boy Scout rule, Sprout/Wrap, seams, Branch by Abstraction, Strangler Fig, Mikado, cost ladder, SRP check, owner scope check. Use when a task touches legacy code, or when planning, coding, or reviewing an incremental refactor. Do not use for platform rules (use android-standards or kmp-standards).
 ---
 
 # Legacy refactoring
 
-Nguồn duy nhất cho cách xử lý code cũ bị chạm, thang chi phí, Kiểm tra SRP,
+Nguồn duy nhất cho cách xử lý code cũ bị chạm, luật Boy Scout, thang chi phí, Kiểm tra SRP,
 Kiểm tra phạm vi owner và định nghĩa kỹ thuật.
 Đọc khi code đích là legacy chưa test (không có test bao phủ, hoặc không khởi tạo được trong test),
-hoặc khi cần Kiểm tra SRP/phạm vi owner.
+hoặc khi cần Boy Scout, Kiểm tra SRP/phạm vi owner.
 Đây là heuristic tổng hợp từ Feathers, Fowler, Hammant, Ellnestam/Brolund, không phải quy tắc chuẩn ngành.
 
 Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính năng; task refactor thuần
@@ -35,6 +35,21 @@ Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính nă
 - Phần lệch chuẩn ngoài phạm vi chạm tới không refactor; ghi vào `Đề xuất refactor tiếp`
   (trong `/feature-workflow`: `fw-4-implement` ghi vào `Việc phát sinh` kèm danh sách file, không ghi hai nơi).
 - Luật không dựng abstraction mới khi <2 consumer (mục Quy ước chung) vẫn giữ: refactor về chuẩn không phải lý do dựng abstraction.
+
+## Boy Scout
+
+- Đơn vị: mỗi mục `STEP` sửa file có sẵn (trong `/feature-workflow`: mỗi mục của `fw-4-implement`).
+  Áp dụng cho mọi file có sẵn mà mục sửa, kể cả doc và prompt (skill/agent markdown), vì ở repo kiểu này
+  đó là code. Config thuần (JSON, version) được miễn và không cần ghi lý do.
+- Phạm vi: chỉ hàm hoặc class (với doc/prompt: section) mục đó sửa; phần chỉ đọc hoặc gọi tới thì ngoài phạm vi.
+- Cải thiện ít nhất một chỗ trong phạm vi, không đổi hành vi. Được phép (danh sách đóng): đổi tên cho rõ,
+  tách hàm, bỏ lặp, thay magic number bằng hằng có tên, xoá code chết hoặc comment cũ, đơn giản điều kiện,
+  thêm test thiếu cho hành vi bị chạm. Loại khác không tính là cải thiện.
+- Cấm: đổi hành vi; thêm abstraction mới (luật <2 consumer ở mục Quy ước chung vẫn giữ); đổi chỉ format;
+  đổi ngoài phạm vi chạm.
+- Commit `refactor` riêng, test xanh, đứng trước commit tính năng của mục.
+  Mục cũng chạy `## Code cũ bị chạm` thì commit `refactor` của mục đó tính là cải thiện; không tạo commit thứ hai.
+- Không có gì đáng sửa: ghi `không có cải thiện: <lý do>`; không đổi chỉ để đủ luật.
 
 ## Kiểm tra SRP
 

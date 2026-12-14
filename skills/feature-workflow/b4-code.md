@@ -34,6 +34,8 @@
    nguyên `<hash>`, kể cả dạng `<refactor-hash>+<hash>` của mục có commit `refactor` riêng; `<lý do>`
    chép nguyên, kể cả `(giữ refactor <refactor-hash>)`. Chép các việc trong
    `Việc phát sinh` của nó vào mục cùng tên của `04-implementation.md`; không làm luôn việc ngoài phạm vi.
+   Chép khối `Cải thiện` của nó (`<#> <loại>: <mô tả>` hoặc `<#> không có cải thiện: <lý do>`) vào mục
+   `## Cải thiện` của `04-implementation.md`.
    Có dòng `hỏng` hoặc agent trả `lỗi`: dừng, không chạy lô sau, báo người dùng lỗi và những gì đã thử.
    Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>` và dòng `hỏng không đưa được vào harness: <vùng>`:
    xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md` trước khi hỏi người dùng.

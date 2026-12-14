@@ -57,7 +57,9 @@ Thiếu input nào thì báo thiếu gì và dừng.
       `legacy-refactoring/SKILL.md` (`LEGACY_RULES`; thiếu thì Glob `**/legacy-refactoring/SKILL.md`):
       characterization test cho phần chạm tới trước, rồi refactor phần đó thành commit `refactor` riêng
       (qua bước 3 và 4) trước commit tính năng của mục; dòng output của mục ghi `<refactor-hash>+<hash>`
-      (bước 4). Pattern trái chuẩn đó còn ở file mục không chạm tới thì không tự migrate, ghi vào
+      (bước 4). Mục sửa file có sẵn thì làm theo `## Boy Scout` của `legacy-refactoring/SKILL.md`: cải
+      thiện một chỗ trong phạm vi mục bằng commit `refactor` riêng như trên, hoặc ghi lý do không có cải
+      thiện. Pattern trái chuẩn đó còn ở file mục không chạm tới thì không tự migrate, ghi vào
       `Việc phát sinh` kèm danh sách file.
       Phần chạm tới không đưa được vào harness thì không hỏi người dùng: `Các quyết định` của
       `REQUIREMENTS` có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ
@@ -88,7 +90,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
       (`git add -p`, `git apply --cached`). Commit xong thì `git status --porcelain` phải sạch. Ghi
       `<#> xong <hash>`; mục có commit `refactor` riêng ở bước 2 thì `<hash>` là
       `<refactor-hash>+<hash>` (hash commit `refactor`, dấu `+`, hash commit tính năng), không thêm
-      dòng thứ hai.
+      dòng thứ hai. Mục không có cải thiện thì body commit tính năng có dòng
+      `không có cải thiện: <lý do>`.
       Commit của một mục trước đã sửa luôn mục này (không còn gì để sửa, test của mục xanh): không commit
       thêm, ghi `<#> xong <hash của commit đó>`.
    5. Sửa 2 lần vẫn đỏ: không commit, khôi phục file của mục đó
@@ -112,10 +115,13 @@ Trả tối đa 30 dòng. Với output dài, chỉ chép dòng tóm tắt và c�
    `STEP`, theo số của mục: `<#> xong <hash>`, `<#> hỏng <lý do>` hoặc `<#> chưa`. Mục có commit
    `refactor` riêng: `<hash>` là `<refactor-hash>+<hash>`, và dòng `hỏng` kết thúc bằng
    `(giữ refactor <refactor-hash>)` khi commit đó đã lên nhánh.
-2. File đã sửa.
-3. Test của mục đã chạy, mỗi mục một dòng: `<#> | <lệnh test> | exit code lần đỏ | exit code lần cuối`,
-   hoặc `<#> | không có test của mục`. Mục `hỏng`: thêm tối đa 10 dòng lỗi và những gì đã thử.
+2. File đã sửa, một dòng, ngăn bằng dấu phẩy.
+3. Test của mục đã chạy, mỗi mục một dòng: `<#> | <lệnh test> | exit code lần đỏ | exit code lần cuối`;
+   các mục không có test gộp một dòng `<#>, <#> | không có test của mục`. Mục `hỏng`: thêm tối đa 10 dòng
+   lỗi và những gì đã thử.
 4. `Việc phát sinh`: mỗi việc một dòng, hoặc `không có`.
+5. `Cải thiện`: mỗi mục sửa file có sẵn (trừ config thuần) một dòng `<#> <loại>: <mô tả>` hoặc
+   `<#> không có cải thiện: <lý do>`; không mục nào thì một dòng `Cải thiện: không có`.
 </output>
 
 ## Trả về
@@ -126,4 +132,5 @@ Báo cáo ở trên mở đầu bằng khung chung mà session chính đọc:
 - `Dữ kiện: <≤5 dòng, file:line nếu có>`
 - `File: <đường dẫn tuyệt đối trong DIR, hoặc không>`
 
-Dưới `Dữ kiện` giữ các dòng `<#> xong <hash>` / `<#> hỏng <lý do>` của từng mục.
+Dưới `Dữ kiện` giữ các dòng `<#> xong <hash>` / `<#> hỏng <lý do>` của từng mục và các dòng của khối
+`Cải thiện` (`<#> <loại>: <mô tả>` hoặc `<#> không có cải thiện: <lý do>`).

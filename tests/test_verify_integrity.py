@@ -138,6 +138,17 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(file=name):
                 self.assertIn(pointer, flat(read("skills", "feature-workflow", name)))
 
+    def test_b5_review_records_fix_marker_and_resume_bounds_improvement_ranges(self):
+        """Verify b5-review.md writes the per-round fix marker, resume reads it with an upper bound and a fallback."""
+        b5 = flat(read("skills", "feature-workflow", "b5-review.md"))
+        self.assertIn("`Mốc sửa vòng <n>: <hash>`", b5)
+        self.assertGreaterEqual(b5.count("Mốc sửa vòng <n>"), 2)
+        resume = flat(read("skills", "feature-workflow", "resume.md"))
+        self.assertIn("dòng `Mốc sửa vòng <n>`", resume)
+        self.assertIn("run cũ", resume)
+        self.assertEqual(resume.count("<mốc>..<giới hạn>"), 4)
+        self.assertEqual(resume.count("`<mốc>..HEAD`"), 2)
+
     def test_feature_workflow_step_files_live_in_own_files(self):
         """Verify each of B4-B7 has its body in its own file, SKILL.md keeps Vào and Ra and points to the file where the step runs."""
         self.assertTrue(STEP_FILES)
@@ -932,6 +943,43 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("http://", text)
         self.assertNotIn("https://", text)
 
+    def test_legacy_boy_scout_rule(self):
+        """Verify the Boy Scout section states unit, scope, allowed and banned kinds, commit order and the exit line."""
+
+        text = read_legacy_catalog()
+        section = " ".join(text.split("\n## Boy Scout\n", 1)[1].split("\n## ", 1)[0].split())
+        for token in (
+            "mỗi mục `STEP` sửa file có sẵn",
+            "doc và prompt",
+            "Config thuần",
+            "không cần ghi lý do",
+            "chỉ hàm hoặc class",
+            "đổi tên cho rõ",
+            "tách hàm",
+            "bỏ lặp",
+            "thay magic number bằng hằng có tên",
+            "xoá code chết hoặc comment cũ",
+            "đơn giản điều kiện",
+            "thêm test thiếu cho hành vi bị chạm",
+            "đổi hành vi",
+            "thêm abstraction mới",
+            "đổi chỉ format",
+            "đổi ngoài phạm vi chạm",
+            "Commit `refactor` riêng, test xanh, đứng trước commit tính năng",
+            "không tạo commit thứ hai",
+            "không có cải thiện: <lý do>",
+            "không đổi chỉ để đủ luật",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, section)
+        self.assertNotIn("http://", section)
+        self.assertNotIn("https://", section)
+        self.assertIn("Boy Scout", read("skills", "legacy-refactoring", "references.md"))
+        self.assertIn("Boy Scout", read("README.md"))
+        description = text.split("\n", 3)[2]
+        self.assertIn("Boy Scout", description)
+        self.assertLessEqual(len(description.removeprefix("description: ")), 400)
+
     def test_legacy_catalog_refactors_touched_code_first(self):
         """Verify touched weak code gets characterization tests and a separate refactor commit, and in-place fixes need user consent."""
 
@@ -1411,6 +1459,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         skill = read("skills", "legacy-refactoring", "SKILL.md")
         rules = (
             "## Code cũ bị chạm",
+            "## Boy Scout",
             "## Kiểm tra SRP",
             "## Kiểm tra phạm vi owner",
             "## Thang chi phí",
@@ -2354,6 +2403,63 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, output)
 
+    def test_improvement_block_is_recorded_in_five_places(self):
+        """Verify the main session records the agent's Cải thiện block in B4, B5, the fix loop, the coordinator rule and the Ra of B4-B6."""
+        skill = workflow_text()
+        b4 = flat(read("skills", "feature-workflow", "b4-code.md").split("\n6. ", 1)[1].split("\n7. ", 1)[0])
+        self.assertIn("khối `Cải thiện`", b4)
+        self.assertIn("mục `## Cải thiện` của `04-implementation.md`", b4)
+        b5 = flat(read("skills", "feature-workflow", "b5-review.md").split("\n3. ", 1)[1].split("\n4. ", 1)[0])
+        self.assertIn("khối `Cải thiện`", b5)
+        self.assertIn("mục `## Cải thiện` của `05-review-<n>.md`", b5)
+        fix_loop = flat(skill.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0])
+        self.assertIn("khối `Cải thiện` của agent", fix_loop)
+        self.assertIn("mục `## Cải thiện` trong lần sửa của `06-verify.md`", fix_loop)
+        coordinator = flat(read("skills", "feature-workflow", "coordinator.md"))
+        self.assertIn("giữ thêm khối `Cải thiện` dưới `Dữ kiện`", coordinator)
+        for step, name in (("code", "04-implementation.md"), ("review", "05-review-<n>.md"), ("verify", "06-verify.md")):
+            heading = f"## {STEPS[step]}."
+            out = flat(skill.split(heading, 1)[1].split("**Ra:**", 1)[1].split("\n## ", 1)[0])
+            with self.subTest(step=step):
+                self.assertIn("`## Cải thiện`", out)
+        self.assertLess(len(read("skills", "feature-workflow", "SKILL.md").splitlines()), 300)
+
+    def test_resume_restores_improvements_from_git_log(self):
+        """Verify Làm tiếp restores ## Cải thiện in B4, B5 and B6 from git log subjects and the no-improvement grep, without reading bodies or diffs."""
+        resume = read("skills", "feature-workflow", "resume.md")
+        steps = resume.split("\n4. ", 1)[1]
+        parts = {
+            "B4": steps.split("\n5. ", 1)[0],
+            "B5": steps.split("\n5. ", 1)[1].split("\n6. ", 1)[0],
+            "B6": steps.split("\n7. ", 1)[1].split("\n## ", 1)[0],
+        }
+        for name, part in parts.items():
+            text = flat(part)
+            with self.subTest(step=name):
+                self.assertIn("`## Cải thiện`", text)
+                self.assertIn("--grep='không có cải thiện:'", text)
+                self.assertIn("`<#> không có cải thiện: xem body <hash>`", text)
+                self.assertIn("không đọc body hay diff", text)
+        for name in ("B5", "B6"):
+            with self.subTest(range=name):
+                text = flat(parts[name])
+                self.assertIn("<mốc>..HEAD", text)
+                self.assertNotIn("--grep='không có cải thiện:' BASE..HEAD", text)
+
+    def test_final_report_lists_improvements(self):
+        """Verify Báo cáo cuối lists the improvements, one per line, from 04-implementation.md, every 05-review-<n>.md and the 06-verify.md fixes."""
+        report = flat(workflow_text().split("\n## Báo cáo cuối\n", 1)[1])
+        for token in (
+            "`Cải thiện`",
+            "mỗi cải thiện một dòng",
+            "`## Cải thiện` của `04-implementation.md`",
+            "mọi `05-review-<n>.md`",
+            "các lần sửa của `06-verify.md`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, report)
+        self.assertLess(len(read("skills", "feature-workflow", "SKILL.md").splitlines()), 300)
+
     def test_implementer_reuses_commit_of_an_earlier_item(self):
         """Verify an item already fixed by an earlier item's commit reports that commit instead of an extra one."""
         implementer = (ROOT_DIR / "agents" / f"{AGENTS['implement']}.md").read_text(encoding="utf-8")
@@ -2425,6 +2531,19 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertTrue((ROOT_DIR / "skills" / "legacy-refactoring" / "SKILL.md").is_file())
         self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / "comment-policy.md").is_file())
 
+        self.assertIn("làm theo `## Boy Scout` của `legacy-refactoring/SKILL.md`", code)
+        self.assertLess(code.index("characterization test"), code.index("## Boy Scout"))
+        self.assertNotIn("Tự quyết qua brainstorm", code.split("## Boy Scout", 1)[1].split("Pattern trái chuẩn", 1)[0])
+        self.assertIn("body commit tính năng", commit)
+        self.assertIn("không có cải thiện: <lý do>", commit)
+        for part in (output, " ".join(implementer.split("## Trả về", 1)[1].split())):
+            with self.subTest(part=part[:20]):
+                self.assertIn("`<#> không có cải thiện: <lý do>`", part)
+        self.assertIn("5. `Cải thiện`", output)
+        self.assertIn("`Cải thiện: không có`", output)
+        self.assertIn("`<#>, <#> | không có test của mục`", output)
+        self.assertIn("Dưới `Dữ kiện` giữ", " ".join(implementer.split("## Trả về", 1)[1].split()))
+
     def test_reviewer_checks_every_listed_usage(self):
         """Verify the reviewer judges each usage listed in REQUIREMENTS against the code at HEAD, not the diff."""
         steps = read("agents", f"{AGENTS['review']}.md").split("<steps>", 1)[1].split("</steps>", 1)[0]
@@ -2487,6 +2606,16 @@ class TestVerifyIntegrity(unittest.TestCase):
         minor = severity.split("- Minor:", 1)[1]
         self.assertNotIn("triệu chứng", minor)
         self.assertNotIn("base kém", minor)
+
+        read_log = " ".join(steps.split("\n2. ", 1)[1].split("\n3. ", 1)[0].split())
+        self.assertIn("`git log BASE..HEAD` có body", read_log)
+        boy = " ".join(steps.split("- Boy Scout:", 1)[1].split("\n   - ", 1)[0].split())
+        for token in ("`## Boy Scout` của `legacy-refactoring`", "commit `refactor` đứng trước", "không có cải thiện: <lý do>", "trừ config thuần"):
+            with self.subTest(token=token):
+                self.assertIn(token, boy)
+        self.assertIn("cải thiện Boy Scout chỉ mang tính hình thức", major)
+        self.assertIn("làm đổi hành vi", major)
+        self.assertIn("mục sửa file có sẵn không có cải thiện và không có lý do", " ".join(minor.split()))
 
     def test_implementer_runs_only_the_item_test(self):
         """Verify the implementer takes no CHECKS, runs only the item's test red then green, and never a baseline or full check run, so items do not block each other."""
