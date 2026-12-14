@@ -1313,7 +1313,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("bỏ qua:", b2_row)
         self.assertIn("B2 không bao giờ bị bỏ hẳn", flat(section(size, "## Không bao giờ bỏ")))
         never = flat(section(size, "## Không bao giờ bỏ"))
-        self.assertIn(f"{STEPS['review']} và {STEPS['verify']} không bao giờ bị bỏ khi code đổi", never)
+        self.assertIn(f"{STEPS['code']}, {STEPS['review']} và {STEPS['verify']} không bao giờ bị bỏ khi code đổi", never)
         skip = flat(section(size, "## Ghi bỏ qua"))
         self.assertIn("`bỏ qua: <lý do>`", skip)
         self.assertIn("`Làm tiếp` coi việc đó là xong", skip)
