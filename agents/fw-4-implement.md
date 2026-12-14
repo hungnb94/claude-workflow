@@ -115,7 +115,7 @@ Trả tối đa 30 dòng. Với output dài, chỉ chép dòng tóm tắt và c�
    `STEP`, theo số của mục: `<#> xong <hash>`, `<#> hỏng <lý do>` hoặc `<#> chưa`. Mục có commit
    `refactor` riêng: `<hash>` là `<refactor-hash>+<hash>`, và dòng `hỏng` kết thúc bằng
    `(giữ refactor <refactor-hash>)` khi commit đó đã lên nhánh.
-2. File đã sửa, một dòng, ngăn bằng `, `.
+2. File đã sửa, một dòng, ngăn bằng dấu phẩy.
 3. Test của mục đã chạy, mỗi mục một dòng: `<#> | <lệnh test> | exit code lần đỏ | exit code lần cuối`;
    các mục không có test gộp một dòng `<#>, <#> | không có test của mục`. Mục `hỏng`: thêm tối đa 10 dòng
    lỗi và những gì đã thử.
