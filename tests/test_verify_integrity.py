@@ -138,6 +138,17 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(file=name):
                 self.assertIn(pointer, flat(read("skills", "feature-workflow", name)))
 
+    def test_b5_review_records_fix_marker_and_resume_bounds_improvement_ranges(self):
+        """Verify b5-review.md writes the per-round fix marker, resume reads it with an upper bound and a fallback."""
+        b5 = flat(read("skills", "feature-workflow", "b5-review.md"))
+        self.assertIn("`Mốc sửa vòng <n>: <hash>`", b5)
+        self.assertGreaterEqual(b5.count("Mốc sửa vòng <n>"), 2)
+        resume = flat(read("skills", "feature-workflow", "resume.md"))
+        self.assertIn("dòng `Mốc sửa vòng <n>`", resume)
+        self.assertIn("run cũ", resume)
+        self.assertEqual(resume.count("<mốc>..<giới hạn>"), 4)
+        self.assertEqual(resume.count("`<mốc>..HEAD`"), 2)
+
     def test_feature_workflow_step_files_live_in_own_files(self):
         """Verify each of B4-B7 has its body in its own file, SKILL.md keeps Vào and Ra and points to the file where the step runs."""
         self.assertTrue(STEP_FILES)

@@ -225,7 +225,7 @@ Làm theo [`b5-review.md`](b5-review.md) (`${CLAUDE_SKILL_DIR}/b5-review.md`) kh
 mục `## Verdict` theo khung `## Verdict` và `## Minor` trong `b5-review.md`, mục `## Phát hiện bị bác`, và với
 mỗi phát hiện không bị bác: đã sửa (commit nào), `hỏng` (lý do) hay không sửa (lý do); Minor ghi trong mục
 `## Minor` theo khung, cột `#` giữ đúng số
-`#` reviewer đặt (cũng là số trong `STEP`); `## Cải thiện`.
+`#` reviewer đặt (cũng là số trong `STEP`); dòng `Mốc sửa vòng <n>`; `## Cải thiện`.
 
 ## B6. Verify
 
