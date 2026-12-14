@@ -2429,6 +2429,11 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn("--grep='không có cải thiện:'", text)
                 self.assertIn("`<#> không có cải thiện: xem body <hash>`", text)
                 self.assertIn("không đọc body hay diff", text)
+        for name in ("B5", "B6"):
+            with self.subTest(range=name):
+                text = flat(parts[name])
+                self.assertIn("<mốc>..HEAD", text)
+                self.assertNotIn("--grep='không có cải thiện:' BASE..HEAD", text)
 
     def test_final_report_lists_improvements(self):
         """Verify Báo cáo cuối lists the improvements, one per line, from 04-implementation.md, every 05-review-<n>.md and the 06-verify.md fixes."""
