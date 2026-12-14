@@ -2539,6 +2539,16 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("triệu chứng", minor)
         self.assertNotIn("base kém", minor)
 
+        read_log = " ".join(steps.split("\n2. ", 1)[1].split("\n3. ", 1)[0].split())
+        self.assertIn("`git log BASE..HEAD` có body", read_log)
+        boy = " ".join(steps.split("- Boy Scout:", 1)[1].split("\n   - ", 1)[0].split())
+        for token in ("`## Boy Scout` của `legacy-refactoring`", "commit `refactor` đứng trước", "không có cải thiện: <lý do>", "trừ config thuần"):
+            with self.subTest(token=token):
+                self.assertIn(token, boy)
+        self.assertIn("cải thiện Boy Scout chỉ mang tính hình thức", major)
+        self.assertIn("làm đổi hành vi", major)
+        self.assertIn("mục sửa file có sẵn không có cải thiện và không có lý do", " ".join(minor.split()))
+
     def test_implementer_runs_only_the_item_test(self):
         """Verify the implementer takes no CHECKS, runs only the item's test red then green, and never a baseline or full check run, so items do not block each other."""
         implementer = (ROOT_DIR / "agents" / f"{AGENTS['implement']}.md").read_text(encoding="utf-8")

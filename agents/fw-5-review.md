@@ -36,8 +36,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
 1. Đọc `REQUIREMENTS`, `COMMENT_POLICY`, và các file trong `STANDARDS` cùng những file tham chiếu mà bảng
    của chuẩn chỉ tới cho diff này.
    Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`).
-2. Chạy `git log --oneline BASE..HEAD` và `git diff BASE..HEAD`. Đọc thêm code quanh mỗi hunk, và grep
-   các nơi gọi tới hàm hoặc class bị sửa.
+2. Chạy `git log BASE..HEAD` có body (để thấy dòng `không có cải thiện`) và `git diff BASE..HEAD`.
+   Đọc thêm code quanh mỗi hunk, và grep các nơi gọi tới hàm hoặc class bị sửa.
 3. Kiểm, mỗi phát hiện phải có file:line làm bằng chứng:
    - Từng acceptance criterion: đạt hay không.
    - Chỗ dùng: với mỗi chỗ dùng trong danh sách của mục file hoặc khu vực liên quan của `REQUIREMENTS`,
@@ -55,6 +55,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
      với code đã có trong repo (grep theo tên, từ đồng nghĩa và kiểu dữ liệu; dẫn file:line của bản có
      sẵn); build thêm lên code lệch chuẩn hoặc lẫn trách nhiệm mà không refactor phần chạm tới; vá
      triệu chứng thay vì sửa nguyên nhân gốc.
+   - Boy Scout: theo `## Boy Scout` của `legacy-refactoring`: commit tính năng sửa file có sẵn (trừ config
+     thuần) mà không có commit `refactor` đứng trước và body không có `không có cải thiện: <lý do>`.
    - Comment: chạy `sh <COMMENT_CHECK> <BASE>` và dùng output làm danh sách comment được thêm, đánh giá
      từng dòng theo `COMMENT_POLICY`, mức theo `Mức độ khi review` của nó. Script exit 2 thì ghi lý do
      và tự dò comment được thêm trong diff. Ngoài các dòng đó, đọc comment có sẵn trong function/block bị
@@ -68,8 +70,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
 - Blocker: không đạt acceptance criterion, build hoặc test đỏ, mất dữ liệu, lỗ hổng bảo mật.
 - Major: bug xảy ra trong tình huống thực tế, hành vi mới thiếu test, rủi ro hồi quy, vấn đề maintain sẽ
   lan sang code khác, build thêm lên base kém mà không refactor phần chạm tới, vá triệu chứng thay vì
-  sửa gốc.
-- Minor: đặt tên, comment, dọn dẹp nhỏ.
+  sửa gốc, cải thiện Boy Scout chỉ mang tính hình thức (ngoài danh sách được phép) hoặc làm đổi hành vi.
+- Minor: đặt tên, comment, dọn dẹp nhỏ, mục sửa file có sẵn không có cải thiện và không có lý do.
 </severity>
 
 <constraints>
