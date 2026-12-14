@@ -41,7 +41,8 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    (`${CLAUDE_SKILL_DIR}/b4-code.md`).
    Khôi phục `## Cải thiện` của `04-implementation.md` từ `git log --oneline BASE..HEAD`: commit có subject
    `refactor` mà chưa có dòng thì ghi `<#> <subject>`; commit trong
-   `git log --oneline --grep='không có cải thiện:' BASE..HEAD` mà chưa có dòng thì ghi `<#> không có cải thiện: xem body <hash>`; không đọc body hay diff.
+   `git log --oneline --grep='không có cải thiện:' BASE..HEAD` mà chưa có dòng thì ghi
+   `<#> không có cải thiện: xem body <hash>`; không đọc body hay diff.
 5. Đang ở B5: đọc `05-review-<n>.md` mới nhất và `git log --oneline BASE..HEAD`. Commit sửa chưa ghi vào
    file đó: ghi `xong <commit>` vào phát hiện tương ứng trước, để không sửa một phát hiện hai lần.
    Commit `refactor` mà sau nó chưa có commit sửa của cùng phát hiện thì chưa tính `xong`.
