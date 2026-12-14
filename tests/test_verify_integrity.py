@@ -2312,7 +2312,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Chạy 7 bước", read("skills", "feature-workflow", "deliverable-routing.md"))
 
     def test_feature_workflow_b3_splits_rows_into_batches(self):
-        """Verify B4 gives all step rows to one implementer by default, splits into sequential batches of about 9 rows each with no cap, and records each row as returned."""
+        """Verify B4 splits step rows into about rows/9 sequential batches by default (minimum 1), with no cap, and records each row as returned."""
         body = workflow_text().split("---", 2)[2]
         self.assertNotIn("Mỗi dòng một agent", body)
         plan = body.split(f"## {STEPS['plan']}.", 1)[1].split(f"## {STEPS['code']}.", 1)[0]
