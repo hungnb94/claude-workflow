@@ -245,6 +245,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("#4+#7", "`Số lô: <n> - <lý do>`", "| # | Mục tiêu | File dự kiến | Lô | Trạng thái |", "Blocker và Major", "Không ghi mục `## Review kế hoạch`", "và không ghi dòng `Trạng thái`"):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
+        for token in ("số dòng / 9", "tối thiểu 1", "chỉ tăng", "không có trần", "`plan-review.md`"):
+            with self.subTest(token=token):
+                self.assertIn(token, steps)
+        self.assertNotIn("tối đa 3 lô", steps)
 
     def test_blocker_agent_can_skill_and_write_but_stays_off_the_edit_tool_and_degrades_without_spawn(self):
         """Verify fw-0-blocker has the Skill and Write tools but not Edit, matches the fw agent name pattern, calls solution-brainstorm in caller mode, falls back to inline brainstorm when it cannot spawn, fails on a Skill error, and returns the auto-decide verdict."""
