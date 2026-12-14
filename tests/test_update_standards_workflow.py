@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+TEMPLATES = ROOT_DIR / "skills" / "update-standards" / "templates.md"
 WORKFLOW = ROOT_DIR / ".github" / "workflows" / "update-standards.yml"
 
 
@@ -125,6 +126,89 @@ class TestRunJobBeforeClaude(unittest.TestCase):
 
     def test_run_job_does_not_name_the_app_credentials(self):
         self.assertNotIn("UPDATE_STANDARDS_APP", job_text("run"))
+
+
+def claude_step():
+    for step in steps(job_text("run")):
+        if "anthropics/claude-code-action@" in step:
+            return step
+    raise AssertionError("claude-code-action step not found")
+
+
+def tool_list(flag):
+    match = re.search(rf'{flag} "([^"]*)"', claude_step())
+    if not match:
+        raise AssertionError(f"{flag} not found")
+    return match.group(1).split(",")
+
+
+def template_number(name):
+    for line in TEMPLATES.read_text(encoding="utf-8").splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) >= 2 and cells[0] == name and cells[1].isdigit():
+            return int(cells[1])
+    raise AssertionError(f"'{name}' not in templates.md")
+
+
+class TestClaudeStep(unittest.TestCase):
+
+    def test_pick_runs_before_the_model(self):
+        job = job_text("run")
+        self.assertLess(job.index("id: pick"), job.index("anthropics/claude-code-action@"))
+
+    def test_login_is_the_subscription_token_only(self):
+        step = claude_step()
+        self.assertIn("claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", step)
+        self.assertNotIn("anthropic_api_key", step)
+
+    def test_action_gets_only_the_read_only_workflow_token(self):
+        self.assertIn("github_token: ${{ github.token }}", claude_step())
+
+    def test_prompt_calls_the_skill_with_the_picked_values(self):
+        self.assertIn(
+            "prompt: /workflow:update-standards ${{ steps.pick.outputs.skill }} ${{ steps.pick.outputs.topic }}",
+            claude_step(),
+        )
+
+    def test_limits_match_templates(self):
+        step = claude_step()
+        self.assertIn(f"--max-turns {template_number('Suggested max turns')}", step)
+        self.assertIn(f"--max-budget-usd {template_number('Suggested max budget USD')}", step)
+
+    def test_plugin_comes_from_the_marketplace_not_from_the_workspace(self):
+        step = claude_step()
+        self.assertIn("plugin_marketplaces: https://github.com/${{ github.repository }}.git", step)
+        self.assertIn("plugins: workflow@claude-workflow", step)
+        self.assertNotIn("--plugin-dir", step)
+
+    def test_allowlist_has_no_bare_file_tool(self):
+        allowed = tool_list("--allowedTools")
+        for bare in ("Read", "Edit", "Write", "Bash"):
+            self.assertNotIn(bare, allowed)
+
+    def test_allowlist_writes_only_skills_and_the_pr_body_folder(self):
+        allowed = tool_list("--allowedTools")
+        self.assertIn("Edit(./skills/**)", allowed)
+        self.assertIn("Edit(./.git/update-standards/**)", allowed)
+        self.assertIn("Read(./**)", allowed)
+        self.assertEqual([rule for rule in allowed if rule.startswith("Write(")], [])
+
+    def test_allowlist_leaves_out_git_commands_that_can_write_files_or_config(self):
+        joined = ",".join(tool_list("--allowedTools"))
+        for command in ("git diff", "git log", "git config", "git push", "git fetch"):
+            self.assertNotIn(f"Bash({command}", joined)
+
+    def test_deny_blocks_proc_and_every_code_folder_for_both_edit_and_write(self):
+        denied = tool_list("--disallowedTools")
+        self.assertIn("Read(//proc/**)", denied)
+        for folder in ("scripts", ".github", "tests", ".claude"):
+            for tool in ("Edit", "Write"):
+                self.assertIn(f"{tool}(./{folder}/**)", denied)
+
+    def test_deny_blocks_network_and_push_commands(self):
+        denied = tool_list("--disallowedTools")
+        for rule in ("Bash(git push:*)", "Bash(gh:*)", "Bash(curl:*)"):
+            self.assertIn(rule, denied)
 
 
 if __name__ == "__main__":

@@ -71,3 +71,20 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      # Web pages are untrusted, so the model gets a short allowlist. Path rules use the Edit form
+      # because Claude Code matches Write against Edit rules; Write(path) rules never match.
+      # The plugin is installed from the marketplace and not with --plugin-dir: a directory loaded
+      # with --plugin-dir becomes a protected path, which would block edits under skills/.
+      - name: Update the standards
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          plugin_marketplaces: https://github.com/${{ github.repository }}.git
+          plugins: workflow@claude-workflow
+          prompt: /workflow:update-standards ${{ steps.pick.outputs.skill }} ${{ steps.pick.outputs.topic }}
+          claude_args: |
+            --max-turns 80 --max-budget-usd 5
+            --allowedTools "WebSearch,WebFetch,Read(./**),Glob,Grep,Edit(./skills/**),Edit(./.git/update-standards/**),Bash(git status:*),Bash(git rev-parse:*),Bash(git branch:*),Bash(git checkout -b:*),Bash(git switch -c:*),Bash(git add:*),Bash(git commit:*),Bash(python3 scripts/verify-standards.py:*),Bash(mkdir -p:*)"
+            --disallowedTools "Read(//proc/**),Edit(./scripts/**),Write(./scripts/**),Edit(./.github/**),Write(./.github/**),Edit(./tests/**),Write(./tests/**),Edit(./.claude/**),Write(./.claude/**),Bash(git push:*),Bash(git fetch:*),Bash(git diff:*),Bash(git log:*),Bash(git config:*),Bash(gh:*),Bash(curl:*)"
