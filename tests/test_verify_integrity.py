@@ -2413,6 +2413,23 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn("`## Cải thiện`", out)
         self.assertLess(len(read("skills", "feature-workflow", "SKILL.md").splitlines()), 300)
 
+    def test_resume_restores_improvements_from_git_log(self):
+        """Verify Làm tiếp restores ## Cải thiện in B4, B5 and B6 from git log subjects and the no-improvement grep, without reading bodies or diffs."""
+        resume = read("skills", "feature-workflow", "resume.md")
+        steps = resume.split("\n4. ", 1)[1]
+        parts = {
+            "B4": steps.split("\n5. ", 1)[0],
+            "B5": steps.split("\n5. ", 1)[1].split("\n6. ", 1)[0],
+            "B6": steps.split("\n7. ", 1)[1].split("\n## ", 1)[0],
+        }
+        for name, part in parts.items():
+            text = flat(part)
+            with self.subTest(step=name):
+                self.assertIn("`## Cải thiện`", text)
+                self.assertIn("--grep='không có cải thiện:'", text)
+                self.assertIn("`<#> không có cải thiện: xem body <hash>`", text)
+                self.assertIn("không đọc body hay diff", text)
+
     def test_implementer_reuses_commit_of_an_earlier_item(self):
         """Verify an item already fixed by an earlier item's commit reports that commit instead of an extra one."""
         implementer = (ROOT_DIR / "agents" / f"{AGENTS['implement']}.md").read_text(encoding="utf-8")

@@ -39,6 +39,9 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    đã `xong` thì chạy
    bước 7 của B4; các lô sửa diff đã ghi trong `Số lô` được tính vào giới hạn 2 lần sửa của bước đó
    (`${CLAUDE_SKILL_DIR}/b4-code.md`).
+   Khôi phục `## Cải thiện` của `04-implementation.md` từ `git log --oneline BASE..HEAD`: commit có subject
+   `refactor` mà chưa có dòng thì ghi `<#> <subject>`; commit trong
+   `git log --oneline --grep='không có cải thiện:' BASE..HEAD` mà chưa có dòng thì ghi `<#> không có cải thiện: xem body <hash>`; không đọc body hay diff.
 5. Đang ở B5: đọc `05-review-<n>.md` mới nhất và `git log --oneline BASE..HEAD`. Commit sửa chưa ghi vào
    file đó: ghi `xong <commit>` vào phát hiện tương ứng trước, để không sửa một phát hiện hai lần.
    Commit `refactor` mà sau nó chưa có commit sửa của cùng phát hiện thì chưa tính `xong`.
@@ -60,6 +63,9 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    bước 2 và bước 3 của B5, hoặc lúc agent đang sửa) thì xử lý như bước 3 của B5: Minor có file ngoài
    `git diff --name-only BASE..HEAD` ghi `không sửa: ngoài diff`, phần còn lại
    giao cho một `fw-4-implement` mới.
+   Khôi phục `## Cải thiện` của `05-review-<n>.md` từ `git log --oneline BASE..HEAD`: commit có subject `refactor` mà
+   chưa có dòng thì ghi `<#> <subject>`; commit trong `git log --oneline --grep='không có cải thiện:' BASE..HEAD`
+   mà chưa có dòng thì ghi `<#> không có cải thiện: xem body <hash>`; không đọc body hay diff.
 6. File Ra `01` tới `04` đều `xong` và chưa có `06-verify.md`: vòng review mới nhất là vòng 1 và có
    Blocker hoặc Major không bị bác thì chạy vòng 2 của B5; còn lại chạy B6. Run cũ có mục `## Bằng chứng cuối`
    trong `05-review-<n>.md` mà không có `06-verify.md`: coi B6 chưa chạy và chạy B6 từ đầu; mục cũ đó
@@ -68,7 +74,12 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    `Mốc sửa từ run cũ: <commit>`, làm mốc cho review ở bước 5 của B7 (`${CLAUDE_SKILL_DIR}/b7-evidence.md`).
 7. Đang ở B6 hoặc B7: đọc `06-verify.md`, `07-evidence.md` (nếu có) và `git log --oneline BASE..HEAD`.
    Các lần sửa đã ghi trong `06-verify.md` được tính vào giới hạn lần sửa của B6. Commit trên nhánh mà
-   chưa file nào ghi thì ghi vào lần sửa tương ứng trước. Lần sửa có mục `hỏng không đưa được vào harness`
+   chưa file nào ghi thì ghi vào lần sửa tương ứng trước.
+   Khôi phục `## Cải thiện` trong lần sửa của `06-verify.md` từ `git log --oneline BASE..HEAD`: commit có
+   subject `refactor` mà chưa có dòng thì ghi `<#> <subject>`; commit trong
+   `git log --oneline --grep='không có cải thiện:' BASE..HEAD` mà chưa có dòng thì ghi
+   `<#> không có cải thiện: xem body <hash>`; không đọc body hay diff.
+   Lần sửa có mục `hỏng không đưa được vào harness`
    hoặc `hỏng test có sẵn cần đổi kỳ vọng` thì xử lý theo bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`
    (vẫn là lần sửa đó) trước, rồi:
    - Lần sửa bị ngắt (còn mục chưa `xong` hay `hỏng`): các mục đó giao cho một `fw-4-implement` mới,
