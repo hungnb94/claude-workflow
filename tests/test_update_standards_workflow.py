@@ -297,5 +297,81 @@ class TestPublishGuard(unittest.TestCase):
         self.assertIn("if: steps.check.outputs.publish == 'true'", switch)
 
 
+GATE = "if: steps.check.outputs.publish == 'true'"
+
+
+def publish_step(marker):
+    for step in steps(job_text("publish")):
+        if marker in step:
+            return step
+    raise AssertionError(f"no publish step with '{marker}'")
+
+
+class TestPublishRelease(unittest.TestCase):
+
+    def test_every_step_after_check_is_gated_on_publish(self):
+        job = job_text("publish")
+        later = steps(job)[[i for i, step in enumerate(steps(job)) if "id: check" in step][0] + 1:]
+        self.assertEqual(len(later), 7)
+        for step in later:
+            self.assertIn(GATE, step)
+
+    def test_pr_meta_reads_the_skill_from_the_run_job(self):
+        meta = step_with_id(job_text("publish"), "meta")
+        self.assertIn("SKILL: ${{ needs.run.outputs.skill }}", meta)
+        self.assertIn('python3 scripts/standards_week.py pr-meta --skill "$SKILL" >> "$GITHUB_OUTPUT"', meta)
+
+    def test_version_is_bumped_once_in_the_whole_workflow(self):
+        self.assertEqual(workflow_text().count("bump-version.py --bump-type minor"), 1)
+        self.assertIn("--write-manifests", step_with_id(job_text("publish"), "bump"))
+
+    def test_release_commit_names_the_version_read_after_the_bump(self):
+        bump = step_with_id(job_text("publish"), "bump")
+        self.assertIn("python3 scripts/standards_week.py version", bump)
+        self.assertIn('git commit -m "chore(release): bump version to $NEXT_VERSION"', bump)
+        self.assertNotIn("steps.bump.outputs", workflow_text())
+        self.assertIn('-z "$NEXT_VERSION"', bump)
+
+    def test_verify_checks_the_release_commit_and_the_version_gate(self):
+        verify = step_with_id(job_text("publish"), "verify")
+        self.assertIn('standards_week.py verify-release --base "$BASE" >> "$GITHUB_OUTPUT"', verify)
+        self.assertIn('PR_TITLE="$TITLE" python3 scripts/bump-version.py --check', verify)
+
+    def test_app_token_is_minted_after_check_and_verify_with_two_write_scopes(self):
+        job = job_text("publish")
+        app = step_with_id(job, "app")
+        self.assertLess(job.index("id: check"), job.index("id: app"))
+        self.assertLess(job.index("id: verify"), job.index("id: app"))
+        self.assertIn("actions/create-github-app-token@", app)
+        self.assertIn("client-id: ${{ vars.UPDATE_STANDARDS_APP_ID }}", app)
+        self.assertIn("private-key: ${{ secrets.UPDATE_STANDARDS_APP_PRIVATE_KEY }}", app)
+        self.assertIn("permission-contents: write", app)
+        self.assertIn("permission-pull-requests: write", app)
+        self.assertEqual(len(re.findall(r"permission-", app)), 2)
+
+    def test_push_follows_the_token_ignores_hooks_and_never_forces(self):
+        job = job_text("publish")
+        push = publish_step("git -c core.hooksPath=/dev/null push")
+        self.assertLess(job.index("id: app"), job.index("core.hooksPath=/dev/null push"))
+        self.assertIn("GH_TOKEN: ${{ steps.app.outputs.token }}", push)
+        self.assertIn('"HEAD:refs/heads/$BRANCH"', push)
+        self.assertNotIn("--force", workflow_text())
+        self.assertNotIn("-f ", push)
+
+    def test_pr_uses_the_meta_title_and_adds_the_version_line(self):
+        pr = publish_step("gh pr create")
+        self.assertIn("TITLE: ${{ steps.meta.outputs.title }}", pr)
+        self.assertIn("VERSION: ${{ steps.verify.outputs.version }}", pr)
+        self.assertIn("DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}", pr)
+        self.assertIn("GH_TOKEN: ${{ steps.app.outputs.token }}", pr)
+        self.assertIn('--body-file "$body"', pr)
+        self.assertIn("Version bump: %s (by the workflow)", pr)
+
+    def test_app_credentials_live_only_in_the_publish_job(self):
+        self.assertNotIn("UPDATE_STANDARDS_APP", job_text("run"))
+        code = "\n".join(line for line in workflow_text().splitlines() if not line.lstrip().startswith("#"))
+        self.assertEqual(len(re.findall(r"UPDATE_STANDARDS_APP_(ID|PRIVATE_KEY)", code)), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

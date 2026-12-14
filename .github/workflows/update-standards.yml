@@ -179,3 +179,69 @@ jobs:
         env:
           REF: ${{ steps.fetch.outputs.ref }}
         run: git switch "${REF#refs/heads/}"
+
+      - name: Derive the PR title
+        id: meta
+        if: steps.check.outputs.publish == 'true'
+        env:
+          SKILL: ${{ needs.run.outputs.skill }}
+        run: python3 scripts/standards_week.py pr-meta --skill "$SKILL" >> "$GITHUB_OUTPUT"
+
+      # The only place the version changes. The skill does not bump, and check rejects a bump by the model.
+      - name: Bump the version once
+        id: bump
+        if: steps.check.outputs.publish == 'true'
+        run: |
+          python3 scripts/bump-version.py --bump-type minor --write-manifests
+          v="$(python3 scripts/standards_week.py version)"
+          NEXT_VERSION="${v#version=}"
+          if [ -z "$NEXT_VERSION" ]; then
+            echo "could not read the new version" >&2
+            exit 1
+          fi
+          git add -- .claude-plugin/plugin.json .claude-plugin/marketplace.json
+          git commit -m "chore(release): bump version to $NEXT_VERSION"
+
+      - name: Verify the release commit
+        id: verify
+        if: steps.check.outputs.publish == 'true'
+        env:
+          BASE: ${{ needs.run.outputs.base }}
+          TITLE: ${{ steps.meta.outputs.title }}
+        run: |
+          python3 scripts/standards_week.py verify-release --base "$BASE" >> "$GITHUB_OUTPUT"
+          PR_TITLE="$TITLE" python3 scripts/bump-version.py --check
+
+      - name: Create the GitHub App token
+        id: app
+        if: steps.check.outputs.publish == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.UPDATE_STANDARDS_APP_ID }}
+          private-key: ${{ secrets.UPDATE_STANDARDS_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      # Hooks are off so nothing inside the repo runs while the token is in use.
+      - name: Push the branch
+        if: steps.check.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          BRANCH: ${{ steps.meta.outputs.branch }}
+        run: |
+          git -c core.hooksPath=/dev/null push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BRANCH"
+
+      - name: Open the pull request
+        if: steps.check.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ steps.meta.outputs.branch }}
+          TITLE: ${{ steps.meta.outputs.title }}
+          VERSION: ${{ steps.verify.outputs.version }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          body="$RUNNER_TEMP/pr-body.md"
+          cp "$RUNNER_TEMP/in/PR_BODY.md" "$body"
+          printf '\n- Version bump: %s (by the workflow)\n' "$VERSION" >> "$body"
+          gh pr create --base "$DEFAULT_BRANCH" --head "$BRANCH" --title "$TITLE" --body-file "$body"
