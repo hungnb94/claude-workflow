@@ -45,8 +45,10 @@ Thiếu input nào thì báo thiếu gì và dừng.
    - phương án đã chọn và điểm; 3-5 câu đánh giá vì sao phương án giữ dự án dễ maintain và dễ mở rộng, chỗ
      nào có thể thành nợ; phương án chọn khác `Recommendation` của `SOLUTION` thì thêm một câu nêu lý do;
    - mục `## Thiết kế` nếu phương án chọn chưa có phần chi tiết (layers/files, skeleton) trong `SOLUTION`;
-   - dòng `Số lô: <n> - <lý do>`, mặc định 1 lô; 2-3 lô khi các phần không chung file hoặc một agent không
-     đọc hết context cho mọi dòng; tối đa 3 lô;
+   - dòng `Số lô: <n> - <lý do>`: `Số lô` mặc định = số dòng / 9 làm tròn tới số nguyên gần nhất, tối thiểu 1;
+     chỉ tăng (không giảm) khi một lô quá nặng context, nêu nguồn nặng trong `<lý do>`; không có trần số lô.
+     Chi tiết (chia đều, dòng phụ thuộc, ví dụ) ở `## Ghi 03-plan.md` của `plan-review.md` trong thư mục skill
+     `feature-workflow` (trong thư mục `skills` cùng cấp, như bước 2 tìm `templates.md`);
    - `## Bảng bước` với cột `| # | Mục tiêu | File dự kiến | Lô | Trạng thái |`, mỗi dòng một thay đổi một
      commit, trạng thái `chưa`; mỗi AC có ít nhất một dòng phủ; dòng đổi hành vi mà test có sẵn đang kiểm thì
      nêu test đó;

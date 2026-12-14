@@ -245,6 +245,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("#4+#7", "`Số lô: <n> - <lý do>`", "| # | Mục tiêu | File dự kiến | Lô | Trạng thái |", "Blocker và Major", "Không ghi mục `## Review kế hoạch`", "và không ghi dòng `Trạng thái`"):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
+        for token in ("số dòng / 9", "tối thiểu 1", "chỉ tăng", "không có trần", "`plan-review.md`"):
+            with self.subTest(token=token):
+                self.assertIn(token, steps)
+        self.assertNotIn("tối đa 3 lô", steps)
 
     def test_blocker_agent_can_skill_and_write_but_stays_off_the_edit_tool_and_degrades_without_spawn(self):
         """Verify fw-0-blocker has the Skill and Write tools but not Edit, matches the fw agent name pattern, calls solution-brainstorm in caller mode, falls back to inline brainstorm when it cannot spawn, fails on a Skill error, and returns the auto-decide verdict."""
@@ -2308,14 +2312,15 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Chạy 7 bước", read("skills", "feature-workflow", "deliverable-routing.md"))
 
     def test_feature_workflow_b3_splits_rows_into_batches(self):
-        """Verify B4 gives all step rows to one implementer by default, splits into at most 3 sequential batches, and records each row as returned."""
+        """Verify B4 splits step rows into about rows/9 sequential batches by default (minimum 1), with no cap, and records each row as returned."""
         body = workflow_text().split("---", 2)[2]
         self.assertNotIn("Mỗi dòng một agent", body)
         plan = body.split(f"## {STEPS['plan']}.", 1)[1].split(f"## {STEPS['code']}.", 1)[0]
         table = read("skills", "feature-workflow", "plan-review.md").split("## Ghi 03-plan.md", 1)[1].split("## Spawn reviewer", 1)[0]
-        for token in ("Số lô: <n> - <lý do>", "| # | Mục tiêu | File dự kiến | Lô | Trạng thái |", "| 1 | <một thay đổi, một commit> | <file> | 1 | chưa |", "dòng `Số lô`", "Mặc định 1 lô cho mọi dòng", "một agent vừa nhanh vừa chính xác", "Chia 2-3 lô khi việc nhiều", "các phần không chung file", "một agent không đọc hết context cho mọi dòng", "Tối đa 3 lô"):
+        for token in ("Số lô: <n> - <lý do>", "| # | Mục tiêu | File dự kiến | Lô | Trạng thái |", "| 1 | <một thay đổi, một commit> | <file> | 1 | chưa |", "dòng `Số lô`", "số lô = số dòng / 9 làm tròn tới số nguyên gần nhất, tối thiểu 1", "14 dòng ra 2 lô mỗi lô 7", "không tách hay gộp dòng để đủ 9", "Chia đều các dòng giữa các lô", "cùng file nằm cùng lô hoặc ở lô trước", "Chỉ được tăng số lô, không giảm", "nêu nguồn context gây nặng", "Không có trần số lô"):
             with self.subTest(token=token):
                 self.assertIn(token, flat(table))
+        self.assertNotIn("Tối đa 3 lô", flat(table))
         b3 = body.split(f"## {STEPS['code']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0]
         spawn = b3.split("\n5. ", 1)[1].split("\n6. ", 1)[0]
         for token in ("Mỗi lô một agent", "Lô sau chỉ bắt đầu khi lô trước trả về", "`STEP`: các dòng `chưa` của lô", "commit dòng đó"):
@@ -2327,7 +2332,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, record)
         final_check = b3.split("\n7. ", 1)[1].split("**Ra:**", 1)[0]
         self.assertIn("truyền như bước 5 với `STEP` là các dòng mới", final_check)
-        for token in ("ghi vào một lô mới (số lô kế tiếp)", "cập nhật `Số lô`", "lô sửa này không tính vào giới\n   hạn 3 lô"):
+        for token in ("ghi vào một lô mới (số lô kế tiếp)", "cập nhật `Số lô`", "lô sửa này không theo luật\n   kích thước lô của `plan-review.md`"):
             with self.subTest(token=token):
                 self.assertIn(token, final_check)
         self.assertLess(final_check.index("lô mới"), final_check.index("`STEP` là các dòng mới"))
@@ -3468,7 +3473,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, code)
         self.assertEqual(code.count("`Tự quyết qua brainstorm`"), 2)
         self.assertNotIn("để session chính hỏi người dùng", code)
-        self.assertIn("Trả tối đa 30 dòng", implementer.split("<output>", 1)[1])
+        self.assertIn("Trả tối đa 45 dòng", implementer.split("<output>", 1)[1])
 
     def test_feature_workflow_resume_matches_batches_and_single_evidence(self):
         """Verify resume records commits before handing leftover rows or findings to a new implementer, and resumes the final evidence loop."""
@@ -3591,9 +3596,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         self.assertNotIn(f"fixed together by one `{AGENTS['implement']}` after the last round", readme)
         feature = flat(readme.split("\n## Feature Workflow\n", 1)[1].split("\n## ", 1)[0])
-        for token in ("max 3 batches", f"one fresh `{AGENTS['implement']}` per round", f"a fresh `{AGENTS['verify']}` runs every build and test command once", f"only on a green {STEPS['verify']} at the current `HEAD` and only when the story has UI", "It grades no acceptance criterion", f"then runs B2-{STEPS['evidence']} on its own"):
+        for token in ("about 9 rows per batch by default", "batches run one after another", f"one fresh `{AGENTS['implement']}` per round", f"a fresh `{AGENTS['verify']}` runs every build and test command once", f"only on a green {STEPS['verify']} at the current `HEAD` and only when the story has UI", "It grades no acceptance criterion", f"then runs B2-{STEPS['evidence']} on its own"):
             with self.subTest(token=token):
                 self.assertIn(token, feature)
+        self.assertNotIn("max 3 batches", feature)
         for gone in ("checks each AC", "sign-off", "grade the machine", "who grades it", "waiting for checks on N ACs", "a failed AC", "one per step", "reruns every build and test command", "Footprint"):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, readme)
