@@ -76,7 +76,8 @@ The workflow asks you questions in B1 and waits for you to confirm the requireme
    tries to break the plan once (no checker); Blockers and Majors are fixed in the plan before any code.
    A small story skips the plan review.
 4. **B4 Code**: one fresh `fw-4-implement` codes the step table test first,
-   one commit per row (max 3 batches for large work, one after another).
+   one commit per row (about 9 rows per batch by default, more batches only when a batch is too heavy on context,
+   batches run one after another).
 5. **B5 Review + fix**: a blind `fw-5-review` checks the diff, taking the added comment lines from `comment-check.sh`;
    only when the reviewer has at least one finding, a fresh `fw-5-review-check` tries to disprove each finding
    and gives it confirm, unclear, or reject with checkable evidence (a verdict without evidence counts as unclear);
