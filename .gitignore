@@ -10,3 +10,6 @@
 __pycache__/
 *.py[cod]
 *$py.class
+
+# PR body written by /update-standards, never committed
+.update-standards/

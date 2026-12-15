@@ -420,6 +420,23 @@ class TestSkillNumbers(unittest.TestCase):
         self.assertIn("disable-model-invocation: true", frontmatter)
         self.assertIn("argument-hint:", frontmatter)
 
+    def test_skill_leaves_the_bump_to_the_caller(self):
+        text = (self.SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        self.assertNotIn("bump-version.py", text)
+        self.assertIn("does not bump the version", text)
+        self.assertIn("exactly once", text)
+
+    def test_skill_topic_slug_matches_the_workflow_slug(self):
+        text = (self.SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("`[a-z0-9-]`", text)
+
+    def test_pr_description_step_follows_apply_and_templates_drop_the_bump_reasons(self):
+        text = (self.SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("### Step 6. Write the PR description", text)
+        self.assertNotIn("Step 7", text)
+        templates = (self.SKILL_DIR / "templates.md").read_text(encoding="utf-8")
+        self.assertNotIn("tag fetch failed", templates)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -50,7 +50,7 @@ the others can also be loaded by the model when the request fits.
 | [`/distill-expertise`](skills/distill-expertise/SKILL.md) | *Manual.* Distills proven knowledge on a topic: searches the web for 10-12 candidates, keeps 6 teachers from at least 3 schools whose students also succeeded, and writes a sourced reference to `docs/research/`. |
 | [`/learning-coach`](skills/learning-coach/SKILL.md) | *Manual.* Teaches one concept through examples, metaphors, exercises, and a graded teach-back. |
 | [`/grounded-answer`](skills/grounded-answer/SKILL.md) | *Manual.* Answers only from the files, folder, or connector you name, labeling each point answered, uncertain, or unknown with a quote. |
-| [`/update-standards`](skills/update-standards/SKILL.md) | *Manual.* Updates the rules of one standards skill on one topic from current sources (a source threshold across several organizations, or an official deprecation notice) and leaves a local branch with one commit per change and a PR description. Never pushes. |
+| [`/update-standards`](skills/update-standards/SKILL.md) | *Manual.* Updates the rules of one standards skill on one topic from current sources (a source threshold across several organizations, or an official deprecation notice) and leaves a local branch with one commit per change and a PR description. Never pushes and does not bump the version; the caller does. |
 | [`/statusline-setup`](skills/statusline-setup/SKILL.md) | *Manual.* Installs a three-line status line (model, project, git, context, cost, rate limits) into `~/.claude` and points `settings.json` at it, backing up what it replaces. The project name comes from `workspace.project_dir`, so a `cd` in the Bash tool does not change it. |
 
 ## Feature Workflow
@@ -211,6 +211,36 @@ skills/           one folder per skill; solution-brainstorm/ also holds the shar
 scripts/          bump-version.py, verify-integrity.py
 tests/            unit tests for the scripts and hooks
 ```
+
+## Weekly standards update
+
+[`update-standards.yml`](.github/workflows/update-standards.yml) runs `/update-standards` for one skill every Monday
+(`15 2 * * 1`, 09:15 in Vietnam) and opens a PR for a person to review.
+The skill is the ISO week number modulo the skills that have a `references.md`, so a new standards skill joins the
+rotation with no change to the workflow. Run it by hand from the Actions tab with `workflow_dispatch`;
+the optional inputs `skill` and `topic` (a slug of `[a-z0-9-]`) override the weekly pick.
+
+The work is split in two jobs:
+
+- **`run`** has read-only permissions and runs the model with a short tool allowlist.
+  The model reads web pages, which cannot be trusted, so this job holds no GitHub App credentials.
+  Its commits leave as a git bundle and a PR body in a one-day artifact.
+- **`publish`** starts from a clean checkout of the base commit and never runs a model.
+  It checks that only `skills/**` changed, bumps the minor version once, verifies the release commit,
+  then mints the GitHub App token, pushes the branch, and opens the PR.
+  The token lives only here, so a prompt injection in the first job cannot reach it.
+
+Set these in the repository settings; never commit their values:
+
+| Name | Kind | Value |
+|---|---|---|
+| `CLAUDE_CODE_OAUTH_TOKEN` | secret | Token from `claude setup-token`; expires after 1 year and uses the quota of the person who made it |
+| `UPDATE_STANDARDS_APP_ID` | variable | Client ID of your GitHub App (`create-github-app-token` takes a client ID) |
+| `UPDATE_STANDARDS_APP_PRIVATE_KEY` | secret | Private key of that App |
+
+The App needs the repository permissions `Contents: write` and `Pull requests: write`, and nothing more.
+The PR is opened by the App so that the CI workflows run on it. The workflow never merges or approves a PR;
+a person reviews every one. When the OAuth token expires, the `run` job fails; make a new token and replace the secret.
 
 ## Releases
 
