@@ -328,12 +328,14 @@ class TestPublishRelease(unittest.TestCase):
         self.assertEqual(workflow_text().count("bump-version.py --bump-type minor"), 1)
         self.assertIn("--write-manifests", step_with_id(job_text("publish"), "bump"))
 
-    def test_release_commit_names_the_version_read_after_the_bump(self):
-        bump = step_with_id(job_text("publish"), "bump")
-        self.assertIn("python3 scripts/standards_week.py version", bump)
-        self.assertIn('git commit -m "chore(release): bump version to $NEXT_VERSION"', bump)
-        self.assertNotIn("steps.bump.outputs", workflow_text())
-        self.assertIn('-z "$NEXT_VERSION"', bump)
+    def test_release_commit_names_the_version_the_bump_reported(self):
+        job = job_text("publish")
+        commit = [step for step in steps(job) if "git commit -m" in step][0]
+        self.assertLess(job.index("id: bump"), job.index("git commit -m"))
+        self.assertIn("NEXT_VERSION: ${{ steps.bump.outputs.next_version }}", commit)
+        self.assertIn('git commit -m "chore(release): bump version to $NEXT_VERSION"', commit)
+        self.assertIn('-z "$NEXT_VERSION"', commit)
+        self.assertNotIn("standards_week.py version", workflow_text())
 
     def test_verify_checks_the_release_commit_and_the_version_gate(self):
         verify = step_with_id(job_text("publish"), "verify")

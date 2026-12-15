@@ -193,12 +193,15 @@ jobs:
       - name: Bump the version once
         id: bump
         if: steps.check.outputs.publish == 'true'
+        run: python3 scripts/bump-version.py --bump-type minor --write-manifests
+
+      - name: Commit the release
+        if: steps.check.outputs.publish == 'true'
+        env:
+          NEXT_VERSION: ${{ steps.bump.outputs.next_version }}
         run: |
-          python3 scripts/bump-version.py --bump-type minor --write-manifests
-          v="$(python3 scripts/standards_week.py version)"
-          NEXT_VERSION="${v#version=}"
           if [ -z "$NEXT_VERSION" ]; then
-            echo "could not read the new version" >&2
+            echo "the bump did not report a new version" >&2
             exit 1
           fi
           git add -- .claude-plugin/plugin.json .claude-plugin/marketplace.json

@@ -221,21 +221,6 @@ class TestVersionAndVerifyRelease(GitRepo):
     def verify(self):
         return run_cli("verify-release", "--repo-root", str(self.root), "--base", self.base)
 
-    def test_version_reads_plugin_json(self):
-        result = run_cli("version", "--repo-root", str(self.root))
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, "version=1.0.0\n")
-
-    def test_version_without_the_file_exits_1(self):
-        (self.root / ".claude-plugin" / "plugin.json").unlink()
-        result = run_cli("version", "--repo-root", str(self.root))
-        self.assertEqual(result.returncode, 1)
-        self.assertEqual(result.stdout, "")
-
-    def test_version_without_the_key_exits_1(self):
-        (self.root / ".claude-plugin" / "plugin.json").write_text("{}\n")
-        self.assertEqual(run_cli("version", "--repo-root", str(self.root)).returncode, 1)
-
     def test_good_release_prints_the_version(self):
         self.commit("feat(x): refresh", {"skills/x/SKILL.md": "a\n"})
         self.bump()

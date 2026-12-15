@@ -7,7 +7,6 @@ Usage:
   python3 scripts/standards_week.py pick [--week N] [--skill S] [--topic T]
   python3 scripts/standards_week.py check --base BASE [--head HEAD]
   python3 scripts/standards_week.py pr-meta --skill S
-  python3 scripts/standards_week.py version
   python3 scripts/standards_week.py verify-release --base BASE
 """
 
@@ -180,17 +179,6 @@ def cmd_pr_meta(args, repo_root: Path) -> int:
     return 0
 
 
-def cmd_version(args, repo_root: Path) -> int:
-    try:
-        text = (repo_root / PLUGIN_MANIFEST).read_text(encoding="utf-8")
-        version = read_version(text)
-    except (OSError, RuntimeError) as error:
-        print(error, file=sys.stderr)
-        return 1
-    print(f"version={version}")
-    return 0
-
-
 def cmd_verify_release(args, repo_root: Path) -> int:
     try:
         version = read_version(_git(repo_root, "show", f"HEAD:{PLUGIN_MANIFEST}"))
@@ -231,8 +219,6 @@ def build_parser() -> argparse.ArgumentParser:
     meta = commands.add_parser("pr-meta", parents=[common], help="Derive the PR title from the current branch")
     meta.add_argument("--skill", required=True, help="Skill the branch was made for")
     meta.set_defaults(run=cmd_pr_meta)
-
-    commands.add_parser("version", parents=[common], help="Print the version in plugin.json").set_defaults(run=cmd_version)
 
     release = commands.add_parser("verify-release", parents=[common], help="Check the commits after the version bump")
     release.add_argument("--base", required=True, help="Commit the run started from")
