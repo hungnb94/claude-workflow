@@ -39,13 +39,13 @@ The field changes fast; review these rules about every 6 months.
 7. Mitchell Hashimoto - My AI Adoption Journey (2026-02-05). <https://mitchellh.com/writing/my-ai-adoption-journey>
     Accessed 2026-11-25
 8. Walden Yan - Multi-Agents: What's Actually Working (2026-04-22). <https://cognition.com/blog/multi-agents-working>
-    Accessed 2026-11-25
+    Org: Cognition. Accessed 2026-11-25
 9. Hamel Husain - Evals Skills for Coding Agents (2026-03-03). <https://hamelhusain.substack.com/p/evals-skills-for-coding-agents>
     Accessed 2026-11-25
 10. Anthropic - Claude Code docs for skills, hooks, slash commands, and subagents.
     <https://code.claude.com/docs/en/skills>, <https://code.claude.com/docs/en/hooks>,
     <https://code.claude.com/docs/en/sub-agents>
-    Accessed 2026-11-25
+    Org: Anthropic. Accessed 2026-11-25
 11. Jesse Vincent - superpowers, `verification-before-completion` (2025-10). <https://github.com/obra/superpowers/blob/main/skills/verification-before-completion/SKILL.md>
     Accessed 2026-11-25
 12. Dex Horthy - Advanced Context Engineering for Coding Agents (2025-08):
@@ -57,7 +57,7 @@ The field changes fast; review these rules about every 6 months.
     <https://ghuntley.com/ralph/>
     Accessed 2026-11-26
 14. Jesse Vincent - superpowers, `subagent-driven-development` (2025-2026): a fresh implementer subagent per task. <https://github.com/obra/superpowers/blob/main/skills/subagent-driven-development/SKILL.md>
-    Accessed 2026-11-26
+    Org: Jesse Vincent. Accessed 2026-11-26
 15. Jesse Vincent - Superpowers (2025-10-09). <https://blog.fsck.com/2025/10/09/superpowers/>
     Accessed 2026-11-26
 16. Steve Yegge - Beads, an issue tracker that keeps agent work state outside the chat (2025-2026). <https://github.com/steveyegge/beads>
