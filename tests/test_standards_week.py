@@ -19,11 +19,11 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 import standards_week as sw  # noqa: E402
 
 
-def make_skills(root, names):
+def make_skills(root, names, references="1. A source. Accessed 2026-11-20\n"):
     for name in names:
         skill = Path(root) / "skills" / name
         skill.mkdir(parents=True)
-        (skill / "references.md").write_text("# refs\n")
+        (skill / "references.md").write_text(references)
 
 
 def run_cli(*args):
@@ -319,8 +319,14 @@ class TestPickCli(TempRoot):
         make_skills(self.root, ["alpha", "atomic-commit", "issue-writing", "pr-explainer"])
         self.assertEqual(sw.skill_names(self.root), ["alpha"])
 
+    def test_skill_without_numbered_sources_is_not_in_the_rotation(self):
+        make_skills(self.root, ["alpha"])
+        make_skills(self.root, ["beta"], references="# Sources\n\n- A book by an author.\n")
+        self.assertEqual(sw.skill_names(self.root), ["alpha"])
+
     def test_list_equals_verify_standards_list_skills(self):
         make_skills(self.root, ["beta", "alpha", "atomic-commit"])
+        make_skills(self.root, ["gamma"], references="- A book by an author.\n")
         listed = subprocess.run(
             [sys.executable, str(SCRIPTS_DIR / "verify-standards.py"), "--list-skills", "--repo-root", str(self.root)],
             capture_output=True,

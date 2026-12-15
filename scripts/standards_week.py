@@ -22,7 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from standards_lib import covered_skills  # noqa: E402
+from standards_lib import updatable_skills  # noqa: E402
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 SKILLS_PREFIX = "skills/"
@@ -43,12 +43,12 @@ def is_slug(value: str) -> bool:
 
 
 def skill_names(repo_root: Path) -> list[str]:
-    return [skill.name for skill in covered_skills(repo_root)]
+    return [skill.name for skill in updatable_skills(repo_root)]
 
 
 def pick_skill(skills: list[str], week: int, override: str | None) -> str:
     if not skills:
-        raise PickError("no skill has a references.md")
+        raise PickError("no skill has numbered sources in references.md")
     if override:
         if override not in skills:
             raise PickError(f"skill '{override}' is not in the list: {', '.join(sorted(skills))}")

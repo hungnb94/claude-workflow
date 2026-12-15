@@ -38,6 +38,7 @@ from standards_lib import (  # noqa: E402
     parse_sources,
     prose_lines,
     rule_files,
+    updatable_skills,
 )
 
 MAX_SKILL_LINES = 500
@@ -218,7 +219,7 @@ def main():
     parser.add_argument(
         "--list-skills",
         action="store_true",
-        help="Print the names of the skills these checks cover, one per line, and exit",
+        help="Print the names of the covered skills that have numbered sources, one per line, and exit",
     )
     parser.add_argument(
         "--diff-base",
@@ -232,7 +233,7 @@ def main():
     repo_root = Path(args.repo_root).resolve() if args.repo_root else find_repo_root()
 
     if args.list_skills:
-        for skill in covered_skills(repo_root):
+        for skill in updatable_skills(repo_root):
             print(skill.name)
         sys.exit(0)
 
