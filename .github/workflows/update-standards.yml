@@ -4,8 +4,6 @@ name: Update Standards
 # for a person to review. One skill per week (ISO week number modulo the skill count) keeps it to
 # one PR at a time, so PRs never race each other on the plugin version.
 #
-# The model runs on the Claude subscription (OAuth token), not on a metered API key.
-#
 # The work is split in two jobs on purpose. The model reads web pages, which cannot be trusted, so
 # the job that runs it only has read access and no GitHub App credentials. A second job holds the
 # App token but never runs a model: it takes the commits as a git bundle, checks them with the
