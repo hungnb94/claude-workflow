@@ -87,7 +87,7 @@ jobs:
           prompt: /workflow:update-standards ${{ steps.pick.outputs.skill }} ${{ steps.pick.outputs.topic }}
           claude_args: |
             --max-turns 80 --max-budget-usd 5
-            --allowedTools "WebSearch,WebFetch,Read(./**),Glob,Grep,Edit(./skills/**),Edit(./.git/update-standards/**),Bash(git status:*),Bash(git rev-parse:*),Bash(git branch:*),Bash(git checkout -b:*),Bash(git switch -c:*),Bash(git add:*),Bash(git commit:*),Bash(python3 scripts/verify-standards.py:*),Bash(mkdir -p:*)"
+            --allowedTools "WebSearch,WebFetch,Read(./**),Glob,Grep,Edit(./skills/**),Edit(./.update-standards/**),Bash(git status:*),Bash(git rev-parse:*),Bash(git branch:*),Bash(git checkout -b:*),Bash(git switch -c:*),Bash(git add:*),Bash(git commit:*),Bash(python3 scripts/verify-standards.py:*),Bash(mkdir -p:*)"
             --disallowedTools "Read(//proc/**),Edit(./scripts/**),Write(./scripts/**),Edit(./.github/**),Write(./.github/**),Edit(./tests/**),Write(./tests/**),Edit(./.claude/**),Write(./.claude/**),Bash(git push:*),Bash(git fetch:*),Bash(git diff:*),Bash(git log:*),Bash(git config:*),Bash(gh:*),Bash(curl:*)"
 
       - name: Bundle the commits
@@ -98,8 +98,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/out"
           if [ "$(git rev-list --count "$BASE..HEAD")" -gt 0 ]; then
             git -c core.hooksPath=/dev/null -c core.fsmonitor=false bundle create "$RUNNER_TEMP/out/changes.bundle" "$(git rev-parse --abbrev-ref HEAD)" "^$BASE"
-            body="$(git rev-parse --git-dir)/update-standards/PR_BODY.md"
-            if [ -f "$body" ]; then cp "$body" "$RUNNER_TEMP/out/"; fi
+            body=".update-standards/PR_BODY.md"
+            if [ ! -f "$body" ]; then
+              echo "the model made commits but wrote no $body" >&2
+              exit 1
+            fi
+            cp "$body" "$RUNNER_TEMP/out/"
             echo "has_commits=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_commits=false" >> "$GITHUB_OUTPUT"

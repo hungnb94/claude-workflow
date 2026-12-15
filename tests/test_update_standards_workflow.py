@@ -189,7 +189,7 @@ class TestClaudeStep(unittest.TestCase):
     def test_allowlist_writes_only_skills_and_the_pr_body_folder(self):
         allowed = tool_list("--allowedTools")
         self.assertIn("Edit(./skills/**)", allowed)
-        self.assertIn("Edit(./.git/update-standards/**)", allowed)
+        self.assertIn("Edit(./.update-standards/**)", allowed)
         self.assertIn("Read(./**)", allowed)
         self.assertEqual([rule for rule in allowed if rule.startswith("Write(")], [])
 
@@ -234,9 +234,12 @@ class TestBundleStep(unittest.TestCase):
         self.assertIn("-c core.hooksPath=/dev/null", bundle)
         self.assertIn("-c core.fsmonitor=false", bundle)
 
-    def test_bundle_copies_the_pr_body_out_of_git(self):
+    def test_bundle_copies_the_pr_body_and_fails_early_when_missing(self):
         bundle = step_with_id(job_text("run"), "bundle")
-        self.assertIn("update-standards/PR_BODY.md", bundle)
+        self.assertIn(".update-standards/PR_BODY.md", bundle)
+        self.assertNotIn(".git/", bundle)
+        self.assertIn('if [ ! -f "$body" ]', bundle)
+        self.assertLess(bundle.index('if [ ! -f "$body" ]'), bundle.index("has_commits=true"))
         self.assertIn('"$RUNNER_TEMP/out/"', bundle)
 
     def test_upload_only_when_there_are_commits_and_keeps_one_day(self):

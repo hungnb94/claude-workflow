@@ -103,8 +103,8 @@ and why.
 Fill the PR description template in `${CLAUDE_SKILL_DIR}/templates.md` with every change, the deferred changes,
 the sources not reviewed, and the check result.
 Each change quotes its sources verbatim and cites them as `[n]`.
-Save it to `$(git rev-parse --git-dir)/update-standards/PR_BODY.md`, creating the folder if needed.
-The file sits inside `.git`, so it is never committed. Print it in the chat as well.
+Save it to `.update-standards/PR_BODY.md` in the repo root, creating the folder if needed.
+The folder is in `.gitignore`, so the file is never committed. Print it in the chat as well.
 
 ## Report
 
