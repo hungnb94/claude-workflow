@@ -23,7 +23,8 @@ A new subagent has to rebuild that context, which costs time and tokens.
   Write in parallel only when the files and interfaces do not overlap and a shared check runs at the end. (C4)
 - **No nesting.**
   Claude Code lets a subagent spawn subagents up to three layers deep by default.
-  Omit `Agent` from the `tools` of a subagent that should not delegate; the main session coordinates and synthesizes. (C4) [10] [8] [14]
+  Omit `Agent` from the `tools` of a subagent that should not delegate.
+  The main session coordinates and synthesizes. (C4) [10] [8] [14]
 - **Return a summary.** Ask for about 1,000-2,000 tokens with file:line references, not raw logs. (C4)
 - **Least privilege.**
   List `tools` explicitly.
