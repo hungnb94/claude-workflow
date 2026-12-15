@@ -315,7 +315,7 @@ class TestPublishRelease(unittest.TestCase):
     def test_every_step_after_check_is_gated_on_publish(self):
         job = job_text("publish")
         later = steps(job)[[i for i, step in enumerate(steps(job)) if "id: check" in step][0] + 1:]
-        self.assertEqual(len(later), 7)
+        self.assertEqual(len(later), 8)
         for step in later:
             self.assertIn(GATE, step)
 
