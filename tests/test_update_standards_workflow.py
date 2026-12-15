@@ -365,7 +365,7 @@ class TestPublishRelease(unittest.TestCase):
         pr = publish_step("gh pr create")
         self.assertIn("TITLE: ${{ steps.meta.outputs.title }}", pr)
         self.assertIn("VERSION: ${{ steps.verify.outputs.version }}", pr)
-        self.assertIn("DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}", pr)
+        self.assertIn("DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}", pr)
         self.assertIn("GH_TOKEN: ${{ steps.app.outputs.token }}", pr)
         self.assertIn('--body-file "$body"', pr)
         self.assertIn("Version bump: %s (by the workflow)", pr)
