@@ -328,6 +328,7 @@ class TestChecks(unittest.TestCase):
 
     def test_list_skills_prints_covered_skill_names(self):
         self.write("atomic-commit/references.md", "| # | Source |\n")
+        self.write("unsourced-standards/references.md", "- A book by an author.\n")
         result = self.run_main("--list-skills")
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stdout.split(), ["good-standards"])

@@ -85,5 +85,10 @@ def covered_skills(repo_root: Path) -> list[Path]:
     )
 
 
+def updatable_skills(repo_root: Path) -> list[Path]:
+    """Covered skills whose references.md has numbered sources, the only ones update-standards can refresh."""
+    return [skill for skill in covered_skills(repo_root) if parse_sources((skill / "references.md").read_text())]
+
+
 def rule_files(skill: Path) -> list[Path]:
     return sorted(path for path in skill.glob("*.md") if path.name != "references.md")
