@@ -92,7 +92,8 @@ The workflow asks you questions in B1 and waits for you to confirm the requireme
    If fixes added commits, one fresh `fw-5-review` reviews just those commits after B7.
 7. **B7 Evidence**: only on a green B6 at the current `HEAD`, only when you asked for a video or screenshots
    and the story has UI, a fresh `fw-7-evidence` records them for the changed UI.
-   Otherwise B7 records `không yêu cầu bằng chứng` and no emulator is booted early.
+   A story with no UI is recorded as `không có UI`; any other run records
+   `không yêu cầu bằng chứng` and no emulator is booted early.
    It grades no acceptance criterion.
 
 Principles:
