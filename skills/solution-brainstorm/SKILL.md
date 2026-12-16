@@ -51,6 +51,8 @@ and the untested legacy mark, the SRP check, and the owner scope check from `Imp
 When the file says nothing about a check, write the Assumption `chưa kiểm <check>: file yêu cầu không ghi`
 instead of reading code or dropping the check silently.
 
+Otherwise:
+
 - Read the build files, the package or folder layout, CLAUDE.md, AGENTS.md, and docs/adr.
 - Follow `standards-lookup.md` (next to this file; if missing, Glob `**/solution-brainstorm/standards-lookup.md`)
   to pick the platform section in `platforms.md` and read its standards.
