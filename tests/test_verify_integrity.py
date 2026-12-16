@@ -2195,7 +2195,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         flat_intake = " ".join(intake.split())
         flat_out = " ".join(out.split())
         for token in (
-            "Khi `UI` không phải `không`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài"
+            "Khi `Bằng chứng UI` khác `không`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài"
             " hay người kiểm",
             "hỏi trong cùng vòng",
             "thiết bị hoặc emulator nào",
@@ -2208,6 +2208,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(intake=token):
                 self.assertIn(token, flat_intake)
+        self.assertNotIn("Khi `UI` không phải `không`", flat_intake)
         self.assertLess(flat_intake.index("Story có UI khi"), flat_intake.index("hỏi trong cùng vòng"))
         self.assertLess(flat_intake.index("hỏi trong cùng vòng"), flat_intake.index("trình bản tóm tắt yêu cầu"))
         self.assertIn("mục `Môi trường chạy`", flat_out)

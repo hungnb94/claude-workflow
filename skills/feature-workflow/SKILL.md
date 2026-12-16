@@ -143,7 +143,7 @@ Trường `Bằng chứng UI` là `Bằng chứng UI: <không | video | ảnh>`,
 khi người dùng yêu cầu rõ quay video hay chụp ảnh trong `STORY` hoặc một câu trả lời; không có câu hỏi riêng
 cho trường này. `UI: không` thì luôn `Bằng chứng UI: không`.
 
-Khi `UI` không phải `không`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài hay
+Khi `Bằng chứng UI` khác `không`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài hay
 người kiểm, B1 hỏi trong cùng vòng (mỗi câu theo `## Question card` của `b1-questions.md`): thiết bị hoặc
 emulator nào (hay có sẵn không); tài khoản test hay môi trường nào; cách đưa config hoặc feature flag cho app
 (JSON local, remote config, build flag, ...). Ghi câu trả lời vào mục `Môi trường chạy` của
