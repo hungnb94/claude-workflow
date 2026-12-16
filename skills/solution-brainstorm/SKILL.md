@@ -34,8 +34,8 @@ A caller that invokes this skill on its own, the model or another skill, passes 
 If `$ARGUMENTS` is empty or only spaces, ask the user what to solve.
 Do not guess a task.
 
-Pick the profile from `### Profiles` in `templates.md` Counts: the row whose **Chọn khi** matches;
-with no `SIZE:` line in the argument, the profile is `default`.
+Pick the profile from `### Profiles` in `templates.md` Counts: read the `SIZE:` line of the argument
+and take the row whose **Chọn khi** matches; with no `SIZE:` line, the profile is `default`.
 
 When the argument contains the line `CALLER: feature-workflow`,
 the calling workflow has already agreed the requirements with the user and picks the option itself.
@@ -44,6 +44,12 @@ and write an **Assumptions** list (including the migration choice from Step 2, i
 The requirements file and the Assumptions take the place of the Step 3 answers in `BRIEF`.
 
 ### Step 1. Survey and detect
+
+Profile `nhỏ` with a caller set (Step 0): survey only the requirements file and do not Read source.
+Take the code around the target from `File hoặc khu vực liên quan` and `Impact và rủi ro bug`,
+and the untested legacy mark, the SRP check, and the owner scope check from `Impact và rủi ro bug` and `Các quyết định`.
+When the file says nothing about a check, write the Assumption `chưa kiểm <check>: file yêu cầu không ghi`
+instead of reading code or dropping the check silently.
 
 - Read the build files, the package or folder layout, CLAUDE.md, AGENTS.md, and docs/adr.
 - Follow `standards-lookup.md` (next to this file; if missing, Glob `**/solution-brainstorm/standards-lookup.md`)
@@ -89,7 +95,8 @@ If the user says to just go, write an **Assumptions** list (including the migrat
 
 Read `templates.md` and `lenses.md` (both next to this file).
 Pick as many lenses as **Lenses** of the profile, in the pick order of `lenses.md`.
-Spawn one `sb-1-generator` with every picked lens.
+Profile `nhỏ` (0 subagents): write the cards yourself, inline, through its one lens and without web calls.
+Otherwise spawn one `sb-1-generator` with every picked lens.
 Pass only `BRIEF` (the task, your Context notes, and the Step 3 answers or Assumptions), `LENSES` (the picked lenses),
 the absolute paths `LENS_CATALOG` and `TEMPLATES`, and `OPTION_COUNT` (**Options** in Counts).
 If the generator fails or returns too few cards,
@@ -97,7 +104,7 @@ write the missing rows yourself through the same lenses and say so in Context.
 
 Merge the cards into part 3 in lens order.
 Always write as many options as **Options** in its Counts.
-No shortcut for easy tasks.
+No shortcut for easy tasks: a profile cuts work, never the number of rows.
 A row that shares the main pattern of an earlier row #n stays as its own row,
 marked `Merged into #n`; the row count never changes.
 

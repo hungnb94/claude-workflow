@@ -1815,6 +1815,23 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(profile=cells[0]):
                 self.assertLessEqual(int(re.match(r"\d+", cells[2]).group(0)), 1)
 
+    def test_small_profile_is_lighter_and_survey_uses_requirements_file(self):
+        """Verify the nhỏ profile has 0 subagents and 1 lens, and Step 0/1 read SIZE and the requirements file."""
+        base = ROOT_DIR / "skills" / "solution-brainstorm"
+        templates = (base / "templates.md").read_text(encoding="utf-8")
+        skill = (base / "SKILL.md").read_text(encoding="utf-8")
+        profiles = templates.split("### Profiles", 1)[1].split("\n\n", 2)[1]
+        small = next(line for line in profiles.splitlines() if line.startswith("| nhỏ"))
+        cells = [c.strip() for c in small.strip("|").split("|")]
+        self.assertTrue(cells[2].startswith("0"))
+        self.assertTrue(cells[3].startswith("1"))
+        step0 = skill.split("### Step 0.", 1)[1].split("### Step 1.", 1)[0]
+        self.assertIn("`SIZE:`", step0)
+        step1 = flat(skill.split("### Step 1.", 1)[1].split("### Step 2.", 1)[0])
+        for token in ("File hoặc khu vực liên quan", "Impact và rủi ro bug", "Các quyết định", "chưa kiểm"):
+            self.assertIn(token, step1)
+        self.assertIn("never the number of rows", skill)
+
     def test_brainstorm_subagents_are_read_only_and_blind(self):
         """Verify the brainstorm generator cannot write files, no judge agent is left, and Step 5 scores alone."""
         agents = ROOT_DIR / "agents"
@@ -1839,7 +1856,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("write the `file:line` you read for each claim about the codebase", flat(generator))
         skill = (ROOT_DIR / "skills" / "solution-brainstorm" / "SKILL.md").read_text(encoding="utf-8")
         diverge_step = skill.split("### Step 4.", 1)[1].split("### Step 5.", 1)[0]
-        self.assertIn("Spawn one `sb-1-generator`", diverge_step)
+        self.assertIn("spawn one `sb-1-generator`", diverge_step)
         self.assertNotIn("per lens", diverge_step)
         self.assertIn("`LENSES`", diverge_step)
         self.assertNotIn("`LENS`", diverge_step)

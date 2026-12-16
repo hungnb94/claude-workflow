@@ -17,7 +17,8 @@ Change a count, a criterion, or a weight here, not in `SKILL.md`.
 
 | Profile | Chọn khi | Subagents | Lenses | Survey (Step 1) |
 |---|---|---|---|---|
-| default | no `SIZE:` line | 1 `sb-1-generator` | 2 | as Step 1 |
+| default | không có dòng `SIZE:`, hoặc `SIZE:` khác `nhỏ` | 1 `sb-1-generator` | 2 | như Step 1 |
+| nhỏ | `SIZE: nhỏ` | 0 (Step 4 viết inline, không web) | 1 (`conventions`) | chỉ file yêu cầu khi có caller |
 
 Each picked lens fills an equal share of **Options**.
 
