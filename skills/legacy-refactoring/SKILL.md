@@ -55,8 +55,9 @@ Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính nă
 
 - Phạm vi: mục thay một đường code: hàm, class, nhánh flag/config, resource (chuỗi, asset, key config), và test chỉ
   kiểm đường cũ. Áp cả cho config thuần (JSON); miễn trừ config của `## Boy Scout` không áp ở đây.
-- Grep tên và literal của đường cũ (code, test, config, chuỗi). Không còn tham chiếu thì xoá trong commit tính năng
-  của mục, không tách thành commit `refactor`; còn tham chiếu thì giữ. Việc xoá này là hành vi của mục, không tính là
+- Grep tên và literal của đường cũ (code, test, config, chuỗi). Khi đếm tham chiếu (quy tắc đếm), không tính tham
+  chiếu từ chính đường cũ và từ test chỉ kiểm đường cũ (các test đó xoá cùng commit theo ngoại lệ dưới). Không còn
+  tham chiếu thì xoá trong commit tính năng của mục, không tách thành commit `refactor`; còn tham chiếu thì giữ. Việc xoá này là hành vi của mục, không tính là
   cải thiện `## Boy Scout`.
 - Test chỉ kiểm đường cũ là ngoại lệ duy nhất của luật không xoá test có sẵn: chỉ xoá khi mọi assertion của test chỉ
   kiểm symbol hoặc literal của đường cũ bị xoá trong cùng commit, và grep ở `HEAD` không còn tham chiếu tới các

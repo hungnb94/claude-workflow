@@ -50,7 +50,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
    thể tới chỗ lỗi, hoặc input → output sai. Finding về chỗ dùng đánh dấu in scope trong `REQUIREMENTS` mà
    code ở `HEAD` chưa xử lý thì không bác vì nằm ngoài diff hay có sẵn trước diff: kiểm chỗ đó ở `HEAD`.
    Finding về đường cũ bị thay còn lại: grep lại tên và literal của đường cũ ở `HEAD` (code, test, config,
-   chuỗi); còn tham chiếu ngoài chính đường cũ thì `bác` kèm file:line, không còn thì `xác nhận`.
+   chuỗi); còn tham chiếu theo quy tắc đếm của `## Đường cũ bị thay` thì `bác` kèm file:line, không còn thì `xác nhận`.
 4. Chọn verdict:
    - `bác`: có bằng chứng cho thấy finding sai hoặc không áp dụng.
    - `xác nhận`: có bằng chứng cho thấy vấn đề xảy ra.

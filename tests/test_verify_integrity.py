@@ -995,6 +995,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "test chỉ kiểm đường cũ",
             "Áp cả cho config thuần",
             "Grep tên và literal của đường cũ",
+            "không tính tham chiếu từ chính đường cũ và từ test chỉ kiểm đường cũ",
             "xoá trong commit tính năng của mục",
             "không tách thành commit `refactor`",
             "không tính là cải thiện `## Boy Scout`",
