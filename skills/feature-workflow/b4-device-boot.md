@@ -5,8 +5,10 @@ nền từ B4 thì tới B7 thiết bị đã sẵn sàng thay vì bắt `fw-7-e
 
 ## Khi nào boot
 
-- Chỉ khi `UI` là Android hoặc iOS và `Môi trường chạy` ghi emulator hoặc simulator kèm tên AVD hay simulator.
+- Chỉ khi `Bằng chứng UI` khác `không` (trường thiếu tính là `không`), `UI` là Android hoặc iOS và
+  `Môi trường chạy` ghi emulator hoặc simulator kèm tên AVD hay simulator.
   Không ghi tên thì không boot: B7 làm như khi không có thiết bị boot sớm.
+- `Bằng chứng UI` là `không` hoặc thiếu: không boot, không ghi dòng `Thiết bị`, kể cả khi `UI` là Android hay iOS.
 - Thiết bị thật, Web, CLI/TUI hay `UI: không`: không boot, không ghi dòng `Thiết bị`.
 - Làm lại B4 mà `04-implementation.md` đã có dòng `Thiết bị`: giữ dòng đó, không boot lại; `fw-7-evidence` tự
   kiểm thiết bị còn online.

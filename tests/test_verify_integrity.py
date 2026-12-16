@@ -2983,10 +2983,13 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, branch_step)
         self.assertLess(branch_step.index("`git switch -c feature/<SLUG>`"), branch_step.index("`b4-device-boot.md`"))
+        self.assertNotIn("`UI` cần emulator", branch_step)
 
         boot = flat(read("skills", "feature-workflow", "b4-device-boot.md"))
         for token in (
             f"Đọc bởi {STEPS['code']} của `/feature-workflow`",
+            "Chỉ khi `Bằng chứng UI` khác `không` (trường thiếu tính là `không`)",
+            "`Bằng chứng UI` là `không` hoặc thiếu: không boot, không ghi dòng `Thiết bị`, kể cả khi `UI` là Android hay iOS",
             "`UI` là Android hoặc iOS",
             "`Môi trường chạy` ghi emulator hoặc simulator",
             "Thiết bị thật, Web, CLI/TUI hay `UI: không`: không boot",
