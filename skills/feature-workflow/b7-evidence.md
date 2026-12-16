@@ -14,12 +14,12 @@
    `UI: <giá trị>` vào `07-evidence.md` thay trường đó (đã có thì dùng lại). `UI` (trong `01-requirements.md`
    hoặc ghi ở bước này) là `UI: không`: không spawn agent, trạng thái `không có UI`. Không spawn thì ghi lần chạy
    vào `07-evidence.md` với `HEAD` và trạng thái đó, rồi sang bước 5.
-3. Có UI: spawn một `fw-7-evidence` mới (trong plugin: `workflow:fw-7-evidence`), không dùng `subagent_type: "fork"`,
-   truyền `REQUIREMENTS`, `BASE`, `EVIDENCE_DIR` = `DIR/evidence/`, `UI` nếu lấy ở bước 2, `DEVICE` = id trong dòng
-   `Thiết bị` mà B4 ghi, nếu có (bước 4 chép cả thời gian boot của dòng đó). Session chính không tự quay hay chụp, chỉ
-   chép kết quả agent trả. `lỗi working tree bẩn`: liệt kê thay đổi, đề nghị stash hoặc bỏ (không commit), chạy agent
-   mới khi đã sạch. `lỗi không có UI`: hỏi `UI` như bước 2 rồi làm lại bước 2. Lỗi khác: thử lại một lần bằng agent mới;
-   vẫn lỗi thì ghi vào `07-evidence.md`, dừng, báo người dùng.
+3. Còn lại: spawn một `fw-7-evidence` mới (trong plugin: `workflow:fw-7-evidence`), không dùng `subagent_type: "fork"`,
+   truyền `REQUIREMENTS`, `BASE`, `EVIDENCE_DIR` = `DIR/evidence/`, `EVIDENCE_KIND` = giá trị `Bằng chứng UI` ở bước 2,
+   `UI` nếu lấy ở bước 2, `DEVICE` = id trong dòng `Thiết bị` mà B4 ghi, nếu có (bước 4 chép cả thời gian boot của dòng
+   đó). Session chính không tự quay hay chụp, chỉ chép kết quả agent trả. `lỗi working tree bẩn`: liệt kê thay đổi, đề
+   nghị stash hoặc bỏ (không commit), chạy agent mới khi đã sạch. `lỗi không có UI`: hỏi `UI` như bước 2 rồi làm lại
+   bước 2. Lỗi khác: thử lại một lần bằng agent mới; vẫn lỗi thì ghi vào `07-evidence.md`, dừng, báo người dùng.
 4. Ghi lần chạy vào `07-evidence.md`: `HEAD`, `RUN_DIR` agent trả, trạng thái chép nguyên (`video: <file>`,
    `chỉ có ảnh: <lý do>` hoặc `chưa kiểm: <lý do>`) và các file, dòng `Thời gian` agent trả. File không nằm trong
    `RUN_DIR` của lần chạy này (kiểm bằng `ls`) thì bỏ; không còn file nào thì ghi `chưa kiểm: không có file bằng chứng`.

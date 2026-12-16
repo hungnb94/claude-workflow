@@ -1981,7 +1981,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, verify_step)
 
         input_contract = {
-            AGENTS['evidence']: ({"REQUIREMENTS", "BASE", "EVIDENCE_DIR"}, {"UI", "DEVICE"}),
+            AGENTS['evidence']: ({"REQUIREMENTS", "BASE", "EVIDENCE_DIR", "EVIDENCE_KIND"}, {"UI", "DEVICE"}),
             AGENTS['verify']: ({"REQUIREMENTS", "CHECKS", "BASE", "COMMENT_CHECK"}, set()),
         }
         for name, step in ((AGENTS['evidence'], section), (AGENTS['verify'], verify_step)):
@@ -2879,6 +2879,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         description = vi.parse_frontmatter(agent)["description"]
         self.assertNotIn("Run the checks", description)
         self.assertNotIn("without running the build or tests", description)
+        self.assertNotIn("as a fallback", description)
+        self.assertIn("requested video or screenshots", description)
         self.assertIn("building only the app variants it needs, without running tests", description)
         steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
         flat_steps = " ".join(steps.split())
@@ -2976,6 +2978,36 @@ class TestVerifyIntegrity(unittest.TestCase):
         cleanup = build.index("Trước build đầu tiên")
         self.assertLess(cleanup, build.index("`git worktree prune`", cleanup))
         self.assertLess(cleanup, build.index("chạy nền"))
+
+    def test_evidence_agent_captures_only_photos_when_asked(self):
+        """Verify fw-7-evidence takes `EVIDENCE_KIND`, only takes screenshots for `ảnh`, and reads a late `Môi trường chạy` from 07-evidence.md; B7 passes the kind (#147)."""
+        agent = read("agents", f"{AGENTS['evidence']}.md")
+        inputs = " ".join(agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0].split())
+        self.assertIn("- `EVIDENCE_KIND`: `video` hoặc `ảnh`, giá trị `Bằng chứng UI` mà B7 đọc ở bước 2.", inputs)
+        steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        items = {item[0]: " ".join(item.split()) for item in re.split(r"\n(?=\d\. )", steps.strip())}
+        for token in (
+            "mục `Môi trường chạy`",
+            "trong `07-evidence.md` cùng thư mục nếu file đó có mục này",
+            "ngoài `07-evidence.md`",
+        ):
+            with self.subTest(step=1, token=token):
+                self.assertIn(token, items["1"])
+        for token in (
+            "trừ khi `EVIDENCE_KIND` là `ảnh`: khi đó không quay, chỉ chụp ảnh từng màn hình đã đổi",
+            "ghi `chỉ có ảnh: người dùng chỉ yêu cầu ảnh`",
+        ):
+            with self.subTest(step=4, token=token):
+                self.assertIn(token, items["4"])
+        self.assertEqual(agent.count("người dùng chỉ yêu cầu ảnh"), 1)
+        self.assertNotIn("người dùng chỉ yêu cầu ảnh", agent.split("<output>", 1)[1])
+
+        body = workflow_text().split("---", 2)[2]
+        section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
+        spawn = " ".join(next(item for item in re.split(r"\n\d\. ", section) if f"`{AGENTS['evidence']}` mới" in item).split())
+        self.assertIn("`EVIDENCE_KIND` = giá trị `Bằng chứng UI` ở bước 2", spawn)
+        self.assertNotIn("Có UI: spawn", " ".join(section.split()))
+        self.assertTrue(spawn.startswith("Còn lại: spawn"))
 
     def test_evidence_agent_uses_recorded_run_environment(self):
         """Verify fw-7-evidence reads `Môi trường chạy` from REQUIREMENTS, uses the recorded device, account and config, and does not return `chưa kiểm` for information that section already gives."""
@@ -3080,16 +3112,17 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"trạng thái {STEPS['evidence']}, các file, dòng `Thời gian` và thời gian boot)", exit_line)
 
     def test_evidence_step_stays_under_line_budget(self):
-        """Verify fw-7-evidence, without its shared `## Trả về` frame, plus the B7 section of SKILL.md stay under 121 lines.
+        """Verify fw-7-evidence, without its shared `## Trả về` frame, plus the B7 section of SKILL.md stay under 124 lines.
 
         The ceiling was 97, below the 63 + 34 baseline of the per-AC evidence step; issue #92 raised it to the
         measured size plus 1 for the parallel variant build rule, the early-boot `DEVICE` input, the
         `Thời gian` line, copying the gitignored build files into each worktree, waiting for a still booting
         `DEVICE`, running each build as its own background call, and clearing build worktrees an interrupted run
-        left behind. Issue #147 raised it from 117 to 121 (measured 120 plus 1) for the opt-in rule of B7 step 2:
+        left behind. Issue #147 raised it from 117 to 124 (measured 123 plus 1) for the opt-in rule of B7 step 2:
         `Bằng chứng UI` read before `UI`, the `không yêu cầu bằng chứng` status, and the `Môi trường chạy` questions
-        asked when a late request meets `không cần`. Keep a fixed ceiling so the step cannot grow unseen. The `## Trả về` frame is guarded by
-        check_return_frame, so it does not count.
+        asked when a late request meets `không cần`; then for the `EVIDENCE_KIND` input, its `ảnh` branch and
+        reading `Môi trường chạy` from 07-evidence.md in the agent. Keep a fixed ceiling so the step cannot grow
+        unseen. The `## Trả về` frame is guarded by check_return_frame, so it does not count.
         """
         agent = (ROOT_DIR / "agents" / f"{AGENTS['evidence']}.md").read_text(encoding="utf-8")
         frame = vi.section(agent, vi.RETURN_HEADING)
@@ -3097,7 +3130,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         lines = workflow_text().splitlines()
         b6 = lines.index("## Không làm") - lines.index(f"## {STEPS['evidence']}. Bằng chứng")
         total = len(agent.splitlines()) + b6
-        self.assertLess(total, 121)
+        self.assertLess(total, 124)
 
     def test_feature_workflow_b6_status_set_is_shared(self):
         """Verify the B7 statuses defined by fw-7-evidence are copied verbatim by B7, Làm tiếp, and Báo cáo cuối, and that `chưa kiểm` holds back done."""
