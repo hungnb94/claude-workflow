@@ -94,11 +94,12 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    - Lần sửa đã xong mà chưa chạy lại: chạy lại B6 bằng một `fw-6-verify` mới.
    - Lần chạy mới nhất trong `06-verify.md` có lệnh đỏ, mà `HEAD` của lần chạy đó bằng `HEAD` hiện tại
      và chưa có lần sửa: sửa theo `Vòng sửa` nếu chưa hết giới hạn, hết thì dừng và báo người dùng.
-   - Lần chạy B7 mới nhất có trạng thái B7 (`không có UI`, `video: <file>`, `chỉ có ảnh: <lý do>` hoặc
-     `chưa kiểm: <lý do>`) và có `HEAD` bằng `HEAD` hiện tại: có commit sửa (kể cả `Mốc sửa từ run cũ`)
-     mà chưa có `### Review lần sửa` thì chạy review đó như bước 5 của B7 (`${CLAUDE_SKILL_DIR}/b7-evidence.md`); rồi
-     sang `Báo cáo cuối`, không
-     chạy lại.
+   - Lần chạy B7 mới nhất có trạng thái B7 (`không có UI`, `không yêu cầu bằng chứng`, `video: <file>`,
+     `chỉ có ảnh: <lý do>` hoặc `chưa kiểm: <lý do>`) và có `HEAD` bằng `HEAD` hiện tại: có commit sửa (kể cả
+     `Mốc sửa từ run cũ`) mà chưa có `### Review lần sửa` thì chạy review đó như bước 5 của B7
+     (`${CLAUDE_SKILL_DIR}/b7-evidence.md`); rồi sang `Báo cáo cuối`, không chạy lại. Ngoại lệ: trạng thái
+     `không yêu cầu bằng chứng` mà người dùng giờ yêu cầu video hay ảnh thì không làm các việc trên, chạy lại B7 từ
+     bước 2 (bước 2 ghi `Bằng chứng UI` vào `07-evidence.md`, bước 5 review lần sửa).
 
    Không rơi vào trường hợp nào ở trên thì chạy B7; bước 1 của B7 chạy lại B6 khi cần
    (`${CLAUDE_SKILL_DIR}/b7-evidence.md`). Run cũ có

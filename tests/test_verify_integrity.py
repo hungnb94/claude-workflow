@@ -3148,6 +3148,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for name, part in ((STEPS['evidence'], evidence), ("Làm tiếp", resume)):
             with self.subTest(part=name):
                 self.assertIn("`không có UI`", part)
+                self.assertIn("`không yêu cầu bằng chứng`", part)
         for token in ("đường dẫn tuyệt đối tới từng file video hoặc ảnh", f'Trạng thái {STEPS["evidence"]} là `chưa kiểm: <lý do>` thì báo "chờ kiểm UI" kèm lý do, không báo xong'):
             with self.subTest(token=token):
                 self.assertIn(token, report)
@@ -3737,6 +3738,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         green = next(b for b in bullets if b.startswith(f"Lần chạy {STEPS['evidence']} mới nhất có trạng thái {STEPS['evidence']}"))
         self.assertIn("có `HEAD` bằng `HEAD` hiện tại", green)
         self.assertIn("sang `Báo cáo cuối`, không chạy lại", green)
+        self.assertIn("`không yêu cầu bằng chứng` mà người dùng giờ yêu cầu video hay ảnh", green)
+        self.assertIn("chạy lại B7 từ bước 2", green)
         self.assertNotIn(AGENTS['evidence'], green)
         self.assertIn(f"Không rơi vào trường hợp nào ở trên thì chạy {STEPS['evidence']}; bước 1 của {STEPS['evidence']} chạy lại {STEPS['verify']} khi cần", " ".join(final.split()))
         self.assertIn(f"Run cũ có `{TICKET['evidence']}` theo khung cũ (bảng trạng thái AC, không có trạng thái {STEPS['evidence']}) thì chạy lại {STEPS['evidence']} theo luật mới", " ".join(final.split()))
