@@ -7,12 +7,12 @@
 2. `Bảng bước`, `Số lô` và `Việc phát sinh` lấy từ `03-plan.md`. Kế hoạch sai với code thật thì dừng và
    báo người dùng, không tự sửa bảng.
 3. `DESIGN` = `03-plan.md` kèm heading `## Thiết kế`.
-4. Đang ở nhánh mặc định hoặc detached HEAD thì `git switch -c feature/<SLUG>`. `UI` cần emulator hoặc simulator
-   (Android, iOS) thì boot nó chạy nền ngay lúc này theo [`b4-device-boot.md`](b4-device-boot.md) (cùng thư mục,
-   `${CLAUDE_SKILL_DIR}/b4-device-boot.md`). Trước commit đầu tiên, ghi ngay vào `04-implementation.md` (chưa có
-   dòng trạng thái): phương án, nhánh, `BASE` = `git rev-parse HEAD`, rồi chép nguyên `Số lô`, `Bảng bước` và
-   `Việc phát sinh` từ `03-plan.md`. Làm lại B4 mà `04-implementation.md` đã có `BASE` thì giữ `BASE` cũ,
-   không ghi đè, để review vẫn thấy các commit đã có.
+4. Đang ở nhánh mặc định hoặc detached HEAD thì `git switch -c feature/<SLUG>`. Boot thiết bị chạy nền ngay lúc này
+   khi [`b4-device-boot.md`](b4-device-boot.md) (cùng thư mục, `${CLAUDE_SKILL_DIR}/b4-device-boot.md`) cho phép.
+   Trước commit đầu tiên, ghi ngay vào `04-implementation.md` (chưa có dòng trạng thái): phương án, nhánh,
+   `BASE` = `git rev-parse HEAD`, rồi chép nguyên `Số lô`, `Bảng bước` và `Việc phát sinh` từ `03-plan.md`.
+   Làm lại B4 mà `04-implementation.md` đã có `BASE` thì giữ `BASE` cũ, không ghi đè, để review vẫn thấy các commit
+   đã có.
 5. Lần lượt với từng lô còn dòng `chưa`, spawn một agent `fw-4-implement` mới (trong plugin:
    `workflow:fw-4-implement`). Mỗi lô một agent. Lô sau chỉ bắt đầu khi lô trước trả về; không chạy hai
    agent cùng lúc, không dùng `subagent_type: "fork"`: agent code trong context mới, chỉ biết những gì

@@ -36,13 +36,13 @@ Thiếu input nào thì báo thiếu gì và dừng.
 2. Gọi Skill `solution-brainstorm` (trong plugin: `workflow:solution-brainstorm`). Dòng đầu của args là
    `CALLER: feature-workflow`; tiếp theo là `BLOCKER`, history ở bước 1 và `REQUIREMENTS`. Ghi output vào
    `OUT`. Không đụng `02-solution.md` hay `01-requirements.md`.
-   - Không spawn được `sb-1-generator` hay `sb-2-judge` (subagent không có tool spawn): dùng fallback có sẵn
-     của skill (tự viết hàng của generator qua lens, tự chấm), và ghi dòng `brainstorm: inline` vào `OUT`.
+   - Không spawn được `sb-1-generator` (subagent không có tool spawn): dùng fallback có sẵn
+     của skill (tự viết hàng của generator qua lens), và ghi dòng `brainstorm: inline` vào `OUT`.
    - Skill tool lỗi (không gọi được `solution-brainstorm`): không tự bịa phương án, trả `hỏng <lý do>`.
 3. Đọc `OUT` và `## Counts` của `solution-brainstorm/templates.md` (Glob `**/solution-brainstorm/templates.md`)
    để lấy **Auto-decide margin**. Kiểm ba điều kiện tự quyết, mỗi điều kiện ghi đạt hay không kèm lý do:
-   (a) cùng một phương án đứng đầu ở mọi judge ordering trong `Recommendation`, hơn phương án thứ hai ít nhất
-   margin ở từng ordering;
+   (a) phương án đứng đầu theo Total trong dòng `Top 2:` của `Recommendation` hơn phương án thứ hai ít nhất
+   margin;
    (b) phương án giữ ý định mà history cho thấy: trường hợp guard chặn vẫn bị bắt, không chỉ xoá hay nới
    guard;
    (c) không đổi AC, `Ngoài phạm vi` hay ràng buộc bất biến của `REQUIREMENTS`.
@@ -56,7 +56,7 @@ tiếng Anh.
 
 <output>
 Trả tối đa 20 dòng: `Trạng thái: xong` hoặc `hỏng <lý do>`, đường dẫn `OUT`, history (tối đa 3 commit), phương
-án khuyến nghị kèm Total và margin nhỏ nhất qua các ordering, ba điều kiện (a), (b), (c) mỗi điều kiện đạt hay
+án khuyến nghị kèm Total và margin (chênh Total top 1 và top 2), ba điều kiện (a), (b), (c) mỗi điều kiện đạt hay
 không, rồi một dòng `auto-decide: đạt` hoặc `auto-decide: không đạt (<điều kiện nào>)`, và `brainstorm: inline`
 khi dùng fallback.
 </output>

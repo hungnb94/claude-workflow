@@ -11,8 +11,8 @@ Produce many options, keep the best few (counts in `templates.md`), recommend on
 The output follows the user's language. Keep technical terms in English.
 
 Read-only: do not edit files, and do not write implementation code.
-Use subagents only in Steps 4 and 5, and never `subagent_type: "fork"`: a fork inherits your context,
-so the lenses stop differing and the judge stops being blind.
+Use subagents only in Step 4, and never `subagent_type: "fork"`: a fork carries your whole context
+into the generator, which then writes long cards that differ in length.
 Do not start any other workflow; only suggest one in the last message.
 
 ## Source priority
@@ -34,6 +34,9 @@ A caller that invokes this skill on its own, the model or another skill, passes 
 If `$ARGUMENTS` is empty or only spaces, ask the user what to solve.
 Do not guess a task.
 
+Pick the profile from `### Profiles` in `templates.md` Counts: read the `SIZE:` line of the argument
+and take the row whose **Chọn khi** matches; with no `SIZE:` line, the profile is `default`.
+
 When the argument contains the line `CALLER: feature-workflow`,
 the calling workflow has already agreed the requirements with the user and picks the option itself.
 Then Read the requirements file the argument names, skip Step 3 and the question at the end of Step 6,
@@ -41,6 +44,15 @@ and write an **Assumptions** list (including the migration choice from Step 2, i
 The requirements file and the Assumptions take the place of the Step 3 answers in `BRIEF`.
 
 ### Step 1. Survey and detect
+
+Profile `nhỏ` with a caller set (Step 0): survey only the requirements file and do not Read source.
+Take the code around the target from `File hoặc khu vực liên quan` and `Impact và rủi ro bug`,
+and the untested legacy mark, the SRP check, the owner scope check, and the outdated signals (Step 2)
+from `Impact và rủi ro bug` and `Các quyết định`.
+When the file says nothing about a check, write the Assumption `chưa kiểm <check>: file yêu cầu không ghi`
+instead of reading code or dropping the check silently.
+
+Otherwise:
 
 - Read the build files, the package or folder layout, CLAUDE.md, AGENTS.md, and docs/adr.
 - Follow `standards-lookup.md` (next to this file; if missing, Glob `**/solution-brainstorm/standards-lookup.md`)
@@ -85,16 +97,17 @@ If the user says to just go, write an **Assumptions** list (including the migrat
 ### Step 4. Diverge
 
 Read `templates.md` and `lenses.md` (both next to this file).
-Pick as many lenses as **Generators** in Counts, in the pick order of `lenses.md`.
-In one message, spawn one `sb-1-generator` per lens so none sees another's output.
-Pass only `BRIEF` (the task, your Context notes, and the Step 3 answers or Assumptions), `LENS`,
-the absolute paths `LENS_CATALOG` and `TEMPLATES`, and `OPTION_COUNT` (**Options per generator** in Counts).
-If a generator fails or returns too few cards,
-write its missing rows yourself through the same lens and say so in Context.
+Pick as many lenses as **Lenses** of the profile, in the pick order of `lenses.md`.
+Profile `nhỏ` (0 subagents): write the cards yourself, inline, through its one lens and without web calls.
+Otherwise spawn one `sb-1-generator` with every picked lens.
+Pass only `BRIEF` (the task, your Context notes, and the Step 3 answers or Assumptions), `LENSES` (the picked lenses),
+the absolute paths `LENS_CATALOG` and `TEMPLATES`, and `OPTION_COUNT` (**Options** in Counts).
+If the generator fails or returns too few cards,
+write the missing rows yourself through the same lenses and say so in Context.
 
 Merge the cards into part 3 in lens order.
 Always write as many options as **Options** in its Counts.
-No shortcut for easy tasks.
+No shortcut for easy tasks: a profile cuts work, never the number of rows.
 A row that shares the main pattern of an earlier row #n stays as its own row,
 marked `Merged into #n`; the row count never changes.
 
@@ -105,25 +118,29 @@ Keep as many as **Kept** in its Counts.
 The kept options differ in main pattern, follow the investment rule in Counts,
 and include at least one option that follows the platform standards.
 
-Score the kept options with the blind judge:
+Score the kept options yourself, in one pass in label order (A first):
 
-1. Use each option's card in the `## Option card` shape of `templates.md`
-   (the generator's, or yours for a row you wrote), without its Knowledge line, which would reveal the lens.
+1. Read each option from its card in the `## Option card` shape of `templates.md`
+   (the generator's, or yours for a row you wrote),
+   without its Knowledge line (a source pointer, not part of the mechanism).
    Put any Trade-off, `nợ SRP`, or `Lý do scope rộng hơn` from its Reason cell into Breaks written rule.
-   Relabel the cards `O1`, `O2`, and so on in a shuffled order.
-2. In one message, spawn as many `sb-2-judge` as **Judge agents** in Counts.
-   Give each `CARDS`: one block per reading order, as many blocks as **Judge orderings** in Counts,
-   each block holding every card written out in full in that order.
-   Make the orders by the rule under Counts in `templates.md`.
-   Also pass `BRIEF`, `TEMPLATES`, and `SHORTLIST` (**Detailed** in Counts).
-3. Map the labels back and average each score over every ordering of every judge.
-   Add up each option's scores into the Total row with the weights and cap in `## Weights` of `templates.md`.
+2. Read `## Criteria`, `## Weights`, and `## Judge rubric` in `templates.md`.
+   Score one criterion at a time across all kept options, in criterion order, 1-5, where 5 is always the best end.
+   Judge the mechanism, not the writing: a longer or more confident card earns nothing for its length.
+3. When a card makes a claim about the codebase that changes a score, check it.
+   When a caller is set (Step 0), do not Read or Grep source: rely on the `file:line` in the card,
+   or on the requirements file for a card you wrote; a claim without evidence earns no points in criterion 1.
+   Without a caller, check the claim with Read or Grep; a false claim lowers criterion 1 and says so in the Reason.
+4. Apply the cap in `## Weights` to an option that copies a pattern the standards in `BRIEF` name as an anti-pattern
+   or outdated, and say so in the Reason.
+   Apply the copy-to-mirror cap in **Maintainability** of `## Judge rubric` to an option that copies existing code
+   to follow a pattern, unless the card says why duplication is better here, and say so in the Reason.
+5. Add up each option's scores into the Total row with the weights and cap in `## Weights` of `templates.md`.
    Recheck each sum before writing it.
-   Keep any shortlist disagreement between orderings or close call for the Recommendation.
-   When a caller is set (Step 0), also add up each ordering's own Total for its first and second option,
-   with the same weights and cap, for the Recommendation.
-   If a judge returns fewer tables than the blocks in its `CARDS`, or every judge fails,
-   say so in Context and score each ordering that has no table yourself.
+   On a tie, order by the tie rule in `## Weights`, taking each option's investment from its Investment line.
+6. Rank by Total. Keep any **Close call** (Totals within that many points in Counts) for the Recommendation.
+   When a caller is set (Step 0), also give the Total of the first and second option
+   for the `Top 2:` line of the Recommendation.
 
 Untested legacy: A uses the cheapest sufficient rung of the catalog's cost ladder.
 Any later option that climbs a rung states why the cheaper rung is not enough (`Lý do bậc rẻ hơn không đủ`).

@@ -10,9 +10,10 @@ B1 ghi `Quy mô: <nhỏ|vừa|lớn> - <lý do>` vào bản tóm tắt và `01-r
 cùng bản tóm tắt.
 
 Ngay dưới dòng đó, B1 ghi dòng `Các bước: B1-B7; rút gọn: <tên các việc trong ## Rút gọn có cột Quy mô
-khớp quy mô đã chọn, hoặc không>; B7: <lấy bằng chứng UI | không có UI>` để người dùng thấy trước việc nào
-bị cắt bớt. Rút gọn của `mọi quy mô` tuỳ lúc chạy nên không liệt kê. Story loại `code` không bao giờ có dòng
-`Các bước` thiếu B4, B5 hay B6 (`## Không bao giờ bỏ`).
+khớp quy mô đã chọn, hoặc không>; B7: <lấy bằng chứng UI | không yêu cầu bằng chứng | không có UI>` để người dùng
+thấy trước việc nào bị cắt bớt (`UI: không` thì `không có UI`; còn lại `Bằng chứng UI: không` thì
+`không yêu cầu bằng chứng`). Rút gọn của `mọi quy mô` tuỳ lúc chạy nên không liệt kê. Story loại `code` không bao giờ có
+dòng `Các bước` thiếu B4, B5 hay B6 (`## Không bao giờ bỏ`).
 
 | Quy mô | Khi nào |
 |---|---|
@@ -33,7 +34,7 @@ Mỗi dòng là một rút gọn; cột `Quy mô` ghi quy mô được dùng nó
 
 | Bước/việc | Quy mô | Rút gọn | Lý do ghi `bỏ qua:` |
 |---|---|---|---|
-| B2 tìm giải pháp | `nhỏ` | Chạy chế độ nhẹ: 1 generator, không judge (truyền qua args nếu skill hỗ trợ). Vẫn chạy B2, không bỏ | `—` |
+| B2 tìm giải pháp | `nhỏ` | Chạy profile `nhỏ` của `### Profiles` trong `solution-brainstorm` (0 subagent, chỉ lens `conventions`, không web), truyền qua dòng `SIZE:` ở args. Vẫn chạy B2, không bỏ | `—` |
 | B3 bước 1-2 (chọn phương án) | `nhỏ` | Chỉ có một phương án thì bỏ bước 1-2, dùng phương án đó | `bỏ qua: nhỏ, chỉ một phương án` |
 | B3 review kế hoạch | `nhỏ` | Không spawn `fw-3-plan-review`; ghi dòng bỏ qua vào `03-plan.md` | `bỏ qua: nhỏ, review kế hoạch không cần` |
 | B5 kiểm phát hiện | `nhỏ` | Chỉ spawn `fw-5-review-check` cho phát hiện Blocker/Major; Minor vào thẳng danh sách sửa | `bỏ qua: nhỏ, Minor không cần kiểm` |
@@ -62,8 +63,8 @@ wall time chưa đo.
 
 | | B1 | B2 | B3 | B4 | B5 | B6 | Tổng |
 |---|---|---|---|---|---|---|---|
-| Trước | 1 `Explore` | 2 generator + 1 judge | 1 `fw-3-plan` + 1 `fw-3-plan-review` | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-5-review` + 1 `fw-5-review-check` | 1 `fw-6-verify` | 11 |
-| Sau | 1 `Explore` | 1 generator, không judge | 1 `fw-3-plan` (bỏ review kế hoạch) | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-5-review` (+ 1 `fw-5-review-check` chỉ khi có Blocker/Major) | 1 `fw-6-verify` | 7-8 |
+| Trước | 1 `Explore` | 1 generator | 1 `fw-3-plan` + 1 `fw-3-plan-review` | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-5-review` + 1 `fw-5-review-check` | 1 `fw-6-verify` | 9 |
+| Sau | 1 `Explore` | 0 (profile `nhỏ`, viết inline) | 1 `fw-3-plan` (bỏ review kế hoạch) | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-5-review` (+ 1 `fw-5-review-check` chỉ khi có Blocker/Major) | 1 `fw-6-verify` | 6-7 |
 
-Không có Blocker/Major: 1 `Explore`, 1 B2 agent, 1 `fw-3-plan`, 1 `fw-4-implement`, 1 `fw-5-review-check`
-(`diff-check`), 1 `fw-5-review`, 1 `fw-6-verify` (tối đa 7).
+Không có Blocker/Major: 1 `Explore`, 1 `fw-3-plan`, 1 `fw-4-implement`, 1 `fw-5-review-check`
+(`diff-check`), 1 `fw-5-review`, 1 `fw-6-verify` (tối đa 6).
