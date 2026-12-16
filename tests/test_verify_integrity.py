@@ -3303,7 +3303,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "không bác vì nằm ngoài diff hay có sẵn trước diff",
             "Finding về đường cũ bị thay còn lại",
             "grep lại tên và literal của đường cũ ở `HEAD` (code, test, config, chuỗi)",
-            "còn tham chiếu ngoài chính đường cũ thì `bác` kèm file:line",
+            "còn tham chiếu theo quy tắc đếm của `## Đường cũ bị thay` thì `bác` kèm file:line",
             "không còn thì `xác nhận`",
         ):
             with self.subTest(token=token):
