@@ -9,11 +9,11 @@
 2. `Bằng chứng UI` lấy từ `07-evidence.md`, không có thì từ `01-requirements.md`, thiếu là `không`; bước này không
    sửa `01-requirements.md`. Yêu cầu video hay ảnh sau B1: ghi `Bằng chứng UI: <video|ảnh>` vào `07-evidence.md`,
    và `Môi trường chạy` là `không cần` thì hỏi các câu `Môi trường chạy` của B1, ghi vào `07-evidence.md`.
-   `Bằng chứng UI` là `không`: không spawn agent, không hỏi `UI`, trạng thái `không yêu cầu bằng chứng`. Còn lại,
-   `01-requirements.md` không có trường `UI`: hỏi người dùng giá trị `UI` theo định dạng của B1, ghi
-   `UI: <giá trị>` vào `07-evidence.md` thay trường đó (đã có thì dùng lại). `UI` (trong `01-requirements.md`
-   hoặc ghi ở bước này) là `UI: không`: không spawn agent, trạng thái `không có UI`. Không spawn thì ghi lần chạy
-   vào `07-evidence.md` với `HEAD` và trạng thái đó, rồi sang bước 5.
+   `Bằng chứng UI` là `không`: không spawn agent, không hỏi `UI`, trạng thái `không có UI` nếu `UI: không` đã ghi
+   sẵn, còn lại `không yêu cầu bằng chứng`. Khác `không`: `01-requirements.md` không có trường `UI` thì hỏi người
+   dùng giá trị `UI` theo định dạng của B1, ghi `UI: <giá trị>` vào `07-evidence.md` thay trường đó (đã có thì dùng
+   lại). `UI` (trong `01-requirements.md` hoặc ghi ở bước này) là `UI: không`: không spawn agent, trạng thái
+   `không có UI`. Không spawn thì ghi lần chạy vào `07-evidence.md` với `HEAD` và trạng thái đó, rồi sang bước 5.
 3. Còn lại: spawn một `fw-7-evidence` mới (trong plugin: `workflow:fw-7-evidence`), không dùng `subagent_type: "fork"`,
    truyền `REQUIREMENTS`, `BASE`, `EVIDENCE_DIR` = `DIR/evidence/`, `EVIDENCE_KIND` = giá trị `Bằng chứng UI` ở bước 2,
    `UI` nếu lấy ở bước 2, `DEVICE` = id trong dòng `Thiết bị` mà B4 ghi, nếu có (bước 4 chép cả thời gian boot của dòng

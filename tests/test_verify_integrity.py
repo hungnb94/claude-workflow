@@ -2089,7 +2089,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             f"ghi `Bằng chứng UI: <video|ảnh>` vào `{TICKET['evidence']}`",
             "`Môi trường chạy` là `không cần` thì hỏi các câu `Môi trường chạy` của B1",
             f"ghi vào `{TICKET['evidence']}`",
-            "`Bằng chứng UI` là `không`: không spawn agent, không hỏi `UI`, trạng thái `không yêu cầu bằng chứng`",
+            "`Bằng chứng UI` là `không`: không spawn agent, không hỏi `UI`, trạng thái `không có UI` nếu `UI: không` đã ghi sẵn",
+            "còn lại `không yêu cầu bằng chứng`",
             "Không spawn thì ghi lần chạy",
             "rồi sang bước 5",
         ):
