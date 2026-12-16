@@ -1634,16 +1634,12 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(detailed, 5)
         self.assertLess(detailed, kept)
         self.assertLessEqual(per_level * 3, kept)
-        generators = int(re.search(r"^- Generators: (\d+)$", counts, flags=re.MULTILINE).group(1))
-        per_generator = int(re.search(r"^- Options per generator: (\d+)$", counts, flags=re.MULTILINE).group(1))
-        self.assertGreaterEqual(generators, 2)
-        self.assertEqual(generators * per_generator, options)
         self.assertNotIn("Judge agents", templates)
         self.assertNotIn("Judge orderings", templates)
         self.assertNotIn("Judge passes", templates)
         for token in (
-            "**Generators**",
-            "**Options per generator**",
+            "**Lenses**",
+            "### Profiles",
             "`sb-1-generator`",
         ):
             self.assertIn(token, skill)
@@ -1801,12 +1797,23 @@ class TestVerifyIntegrity(unittest.TestCase):
                 for field in ("**Knowledge**:", "**Ask**:", "**Pick**:"):
                     self.assertIn(f"- {field}", body)
         self.assertIn("- **Pick**: always.", lenses["conventions"])
-        self.assertIn("**Generators**", text)
+        self.assertIn("**Lenses**", text)
         self.assertIn("**Industry web calls**", lenses["industry"])
         templates = (ROOT_DIR / "skills" / "solution-brainstorm" / "templates.md").read_text(encoding="utf-8")
         counts = templates.split("## Counts", 1)[1].split("## Criteria", 1)[0]
         self.assertEqual(len(re.findall(r"^- Industry web calls: \d+$", counts, flags=re.MULTILINE)), 1)
         self.assertNotRegex(lenses["industry"], r"\b\d+ (?:WebSearch|WebFetch|web)")
+
+    def test_every_profile_uses_at_most_one_subagent(self):
+        """Verify every row of ### Profiles in templates.md spawns at most one subagent."""
+        templates = (ROOT_DIR / "skills" / "solution-brainstorm" / "templates.md").read_text(encoding="utf-8")
+        profiles = templates.split("### Profiles", 1)[1].split("\n\n", 2)[1]
+        rows = [line for line in profiles.splitlines() if line.startswith("|")][2:]
+        self.assertGreaterEqual(len(rows), 1)
+        for row in rows:
+            cells = [c.strip() for c in row.strip("|").split("|")]
+            with self.subTest(profile=cells[0]):
+                self.assertLessEqual(int(re.match(r"\d+", cells[2]).group(0)), 1)
 
     def test_brainstorm_subagents_are_read_only_and_blind(self):
         """Verify the brainstorm generator cannot write files, no judge agent is left, and Step 5 scores alone."""
@@ -1832,7 +1839,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("write the `file:line` you read for each claim about the codebase", flat(generator))
         skill = (ROOT_DIR / "skills" / "solution-brainstorm" / "SKILL.md").read_text(encoding="utf-8")
         diverge_step = skill.split("### Step 4.", 1)[1].split("### Step 5.", 1)[0]
-        self.assertIn("so none sees another's output", diverge_step)
+        self.assertIn("Spawn one `sb-1-generator`", diverge_step)
+        self.assertNotIn("per lens", diverge_step)
         self.assertIn("`LENSES`", diverge_step)
         self.assertNotIn("`LENS`", diverge_step)
         score_step = flat(skill.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0])

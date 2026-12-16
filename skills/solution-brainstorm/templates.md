@@ -11,11 +11,15 @@ Change a count, a criterion, or a weight here, not in `SKILL.md`.
 - Detailed: 5
 - Min per level: 2
 - Industry web calls: 3
-- Generators: 2
-- Options per generator: 9
 - Auto-decide margin: 3
 
-**Generators** times **Options per generator** equals **Options**: each generator fills its share of the rows.
+### Profiles
+
+| Profile | Chọn khi | Subagents | Lenses | Survey (Step 1) |
+|---|---|---|---|---|
+| default | no `SIZE:` line | 1 `sb-1-generator` | 2 | as Step 1 |
+
+Each picked lens fills an equal share of **Options**.
 
 **Auto-decide margin** is read by `## Quyết định khi bị chặn` of `feature-workflow/blocker-decision.md`:
 it decides without the user only when the top option beats the second option by at least this many points of Total.

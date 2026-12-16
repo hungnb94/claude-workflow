@@ -34,6 +34,9 @@ A caller that invokes this skill on its own, the model or another skill, passes 
 If `$ARGUMENTS` is empty or only spaces, ask the user what to solve.
 Do not guess a task.
 
+Pick the profile from `### Profiles` in `templates.md` Counts: the row whose **Chọn khi** matches;
+with no `SIZE:` line in the argument, the profile is `default`.
+
 When the argument contains the line `CALLER: feature-workflow`,
 the calling workflow has already agreed the requirements with the user and picks the option itself.
 Then Read the requirements file the argument names, skip Step 3 and the question at the end of Step 6,
@@ -85,12 +88,12 @@ If the user says to just go, write an **Assumptions** list (including the migrat
 ### Step 4. Diverge
 
 Read `templates.md` and `lenses.md` (both next to this file).
-Pick as many lenses as **Generators** in Counts, in the pick order of `lenses.md`.
-In one message, spawn one `sb-1-generator` per lens so none sees another's output.
-Pass only `BRIEF` (the task, your Context notes, and the Step 3 answers or Assumptions), `LENSES` (that lens),
-the absolute paths `LENS_CATALOG` and `TEMPLATES`, and `OPTION_COUNT` (**Options per generator** in Counts).
-If a generator fails or returns too few cards,
-write its missing rows yourself through the same lens and say so in Context.
+Pick as many lenses as **Lenses** of the profile, in the pick order of `lenses.md`.
+Spawn one `sb-1-generator` with every picked lens.
+Pass only `BRIEF` (the task, your Context notes, and the Step 3 answers or Assumptions), `LENSES` (the picked lenses),
+the absolute paths `LENS_CATALOG` and `TEMPLATES`, and `OPTION_COUNT` (**Options** in Counts).
+If the generator fails or returns too few cards,
+write the missing rows yourself through the same lenses and say so in Context.
 
 Merge the cards into part 3 in lens order.
 Always write as many options as **Options** in its Counts.
