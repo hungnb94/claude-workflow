@@ -32,8 +32,9 @@
 6. Agent trả về thì ghi ngay từng dòng trong `Bảng bước` theo đúng dòng agent trả: `<#> xong <hash>` ghi
    `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, `<#> chưa` giữ `chưa`. `<commit>` chép
    nguyên `<hash>`, kể cả dạng `<refactor-hash>+<hash>` của mục có commit `refactor` riêng; `<lý do>`
-   chép nguyên, kể cả `(giữ refactor <refactor-hash>)`. Chép các việc trong
-   `Việc phát sinh` của nó vào mục cùng tên của `04-implementation.md`; không làm luôn việc ngoài phạm vi.
+   chép nguyên, kể cả `(giữ refactor <refactor-hash>)`. Chép nguyên từng dòng trong
+   `Việc phát sinh` của nó (giữ tag `[lỗi thời]`) vào mục cùng tên của `04-implementation.md`; không làm luôn
+   việc ngoài phạm vi.
    Chép khối `Cải thiện` của nó (`<#> <loại>: <mô tả>` hoặc `<#> không có cải thiện: <lý do>`) vào mục
    `## Cải thiện` của `04-implementation.md`.
    Có dòng `hỏng` hoặc agent trả `lỗi`: dừng, không chạy lô sau, báo người dùng lỗi và những gì đã thử.
@@ -45,7 +46,8 @@
 7. Mọi dòng đã `xong`: đọc `git log --oneline BASE..HEAD`, rồi giao kiểm diff cho một `fw-5-review-check`
    mới (trong plugin: `workflow:fw-5-review-check`) với `LOẠI: diff-check`, `BASE`, `REQUIREMENTS`,
    `COMMENT_POLICY`, `STANDARDS` và `ITEMS` (các dòng của `Bảng bước`). Agent chạy `git diff BASE..HEAD`,
-   kiểm không test hay assertion nào bị xoá, skip hay nới lỏng và không file nào nằm ngoài yêu cầu; session
+   kiểm không test hay assertion nào bị xoá, skip hay nới lỏng (trừ ngoại lệ ở `## Đường cũ bị thay` của
+   `legacy-refactoring`) và không file nào nằm ngoài yêu cầu; session
    chính không đọc diff. Thay đổi theo một dòng
    `Tự quyết qua brainstorm` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không tính là nới lỏng khi trường
    hợp được guard vẫn bị bắt. B4 không chạy

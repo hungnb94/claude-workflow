@@ -48,13 +48,15 @@ Thiếu input nào thì báo thiếu gì và dừng.
      code ở `HEAD` vẫn chưa xử lý là một phát hiện (file:line của chỗ đó); phát hiện này mức Major,
      Blocker khi nó làm một acceptance criterion không đạt.
    - Bug: edge case, lỗi, null, đồng thời, và hồi quy ở những nơi gọi cũ.
-   - Test: hành vi mới có test; không test nào bị xoá, nới lỏng hay skip.
+   - Test: hành vi mới có test; không test nào bị xoá, nới lỏng hay skip, trừ ngoại lệ ở `## Đường cũ bị thay`
+     của `legacy-refactoring`.
    - Phạm vi: thay đổi nằm ngoài yêu cầu.
    - Maintain: thêm trách nhiệm vào class vốn đã lẫn nhiều việc; nối thêm nhánh `if`/`when` thay vì
      dùng điểm mở rộng có sẵn; abstraction chỉ có một nơi dùng; function hoặc class mới làm cùng việc
      với code đã có trong repo (grep theo tên, từ đồng nghĩa và kiểu dữ liệu; dẫn file:line của bản có
      sẵn); build thêm lên code lệch chuẩn hoặc lẫn trách nhiệm mà không refactor phần chạm tới; vá
-     triệu chứng thay vì sửa nguyên nhân gốc.
+     triệu chứng thay vì sửa nguyên nhân gốc; đường code bị thay còn lại mà grep tên và literal không còn
+     tham chiếu theo quy tắc đếm (`## Đường cũ bị thay` của `legacy-refactoring`).
    - Boy Scout: theo `## Boy Scout` của `legacy-refactoring`: commit tính năng sửa file có sẵn (trừ config
      thuần) mà không có commit `refactor` đứng trước và body không có `không có cải thiện: <lý do>`.
    - Comment: chạy `sh <COMMENT_CHECK> <BASE>` và dùng output làm danh sách comment được thêm, đánh giá
@@ -70,7 +72,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
 - Blocker: không đạt acceptance criterion, build hoặc test đỏ, mất dữ liệu, lỗ hổng bảo mật.
 - Major: bug xảy ra trong tình huống thực tế, hành vi mới thiếu test, rủi ro hồi quy, vấn đề maintain sẽ
   lan sang code khác, build thêm lên base kém mà không refactor phần chạm tới, vá triệu chứng thay vì
-  sửa gốc, cải thiện Boy Scout chỉ mang tính hình thức (ngoài danh sách được phép) hoặc làm đổi hành vi.
+  sửa gốc, cải thiện Boy Scout chỉ mang tính hình thức (ngoài danh sách được phép) hoặc làm đổi hành vi,
+  đường cũ bị thay còn lại mà không còn tham chiếu.
 - Minor: đặt tên, comment, dọn dẹp nhỏ, mục sửa file có sẵn không có cải thiện và không có lý do.
 </severity>
 

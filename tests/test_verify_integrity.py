@@ -983,6 +983,54 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Boy Scout", description)
         self.assertLessEqual(len(description.removeprefix("description: ")), 400)
 
+    def test_legacy_replaced_path_rule(self):
+        """Verify the replaced-path section sits after Boy Scout and states scope, grep, test exception and dead code."""
+
+        text = read_legacy_catalog()
+        self.assertLess(text.index("\n## Boy Scout\n"), text.index("\n## Đường cũ bị thay\n"))
+        section = " ".join(text.split("\n## Đường cũ bị thay\n", 1)[1].split("\n## ", 1)[0].split())
+        for token in (
+            "hàm, class, nhánh flag/config, resource",
+            "test chỉ kiểm đường cũ",
+            "Áp cả cho config thuần",
+            "Grep tên và literal của đường cũ",
+            "không tính tham chiếu từ chính đường cũ và từ test chỉ kiểm đường cũ",
+            "xoá trong commit tính năng của mục",
+            "không tách thành commit `refactor`",
+            "không tính là cải thiện `## Boy Scout`",
+            "ngoại lệ duy nhất của luật không xoá test có sẵn",
+            "mọi assertion của test chỉ kiểm symbol hoặc literal của đường cũ bị xoá trong cùng commit",
+            "grep ở `HEAD` không còn tham chiếu",
+            "Code chết có sẵn",
+            "chỉ xoá trong phạm vi Boy Scout",
+            "`Đề xuất refactor tiếp`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, section)
+        self.assertNotIn("http://", section)
+        self.assertNotIn("https://", section)
+
+    def test_old_path_test_deletion_exception_has_one_source(self):
+        """Verify the six test-deletion bans point at the replaced-path exception and only legacy-refactoring states its condition."""
+
+        sources = (
+            ("agents", "fw-4-implement.md", "Không xoá, skip hay nới lỏng test", "Thấy việc khác"),
+            ("agents", "fw-5-review.md", "không test nào bị xoá, nới lỏng hay skip", "- Phạm vi:"),
+            ("agents", "fw-5-review-check.md", "không test hay assertion nào bị xoá", "4. Không vấn đề nào"),
+            ("skills/feature-workflow", "b4-code.md", "không test hay assertion nào bị xoá", "session"),
+            ("skills/feature-workflow", "b5-review.md", "không test hay assertion nào bị xoá", "diff có vấn đề"),
+            ("skills/feature-workflow", "SKILL.md", "không test hay assertion nào bị xoá", "session chính không đọc diff"),
+        )
+        condition = "grep ở `HEAD` không còn tham chiếu"
+        for directory, name, start, end in sources:
+            with self.subTest(file=name):
+                text = " ".join(read(*directory.split("/"), name).split())
+                begin = text.index(start)
+                segment = text[begin : text.index(end, begin)]
+                self.assertIn("`## Đường cũ bị thay`", segment)
+                self.assertNotIn(condition, text)
+        self.assertIn(condition, " ".join(read_legacy_catalog().split()))
+
     def test_legacy_catalog_refactors_touched_code_first(self):
         """Verify touched weak code gets characterization tests and a separate refactor commit, and in-place fixes need user consent."""
 
@@ -2241,6 +2289,29 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("mục `Môi trường chạy`", flat_out)
         self.assertLess(flat_out.index("mục `Môi trường chạy`"), flat_out.index("| # | AC |"))
 
+    def test_feature_workflow_b1_flags_outdated_models_not_to_copy(self):
+        """Verify B1 has Explore check a named model against Anti-patterns and Outdated signals and lists `không copy` patterns in Ra."""
+
+        skill = workflow_text()
+        b1 = skill.split("\n## B1.", 1)[1].split("\n## B2.", 1)[0]
+        bullet = flat(b1.split("- Code `Explore` nêu làm mẫu", 1)[1].split("\n\n", 1)[0])
+        for token in (
+            "brief `Explore` đối chiếu",
+            "**Anti-patterns**",
+            "Outdated signals",
+            "`platforms.md`",
+            "trả file:line",
+            "`01-requirements.md`",
+            "`không copy`",
+            "kèm file:line",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, bullet)
+        out = flat(b1.split("**Ra:**", 1)[1])
+        self.assertIn("`không copy`", out)
+        self.assertIn("file hoặc khu vực liên quan (kèm danh sách chỗ dùng", out)
+        self.assertLess(len(read("skills", "feature-workflow", "SKILL.md").splitlines()), 300)
+
     def test_feature_workflow_b1_lists_every_usage_of_changed_symbols(self):
         """Verify B1 greps every usage of each changed constant, flag, config key, or rule and shows the list."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
@@ -2548,6 +2619,29 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn("`## Cải thiện`", out)
         self.assertLess(len(read("skills", "feature-workflow", "SKILL.md").splitlines()), 300)
 
+    def test_outdated_tag_lines_are_copied_in_every_round(self):
+        """Verify B4, the B5 fix round and the B6 fix loop copy each Việc phát sinh line with its tag, and the Ra of B5 and B6 list it."""
+
+        skill = workflow_text()
+        b4 = flat(read("skills", "feature-workflow", "b4-code.md").split("\n6. ", 1)[1].split("\n7. ", 1)[0])
+        b5 = flat(read("skills", "feature-workflow", "b5-review.md").split("\n3. ", 1)[1].split("\n4. ", 1)[0])
+        fix_loop = flat(skill.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0])
+        for name, part, target in (
+            ("B4", b4, "mục cùng tên của `04-implementation.md`"),
+            ("B5", b5, "mục `## Việc phát sinh` của `05-review-<n>.md`"),
+            ("B6", fix_loop, "mục `## Việc phát sinh` trong lần sửa của `06-verify.md`"),
+        ):
+            with self.subTest(step=name):
+                self.assertIn("Việc phát sinh", part)
+                self.assertIn("`[lỗi thời]`", part)
+                self.assertIn(target, part)
+        for step in ("review", "verify"):
+            heading = f"## {STEPS[step]}."
+            out = flat(skill.split(heading, 1)[1].split("**Ra:**", 1)[1].split("\n## ", 1)[0])
+            with self.subTest(step=step):
+                self.assertIn("`## Việc phát sinh`", out)
+        self.assertLess(len(read("skills", "feature-workflow", "SKILL.md").splitlines()), 300)
+
     def test_resume_restores_improvements_from_git_log(self):
         """Verify Làm tiếp restores ## Cải thiện in B4, B5 and B6 from git log subjects and the no-improvement grep, without reading bodies or diffs."""
         resume = read("skills", "feature-workflow", "resume.md")
@@ -2606,6 +2700,10 @@ class TestVerifyIntegrity(unittest.TestCase):
             "characterization tests first",
             "`refactor` commit",
             "(skills/legacy-refactoring/SKILL.md)",
+            "Replaced code paths",
+            "including tests that only check it, is deleted in the same commit when grep finds no reference",
+            "tagged `[lỗi thời]`",
+            "the final report drafts `cleanup-issue.md`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, section)
@@ -2667,6 +2765,20 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("`Cải thiện: không có`", output)
         self.assertIn("`<#>, <#> | không có test của mục`", output)
         self.assertIn("Dưới `Dữ kiện` giữ", " ".join(implementer.split("## Trả về", 1)[1].split()))
+
+    def test_reviewer_rates_leftover_replaced_path_major(self):
+        """Verify the reviewer flags a leftover replaced path under Maintain and rates it Major, not Minor."""
+
+        text = read("agents", "fw-5-review.md")
+        steps = " ".join(text.split("<steps>", 1)[1].split("</steps>", 1)[0].split())
+        severity = " ".join(text.split("<severity>", 1)[1].split("</severity>", 1)[0].split())
+        maintain = steps.split("- Maintain:", 1)[1].split("- Boy Scout:", 1)[0]
+        major = severity.split("- Major:", 1)[1].split("- Minor:", 1)[0]
+        minor = severity.split("- Minor:", 1)[1]
+        self.assertIn("đường code bị thay còn lại mà grep tên và literal không còn tham chiếu", maintain)
+        self.assertIn("`## Đường cũ bị thay`", maintain)
+        self.assertIn("đường cũ bị thay còn lại mà không còn tham chiếu", major)
+        self.assertNotIn("đường cũ bị thay", minor)
 
     def test_reviewer_checks_every_listed_usage(self):
         """Verify the reviewer judges each usage listed in REQUIREMENTS against the code at HEAD, not the diff."""
@@ -2740,6 +2852,19 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("cải thiện Boy Scout chỉ mang tính hình thức", major)
         self.assertIn("làm đổi hành vi", major)
         self.assertIn("mục sửa file có sẵn không có cải thiện và không có lý do", " ".join(minor.split()))
+
+    def test_implementer_deletes_replaced_path_and_tags_outdated_lines(self):
+        """Verify the implementer points at the replaced-path rule and defines the outdated tag once, in the output."""
+
+        text = read("agents", "fw-4-implement.md")
+        steps = text.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        output = text.split("<output>", 1)[1].split("</output>", 1)[0]
+        step_3_2 = " ".join(steps.split("   2. Code chỉ mục đó.", 1)[1].split("   3. Chạy riêng", 1)[0].split())
+        self.assertIn("`## Đường cũ bị thay`", step_3_2)
+        self.assertIn("`[lỗi thời]`", step_3_2)
+        definition = "`[lỗi thời] <file:line>[, <file:line>...] <pattern> → <chuẩn thay thế>`"
+        self.assertIn(definition, " ".join(output.split()))
+        self.assertNotIn(definition, " ".join(steps.split()))
 
     def test_implementer_runs_only_the_item_test(self):
         """Verify the implementer takes no CHECKS, runs only the item's test red then green, and never a baseline or full check run, so items do not block each other."""
@@ -3323,6 +3448,10 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Mức không đổi verdict",
             "chỗ dùng đánh dấu in scope trong `REQUIREMENTS` mà code ở `HEAD` chưa xử lý",
             "không bác vì nằm ngoài diff hay có sẵn trước diff",
+            "Finding về đường cũ bị thay còn lại",
+            "grep lại tên và literal của đường cũ ở `HEAD` (code, test, config, chuỗi)",
+            "còn tham chiếu theo quy tắc đếm của `## Đường cũ bị thay` thì `bác` kèm file:line",
+            "không còn thì `xác nhận`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
@@ -3410,6 +3539,29 @@ class TestVerifyIntegrity(unittest.TestCase):
         resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
         resume_b4 = flat(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0])
         self.assertIn("Phát hiện chưa có verdict là phát hiện chưa có dòng trong mục `## Verdict`", resume_b4)
+
+    def test_final_report_writes_cleanup_issue_only_for_outdated_lines(self):
+        """Verify the final report drafts cleanup-issue.md from `[lỗi thời]` lines of the three sources and never creates the issue."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        report = flat(body.split("\n## Báo cáo cuối\n", 1)[1])
+        for token in (
+            f"`Việc phát sinh` của `{TICKET['implementation']}`, mọi `{TICKET['review']}` và các lần sửa của `{TICKET['verify']}`",
+            "có dòng bắt đầu bằng `[lỗi thời]`",
+            "ghi `DIR/cleanup-issue.md`",
+            "khung `## Task / Chore`",
+            "issue-writing/templates.md",
+            "dòng đầu `# <Title>` (động từ + đối tượng)",
+            "file, pattern, chuẩn thay thế",
+            "báo đường dẫn và tiêu đề",
+            "không có dòng nào thì không ghi file và không có dòng đó",
+            "Không tự tạo issue",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, report)
+        implementer = flat(read("agents", "fw-4-implement.md").split("<output>", 1)[1])
+        self.assertIn("`[lỗi thời] <file:line>", implementer)
+        self.assertIn("## Task / Chore", read("skills", "issue-writing", "templates.md"))
+        self.assertLess(len(read("skills", "feature-workflow", "SKILL.md").splitlines()), 300)
 
     def test_final_report_lists_rejected_findings(self):
         """Verify the final report lists every rejected finding with its evidence so the user can review it."""

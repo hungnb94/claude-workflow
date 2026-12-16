@@ -49,6 +49,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
    án cho phép, hoặc vấn đề có sẵn trước diff. Không bác được thì tìm bằng chứng xác nhận: đường gọi cụ
    thể tới chỗ lỗi, hoặc input → output sai. Finding về chỗ dùng đánh dấu in scope trong `REQUIREMENTS` mà
    code ở `HEAD` chưa xử lý thì không bác vì nằm ngoài diff hay có sẵn trước diff: kiểm chỗ đó ở `HEAD`.
+   Finding về đường cũ bị thay còn lại: grep lại tên và literal của đường cũ ở `HEAD` (code, test, config,
+   chuỗi); còn tham chiếu theo quy tắc đếm của `## Đường cũ bị thay` thì `bác` kèm file:line, không còn thì `xác nhận`.
 4. Chọn verdict:
    - `bác`: có bằng chứng cho thấy finding sai hoặc không áp dụng.
    - `xác nhận`: có bằng chứng cho thấy vấn đề xảy ra.
@@ -65,9 +67,11 @@ việc kiểm finding và cùng tool chỉ đọc, nên session chính không ph
 
 1. Đọc `REQUIREMENTS` (kể cả `Các quyết định`), `COMMENT_POLICY` và `STANDARDS` như bước 1.
 2. Chạy `git log --oneline <mốc>..HEAD` và `git diff <mốc>..HEAD` (`<mốc>` là `BASE`).
-3. Kiểm: không test hay assertion nào bị xoá, skip hay nới lỏng; không file nào nằm ngoài yêu cầu hay ngoài
-   `ITEMS`; thay đổi theo một dòng `Tự quyết qua brainstorm` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không
-   tính là nới lỏng khi trường hợp được guard vẫn bị bắt, và phải đúng phương án của dòng đó.
+3. Kiểm: không test hay assertion nào bị xoá, skip hay nới lỏng, trừ test xoá đúng ngoại lệ ở
+   `## Đường cũ bị thay` của `legacy-refactoring` (kiểm từng test bị xoá theo điều kiện của mục đó); không file
+   nào nằm ngoài yêu cầu hay ngoài `ITEMS`; thay đổi theo một dòng `Tự quyết qua brainstorm` chỉ thu hẹp chỗ
+   một lệnh cấm áp dụng thì không tính là nới lỏng khi trường hợp được guard vẫn bị bắt, và phải đúng phương
+   án của dòng đó.
 4. Không vấn đề nào thì trả `ổn`. Có thì trả từng vấn đề một dòng: `<file:line> | <vấn đề>`. Không sửa file,
    không chạy build hay test.
 </diff-check>

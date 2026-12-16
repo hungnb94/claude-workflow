@@ -137,6 +137,10 @@ over one that copies whatever the repo already does:
 - **Touched legacy code**: characterization tests first, then a separate `refactor` commit,
   using the cost ladder in [`legacy-refactoring`](skills/legacy-refactoring/SKILL.md).
   Untouched files are listed as follow-up work, not migrated.
+- **Replaced code paths**: a replaced path, including tests that only check it, is deleted in the same commit
+  when grep finds no reference ([`legacy-refactoring`](skills/legacy-refactoring/SKILL.md));
+  outdated patterns outside the item go to follow-up work tagged `[lỗi thời]`,
+  and the final report drafts `cleanup-issue.md`.
 
 ## Usage
 

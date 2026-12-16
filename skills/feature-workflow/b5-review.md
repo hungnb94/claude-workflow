@@ -35,14 +35,16 @@
    ghi ngay vào `05-review-<n>.md` từng phát hiện theo đúng dòng agent trả:
    `<#> xong <hash>` ghi `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, chép nguyên như bước 6
    của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`). Chép khối `Cải thiện` của agent vào mục `## Cải thiện` của
-   `05-review-<n>.md`. Blocker hoặc Major
+   `05-review-<n>.md`. Chép nguyên từng dòng `Việc phát sinh` của agent (giữ tag `[lỗi thời]`) vào mục
+   `## Việc phát sinh` của `05-review-<n>.md`. Blocker hoặc Major
    `hỏng`: dừng và hỏi người dùng làm lại hay dừng, trừ lý do `hỏng không đưa được vào harness` hay
    `hỏng test có sẵn cần đổi kỳ vọng`: không hỏi câu đó mà xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md`.
    Minor `hỏng` chỉ ghi, không dừng. Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>`: xử lý theo
    `## Quyết định khi bị chặn` của `blocker-decision.md`, ở mọi mức kể cả Minor. Agent trả `lỗi` mà
    không có dòng nào cho các phát hiện: dừng và báo người dùng như bước 6 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`). Sửa
    xong thì kiểm diff
-   của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng, kể cả luật thay đổi tự quyết
+   của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng, trừ ngoại lệ ở `## Đường cũ bị thay`
+   của `legacy-refactoring`, kể cả luật thay đổi tự quyết
    ở bước 7 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`)); diff có vấn đề thì ghi
    vào `05-review-<n>.md` và nêu trong báo cáo cuối. Vòng này không chạy B6 hay B7, và
    không thêm dòng vào `Bảng bước` của `04-implementation.md` đã xong.
