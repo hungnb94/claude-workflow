@@ -68,7 +68,8 @@ Score each option 1-5 per criterion. 5 is always the best end.
 
 ## Option card
 
-The generator (or Step 4 inline, in profile `nhỏ`) writes each option in this shape and Step 5 scores it.
+The generator, or Step 4 for rows it writes inline (profile `nhỏ` or fallback), writes each option in this shape
+and Step 5 scores it.
 Each field is one line; How it works is at most 3 sentences.
 Equal-length cards keep a long card from winning on length alone.
 
