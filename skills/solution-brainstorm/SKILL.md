@@ -121,7 +121,8 @@ and include at least one option that follows the platform standards.
 Score the kept options yourself, in one pass in label order (A first):
 
 1. Read each option from its card in the `## Option card` shape of `templates.md`
-   (the generator's, or yours for a row you wrote), without its Knowledge line, which is a source pointer, not part of the mechanism.
+   (the generator's, or yours for a row you wrote),
+   without its Knowledge line (a source pointer, not part of the mechanism).
    Put any Trade-off, `nợ SRP`, or `Lý do scope rộng hơn` from its Reason cell into Breaks written rule.
 2. Read `## Criteria`, `## Weights`, and `## Judge rubric` in `templates.md`.
    Score one criterion at a time across all kept options, in criterion order, 1-5, where 5 is always the best end.
