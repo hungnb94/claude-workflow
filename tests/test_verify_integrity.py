@@ -2180,6 +2180,29 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("mục `Môi trường chạy`", flat_out)
         self.assertLess(flat_out.index("mục `Môi trường chạy`"), flat_out.index("| # | AC |"))
 
+    def test_feature_workflow_b1_flags_outdated_models_not_to_copy(self):
+        """Verify B1 has Explore check a named model against Anti-patterns and Outdated signals and lists `không copy` patterns in Ra."""
+
+        skill = workflow_text()
+        b1 = skill.split("\n## B1.", 1)[1].split("\n## B2.", 1)[0]
+        bullet = flat(b1.split("- Code `Explore` nêu làm mẫu", 1)[1].split("\n\n", 1)[0])
+        for token in (
+            "brief `Explore` đối chiếu",
+            "**Anti-patterns**",
+            "Outdated signals",
+            "`platforms.md`",
+            "trả file:line",
+            "`01-requirements.md`",
+            "`không copy`",
+            "kèm file:line",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, bullet)
+        out = flat(b1.split("**Ra:**", 1)[1])
+        self.assertIn("`không copy`", out)
+        self.assertIn("file hoặc khu vực liên quan (kèm danh sách chỗ dùng", out)
+        self.assertLess(len(read("skills", "feature-workflow", "SKILL.md").splitlines()), 300)
+
     def test_feature_workflow_b1_lists_every_usage_of_changed_symbols(self):
         """Verify B1 greps every usage of each changed constant, flag, config key, or rule and shows the list."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]

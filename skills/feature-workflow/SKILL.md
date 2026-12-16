@@ -134,6 +134,9 @@ hỏi, chờ trả lời rồi mới tính vòng sau. Người trả lời có t
   tham chiếu (production code, UI, service, test, config/JSON): tìm tên đầy đủ hoặc import trước, rồi literal
   value khi code chép giá trị (ví dụ `5 * 60`, `300_000`). Ghi từng chỗ dùng kèm file:line vào mục file hoặc
   khu vực liên quan của `01-requirements.md`, đánh dấu in scope hoặc out of scope kèm lý do.
+- Code `Explore` nêu làm mẫu: brief `Explore` đối chiếu mẫu với **Anti-patterns** và **Outdated signals** của
+  nền tảng trong `platforms.md` và chuẩn, và trả file:line; mẫu lỗi thời ghi vào mục file hoặc khu vực liên
+  quan của `01-requirements.md` với nhãn `không copy` kèm file:line.
 
 Trước khi trình bản tóm tắt, AC có từ như "giống", "đúng", "đẹp", "không bị đè" mà không có cách đo
 thì viết lại thành điều kiện đo được (con số, mốc so, kịch bản kiểm).
@@ -159,9 +162,10 @@ Chưa xác nhận thì không sang B2.
 **Ra:** `01-requirements.md` gồm: mục tiêu; dòng `Kết quả bàn giao: <loại>: <output cụ thể>`; trường
 `Quy mô: <nhỏ|vừa|lớn> - <lý do>`; dòng `Các bước`; bảng AC theo khung dưới; trường `UI`; mục `Môi trường chạy`;
 ngoài phạm vi; các quyết định (câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi
-ro bug; file hoặc khu vực liên quan (kèm danh sách chỗ dùng ở trên, nếu có); mục `Lệnh build và test` (mọi lệnh
-build, test và check của repo); ràng buộc bất biến người dùng nêu, nếu có; mục `Chuẩn áp dụng` ghi những gì
-`standards-lookup.md` bảo ghi (nền tảng, đường dẫn tuyệt đối tới chuẩn hoặc `không có`, thứ tự ưu tiên).
+ro bug; file hoặc khu vực liên quan (kèm danh sách chỗ dùng ở trên và các mẫu `không copy`, nếu có); mục
+`Lệnh build và test` (mọi lệnh build, test và check của repo); ràng buộc bất biến người dùng nêu, nếu có; mục
+`Chuẩn áp dụng` ghi những gì `standards-lookup.md` bảo ghi (nền tảng, đường dẫn tuyệt đối tới chuẩn hoặc
+`không có`, thứ tự ưu tiên).
 
 ```markdown
 | # | AC |
