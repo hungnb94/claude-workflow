@@ -3250,6 +3250,10 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Mức không đổi verdict",
             "chỗ dùng đánh dấu in scope trong `REQUIREMENTS` mà code ở `HEAD` chưa xử lý",
             "không bác vì nằm ngoài diff hay có sẵn trước diff",
+            "Finding về đường cũ bị thay còn lại",
+            "grep lại tên và literal của đường cũ ở `HEAD` (code, test, config, chuỗi)",
+            "còn tham chiếu ngoài chính đường cũ thì `bác` kèm file:line",
+            "không còn thì `xác nhận`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
