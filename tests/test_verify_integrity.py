@@ -2071,6 +2071,25 @@ class TestVerifyIntegrity(unittest.TestCase):
         steps = " ".join(agent.split("<steps>", 1)[1].split("</steps>", 1)[0].split())
         self.assertIn("hoặc input `UI` nếu có", steps)
 
+    def test_feature_workflow_b7_records_evidence_only_on_request(self):
+        """Verify B7 step 2 reads `Bằng chứng UI` before `UI`, skips the agent and the `UI` question when it is `không` or missing, and records a late request in 07-evidence.md (#147)."""
+        body = workflow_text().split("---", 2)[2]
+        section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
+        step = " ".join(next(item for item in re.split(r"\n(?=\d\. )", section) if item.startswith("2. ")).split())
+        for token in (
+            "`Bằng chứng UI` lấy từ `07-evidence.md`, không có thì từ `01-requirements.md`, thiếu là `không`",
+            "bước này không sửa `01-requirements.md`",
+            f"ghi `Bằng chứng UI: <video|ảnh>` vào `{TICKET['evidence']}`",
+            "`Môi trường chạy` là `không cần` thì hỏi các câu `Môi trường chạy` của B1",
+            f"ghi vào `{TICKET['evidence']}`",
+            "`Bằng chứng UI` là `không`: không spawn agent, không hỏi `UI`, trạng thái `không yêu cầu bằng chứng`",
+            "Không spawn thì ghi lần chạy",
+            "rồi sang bước 5",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, step)
+        self.assertLess(step.index("`Bằng chứng UI` là `không`"), step.index("hỏi người dùng giá trị `UI`"))
+
     def test_feature_workflow_b6_handles_agent_errors_in_place(self):
         """Verify B7 owns its fw-7-evidence error rules instead of pointing to the B6-only fix loop."""
         body = workflow_text().split("---", 2)[2]
@@ -3061,13 +3080,15 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"trạng thái {STEPS['evidence']}, các file, dòng `Thời gian` và thời gian boot)", exit_line)
 
     def test_evidence_step_stays_under_line_budget(self):
-        """Verify fw-7-evidence, without its shared `## Trả về` frame, plus the B7 section of SKILL.md stay under 117 lines.
+        """Verify fw-7-evidence, without its shared `## Trả về` frame, plus the B7 section of SKILL.md stay under 121 lines.
 
         The ceiling was 97, below the 63 + 34 baseline of the per-AC evidence step; issue #92 raised it to the
         measured size plus 1 for the parallel variant build rule, the early-boot `DEVICE` input, the
         `Thời gian` line, copying the gitignored build files into each worktree, waiting for a still booting
         `DEVICE`, running each build as its own background call, and clearing build worktrees an interrupted run
-        left behind. Keep a fixed ceiling so the step cannot grow unseen. The `## Trả về` frame is guarded by
+        left behind. Issue #147 raised it from 117 to 121 (measured 120 plus 1) for the opt-in rule of B7 step 2:
+        `Bằng chứng UI` read before `UI`, the `không yêu cầu bằng chứng` status, and the `Môi trường chạy` questions
+        asked when a late request meets `không cần`. Keep a fixed ceiling so the step cannot grow unseen. The `## Trả về` frame is guarded by
         check_return_frame, so it does not count.
         """
         agent = (ROOT_DIR / "agents" / f"{AGENTS['evidence']}.md").read_text(encoding="utf-8")
@@ -3076,7 +3097,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         lines = workflow_text().splitlines()
         b6 = lines.index("## Không làm") - lines.index(f"## {STEPS['evidence']}. Bằng chứng")
         total = len(agent.splitlines()) + b6
-        self.assertLess(total, 117)
+        self.assertLess(total, 121)
 
     def test_feature_workflow_b6_status_set_is_shared(self):
         """Verify the B7 statuses defined by fw-7-evidence are copied verbatim by B7, Làm tiếp, and Báo cáo cuối, and that `chưa kiểm` holds back done."""
