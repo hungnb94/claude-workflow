@@ -1814,10 +1814,16 @@ class TestVerifyIntegrity(unittest.TestCase):
         profiles = templates.split("### Profiles", 1)[1].split("\n\n", 2)[1]
         rows = [line for line in profiles.splitlines() if line.startswith("|")][2:]
         self.assertGreaterEqual(len(rows), 1)
+        counts = templates.split("## Counts", 1)[1].split("## Criteria", 1)[0]
+        options = int(re.search(r"^- Options: (\d+)$", counts, flags=re.MULTILINE).group(1))
         for row in rows:
             cells = [c.strip() for c in row.strip("|").split("|")]
             with self.subTest(profile=cells[0]):
                 self.assertLessEqual(int(re.match(r"\d+", cells[2]).group(0)), 1)
+                lenses = int(re.match(r"\d+", cells[3]).group(0))
+                self.assertEqual(options % lenses, 0)
+                if cells[0] == "default":
+                    self.assertGreaterEqual(lenses, 2)
 
     def test_small_profile_is_lighter_and_survey_uses_requirements_file(self):
         """Verify the nhỏ profile has 0 subagents and 1 lens, and Step 0/1 read SIZE and the requirements file."""
