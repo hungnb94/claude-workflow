@@ -47,7 +47,8 @@ The requirements file and the Assumptions take the place of the Step 3 answers i
 
 Profile `nhỏ` with a caller set (Step 0): survey only the requirements file and do not Read source.
 Take the code around the target from `File hoặc khu vực liên quan` and `Impact và rủi ro bug`,
-and the untested legacy mark, the SRP check, and the owner scope check from `Impact và rủi ro bug` and `Các quyết định`.
+and the untested legacy mark, the SRP check, the owner scope check, and the outdated signals (Step 2)
+from `Impact và rủi ro bug` and `Các quyết định`.
 When the file says nothing about a check, write the Assumption `chưa kiểm <check>: file yêu cầu không ghi`
 instead of reading code or dropping the check silently.
 
