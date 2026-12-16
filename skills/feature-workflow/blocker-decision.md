@@ -17,7 +17,7 @@ Mọi lần giao lại cho `fw-4-implement` ở đây theo luật `Retry trên O
    (`<bước>` là `b3`, `b4-<vòng>` hoặc `b5-<lần sửa>`; `<#>` là số của dòng, phát hiện hay mục) và `SUBJECT`
    (`test` hoặc `vùng`, kèm `file:line` hay tên test). Agent chạy history rồi gọi Skill `solution-brainstorm`
    với `CALLER: feature-workflow`, ghi `OUT`, không đụng `02-solution.md`, và trả khuyến nghị cùng dòng
-   `auto-decide: đạt` hoặc `auto-decide: không đạt (<điều kiện>)`. Agent không spawn được sb-1/sb-2 thì ghi
+   `auto-decide: đạt` hoặc `auto-decide: không đạt (<điều kiện>)`. Agent không spawn được `sb-1-generator` thì ghi
    `brainstorm: inline` vào `OUT`; agent trả `hỏng` (Skill lỗi) thì dừng và báo người dùng.
 3. Tự quyết khi agent trả `auto-decide: đạt`, nghĩa là đủ cả ba:
    (a) phương án đứng đầu theo Total trong dòng `Top 2:` của `Recommendation` của file đó hơn phương án

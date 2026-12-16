@@ -13,14 +13,9 @@ Change a count, a criterion, or a weight here, not in `SKILL.md`.
 - Industry web calls: 3
 - Generators: 2
 - Options per generator: 9
-- Judge agents: 1
-- Judge orderings: 2
 - Auto-decide margin: 3
 
 **Generators** times **Options per generator** equals **Options**: each generator fills its share of the rows.
-Each judge reads the kept options in as many orders as **Judge orderings**.
-The first order is label order, `O1` first.
-The second order reverses the first; any later order is a new shuffle.
 
 **Auto-decide margin** is read by `## Quyết định khi bị chặn` of `feature-workflow/blocker-decision.md`:
 it decides without the user only when the top option beats the second option by at least this many points of Total.
@@ -32,7 +27,7 @@ If a level has fewer fitting options than **Min per level**,
 fill it with the closest ones and say why in each one's Reason cell.
 Always keep at least one option that follows the platform standards, even when the existing code does not.
 
-Rank the kept options by averaged judge Total, highest first; on a tie, use the tie rule in `## Weights`.
+Rank the kept options by Total, highest first; on a tie, use the tie rule in `## Weights`.
 The first **Detailed** of them are the top options, marked `⭐ top 1`, `⭐ top 2` and so on in rank order.
 The recommended option is always a top option: if the rank leaves it out, it takes the last top place and its marker.
 Top options get the full block in part 5; every other kept option gets the short block.
@@ -67,7 +62,7 @@ Score each option 1-5 per criterion. 5 is always the best end.
 
 ## Option card
 
-Generators write each option in this shape and the judge reads it.
+Generators write each option in this shape and Step 5 scores it.
 Each field is one line; How it works is at most 3 sentences.
 Equal-length cards keep a long card from winning on length alone.
 
@@ -110,7 +105,7 @@ Write in the user's language. Keep technical terms in English. Use these parts i
 
 Two or three lines: the task, the detected platform and the paths of its standards, the architecture you found,
 and any project convention that shaped the options.
-Then one line naming the lenses the generators used, and any generator or judge that failed and what you did instead.
+Then one line naming the lenses the generators used, and any generator that failed and what you did instead.
 Then one bullet per SRP hit and per owner scope dependency from Step 1, if any.
 
 ### 2. Assumptions
@@ -147,7 +142,7 @@ Right below that table, put the scores by criterion inside `<details>` with the 
 and leave a blank line after the summary so the table renders.
 One column per kept option in label order; keep its column count equal to **Kept**.
 One row per criterion, in the order of the Criteria list, then a bold Total row.
-Each score is the judge score averaged over every ordering of every judge.
+Each score is the Step 5 score of that option.
 Total is the weighted sum of the option's scores by `## Weights`, out of 45.
 
 | Criterion | A (Low) | B | C | D | E | F | G | H | I (High) |
@@ -202,7 +197,7 @@ Short block, for every other kept option:
 
 <only if X does not have the highest Total: why it still wins over the higher-scoring option>
 
-<only if the orderings shortlisted different options or reported close calls: which options, and the one question that would separate them>
+<only if the top two Totals differ by 1 point or less: which options, and the one question that would separate them>
 
 <only if a caller is set (`SKILL.md` Step 0): one line `Top 2: <X> <Total>/45, <Y> <Total>/45`, like `Top 2: D 41/45, B 37/45`>
 

@@ -121,7 +121,6 @@ EXPECTED_MODELS = {
     AGENTS['verify']: "haiku",
     AGENTS['evidence']: "sonnet",
     "sb-1-generator": "sonnet",
-    "sb-2-judge": "opus",
 }
 
 
@@ -1637,21 +1636,15 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLessEqual(per_level * 3, kept)
         generators = int(re.search(r"^- Generators: (\d+)$", counts, flags=re.MULTILINE).group(1))
         per_generator = int(re.search(r"^- Options per generator: (\d+)$", counts, flags=re.MULTILINE).group(1))
-        judge_agents = int(re.search(r"^- Judge agents: (\d+)$", counts, flags=re.MULTILINE).group(1))
-        orderings = int(re.search(r"^- Judge orderings: (\d+)$", counts, flags=re.MULTILINE).group(1))
         self.assertGreaterEqual(generators, 2)
         self.assertEqual(generators * per_generator, options)
-        self.assertGreaterEqual(judge_agents, 1)
-        self.assertGreaterEqual(orderings, 2)
-        self.assertLessEqual(generators + judge_agents, 3)
+        self.assertNotIn("Judge agents", templates)
+        self.assertNotIn("Judge orderings", templates)
         self.assertNotIn("Judge passes", templates)
         for token in (
             "**Generators**",
             "**Options per generator**",
-            "**Judge agents**",
-            "**Judge orderings**",
             "`sb-1-generator`",
-            "`sb-2-judge`",
         ):
             self.assertIn(token, skill)
         self.assertNotIn("without subagents", skill)
@@ -1732,13 +1725,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(templates.count("**Trade-off:** <only if it goes against a written project rule (CLAUDE.md, AGENTS.md, docs/adr): which rule it breaks>"), 2)
         self.assertIn("| Fit with written rules and standards |", templates)
 
-        judge = read("agents", "sb-2-judge.md")
-        self.assertIn("`## Weights`", judge)
-        self.assertIn("Add each card's scores into the weighted Total of `## Weights`, in each table.", judge)
-        self.assertIsNone(re.search(r"out of \d", judge))
-        self.assertIn("Apply the cap in `## Weights`", judge)
-        self.assertIn("tie rule in `## Weights`", judge)
-        self.assertIn("taking each card's investment from its Investment line", judge)
+        scoring = flat(read("skills", "solution-brainstorm", "SKILL.md").split("### Step 5.", 1)[1].split("### Step 6.", 1)[0])
+        self.assertIn("`## Weights`", scoring)
+        self.assertIn("Add up each option's scores into the Total row with the weights and cap in `## Weights` of `templates.md`", scoring)
+        self.assertIsNone(re.search(r"out of \d", scoring))
+        self.assertIn("Apply the cap in `## Weights`", scoring)
+        self.assertIn("tie rule in `## Weights`", scoring)
+        self.assertIn("taking each option's investment from its Investment line", scoring)
         self.assertIn("- Investment: Low / Mid / High", templates.split("## Option card", 1)[1])
         generator = read("agents", "sb-1-generator.md")
         self.assertIn("return at least one option that follows the standards instead of copying that pattern", generator)
@@ -1786,9 +1779,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         weights = templates.split("\n## Weights\n", 1)[1].split("\n## ", 1)[0]
         self.assertNotIn("near-identical", weights)
 
-        judge = flat(read("agents", "sb-2-judge.md"))
-        self.assertIn("Apply the copy-to-mirror cap in **Maintainability** of `## Judge rubric`", judge)
-        self.assertIn("unless the card says why duplication is better here, and say so in the reason", judge)
+        scoring = flat(read("skills", "solution-brainstorm", "SKILL.md").split("### Step 5.", 1)[1].split("### Step 6.", 1)[0])
+        self.assertIn("Apply the copy-to-mirror cap in **Maintainability** of `## Judge rubric`", scoring)
+        self.assertIn("unless the card says why duplication is better here, and say so in the Reason", scoring)
         generator = flat(read("agents", "sb-1-generator.md"))
         self.assertIn(
             "In each card's How it works, say whether the option reuses or copies existing code, "
@@ -1816,19 +1809,17 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotRegex(lenses["industry"], r"\b\d+ (?:WebSearch|WebFetch|web)")
 
     def test_brainstorm_subagents_are_read_only_and_blind(self):
-        """Verify brainstorm generators and judge cannot write files and the judge uses another model."""
+        """Verify the brainstorm generator cannot write files, no judge agent is left, and Step 5 scores alone."""
         agents = ROOT_DIR / "agents"
         generator = (agents / "sb-1-generator.md").read_text(encoding="utf-8")
-        judge = (agents / "sb-2-judge.md").read_text(encoding="utf-8")
         templates = (ROOT_DIR / "skills" / "solution-brainstorm" / "templates.md").read_text(encoding="utf-8")
 
-        for text in (generator, judge):
-            tools = vi.parse_frontmatter(text).get("tools")
-            self.assertNotIn("Write", tools)
-            self.assertNotIn("Edit", tools)
-            self.assertIn("Do not spawn subagents", text)
-        self.assertNotIn("WebSearch", vi.parse_frontmatter(judge).get("tools"))
-        self.assertNotEqual(vi.parse_frontmatter(generator)["model"], vi.parse_frontmatter(judge)["model"])
+        tools = vi.parse_frontmatter(generator).get("tools")
+        self.assertNotIn("Write", tools)
+        self.assertNotIn("Edit", tools)
+        self.assertIn("Do not spawn subagents", generator)
+        self.assertFalse((agents / "sb-2-judge.md").exists())
+        self.assertNotIn("với judge", generator)
 
         self.assertIn("LENS_CATALOG", generator)
         self.assertIn("`LENSES`", generator)
@@ -1838,48 +1829,52 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Rows follow the lens order", templates)
         self.assertNotIn("Rows follow the generators", templates)
         self.assertIn("Do not score, rank, or recommend", generator)
-        self.assertIn("Ignore the position of a card", judge)
-        self.assertNotIn("`ORDERS`", judge)
-        self.assertIn("`CARDS`: one block per reading order", judge)
-        self.assertIn("written in that block's order", judge)
-        self.assertIn("Finish the table of a block before you read the next block", judge)
-        self.assertIn("one column per card in that block's order", judge)
-        self.assertNotIn("reverses the first", judge)
-        self.assertIn("without looking back at an earlier table", judge)
+        self.assertIn("write the `file:line` you read for each claim about the codebase", flat(generator))
         skill = (ROOT_DIR / "skills" / "solution-brainstorm" / "SKILL.md").read_text(encoding="utf-8")
         diverge_step = skill.split("### Step 4.", 1)[1].split("### Step 5.", 1)[0]
         self.assertIn("so none sees another's output", diverge_step)
         self.assertIn("`LENSES`", diverge_step)
         self.assertNotIn("`LENS`", diverge_step)
-        judge_step = skill.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0]
-        self.assertIn("in a shuffled order", judge_step)
+        score_step = flat(skill.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0])
         for token in (
+            "Score the kept options yourself",
             "without its Knowledge line",
             "`nợ SRP`",
             "`Lý do scope rộng hơn`",
             "Breaks written rule",
-            "`CARDS`: one block per reading order",
-            "every card written out in full in that order",
-            "by the rule under Counts in `templates.md`",
-            "every ordering of every judge",
-            "fewer tables than the blocks in its `CARDS`",
-            "score each ordering that has no table yourself",
+            "in label order",
+            "Judge the mechanism, not the writing",
+            "`## Judge rubric`",
         ):
-            self.assertIn(token, judge_step)
-        self.assertNotIn("`ORDERS`", judge_step)
-        self.assertNotIn("identical tables", judge_step)
-        self.assertNotIn("reverses the first", judge_step)
-        counts = templates.split("## Counts", 1)[1].split("## Criteria", 1)[0]
-        self.assertIn("second order reverses the first; any later order is a new shuffle", counts)
-        self.assertIn("The first order is label order", counts)
-        self.assertIn("or every judge fails", judge_step)
+            self.assertIn(token, score_step)
+        for token in ("shuffled", "spawn", "`CARDS`", "ordering"):
+            self.assertNotIn(token, score_step)
         self.assertIn("only when that line names web sources", generator)
         self.assertIn("**Industry web calls**", generator)
         self.assertNotRegex(generator, r"\b\d+ (?:WebSearch|WebFetch|web)")
-        self.assertIn("not the writing", judge)
         for heading in ("## Option card", "## Judge rubric"):
             self.assertIn(heading, templates)
-            self.assertIn(f"`{heading}`", generator + judge)
+        self.assertIn("`## Option card`", generator)
+
+    def test_brainstorm_step5_checks_claims_by_caller(self):
+        """Verify Step 5 does not read source when a caller is set and gives no criterion 1 credit to an unsupported claim."""
+        skill = read("skills", "solution-brainstorm", "SKILL.md")
+        step5 = flat(skill.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0])
+        for token in (
+            "When a caller is set (Step 0), do not Read or Grep source",
+            "rely on the `file:line` in the card",
+            "a claim without evidence earns no points in criterion 1",
+            "Without a caller, check the claim with Read or Grep",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, step5)
+
+    def test_no_file_mentions_the_removed_judge_agent(self):
+        """Verify no agent, skill file or README still names sb-2, which verify-integrity only scans in skills/*/SKILL.md."""
+        paths = [ROOT_DIR / "README.md", *ROOT_DIR.glob("agents/*.md"), *ROOT_DIR.glob("skills/**/*.md")]
+        for path in paths:
+            with self.subTest(path=str(path.relative_to(ROOT_DIR))):
+                self.assertNotIn("sb-2", path.read_text(encoding="utf-8"))
 
     def test_feature_workflow_done_needs_fresh_evidence(self):
         """Verify B6 and B7 replace the old done section, share one fix-loop section that demands a fresh run, and feed the final report."""

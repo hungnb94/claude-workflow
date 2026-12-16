@@ -36,8 +36,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
 2. Gọi Skill `solution-brainstorm` (trong plugin: `workflow:solution-brainstorm`). Dòng đầu của args là
    `CALLER: feature-workflow`; tiếp theo là `BLOCKER`, history ở bước 1 và `REQUIREMENTS`. Ghi output vào
    `OUT`. Không đụng `02-solution.md` hay `01-requirements.md`.
-   - Không spawn được `sb-1-generator` hay `sb-2-judge` (subagent không có tool spawn): dùng fallback có sẵn
-     của skill (tự viết hàng của generator qua lens, tự chấm), và ghi dòng `brainstorm: inline` vào `OUT`.
+   - Không spawn được `sb-1-generator` (subagent không có tool spawn): dùng fallback có sẵn
+     của skill (tự viết hàng của generator qua lens), và ghi dòng `brainstorm: inline` vào `OUT`.
    - Skill tool lỗi (không gọi được `solution-brainstorm`): không tự bịa phương án, trả `hỏng <lý do>`.
 3. Đọc `OUT` và `## Counts` của `solution-brainstorm/templates.md` (Glob `**/solution-brainstorm/templates.md`)
    để lấy **Auto-decide margin**. Kiểm ba điều kiện tự quyết, mỗi điều kiện ghi đạt hay không kèm lý do:
