@@ -20,21 +20,21 @@ Mọi lần giao lại cho `fw-4-implement` ở đây theo luật `Retry trên O
    `auto-decide: đạt` hoặc `auto-decide: không đạt (<điều kiện>)`. Agent không spawn được sb-1/sb-2 thì ghi
    `brainstorm: inline` vào `OUT`; agent trả `hỏng` (Skill lỗi) thì dừng và báo người dùng.
 3. Tự quyết khi agent trả `auto-decide: đạt`, nghĩa là đủ cả ba:
-   (a) cùng một phương án đứng đầu ở mọi judge ordering trong `Recommendation` của file đó, và hơn phương án
-   thứ hai ít nhất **Auto-decide margin** điểm ở từng ordering (con số nằm trong `## Counts` của
+   (a) phương án đứng đầu theo Total trong dòng `Top 2:` của `Recommendation` của file đó hơn phương án
+   thứ hai ít nhất **Auto-decide margin** điểm Total (con số nằm trong `## Counts` của
    `<Base directory của skill này>/../solution-brainstorm/templates.md`);
    (b) phương án giữ ý định mà history cho thấy: trường hợp guard chặn vẫn bị bắt, không chỉ xoá hay nới
    guard;
    (c) không đổi AC, `Ngoài phạm vi` hay ràng buộc bất biến của `01-requirements.md`.
    Đủ thì ghi dòng
    `Tự quyết qua brainstorm: <blocker> → <phương án> (<Total>, margin <n>); history: <hash> <subject>`
-   vào `Các quyết định` của `01-requirements.md` (`<n>` là margin nhỏ nhất qua các ordering), không hỏi
+   vào `Các quyết định` của `01-requirements.md` (`<n>` là chênh Total giữa phương án đứng đầu và phương án thứ hai), không hỏi
    người dùng, rồi giao lại cho một `fw-4-implement` mới với `DESIGN` là file blocker kèm heading của
    phương án đó: ở B4 `STEP` chỉ có dòng đó; dòng đó `xong` rồi mới giao các dòng `chưa` còn lại của lô
    như bước 5 của B4 với `DESIGN` gốc (`${CLAUDE_SKILL_DIR}/b4-code.md`); ở B5 giao lại phát hiện đó; ở B6
    (`Vòng sửa`) giao lại mục đó, vẫn là lần sửa đó.
-4. Không đủ: hỏi người dùng một câu kèm shortlist top 3 của file blocker (Total và một dòng mỗi phương
-   án), khuyến nghị, history ở bước 1 và điều kiện nào chưa đạt. Không hỏi câu chỉ đồng ý hay không đồng ý
+4. Không đủ: hỏi người dùng một câu kèm shortlist các phương án `⭐ top` của file blocker (số phương án là
+   **Detailed** trong `## Counts`; Total và một dòng mỗi phương án), khuyến nghị, history ở bước 1 và điều kiện nào chưa đạt. Không hỏi câu chỉ đồng ý hay không đồng ý
    một thay đổi. Người dùng chọn đổi kỳ vọng thì làm theo bước 5 của `## Đổi kỳ vọng của test có sẵn` của `test-expectation-change.md`;
    chọn sửa tại chỗ thì làm theo bước 6 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`); chọn phương án khác thì
    giao lại như bước 3 với `DESIGN` là file blocker kèm heading phương án đó; không chọn phương án nào thì dừng và báo

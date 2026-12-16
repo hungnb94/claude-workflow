@@ -15,7 +15,7 @@ Change a count, a criterion, or a weight here, not in `SKILL.md`.
 - Options per generator: 9
 - Judge agents: 1
 - Judge orderings: 2
-- Auto-decide margin: 2
+- Auto-decide margin: 3
 
 **Generators** times **Options per generator** equals **Options**: each generator fills its share of the rows.
 Each judge reads the kept options in as many orders as **Judge orderings**.
@@ -23,8 +23,7 @@ The first order is label order, `O1` first.
 The second order reverses the first; any later order is a new shuffle.
 
 **Auto-decide margin** is read by `## Quyết định khi bị chặn` of `feature-workflow/blocker-decision.md`:
-it decides without the user only when one option is top in every judge ordering
-and beats the second option by at least this many points in each ordering.
+it decides without the user only when the top option beats the second option by at least this many points of Total.
 
 Sort the kept options by investment and label them A, B, C and so on.
 A is the cheapest Low option and the last one is the most durable High option.
@@ -205,7 +204,7 @@ Short block, for every other kept option:
 
 <only if the orderings shortlisted different options or reported close calls: which options, and the one question that would separate them>
 
-<only if a caller is set (`SKILL.md` Step 0): one line per judge ordering with that ordering's first and second option and their Totals, like `Ordering 1: D 41/45, B 37/45`>
+<only if a caller is set (`SKILL.md` Step 0): one line `Top 2: <X> <Total>/45, <Y> <Total>/45`, like `Top 2: D 41/45, B 37/45`>
 
 <only if the SRP check fired: Follow-up refactors, one line per responsibility left in the target (file:line, technique); they can become tickets with `/issue-writing`>
 

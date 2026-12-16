@@ -261,7 +261,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         self.assertEqual(set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE)), {"BLOCKER", "REQUIREMENTS", "OUT", "SUBJECT"})
         steps = flat(agent.split("<steps>", 1)[1].split("</steps>", 1)[0])
-        for token in ("git log -S", "git log -L", "workflow:solution-brainstorm", "`CALLER: feature-workflow`", "`brainstorm: inline`", "Skill tool lỗi", "Auto-decide margin"):
+        for token in ("git log -S", "git log -L", "workflow:solution-brainstorm", "`CALLER: feature-workflow`", "`brainstorm: inline`", "Skill tool lỗi", "Auto-decide margin", "dòng `Top 2:`"):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
         self.assertIn("auto-decide: đạt", flat(agent.split("<output>", 1)[1]))
@@ -1587,31 +1587,31 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("or a caller is set", templates.split("### 2. Assumptions", 1)[1].split("### 3.", 1)[0])
 
     def test_solution_brainstorm_auto_decide_margin_is_single_source(self):
-        """Verify the auto-decide margin lives only in Counts and caller mode reports Totals per ordering."""
+        """Verify the auto-decide margin lives only in Counts and caller mode reports the top two Totals."""
         templates = read("skills", "solution-brainstorm", "templates.md")
         counts = templates.split("\n## Counts\n", 1)[1].split("\n## ", 1)[0]
         margin = int(re.search(r"^- Auto-decide margin: (\d+)$", counts, flags=re.MULTILINE).group(1))
-        self.assertGreater(margin, 0)
+        self.assertEqual(margin, 3)
         counts_flat = flat(counts)
         for token in (
             "**Auto-decide margin**",
             "`## Quyết định khi bị chặn` of `feature-workflow/blocker-decision.md`",
-            "top in every judge ordering",
-            "by at least this many points in each ordering",
+            "the top option beats the second option by at least this many points of Total",
         ):
             self.assertIn(token, counts_flat)
         recommendation = flat(templates.split("### 6. Recommendation", 1)[1])
         self.assertIn(
-            "<only if a caller is set (`SKILL.md` Step 0): one line per judge ordering "
-            "with that ordering's first and second option and their Totals",
+            "<only if a caller is set (`SKILL.md` Step 0): one line "
+            "`Top 2: <X> <Total>/45, <Y> <Total>/45`",
             recommendation,
         )
+        self.assertNotIn("Ordering 1:", recommendation)
 
         skill = read("skills", "solution-brainstorm", "SKILL.md")
         step5 = flat(skill.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0])
         self.assertIn(
-            "When a caller is set (Step 0), also add up each ordering's own Total "
-            "for its first and second option",
+            "When a caller is set (Step 0), also give the Total of the first and second option "
+            "for the `Top 2:` line of the Recommendation",
             step5,
         )
         body = skill.split("---", 2)[2]
@@ -3409,8 +3409,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`OUT` là `DIR/blocker-<bước>-<#>.md`",
             "với `CALLER: feature-workflow`",
             "không đụng `02-solution.md`",
-            "cùng một phương án đứng đầu ở mọi judge ordering",
-            "hơn phương án thứ hai ít nhất **Auto-decide margin** điểm ở từng ordering",
+            "phương án đứng đầu theo Total trong dòng `Top 2:` của `Recommendation` của file đó",
+            "hơn phương án thứ hai ít nhất **Auto-decide margin** điểm Total",
             "`## Counts` của `<Base directory của skill này>/../solution-brainstorm/templates.md`",
             "trường hợp guard chặn vẫn bị bắt, không chỉ xoá hay nới guard",
             "không đổi AC, `Ngoài phạm vi` hay ràng buộc bất biến",
@@ -3418,7 +3418,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             "vào `Các quyết định` của `01-requirements.md`",
             "không hỏi người dùng",
             "với `DESIGN` là file blocker kèm heading của phương án đó",
-            "shortlist top 3 của file blocker (Total và một dòng mỗi phương án), khuyến nghị, history ở bước 1",
+            "shortlist các phương án `⭐ top` của file blocker (số phương án là **Detailed** trong `## Counts`; Total và một dòng mỗi phương án), khuyến nghị, history ở bước 1",
+            "`<n>` là chênh Total giữa phương án đứng đầu và phương án thứ hai",
             "Không hỏi câu chỉ đồng ý hay không đồng ý một thay đổi",
             f"chọn sửa tại chỗ thì làm theo bước 6 của {STEPS['code']}",
         ):
