@@ -6,7 +6,8 @@ description: Làm trọn một story hoặc tính năng, từ lúc chốt yêu c
 # Feature Workflow (7 bước)
 
 Làm một story theo 7 bước cố định: chốt yêu cầu, tìm giải pháp, lập kế hoạch, code, review rồi sửa, verify (build
-và test), lấy bằng chứng UI (video hoặc ảnh của UI đã đổi) khi người dùng yêu cầu. Mỗi bước ghi một file, và bước sau chỉ chạy
+và test), lấy bằng chứng UI (video hoặc ảnh của UI đã đổi) khi người dùng yêu cầu.
+Mỗi bước ghi một file, và bước sau chỉ chạy
 khi đã đọc được file của bước trước.
 
 Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 7 bước."
@@ -159,7 +160,8 @@ nào đổi, chỗ nào không.
 Chưa xác nhận thì không sang B2.
 
 **Ra:** `01-requirements.md` gồm: mục tiêu; dòng `Kết quả bàn giao: <loại>: <output cụ thể>`; trường
-`Quy mô: <nhỏ|vừa|lớn> - <lý do>`; dòng `Các bước`; bảng AC theo khung dưới; trường `UI`; trường `Bằng chứng UI`; mục `Môi trường chạy`;
+`Quy mô: <nhỏ|vừa|lớn> - <lý do>`; dòng `Các bước`; bảng AC theo khung dưới; trường `UI`; trường `Bằng chứng UI`;
+mục `Môi trường chạy`;
 ngoài phạm vi; các quyết định (câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi
 ro bug; file hoặc khu vực liên quan (kèm danh sách chỗ dùng ở trên, nếu có); mục `Lệnh build và test` (mọi lệnh
 build, test và check của repo); ràng buộc bất biến người dùng nêu, nếu có; mục `Chuẩn áp dụng` ghi những gì
