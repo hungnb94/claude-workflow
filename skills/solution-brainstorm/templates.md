@@ -68,7 +68,7 @@ Score each option 1-5 per criterion. 5 is always the best end.
 
 ## Option card
 
-Generators write each option in this shape and Step 5 scores it.
+The generator (or Step 4 inline, in profile `nhỏ`) writes each option in this shape and Step 5 scores it.
 Each field is one line; How it works is at most 3 sentences.
 Equal-length cards keep a long card from winning on length alone.
 
@@ -111,7 +111,7 @@ Write in the user's language. Keep technical terms in English. Use these parts i
 
 Two or three lines: the task, the detected platform and the paths of its standards, the architecture you found,
 and any project convention that shaped the options.
-Then one line naming the lenses the generators used, and any generator that failed and what you did instead.
+Then one line naming the lenses the generator used, and whether it failed and what you did instead.
 Then one bullet per SRP hit and per owner scope dependency from Step 1, if any.
 
 ### 2. Assumptions
