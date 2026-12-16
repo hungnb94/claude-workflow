@@ -61,6 +61,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
       thiện một chỗ trong phạm vi mục bằng commit `refactor` riêng như trên, hoặc ghi lý do không có cải
       thiện. Pattern trái chuẩn đó còn ở file mục không chạm tới thì không tự migrate, ghi vào
       `Việc phát sinh` kèm danh sách file.
+      Mục thay một đường code thì làm theo `## Đường cũ bị thay` của `legacy-refactoring/SKILL.md`; pattern trái
+      chuẩn và code chết có sẵn ngoài phạm vi mục ghi dòng `[lỗi thời]` (mục 4 của output).
       Phần chạm tới không đưa được vào harness thì không hỏi người dùng: `Các quyết định` của
       `REQUIREMENTS` có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ
       theo `legacy-refactoring/SKILL.md`; có dòng `Tự quyết qua brainstorm` phủ phần đó thì làm đúng phương
@@ -121,7 +123,8 @@ tóm tắt và các dòng lỗi, không chép cả log.
 3. Test của mục đã chạy, mỗi mục một dòng: `<#> | <lệnh test> | exit code lần đỏ | exit code lần cuối`;
    các mục không có test gộp một dòng `<#>, <#> | không có test của mục`. Mục `hỏng`: thêm tối đa 10 dòng
    lỗi và những gì đã thử.
-4. `Việc phát sinh`: mỗi việc một dòng, hoặc `không có`.
+4. `Việc phát sinh`: mỗi việc một dòng, hoặc `không có`. Pattern lỗi thời hoặc code chết có sẵn ngoài phạm vi mục:
+   `[lỗi thời] <file:line>[, <file:line>...] <pattern> → <chuẩn thay thế>`.
 5. `Cải thiện`: mỗi mục sửa file có sẵn (trừ config thuần) một dòng `<#> <loại>: <mô tả>` hoặc
    `<#> không có cải thiện: <lý do>`; không mục nào thì một dòng `Cải thiện: không có`.
 </output>

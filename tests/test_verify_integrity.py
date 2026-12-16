@@ -2659,6 +2659,19 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("làm đổi hành vi", major)
         self.assertIn("mục sửa file có sẵn không có cải thiện và không có lý do", " ".join(minor.split()))
 
+    def test_implementer_deletes_replaced_path_and_tags_outdated_lines(self):
+        """Verify the implementer points at the replaced-path rule and defines the outdated tag once, in the output."""
+
+        text = read("agents", "fw-4-implement.md")
+        steps = text.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        output = text.split("<output>", 1)[1].split("</output>", 1)[0]
+        step_3_2 = " ".join(steps.split("   2. Code chỉ mục đó.", 1)[1].split("   3. Chạy riêng", 1)[0].split())
+        self.assertIn("`## Đường cũ bị thay`", step_3_2)
+        self.assertIn("`[lỗi thời]`", step_3_2)
+        definition = "`[lỗi thời] <file:line>[, <file:line>...] <pattern> → <chuẩn thay thế>`"
+        self.assertIn(definition, " ".join(output.split()))
+        self.assertNotIn(definition, " ".join(steps.split()))
+
     def test_implementer_runs_only_the_item_test(self):
         """Verify the implementer takes no CHECKS, runs only the item's test red then green, and never a baseline or full check run, so items do not block each other."""
         implementer = (ROOT_DIR / "agents" / f"{AGENTS['implement']}.md").read_text(encoding="utf-8")
