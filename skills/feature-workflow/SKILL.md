@@ -179,7 +179,9 @@ Bảng AC chỉ ghi hành vi thấy được.
 **Vào:** `01-requirements.md`.
 
 Gọi Skill `solution-brainstorm` (trong plugin: `workflow:solution-brainstorm`). Dòng đầu của args là
-`CALLER: feature-workflow`; tiếp theo là tóm tắt yêu cầu và đường dẫn tuyệt đối tới `01-requirements.md`.
+`CALLER: feature-workflow`; tiếp theo là dòng `SIZE: <nhỏ|vừa|lớn>` (chỉ mức của dòng `Quy mô` trong
+`01-requirements.md`, phần trước ` - `, không kèm lý do), rồi tóm tắt yêu cầu và đường dẫn tuyệt đối tới
+`01-requirements.md`.
 Không dừng hỏi người dùng sau bước này. Rút gọn theo `Quy mô`: `story-size.md`.
 
 **Ra:** `02-solution.md` gồm: bảng các phương án giữ lại kèm Total, bảng điểm theo tiêu chí, các phương án

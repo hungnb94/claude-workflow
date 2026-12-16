@@ -1299,7 +1299,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, choose)
         rows = flat(section(size, "## Rút gọn"))
-        for token in ("thêm một dòng", "1 generator, không judge", "bỏ bước 1-2",
+        for token in ("thêm một dòng", "profile `nhỏ`", "dòng `SIZE:`", "bỏ bước 1-2",
                       f"`{AGENTS['review_check']}`", "Blocker/Major", "Minor", "`BASE` = mốc sửa",
                       "`Lệnh build và test`", "`git diff --name-only BASE..HEAD`", "không chắc thì chạy hết",
                       "file test hoặc định dạng", f"B3 review kế hoạch | `nhỏ` | Không spawn `{AGENTS['plan_review']}`",
@@ -1322,9 +1322,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"`{TICKET['review']}`", skip)
         self.assertNotIn(f"`{TICKET['review_plain']}`", skip)
         count = flat(section(size, "## Số subagent"))
-        for token in ("Trước", "Sau", f"`{AGENTS['plan_review']}`", f"`{AGENTS['implement']}`", f"`{AGENTS['review']}`", f"`{AGENTS['verify']}`", "judge"):
+        for token in ("Trước", "Sau", f"`{AGENTS['plan_review']}`", f"`{AGENTS['implement']}`", f"`{AGENTS['review']}`", f"`{AGENTS['verify']}`", "0 (profile `nhỏ`", "tối đa 6"):
             with self.subTest(token=token):
                 self.assertIn(token, count)
+        self.assertNotIn("judge", count)
+        b2 = flat(read("skills", "feature-workflow", "SKILL.md").split("## B2.", 1)[1].split("## B3.", 1)[0])
+        for token in ("`SIZE: <nhỏ|vừa|lớn>`", "phần trước ` - `"):
+            self.assertIn(token, b2)
 
     def test_resume_treats_skip_as_done(self):
         """Verify resume.md treats any task recorded as `bỏ qua:` as done at every step and points to story-size.md."""
