@@ -2591,6 +2591,10 @@ class TestVerifyIntegrity(unittest.TestCase):
             "characterization tests first",
             "`refactor` commit",
             "(skills/legacy-refactoring/SKILL.md)",
+            "Replaced code paths",
+            "including tests that only check it, is deleted in the same commit when grep finds no reference",
+            "tagged `[lỗi thời]`",
+            "the final report drafts `cleanup-issue.md`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, section)
