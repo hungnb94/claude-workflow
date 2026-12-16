@@ -65,9 +65,11 @@ việc kiểm finding và cùng tool chỉ đọc, nên session chính không ph
 
 1. Đọc `REQUIREMENTS` (kể cả `Các quyết định`), `COMMENT_POLICY` và `STANDARDS` như bước 1.
 2. Chạy `git log --oneline <mốc>..HEAD` và `git diff <mốc>..HEAD` (`<mốc>` là `BASE`).
-3. Kiểm: không test hay assertion nào bị xoá, skip hay nới lỏng; không file nào nằm ngoài yêu cầu hay ngoài
-   `ITEMS`; thay đổi theo một dòng `Tự quyết qua brainstorm` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không
-   tính là nới lỏng khi trường hợp được guard vẫn bị bắt, và phải đúng phương án của dòng đó.
+3. Kiểm: không test hay assertion nào bị xoá, skip hay nới lỏng, trừ test xoá đúng ngoại lệ ở
+   `## Đường cũ bị thay` của `legacy-refactoring` (kiểm từng test bị xoá theo điều kiện của mục đó); không file
+   nào nằm ngoài yêu cầu hay ngoài `ITEMS`; thay đổi theo một dòng `Tự quyết qua brainstorm` chỉ thu hẹp chỗ
+   một lệnh cấm áp dụng thì không tính là nới lỏng khi trường hợp được guard vẫn bị bắt, và phải đúng phương
+   án của dòng đó.
 4. Không vấn đề nào thì trả `ổn`. Có thì trả từng vấn đề một dòng: `<file:line> | <vấn đề>`. Không sửa file,
    không chạy build hay test.
 </diff-check>

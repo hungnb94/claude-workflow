@@ -52,7 +52,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
       có.
    2. Code chỉ mục đó. Mục có hành vi mới và repo có test thì làm TDD: viết test trước, chạy riêng test
       file của mục thấy đỏ, code, chạy lại thấy xanh (bước 3). Không xoá, skip hay nới lỏng test hoặc
-      assertion có sẵn. Thấy việc khác cần làm thì không làm, ghi vào `Việc phát sinh` của output.
+      assertion có sẵn, trừ ngoại lệ ở `## Đường cũ bị thay` của `legacy-refactoring/SKILL.md`. Thấy việc
+      khác cần làm thì không làm, ghi vào `Việc phát sinh` của output.
       Mục sửa code lệch chuẩn hoặc lẫn trách nhiệm: làm theo `## Code cũ bị chạm` của
       `legacy-refactoring/SKILL.md` (`LEGACY_RULES`; thiếu thì Glob `**/legacy-refactoring/SKILL.md`):
       characterization test cho phần chạm tới trước, rồi refactor phần đó thành commit `refactor` riêng

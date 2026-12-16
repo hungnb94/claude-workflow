@@ -1010,6 +1010,27 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("http://", section)
         self.assertNotIn("https://", section)
 
+    def test_old_path_test_deletion_exception_has_one_source(self):
+        """Verify the six test-deletion bans point at the replaced-path exception and only legacy-refactoring states its condition."""
+
+        sources = (
+            ("agents", "fw-4-implement.md", "Không xoá, skip hay nới lỏng test", "Thấy việc khác"),
+            ("agents", "fw-5-review.md", "không test nào bị xoá, nới lỏng hay skip", "- Phạm vi:"),
+            ("agents", "fw-5-review-check.md", "không test hay assertion nào bị xoá", "4. Không vấn đề nào"),
+            ("skills/feature-workflow", "b4-code.md", "không test hay assertion nào bị xoá", "session"),
+            ("skills/feature-workflow", "b5-review.md", "không test hay assertion nào bị xoá", "diff có vấn đề"),
+            ("skills/feature-workflow", "SKILL.md", "không test hay assertion nào bị xoá", "session chính không đọc diff"),
+        )
+        condition = "grep ở `HEAD` không còn tham chiếu"
+        for directory, name, start, end in sources:
+            with self.subTest(file=name):
+                text = " ".join(read(*directory.split("/"), name).split())
+                begin = text.index(start)
+                segment = text[begin : text.index(end, begin)]
+                self.assertIn("`## Đường cũ bị thay`", segment)
+                self.assertNotIn(condition, text)
+        self.assertIn(condition, " ".join(read_legacy_catalog().split()))
+
     def test_legacy_catalog_refactors_touched_code_first(self):
         """Verify touched weak code gets characterization tests and a separate refactor commit, and in-place fixes need user consent."""
 

@@ -48,7 +48,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
      code ở `HEAD` vẫn chưa xử lý là một phát hiện (file:line của chỗ đó); phát hiện này mức Major,
      Blocker khi nó làm một acceptance criterion không đạt.
    - Bug: edge case, lỗi, null, đồng thời, và hồi quy ở những nơi gọi cũ.
-   - Test: hành vi mới có test; không test nào bị xoá, nới lỏng hay skip.
+   - Test: hành vi mới có test; không test nào bị xoá, nới lỏng hay skip, trừ ngoại lệ ở `## Đường cũ bị thay`
+     của `legacy-refactoring`.
    - Phạm vi: thay đổi nằm ngoài yêu cầu.
    - Maintain: thêm trách nhiệm vào class vốn đã lẫn nhiều việc; nối thêm nhánh `if`/`when` thay vì
      dùng điểm mở rộng có sẵn; abstraction chỉ có một nơi dùng; function hoặc class mới làm cùng việc

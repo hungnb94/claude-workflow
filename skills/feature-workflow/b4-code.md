@@ -45,7 +45,8 @@
 7. Mọi dòng đã `xong`: đọc `git log --oneline BASE..HEAD`, rồi giao kiểm diff cho một `fw-5-review-check`
    mới (trong plugin: `workflow:fw-5-review-check`) với `LOẠI: diff-check`, `BASE`, `REQUIREMENTS`,
    `COMMENT_POLICY`, `STANDARDS` và `ITEMS` (các dòng của `Bảng bước`). Agent chạy `git diff BASE..HEAD`,
-   kiểm không test hay assertion nào bị xoá, skip hay nới lỏng và không file nào nằm ngoài yêu cầu; session
+   kiểm không test hay assertion nào bị xoá, skip hay nới lỏng (trừ ngoại lệ ở `## Đường cũ bị thay` của
+   `legacy-refactoring`) và không file nào nằm ngoài yêu cầu; session
    chính không đọc diff. Thay đổi theo một dòng
    `Tự quyết qua brainstorm` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không tính là nới lỏng khi trường
    hợp được guard vẫn bị bắt. B4 không chạy

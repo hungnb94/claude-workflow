@@ -78,7 +78,8 @@ quả cũ hay lời tự đánh giá không tính. File của bước là `06-ve
   trong lần sửa của `06-verify.md`), rồi giao kiểm diff của lần sửa cho một `fw-5-review-check`
   mới (trong plugin: `workflow:fw-5-review-check`) với `LOẠI: diff-check`, `BASE` là mốc, `REQUIREMENTS`,
   `COMMENT_POLICY`, `STANDARDS` và `ITEMS` (các mục đã sửa). Agent chạy `git diff <mốc>..HEAD` và kiểm như bước 7
-  của B4 (không test hay assertion nào bị xoá, skip hay nới lỏng, không file nào nằm ngoài yêu cầu, kể cả luật
+  của B4 (không test hay assertion nào bị xoá, skip hay nới lỏng, trừ ngoại lệ ở `## Đường cũ bị thay` của
+  `legacy-refactoring`, không file nào nằm ngoài yêu cầu, kể cả luật
   thay đổi tự quyết ở bước 7 của B4) (`${CLAUDE_SKILL_DIR}/b4-code.md`); session chính không đọc diff. Agent trả
   vấn đề: ghi vào file của bước. Diff có vấn đề: ghi vào file của bước, không chạy lại, dừng và báo người dùng,
   không báo xong. Agent trả `ổn` là diff ổn. Diff ổn thì chạy lại B6 bằng một `fw-6-verify` mới.
