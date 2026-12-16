@@ -1809,6 +1809,11 @@ class TestVerifyIntegrity(unittest.TestCase):
                     self.assertIn(f"- {field}", body)
         self.assertIn("- **Pick**: always.", lenses["conventions"])
         self.assertIn("**Generators**", text)
+        self.assertIn("**Industry web calls**", lenses["industry"])
+        templates = (ROOT_DIR / "skills" / "solution-brainstorm" / "templates.md").read_text(encoding="utf-8")
+        counts = templates.split("## Counts", 1)[1].split("## Criteria", 1)[0]
+        self.assertEqual(len(re.findall(r"^- Industry web calls: \d+$", counts, flags=re.MULTILINE)), 1)
+        self.assertNotRegex(lenses["industry"], r"\b\d+ (?:WebSearch|WebFetch|web)")
 
     def test_brainstorm_subagents_are_read_only_and_blind(self):
         """Verify brainstorm generators and judge cannot write files and the judge uses another model."""
@@ -1861,6 +1866,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("The first order is label order", counts)
         self.assertIn("or every judge fails", judge_step)
         self.assertIn("only when that line names web sources", generator)
+        self.assertIn("**Industry web calls**", generator)
+        self.assertNotRegex(generator, r"\b\d+ (?:WebSearch|WebFetch|web)")
         self.assertIn("not the writing", judge)
         for heading in ("## Option card", "## Judge rubric"):
             self.assertIn(heading, templates)

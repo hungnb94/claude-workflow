@@ -10,6 +10,7 @@ Change a count, a criterion, or a weight here, not in `SKILL.md`.
 - Kept: 9
 - Detailed: 5
 - Min per level: 2
+- Industry web calls: 3
 - Generators: 2
 - Options per generator: 9
 - Judge agents: 1
