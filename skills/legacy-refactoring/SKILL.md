@@ -51,6 +51,21 @@ Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính nă
   Mục cũng chạy `## Code cũ bị chạm` thì commit `refactor` của mục đó tính là cải thiện; không tạo commit thứ hai.
 - Không có gì đáng sửa: ghi `không có cải thiện: <lý do>`; không đổi chỉ để đủ luật.
 
+## Đường cũ bị thay
+
+- Phạm vi: mục thay một đường code: hàm, class, nhánh flag/config, resource (chuỗi, asset, key config), và test chỉ
+  kiểm đường cũ. Áp cả cho config thuần (JSON); miễn trừ config của `## Boy Scout` không áp ở đây.
+- Grep tên và literal của đường cũ (code, test, config, chuỗi). Không còn tham chiếu thì xoá trong commit tính năng
+  của mục, không tách thành commit `refactor`; còn tham chiếu thì giữ. Việc xoá này là hành vi của mục, không tính là
+  cải thiện `## Boy Scout`.
+- Test chỉ kiểm đường cũ là ngoại lệ duy nhất của luật không xoá test có sẵn: chỉ xoá khi mọi assertion của test chỉ
+  kiểm symbol hoặc literal của đường cũ bị xoá trong cùng commit, và grep ở `HEAD` không còn tham chiếu tới các
+  symbol, literal đó. Test có assertion kiểm thứ khác thì không xoá; đi theo luật đổi kỳ vọng có sẵn.
+- Code chết có sẵn (diff không tạo ra): chỉ xoá trong phạm vi Boy Scout (hàm/class/section mục sửa), tính là cải
+  thiện `## Boy Scout` loại "xoá code chết"; ngoài phạm vi thì không xoá, ghi vào `Đề xuất refactor tiếp` (trong
+  `/feature-workflow`: dòng pattern lỗi thời trong `Việc phát sinh`, dạng dòng ở mục 4 `<output>` của
+  `fw-4-implement`).
+
 ## Kiểm tra SRP
 
 - Phạm vi: class/module và function mà task sửa hoặc thêm code vào, có test hay chưa (không tính code chỉ đọc/gọi tới).

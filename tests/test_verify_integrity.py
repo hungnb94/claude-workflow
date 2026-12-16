@@ -984,6 +984,32 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Boy Scout", description)
         self.assertLessEqual(len(description.removeprefix("description: ")), 400)
 
+    def test_legacy_replaced_path_rule(self):
+        """Verify the replaced-path section sits after Boy Scout and states scope, grep, test exception and dead code."""
+
+        text = read_legacy_catalog()
+        self.assertLess(text.index("\n## Boy Scout\n"), text.index("\n## Đường cũ bị thay\n"))
+        section = " ".join(text.split("\n## Đường cũ bị thay\n", 1)[1].split("\n## ", 1)[0].split())
+        for token in (
+            "hàm, class, nhánh flag/config, resource",
+            "test chỉ kiểm đường cũ",
+            "Áp cả cho config thuần",
+            "Grep tên và literal của đường cũ",
+            "xoá trong commit tính năng của mục",
+            "không tách thành commit `refactor`",
+            "không tính là cải thiện `## Boy Scout`",
+            "ngoại lệ duy nhất của luật không xoá test có sẵn",
+            "mọi assertion của test chỉ kiểm symbol hoặc literal của đường cũ bị xoá trong cùng commit",
+            "grep ở `HEAD` không còn tham chiếu",
+            "Code chết có sẵn",
+            "chỉ xoá trong phạm vi Boy Scout",
+            "`Đề xuất refactor tiếp`",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, section)
+        self.assertNotIn("http://", section)
+        self.assertNotIn("https://", section)
+
     def test_legacy_catalog_refactors_touched_code_first(self):
         """Verify touched weak code gets characterization tests and a separate refactor commit, and in-place fixes need user consent."""
 
