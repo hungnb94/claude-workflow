@@ -121,7 +121,7 @@ Only if the user said to just go, or a caller is set. One bullet per assumption.
 
 Always one row per option, as many rows as **Options** in Counts.
 One or two lines per row.
-Rows follow the generators in lens order.
+Rows follow the lens order.
 Put the whole part inside `<details>` with the summary `All <Options> options`,
 and leave a blank line after the summary so the table renders.
 

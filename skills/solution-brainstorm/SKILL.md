@@ -87,7 +87,7 @@ If the user says to just go, write an **Assumptions** list (including the migrat
 Read `templates.md` and `lenses.md` (both next to this file).
 Pick as many lenses as **Generators** in Counts, in the pick order of `lenses.md`.
 In one message, spawn one `sb-1-generator` per lens so none sees another's output.
-Pass only `BRIEF` (the task, your Context notes, and the Step 3 answers or Assumptions), `LENS`,
+Pass only `BRIEF` (the task, your Context notes, and the Step 3 answers or Assumptions), `LENSES` (that lens),
 the absolute paths `LENS_CATALOG` and `TEMPLATES`, and `OPTION_COUNT` (**Options per generator** in Counts).
 If a generator fails or returns too few cards,
 write its missing rows yourself through the same lens and say so in Context.

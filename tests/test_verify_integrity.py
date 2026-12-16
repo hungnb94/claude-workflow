@@ -1831,6 +1831,12 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotEqual(vi.parse_frontmatter(generator)["model"], vi.parse_frontmatter(judge)["model"])
 
         self.assertIn("LENS_CATALOG", generator)
+        self.assertIn("`LENSES`", generator)
+        self.assertNotIn("`LENS`", generator)
+        self.assertIn("through one or more assigned knowledge lenses", vi.parse_frontmatter(generator)["description"])
+        self.assertIn("`### <lens>`", generator)
+        self.assertIn("Rows follow the lens order", templates)
+        self.assertNotIn("Rows follow the generators", templates)
         self.assertIn("Do not score, rank, or recommend", generator)
         self.assertIn("Ignore the position of a card", judge)
         self.assertNotIn("`ORDERS`", judge)
@@ -1843,6 +1849,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         skill = (ROOT_DIR / "skills" / "solution-brainstorm" / "SKILL.md").read_text(encoding="utf-8")
         diverge_step = skill.split("### Step 4.", 1)[1].split("### Step 5.", 1)[0]
         self.assertIn("so none sees another's output", diverge_step)
+        self.assertIn("`LENSES`", diverge_step)
+        self.assertNotIn("`LENS`", diverge_step)
         judge_step = skill.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0]
         self.assertIn("in a shuffled order", judge_step)
         for token in (
