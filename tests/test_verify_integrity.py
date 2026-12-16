@@ -1814,6 +1814,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         profiles = templates.split("### Profiles", 1)[1].split("\n\n", 2)[1]
         rows = [line for line in profiles.splitlines() if line.startswith("|")][2:]
         self.assertGreaterEqual(len(rows), 1)
+        self.assertIn("default", [r.strip("|").split("|")[0].strip() for r in rows])
         counts = templates.split("## Counts", 1)[1].split("## Criteria", 1)[0]
         options = int(re.search(r"^- Options: (\d+)$", counts, flags=re.MULTILINE).group(1))
         for row in rows:
