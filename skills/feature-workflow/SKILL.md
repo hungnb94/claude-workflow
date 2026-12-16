@@ -273,3 +273,8 @@ mục `## Minor` của các `05-review-<n>.md`, và Minor của `### Review lầ
 `Tự quyết qua brainstorm` trong `Các quyết định` của `01-requirements.md`, kèm history, để người dùng chép vào PR
 body.
 Trạng thái B7 là `chưa kiểm: <lý do>` thì báo "chờ kiểm UI" kèm lý do, không báo xong.
+`Việc phát sinh` của `04-implementation.md`, mọi `05-review-<n>.md` và các lần sửa của `06-verify.md` có dòng
+bắt đầu bằng `[lỗi thời]` thì ghi `DIR/cleanup-issue.md` theo khung `## Task / Chore` của
+`<Base directory của skill này>/../issue-writing/templates.md`, dòng đầu `# <Title>` (động từ + đối tượng), thân
+lấy file, pattern, chuẩn thay thế từ các dòng đó, rồi báo đường dẫn và tiêu đề; không có dòng nào thì không ghi
+file và không có dòng đó. Không tự tạo issue.

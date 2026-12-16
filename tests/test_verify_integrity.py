@@ -3388,6 +3388,29 @@ class TestVerifyIntegrity(unittest.TestCase):
         resume_b4 = flat(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0])
         self.assertIn("Phát hiện chưa có verdict là phát hiện chưa có dòng trong mục `## Verdict`", resume_b4)
 
+    def test_final_report_writes_cleanup_issue_only_for_outdated_lines(self):
+        """Verify the final report drafts cleanup-issue.md from `[lỗi thời]` lines of the three sources and never creates the issue."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        report = flat(body.split("\n## Báo cáo cuối\n", 1)[1])
+        for token in (
+            f"`Việc phát sinh` của `{TICKET['implementation']}`, mọi `{TICKET['review']}` và các lần sửa của `{TICKET['verify']}`",
+            "có dòng bắt đầu bằng `[lỗi thời]`",
+            "ghi `DIR/cleanup-issue.md`",
+            "khung `## Task / Chore`",
+            "issue-writing/templates.md",
+            "dòng đầu `# <Title>` (động từ + đối tượng)",
+            "file, pattern, chuẩn thay thế",
+            "báo đường dẫn và tiêu đề",
+            "không có dòng nào thì không ghi file và không có dòng đó",
+            "Không tự tạo issue",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, report)
+        implementer = flat(read("agents", "fw-4-implement.md").split("<output>", 1)[1])
+        self.assertIn("`[lỗi thời] <file:line>", implementer)
+        self.assertIn("## Task / Chore", read("skills", "issue-writing", "templates.md"))
+        self.assertLess(len(read("skills", "feature-workflow", "SKILL.md").splitlines()), 300)
+
     def test_final_report_lists_rejected_findings(self):
         """Verify the final report lists every rejected finding with its evidence so the user can review it."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
