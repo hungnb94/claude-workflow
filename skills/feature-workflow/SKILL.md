@@ -6,7 +6,7 @@ description: Làm trọn một story hoặc tính năng, từ lúc chốt yêu c
 # Feature Workflow (7 bước)
 
 Làm một story theo 7 bước cố định: chốt yêu cầu, tìm giải pháp, lập kế hoạch, code, review rồi sửa, verify (build
-và test), lấy bằng chứng UI (video hoặc ảnh của UI đã đổi). Mỗi bước ghi một file, và bước sau chỉ chạy
+và test), lấy bằng chứng UI (video hoặc ảnh của UI đã đổi) khi người dùng yêu cầu. Mỗi bước ghi một file, và bước sau chỉ chạy
 khi đã đọc được file của bước trước.
 
 Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 7 bước."
@@ -139,6 +139,10 @@ thì viết lại thành điều kiện đo được (con số, mốc so, kịch
 Story có UI khi nó đổi thứ người dùng thấy được: màn hình app, trang web, kể cả CLI và TUI. Tự điền
 trường `UI` khi code và story đã rõ nền tảng, màn hình hay luồng đổi và cách mở tới đó; thiếu điều nào thì hỏi người dùng.
 
+Trường `Bằng chứng UI` là `Bằng chứng UI: <không | video | ảnh>`, mặc định `không`: chỉ đặt `video` hay `ảnh`
+khi người dùng yêu cầu rõ quay video hay chụp ảnh trong `STORY` hoặc một câu trả lời; không có câu hỏi riêng
+cho trường này. `UI: không` thì luôn `Bằng chứng UI: không`.
+
 Khi `UI` không phải `không`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài hay
 người kiểm, B1 hỏi trong cùng vòng (mỗi câu theo `## Question card` của `b1-questions.md`): thiết bị hoặc
 emulator nào (hay có sẵn không); tài khoản test hay môi trường nào; cách đưa config hoặc feature flag cho app
@@ -148,14 +152,14 @@ cần gì trong số đó thì ghi `Môi trường chạy: không cần`.
 
 Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận. Bản tóm tắt có dòng nền
 tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn tuyệt đối của nó theo bước 2 của
-`standards-lookup.md`. Bản tóm tắt có dòng `UI` để người dùng xác nhận cùng. Bản tóm tắt có dòng
+`standards-lookup.md`. Bản tóm tắt có dòng `UI` và dòng `Bằng chứng UI` để người dùng xác nhận cùng. Bản tóm tắt có dòng
 `Kết quả bàn giao: <loại>: <output cụ thể>`, dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` và dòng `Các bước` (theo
 `story-size.md`) để người dùng xác nhận cùng. Bản tóm tắt có danh sách chỗ dùng ở trên để người dùng thấy chỗ
 nào đổi, chỗ nào không.
 Chưa xác nhận thì không sang B2.
 
 **Ra:** `01-requirements.md` gồm: mục tiêu; dòng `Kết quả bàn giao: <loại>: <output cụ thể>`; trường
-`Quy mô: <nhỏ|vừa|lớn> - <lý do>`; dòng `Các bước`; bảng AC theo khung dưới; trường `UI`; mục `Môi trường chạy`;
+`Quy mô: <nhỏ|vừa|lớn> - <lý do>`; dòng `Các bước`; bảng AC theo khung dưới; trường `UI`; trường `Bằng chứng UI`; mục `Môi trường chạy`;
 ngoài phạm vi; các quyết định (câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi
 ro bug; file hoặc khu vực liên quan (kèm danh sách chỗ dùng ở trên, nếu có); mục `Lệnh build và test` (mọi lệnh
 build, test và check của repo); ràng buộc bất biến người dùng nêu, nếu có; mục `Chuẩn áp dụng` ghi những gì
@@ -168,7 +172,7 @@ build, test và check của repo); ràng buộc bất biến người dùng nêu
 ```
 
 Trường `UI` là `UI: không`, hoặc `UI: <nền tảng>: <màn hình/luồng đổi>, <cách mở tới đó>`; B7 dựa vào
-nó để quyết định có lấy bằng chứng UI hay không. Bảng AC còn ô trống, hoặc thiếu trường `UI` thì chưa
+nó và `Bằng chứng UI` để quyết định có lấy bằng chứng UI hay không. Bảng AC còn ô trống, hoặc thiếu trường `UI` thì chưa
 ghi `Trạng thái: xong` và chưa sang B2.
 
 Build và test không làm AC: chúng thuộc mục `Lệnh build và test`, chạy riêng một lần sau khi code xong.

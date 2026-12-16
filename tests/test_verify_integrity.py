@@ -2154,6 +2154,27 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(out=token):
                 self.assertIn(token, flat_out)
 
+    def test_feature_workflow_b1_defines_evidence_opt_in_field(self):
+        """Verify B1 defines the `Bằng chứng UI` field once: default `không`, set only on an explicit user request (#147)."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        intake, out = (flat(part) for part in body.split("## B1.", 1)[1].split("## B2.", 1)[0].split("**Ra:**", 1))
+        for token in (
+            "`Bằng chứng UI: <không | video | ảnh>`",
+            "mặc định `không`",
+            "khi người dùng yêu cầu rõ quay video hay chụp ảnh trong `STORY` hoặc một câu trả lời",
+            "không có câu hỏi riêng cho trường này",
+            "`UI: không` thì luôn `Bằng chứng UI: không`",
+        ):
+            with self.subTest(intake=token):
+                self.assertIn(token, intake)
+        self.assertLess(intake.index("`Bằng chứng UI: <không | video | ảnh>`"), intake.index("trình bản tóm tắt yêu cầu"))
+        summary = "Bản tóm tắt có dòng `UI` và dòng `Bằng chứng UI`"
+        self.assertIn(summary, intake)
+        self.assertLess(intake.index(summary), intake.index("Chưa xác nhận thì không sang B2"))
+        self.assertIn("trường `Bằng chứng UI`", out)
+        self.assertIn("B7 dựa vào nó và `Bằng chứng UI` để quyết định", out)
+        self.assertIn("khi người dùng yêu cầu", flat(body.split("Câu mở đầu", 1)[0]))
+
     def test_feature_workflow_b1_ac_table_has_no_removed_columns(self):
         """Verify the B1 AC table template has no `Phép kiểm`, `Người chấm` or `Môi trường` column.
 
