@@ -12,6 +12,7 @@ Change a count, a criterion, or a weight here, not in `SKILL.md`.
 - Min per level: 2
 - Industry web calls: 3
 - Auto-decide margin: 3
+- Close call: 1
 
 ### Profiles
 
@@ -202,7 +203,7 @@ Short block, for every other kept option:
 
 <only if X does not have the highest Total: why it still wins over the higher-scoring option>
 
-<only if the top two Totals differ by 1 point or less: which options, and the one question that would separate them>
+<only if the top two Totals are a **Close call** (differ by at most that many points): which options, and the one question that would separate them>
 
 <only if a caller is set (`SKILL.md` Step 0): one line `Top 2: <X> <Total>/45, <Y> <Total>/45`, like `Top 2: D 41/45, B 37/45`>
 

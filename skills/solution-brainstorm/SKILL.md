@@ -137,7 +137,7 @@ Score the kept options yourself, in one pass in label order (A first):
 5. Add up each option's scores into the Total row with the weights and cap in `## Weights` of `templates.md`.
    Recheck each sum before writing it.
    On a tie, order by the tie rule in `## Weights`, taking each option's investment from its Investment line.
-6. Rank by Total. Keep any close call (Totals 1 point apart or less) for the Recommendation.
+6. Rank by Total. Keep any **Close call** (Totals within that many points in Counts) for the Recommendation.
    When a caller is set (Step 0), also give the Total of the first and second option
    for the `Top 2:` line of the Recommendation.
 

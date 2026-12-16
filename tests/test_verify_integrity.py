@@ -1808,6 +1808,18 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(len(re.findall(r"^- Industry web calls: \d+$", counts, flags=re.MULTILINE)), 1)
         self.assertNotRegex(lenses["industry"], r"\b\d+ (?:WebSearch|WebFetch|web)")
 
+    def test_close_call_threshold_lives_only_in_counts(self):
+        """Verify the close-call point threshold is one Counts line and prompts refer to it by name."""
+        base = ROOT_DIR / "skills" / "solution-brainstorm"
+        templates = (base / "templates.md").read_text(encoding="utf-8")
+        counts = templates.split("## Counts", 1)[1].split("## Criteria", 1)[0]
+        self.assertEqual(len(re.findall(r"^- Close call: \d+$", counts, flags=re.MULTILINE)), 1)
+        skill = (base / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("**Close call**", skill)
+        self.assertIn("**Close call**", templates.split("## Counts", 1)[0] + templates.split("## Criteria", 1)[1])
+        for body in (skill, templates.split("## Criteria", 1)[1]):
+            self.assertNotRegex(body, r"\b1 points? (?:apart|or less)")
+
     def test_every_profile_uses_at_most_one_subagent(self):
         """Verify every row of ### Profiles in templates.md spawns at most one subagent."""
         templates = (ROOT_DIR / "skills" / "solution-brainstorm" / "templates.md").read_text(encoding="utf-8")
