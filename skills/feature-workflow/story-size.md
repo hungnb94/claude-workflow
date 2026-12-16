@@ -10,9 +10,10 @@ B1 ghi `Quy mô: <nhỏ|vừa|lớn> - <lý do>` vào bản tóm tắt và `01-r
 cùng bản tóm tắt.
 
 Ngay dưới dòng đó, B1 ghi dòng `Các bước: B1-B7; rút gọn: <tên các việc trong ## Rút gọn có cột Quy mô
-khớp quy mô đã chọn, hoặc không>; B7: <lấy bằng chứng UI | không có UI>` để người dùng thấy trước việc nào
-bị cắt bớt. Rút gọn của `mọi quy mô` tuỳ lúc chạy nên không liệt kê. Story loại `code` không bao giờ có dòng
-`Các bước` thiếu B4, B5 hay B6 (`## Không bao giờ bỏ`).
+khớp quy mô đã chọn, hoặc không>; B7: <lấy bằng chứng UI | không yêu cầu bằng chứng | không có UI>` để người dùng
+thấy trước việc nào bị cắt bớt (`UI: không` thì `không có UI`; còn lại `Bằng chứng UI: không` thì
+`không yêu cầu bằng chứng`). Rút gọn của `mọi quy mô` tuỳ lúc chạy nên không liệt kê. Story loại `code` không bao giờ có
+dòng `Các bước` thiếu B4, B5 hay B6 (`## Không bao giờ bỏ`).
 
 | Quy mô | Khi nào |
 |---|---|

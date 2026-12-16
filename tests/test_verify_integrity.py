@@ -1306,6 +1306,13 @@ class TestVerifyIntegrity(unittest.TestCase):
                       "`bỏ qua: nhỏ, review kế hoạch không cần`", "B3 bước 1-2"):
             with self.subTest(token=token):
                 self.assertIn(token, rows)
+        steps_line = flat(size)
+        for token in (
+            "B7: <lấy bằng chứng UI | không yêu cầu bằng chứng | không có UI>",
+            "(`UI: không` thì `không có UI`; còn lại `Bằng chứng UI: không` thì `không yêu cầu bằng chứng`)",
+        ):
+            with self.subTest(steps_line=token):
+                self.assertIn(token, steps_line)
         self.assertNotIn("B1 đã chốt cách làm", size)
         self.assertNotIn("bỏ B2", size)
         b2_row = next(line for line in section(size, "## Rút gọn").splitlines() if line.startswith("| B2 tìm giải pháp"))
