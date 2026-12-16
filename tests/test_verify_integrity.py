@@ -2487,6 +2487,29 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn("`## Cải thiện`", out)
         self.assertLess(len(read("skills", "feature-workflow", "SKILL.md").splitlines()), 300)
 
+    def test_outdated_tag_lines_are_copied_in_every_round(self):
+        """Verify B4, the B5 fix round and the B6 fix loop copy each Việc phát sinh line with its tag, and the Ra of B5 and B6 list it."""
+
+        skill = workflow_text()
+        b4 = flat(read("skills", "feature-workflow", "b4-code.md").split("\n6. ", 1)[1].split("\n7. ", 1)[0])
+        b5 = flat(read("skills", "feature-workflow", "b5-review.md").split("\n3. ", 1)[1].split("\n4. ", 1)[0])
+        fix_loop = flat(skill.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0])
+        for name, part, target in (
+            ("B4", b4, "mục cùng tên của `04-implementation.md`"),
+            ("B5", b5, "mục `## Việc phát sinh` của `05-review-<n>.md`"),
+            ("B6", fix_loop, "mục `## Việc phát sinh` trong lần sửa của `06-verify.md`"),
+        ):
+            with self.subTest(step=name):
+                self.assertIn("Việc phát sinh", part)
+                self.assertIn("`[lỗi thời]`", part)
+                self.assertIn(target, part)
+        for step in ("review", "verify"):
+            heading = f"## {STEPS[step]}."
+            out = flat(skill.split(heading, 1)[1].split("**Ra:**", 1)[1].split("\n## ", 1)[0])
+            with self.subTest(step=step):
+                self.assertIn("`## Việc phát sinh`", out)
+        self.assertLess(len(read("skills", "feature-workflow", "SKILL.md").splitlines()), 300)
+
     def test_resume_restores_improvements_from_git_log(self):
         """Verify Làm tiếp restores ## Cải thiện in B4, B5 and B6 from git log subjects and the no-improvement grep, without reading bodies or diffs."""
         resume = read("skills", "feature-workflow", "resume.md")

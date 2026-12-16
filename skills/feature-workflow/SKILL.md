@@ -75,7 +75,8 @@ quả cũ hay lời tự đánh giá không tính. File của bước là `06-ve
   dòng đầu `LOẠI: verify` (`${CLAUDE_SKILL_DIR}/b4-code.md`).
 - Ghi lần sửa và các dòng agent trả (`<#> xong <hash>`, `<#> hỏng <lý do>`, chép nguyên `<hash>` kể cả
   dạng `<refactor-hash>+<hash>`) vào file của bước, cùng khối `Cải thiện` của agent (mục `## Cải thiện`
-  trong lần sửa của `06-verify.md`), rồi giao kiểm diff của lần sửa cho một `fw-5-review-check`
+  trong lần sửa của `06-verify.md`) và từng dòng `Việc phát sinh` của agent, chép nguyên (giữ tag `[lỗi thời]`,
+  mục `## Việc phát sinh` trong lần sửa của `06-verify.md`), rồi giao kiểm diff của lần sửa cho một `fw-5-review-check`
   mới (trong plugin: `workflow:fw-5-review-check`) với `LOẠI: diff-check`, `BASE` là mốc, `REQUIREMENTS`,
   `COMMENT_POLICY`, `STANDARDS` và `ITEMS` (các mục đã sửa). Agent chạy `git diff <mốc>..HEAD` và kiểm như bước 7
   của B4 (không test hay assertion nào bị xoá, skip hay nới lỏng, trừ ngoại lệ ở `## Đường cũ bị thay` của
@@ -227,7 +228,7 @@ Làm theo [`b5-review.md`](b5-review.md) (`${CLAUDE_SKILL_DIR}/b5-review.md`) kh
 mục `## Verdict` theo khung `## Verdict` và `## Minor` trong `b5-review.md`, mục `## Phát hiện bị bác`, và với
 mỗi phát hiện không bị bác: đã sửa (commit nào), `hỏng` (lý do) hay không sửa (lý do); Minor ghi trong mục
 `## Minor` theo khung, cột `#` giữ đúng số
-`#` reviewer đặt (cũng là số trong `STEP`); dòng `Mốc sửa vòng <n>`; `## Cải thiện`.
+`#` reviewer đặt (cũng là số trong `STEP`); dòng `Mốc sửa vòng <n>`; `## Cải thiện`; `## Việc phát sinh`.
 
 ## B6. Verify
 
@@ -236,8 +237,8 @@ mỗi phát hiện không bị bác: đã sửa (commit nào), `hỏng` (lý do)
 Làm theo [`b6-verify.md`](b6-verify.md) (`${CLAUDE_SKILL_DIR}/b6-verify.md`) khi vào bước này.
 
 **Ra:** `06-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi, comment check) và các
-lần sửa (mốc, dòng agent trả, kết quả kiểm diff, `## Cải thiện`). Ghi `Trạng thái: xong` khi lần chạy mới nhất
-không có lệnh đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
+lần sửa (mốc, dòng agent trả, kết quả kiểm diff, `## Cải thiện`, `## Việc phát sinh`). Ghi `Trạng thái: xong` khi lần chạy
+mới nhất không có lệnh đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
 
 ## B7. Bằng chứng
 
