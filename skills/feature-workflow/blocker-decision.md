@@ -28,14 +28,16 @@ Mọi lần giao lại cho `fw-4-implement` ở đây theo luật `Retry trên O
    (c) không đổi AC, `Ngoài phạm vi` hay ràng buộc bất biến của `01-requirements.md`.
    Đủ thì ghi dòng
    `Tự quyết qua brainstorm: <blocker> → <phương án> (<Total>, margin <n>); history: <hash> <subject>`
-   vào `Các quyết định` của `01-requirements.md` (`<n>` là chênh Total giữa phương án đứng đầu và phương án thứ hai), không hỏi
-   người dùng, rồi giao lại cho một `fw-4-implement` mới với `DESIGN` là file blocker kèm heading của
+   vào `Các quyết định` của `01-requirements.md` (`<n>` là chênh Total giữa phương án đứng đầu và phương án thứ hai),
+   không hỏi người dùng, rồi giao lại cho một `fw-4-implement` mới với `DESIGN` là file blocker kèm heading của
    phương án đó: ở B4 `STEP` chỉ có dòng đó; dòng đó `xong` rồi mới giao các dòng `chưa` còn lại của lô
    như bước 5 của B4 với `DESIGN` gốc (`${CLAUDE_SKILL_DIR}/b4-code.md`); ở B5 giao lại phát hiện đó; ở B6
    (`Vòng sửa`) giao lại mục đó, vẫn là lần sửa đó.
 4. Không đủ: hỏi người dùng một câu kèm shortlist các phương án `⭐ top` của file blocker (số phương án là
-   **Detailed** trong `## Counts`; Total và một dòng mỗi phương án), khuyến nghị, history ở bước 1 và điều kiện nào chưa đạt. Không hỏi câu chỉ đồng ý hay không đồng ý
-   một thay đổi. Người dùng chọn đổi kỳ vọng thì làm theo bước 5 của `## Đổi kỳ vọng của test có sẵn` của `test-expectation-change.md`;
+   **Detailed** trong `## Counts`; Total và một dòng mỗi phương án), khuyến nghị,
+   history ở bước 1 và điều kiện nào chưa đạt.
+   Không hỏi câu chỉ đồng ý hay không đồng ý một thay đổi.
+   Người dùng chọn đổi kỳ vọng thì làm theo bước 5 của `## Đổi kỳ vọng của test có sẵn` của `test-expectation-change.md`;
    chọn sửa tại chỗ thì làm theo bước 6 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`); chọn phương án khác thì
    giao lại như bước 3 với `DESIGN` là file blocker kèm heading phương án đó; không chọn phương án nào thì dừng và báo
    người dùng.

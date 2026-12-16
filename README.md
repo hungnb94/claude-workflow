@@ -72,7 +72,8 @@ The workflow asks you questions in B1 and waits for you to confirm the requireme
 1. **B1 Requirements**: interviews you with question cards
    ([`b1-questions.md`](skills/feature-workflow/b1-questions.md)) until the acceptance criteria are measurable,
    and records whether the story has UI.
-2. **B2 Solution**: runs Solution Brainstorm in caller mode and passes the story size, so a small story runs the lighter `nhỏ` profile.
+2. **B2 Solution**: runs Solution Brainstorm in caller mode and passes the story size,
+   so a small story runs the lighter `nhỏ` profile.
 3. **B3 Plan**: a fresh `fw-3-plan` picks the option and writes the step table in `03-plan.md`, then a blind `fw-3-plan-review`
    tries to break the plan once (no checker); Blockers and Majors are fixed in the plan before any code.
    A small story skips the plan review.
