@@ -2607,6 +2607,20 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("`<#>, <#> | không có test của mục`", output)
         self.assertIn("Dưới `Dữ kiện` giữ", " ".join(implementer.split("## Trả về", 1)[1].split()))
 
+    def test_reviewer_rates_leftover_replaced_path_major(self):
+        """Verify the reviewer flags a leftover replaced path under Maintain and rates it Major, not Minor."""
+
+        text = read("agents", "fw-5-review.md")
+        steps = " ".join(text.split("<steps>", 1)[1].split("</steps>", 1)[0].split())
+        severity = " ".join(text.split("<severity>", 1)[1].split("</severity>", 1)[0].split())
+        maintain = steps.split("- Maintain:", 1)[1].split("- Boy Scout:", 1)[0]
+        major = severity.split("- Major:", 1)[1].split("- Minor:", 1)[0]
+        minor = severity.split("- Minor:", 1)[1]
+        self.assertIn("đường code bị thay còn lại mà grep tên và literal không còn tham chiếu", maintain)
+        self.assertIn("`## Đường cũ bị thay`", maintain)
+        self.assertIn("đường cũ bị thay còn lại mà không còn tham chiếu", major)
+        self.assertNotIn("đường cũ bị thay", minor)
+
     def test_reviewer_checks_every_listed_usage(self):
         """Verify the reviewer judges each usage listed in REQUIREMENTS against the code at HEAD, not the diff."""
         steps = read("agents", f"{AGENTS['review']}.md").split("<steps>", 1)[1].split("</steps>", 1)[0]
