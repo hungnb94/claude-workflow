@@ -71,7 +71,7 @@ The workflow asks you questions in B1 and waits for you to confirm the requireme
 
 1. **B1 Requirements**: interviews you with question cards
    ([`b1-questions.md`](skills/feature-workflow/b1-questions.md)) until the acceptance criteria are measurable,
-   and records whether the story has UI.
+   and records whether the story has UI and whether you asked for a video or screenshots (default: none).
 2. **B2 Solution**: runs Solution Brainstorm in caller mode and passes the story size,
    so a small story runs the lighter `nhỏ` profile.
 3. **B3 Plan**: a fresh `fw-3-plan` picks the option and writes the step table in `03-plan.md`, then a blind `fw-3-plan-review`
@@ -90,8 +90,9 @@ The workflow asks you questions in B1 and waits for you to confirm the requireme
    It also runs `comment-check.sh` once per run; its hits go to `06-verify.md` and the final report
    but never turn B6 red.
    If fixes added commits, one fresh `fw-5-review` reviews just those commits after B7.
-7. **B7 Evidence**: only on a green B6 at the current `HEAD` and only when the story has UI,
-   a fresh `fw-7-evidence` records a video (or screenshots) of the changed UI.
+7. **B7 Evidence**: only on a green B6 at the current `HEAD`, only when you asked for a video or screenshots
+   and the story has UI, a fresh `fw-7-evidence` records them for the changed UI.
+   Otherwise B7 records `không yêu cầu bằng chứng` and no emulator is booted early.
    It grades no acceptance criterion.
 
 Principles:
