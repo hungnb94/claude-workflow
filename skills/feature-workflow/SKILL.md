@@ -6,9 +6,8 @@ description: Làm trọn một story hoặc tính năng, từ lúc chốt yêu c
 # Feature Workflow (7 bước)
 
 Làm một story theo 7 bước cố định: chốt yêu cầu, tìm giải pháp, lập kế hoạch, code, review rồi sửa, verify (build
-và test), lấy bằng chứng UI (video hoặc ảnh của UI đã đổi) khi người dùng yêu cầu.
-Mỗi bước ghi một file, và bước sau chỉ chạy
-khi đã đọc được file của bước trước.
+và test), lấy bằng chứng UI (video hoặc ảnh của UI đã đổi) khi người dùng yêu cầu. Mỗi bước ghi một file, và bước
+sau chỉ chạy khi đã đọc được file của bước trước.
 
 Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 7 bước."
 
