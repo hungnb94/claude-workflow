@@ -8,7 +8,7 @@ Change a count, a criterion, or a weight here, not in `SKILL.md`.
 
 - Options: 18
 - Kept: 9
-- Detailed: 3
+- Detailed: 5
 - Min per level: 2
 - Generators: 2
 - Options per generator: 9

@@ -1632,6 +1632,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         detailed = int(re.search(r"^- Detailed: (\d+)$", counts, flags=re.MULTILINE).group(1))
         per_level = int(re.search(r"^- Min per level: (\d+)$", counts, flags=re.MULTILINE).group(1))
         self.assertLess(kept, options)
+        self.assertEqual(detailed, 5)
         self.assertLess(detailed, kept)
         self.assertLessEqual(per_level * 3, kept)
         generators = int(re.search(r"^- Generators: (\d+)$", counts, flags=re.MULTILINE).group(1))
