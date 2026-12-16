@@ -1306,6 +1306,13 @@ class TestVerifyIntegrity(unittest.TestCase):
                       "`bỏ qua: nhỏ, review kế hoạch không cần`", "B3 bước 1-2"):
             with self.subTest(token=token):
                 self.assertIn(token, rows)
+        steps_line = flat(size)
+        for token in (
+            "B7: <lấy bằng chứng UI | không yêu cầu bằng chứng | không có UI>",
+            "(`UI: không` thì `không có UI`; còn lại `Bằng chứng UI: không` thì `không yêu cầu bằng chứng`)",
+        ):
+            with self.subTest(steps_line=token):
+                self.assertIn(token, steps_line)
         self.assertNotIn("B1 đã chốt cách làm", size)
         self.assertNotIn("bỏ B2", size)
         b2_row = next(line for line in section(size, "## Rút gọn").splitlines() if line.startswith("| B2 tìm giải pháp"))
@@ -1981,7 +1988,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, verify_step)
 
         input_contract = {
-            AGENTS['evidence']: ({"REQUIREMENTS", "BASE", "EVIDENCE_DIR"}, {"UI", "DEVICE"}),
+            AGENTS['evidence']: ({"REQUIREMENTS", "BASE", "EVIDENCE_DIR", "EVIDENCE_KIND"}, {"UI", "DEVICE"}),
             AGENTS['verify']: ({"REQUIREMENTS", "CHECKS", "BASE", "COMMENT_CHECK"}, set()),
         }
         for name, step in ((AGENTS['evidence'], section), (AGENTS['verify'], verify_step)):
@@ -2071,6 +2078,26 @@ class TestVerifyIntegrity(unittest.TestCase):
         steps = " ".join(agent.split("<steps>", 1)[1].split("</steps>", 1)[0].split())
         self.assertIn("hoặc input `UI` nếu có", steps)
 
+    def test_feature_workflow_b7_records_evidence_only_on_request(self):
+        """Verify B7 step 2 reads `Bằng chứng UI` before `UI`, skips the agent and the `UI` question when it is `không` or missing, and records a late request in 07-evidence.md (#147)."""
+        body = workflow_text().split("---", 2)[2]
+        section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
+        step = " ".join(next(item for item in re.split(r"\n(?=\d\. )", section) if item.startswith("2. ")).split())
+        for token in (
+            "`Bằng chứng UI` lấy từ `07-evidence.md`, không có thì từ `01-requirements.md`, thiếu là `không`",
+            "bước này không sửa `01-requirements.md`",
+            f"ghi `Bằng chứng UI: <video|ảnh>` vào `{TICKET['evidence']}`",
+            "`Môi trường chạy` là `không cần` thì hỏi các câu `Môi trường chạy` của B1",
+            f"ghi vào `{TICKET['evidence']}`",
+            "`Bằng chứng UI` là `không`: không spawn agent, không hỏi `UI`, trạng thái `không có UI` nếu `UI: không` đã ghi sẵn",
+            "còn lại `không yêu cầu bằng chứng`",
+            "Không spawn thì ghi lần chạy",
+            "rồi sang bước 5",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, step)
+        self.assertLess(step.index("`Bằng chứng UI` là `không`"), step.index("hỏi người dùng giá trị `UI`"))
+
     def test_feature_workflow_b6_handles_agent_errors_in_place(self):
         """Verify B7 owns its fw-7-evidence error rules instead of pointing to the B6-only fix loop."""
         body = workflow_text().split("---", 2)[2]
@@ -2154,6 +2181,27 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(out=token):
                 self.assertIn(token, flat_out)
 
+    def test_feature_workflow_b1_defines_evidence_opt_in_field(self):
+        """Verify B1 defines the `Bằng chứng UI` field once: default `không`, set only on an explicit user request (#147)."""
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        intake, out = (flat(part) for part in body.split("## B1.", 1)[1].split("## B2.", 1)[0].split("**Ra:**", 1))
+        for token in (
+            "`Bằng chứng UI: <không | video | ảnh>`",
+            "mặc định `không`",
+            "khi người dùng yêu cầu rõ quay video hay chụp ảnh trong `STORY` hoặc một câu trả lời",
+            "không có câu hỏi riêng cho trường này",
+            "`UI: không` thì luôn `Bằng chứng UI: không`",
+        ):
+            with self.subTest(intake=token):
+                self.assertIn(token, intake)
+        self.assertLess(intake.index("`Bằng chứng UI: <không | video | ảnh>`"), intake.index("trình bản tóm tắt yêu cầu"))
+        summary = "Bản tóm tắt có dòng `UI` và dòng `Bằng chứng UI`"
+        self.assertIn(summary, intake)
+        self.assertLess(intake.index(summary), intake.index("Chưa xác nhận thì không sang B2"))
+        self.assertIn("trường `Bằng chứng UI`", out)
+        self.assertIn("B7 dựa vào nó và `Bằng chứng UI` để quyết định", out)
+        self.assertIn("khi người dùng yêu cầu", flat(body.split("Câu mở đầu", 1)[0]))
+
     def test_feature_workflow_b1_ac_table_has_no_removed_columns(self):
         """Verify the B1 AC table template has no `Phép kiểm`, `Người chấm` or `Môi trường` column.
 
@@ -2174,7 +2222,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         flat_intake = " ".join(intake.split())
         flat_out = " ".join(out.split())
         for token in (
-            "Khi `UI` không phải `không`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài"
+            "Khi `Bằng chứng UI` khác `không`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài"
             " hay người kiểm",
             "hỏi trong cùng vòng",
             "thiết bị hoặc emulator nào",
@@ -2187,6 +2235,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(intake=token):
                 self.assertIn(token, flat_intake)
+        self.assertNotIn("Khi `UI` không phải `không`", flat_intake)
         self.assertLess(flat_intake.index("Story có UI khi"), flat_intake.index("hỏi trong cùng vòng"))
         self.assertLess(flat_intake.index("hỏi trong cùng vòng"), flat_intake.index("trình bản tóm tắt yêu cầu"))
         self.assertIn("mục `Môi trường chạy`", flat_out)
@@ -2838,6 +2887,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         description = vi.parse_frontmatter(agent)["description"]
         self.assertNotIn("Run the checks", description)
         self.assertNotIn("without running the build or tests", description)
+        self.assertNotIn("as a fallback", description)
+        self.assertIn("requested video or screenshots", description)
         self.assertIn("building only the app variants it needs, without running tests", description)
         steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
         flat_steps = " ".join(steps.split())
@@ -2936,6 +2987,36 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(cleanup, build.index("`git worktree prune`", cleanup))
         self.assertLess(cleanup, build.index("chạy nền"))
 
+    def test_evidence_agent_captures_only_photos_when_asked(self):
+        """Verify fw-7-evidence takes `EVIDENCE_KIND`, only takes screenshots for `ảnh`, and reads a late `Môi trường chạy` from 07-evidence.md; B7 passes the kind (#147)."""
+        agent = read("agents", f"{AGENTS['evidence']}.md")
+        inputs = " ".join(agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0].split())
+        self.assertIn("- `EVIDENCE_KIND`: `video` hoặc `ảnh`, giá trị `Bằng chứng UI` mà B7 đọc ở bước 2.", inputs)
+        steps = agent.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        items = {item[0]: " ".join(item.split()) for item in re.split(r"\n(?=\d\. )", steps.strip())}
+        for token in (
+            "mục `Môi trường chạy`",
+            "trong `07-evidence.md` cùng thư mục nếu file đó có mục này",
+            "ngoài `07-evidence.md`",
+        ):
+            with self.subTest(step=1, token=token):
+                self.assertIn(token, items["1"])
+        for token in (
+            "trừ khi `EVIDENCE_KIND` là `ảnh`: khi đó không quay, chỉ chụp ảnh từng màn hình đã đổi",
+            "ghi `chỉ có ảnh: người dùng chỉ yêu cầu ảnh`",
+        ):
+            with self.subTest(step=4, token=token):
+                self.assertIn(token, items["4"])
+        self.assertEqual(agent.count("người dùng chỉ yêu cầu ảnh"), 1)
+        self.assertNotIn("người dùng chỉ yêu cầu ảnh", agent.split("<output>", 1)[1])
+
+        body = workflow_text().split("---", 2)[2]
+        section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
+        spawn = " ".join(next(item for item in re.split(r"\n\d\. ", section) if f"`{AGENTS['evidence']}` mới" in item).split())
+        self.assertIn("`EVIDENCE_KIND` = giá trị `Bằng chứng UI` ở bước 2", spawn)
+        self.assertNotIn("Có UI: spawn", " ".join(section.split()))
+        self.assertTrue(spawn.startswith("Còn lại: spawn"))
+
     def test_evidence_agent_uses_recorded_run_environment(self):
         """Verify fw-7-evidence reads `Môi trường chạy` from REQUIREMENTS, uses the recorded device, account and config, and does not return `chưa kiểm` for information that section already gives."""
         agent = (ROOT_DIR / "agents" / f"{AGENTS['evidence']}.md").read_text(encoding="utf-8")
@@ -2961,10 +3042,13 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, branch_step)
         self.assertLess(branch_step.index("`git switch -c feature/<SLUG>`"), branch_step.index("`b4-device-boot.md`"))
+        self.assertNotIn("`UI` cần emulator", branch_step)
 
         boot = flat(read("skills", "feature-workflow", "b4-device-boot.md"))
         for token in (
             f"Đọc bởi {STEPS['code']} của `/feature-workflow`",
+            "Chỉ khi `Bằng chứng UI` khác `không` (trường thiếu tính là `không`)",
+            "`Bằng chứng UI` là `không` hoặc thiếu: không boot, không ghi dòng `Thiết bị`, kể cả khi `UI` là Android hay iOS",
             "`UI` là Android hoặc iOS",
             "`Môi trường chạy` ghi emulator hoặc simulator",
             "Thiết bị thật, Web, CLI/TUI hay `UI: không`: không boot",
@@ -3036,14 +3120,17 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"trạng thái {STEPS['evidence']}, các file, dòng `Thời gian` và thời gian boot)", exit_line)
 
     def test_evidence_step_stays_under_line_budget(self):
-        """Verify fw-7-evidence, without its shared `## Trả về` frame, plus the B7 section of SKILL.md stay under 117 lines.
+        """Verify fw-7-evidence, without its shared `## Trả về` frame, plus the B7 section of SKILL.md stay under 124 lines.
 
         The ceiling was 97, below the 63 + 34 baseline of the per-AC evidence step; issue #92 raised it to the
         measured size plus 1 for the parallel variant build rule, the early-boot `DEVICE` input, the
         `Thời gian` line, copying the gitignored build files into each worktree, waiting for a still booting
         `DEVICE`, running each build as its own background call, and clearing build worktrees an interrupted run
-        left behind. Keep a fixed ceiling so the step cannot grow unseen. The `## Trả về` frame is guarded by
-        check_return_frame, so it does not count.
+        left behind. Issue #147 raised it from 117 to 124 (measured 123 plus 1) for the opt-in rule of B7 step 2:
+        `Bằng chứng UI` read before `UI`, the `không yêu cầu bằng chứng` status, and the `Môi trường chạy` questions
+        asked when a late request meets `không cần`; then for the `EVIDENCE_KIND` input, its `ảnh` branch and
+        reading `Môi trường chạy` from 07-evidence.md in the agent. Keep a fixed ceiling so the step cannot grow
+        unseen. The `## Trả về` frame is guarded by check_return_frame, so it does not count.
         """
         agent = (ROOT_DIR / "agents" / f"{AGENTS['evidence']}.md").read_text(encoding="utf-8")
         frame = vi.section(agent, vi.RETURN_HEADING)
@@ -3051,7 +3138,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         lines = workflow_text().splitlines()
         b6 = lines.index("## Không làm") - lines.index(f"## {STEPS['evidence']}. Bằng chứng")
         total = len(agent.splitlines()) + b6
-        self.assertLess(total, 117)
+        self.assertLess(total, 124)
 
     def test_feature_workflow_b6_status_set_is_shared(self):
         """Verify the B7 statuses defined by fw-7-evidence are copied verbatim by B7, Làm tiếp, and Báo cáo cuối, and that `chưa kiểm` holds back done."""
@@ -3069,6 +3156,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for name, part in ((STEPS['evidence'], evidence), ("Làm tiếp", resume)):
             with self.subTest(part=name):
                 self.assertIn("`không có UI`", part)
+                self.assertIn("`không yêu cầu bằng chứng`", part)
         for token in ("đường dẫn tuyệt đối tới từng file video hoặc ảnh", f'Trạng thái {STEPS["evidence"]} là `chưa kiểm: <lý do>` thì báo "chờ kiểm UI" kèm lý do, không báo xong'):
             with self.subTest(token=token):
                 self.assertIn(token, report)
@@ -3658,6 +3746,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         green = next(b for b in bullets if b.startswith(f"Lần chạy {STEPS['evidence']} mới nhất có trạng thái {STEPS['evidence']}"))
         self.assertIn("có `HEAD` bằng `HEAD` hiện tại", green)
         self.assertIn("sang `Báo cáo cuối`, không chạy lại", green)
+        self.assertIn("`không yêu cầu bằng chứng` mà người dùng giờ yêu cầu video hay ảnh", green)
+        self.assertIn("chạy lại B7 từ bước 2", green)
         self.assertNotIn(AGENTS['evidence'], green)
         self.assertIn(f"Không rơi vào trường hợp nào ở trên thì chạy {STEPS['evidence']}; bước 1 của {STEPS['evidence']} chạy lại {STEPS['verify']} khi cần", " ".join(final.split()))
         self.assertIn(f"Run cũ có `{TICKET['evidence']}` theo khung cũ (bảng trạng thái AC, không có trạng thái {STEPS['evidence']}) thì chạy lại {STEPS['evidence']} theo luật mới", " ".join(final.split()))
@@ -3667,7 +3757,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         self.assertNotIn(f"fixed together by one `{AGENTS['implement']}` after the last round", readme)
         feature = flat(readme.split("\n## Feature Workflow\n", 1)[1].split("\n## ", 1)[0])
-        for token in ("about 9 rows per batch by default", "batches run one after another", f"one fresh `{AGENTS['implement']}` per round", f"a fresh `{AGENTS['verify']}` runs every build and test command once", f"only on a green {STEPS['verify']} at the current `HEAD` and only when the story has UI", "It grades no acceptance criterion", f"then runs B2-{STEPS['evidence']} on its own"):
+        for token in ("about 9 rows per batch by default", "batches run one after another", f"one fresh `{AGENTS['implement']}` per round", f"a fresh `{AGENTS['verify']}` runs every build and test command once", f"only on a green {STEPS['verify']} at the current `HEAD`, only when you asked for a video or screenshots and the story has UI", "`không có UI`", "`không yêu cầu bằng chứng` and no emulator is booted early", "whether you asked for a video or screenshots (default: none)", "It grades no acceptance criterion", f"then runs B2-{STEPS['evidence']} on its own"):
             with self.subTest(token=token):
                 self.assertIn(token, feature)
         self.assertNotIn("max 3 batches", feature)

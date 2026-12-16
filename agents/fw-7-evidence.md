@@ -1,6 +1,6 @@
 ---
 name: fw-7-evidence
-description: Evidence Capturer - Record a video, or screenshots as a fallback, of the UI a /feature-workflow story changed, in a fresh context, building only the app variants it needs, without running tests, and return the files and one status
+description: Evidence Capturer - Record the requested video or screenshots of the UI a /feature-workflow story changed, in a fresh context, building only the app variants it needs, without running tests, and return the files and one status
 tools:
   - Read
   - Bash
@@ -20,6 +20,7 @@ người dùng tự xem. Bạn bắt đầu với context mới, không viết c
 - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
 - `BASE`: commit gốc của nhánh.
 - `EVIDENCE_DIR`: đường dẫn tuyệt đối tới `DIR/evidence/`.
+- `EVIDENCE_KIND`: `video` hoặc `ảnh`, giá trị `Bằng chứng UI` mà B7 đọc ở bước 2.
 - `UI` (tuỳ chọn): giá trị `UI` hỏi người dùng ở B7; có thì dùng thay trường `UI` của `REQUIREMENTS`.
 - `DEVICE` (tuỳ chọn): id emulator hoặc simulator session chính boot sớm ở B4. Có và thiết bị đó online
   (`adb devices`, `xcrun simctl list devices booted`) thì dùng nó (`adb -s <DEVICE>`, `xcrun simctl io <DEVICE>`
@@ -32,8 +33,9 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
 
 <steps>
 1. Đọc các AC, trường `UI` (nền tảng, luồng đổi, cách mở tới đó) hoặc input `UI` nếu có, và mục `Môi trường chạy`
-   (thiết bị, tài khoản test, cách đưa config) trong `REQUIREMENTS`. `UI` thiếu hoặc là `không`: trả
-   `lỗi không có UI`. Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`).
+   (thiết bị, tài khoản test, cách đưa config) trong `REQUIREMENTS`, hoặc trong `07-evidence.md` cùng thư mục nếu file
+   đó có mục này. `UI` thiếu hoặc là `không`: trả `lỗi không có UI`. Không đọc file nào khác trong thư mục ticket
+   (thư mục chứa `REQUIREMENTS`) ngoài `07-evidence.md`.
 2. `git status --porcelain` có thay đổi chưa commit: dừng và trả `lỗi working tree bẩn`. Ghi `HEAD` = `git rev-parse
    --short HEAD`. Tạo `RUN_DIR` = `EVIDENCE_DIR/<HEAD>-<timestamp>/` (`date +%Y%m%d-%H%M%S`): `mkdir -p EVIDENCE_DIR`,
    rồi `mkdir RUN_DIR` không `-p`; đã có thì lấy timestamp mới. Mọi file của lần chạy này nằm trong `RUN_DIR`.
@@ -60,10 +62,11 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
    xong, kể cả khi lỗi (`--force`, vì build để lại file untracked), rồi `git worktree prune`. Chỉ build bản app cài
    được, không chạy test và không chạy lệnh nào trong mục `Lệnh build và test`: bước Verify đã chạy chúng. Mở màn hình
    hoặc luồng theo cách mở trong `UI`, bằng thiết bị, tài khoản và cách đưa config ghi ở `Môi trường chạy`. Quay video
-   trước, qua mọi màn hình hay bước đã đổi. Không quay được (thiếu công cụ hoặc quay lỗi) thì chụp ảnh từng màn hình đã
-   đổi và ghi `chỉ có ảnh: <lý do>`. Không có video hay ảnh (thiết bị đã ghi không dùng được, không mở được app) thì ghi
-   `chưa kiểm: <lý do>`, không vì thiếu thông tin `Môi trường chạy` đã có. Không lấy log, không chép file cũ: chỉ dùng
-   output của lần chạy này.
+   trước, qua mọi màn hình hay bước đã đổi, trừ khi `EVIDENCE_KIND` là `ảnh`: khi đó không quay, chỉ chụp ảnh từng màn
+   hình đã đổi và ghi `chỉ có ảnh: người dùng chỉ yêu cầu ảnh`. Không quay được (thiếu công cụ hoặc quay lỗi) thì chụp
+   ảnh từng màn hình đã đổi và ghi `chỉ có ảnh: <lý do>`. Không có video hay ảnh (thiết bị đã ghi không dùng được, không
+   mở được app) thì ghi `chưa kiểm: <lý do>`, không vì thiếu thông tin `Môi trường chạy` đã có. Không lấy log, không
+   chép file cũ: chỉ dùng output của lần chạy này.
 </steps>
 
 <constraints>
