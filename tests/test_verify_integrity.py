@@ -1056,7 +1056,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Sửa tại chỗ tối thiểu (không refactor) chỉ khi người dùng đồng ý ở B1",
             "ghi nợ như cũ",
             "Đề xuất refactor tiếp",
-            "<2 consumer",
+            "<2 implementation",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, touched)
@@ -1065,7 +1065,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         srp = text.split("\n## Kiểm tra SRP\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("Sửa tại chỗ tối thiểu chỉ khi người dùng đồng ý ở B1", srp)
         self.assertNotIn("Không có lưới test hoặc tách vượt ngân sách: sửa tại chỗ tối thiểu", srp)
-        self.assertIn("Không dựng abstraction mới khi <2 consumer", text.split("\n## Quy ước chung\n", 1)[1])
+        quy_uoc = text.split("\n## Quy ước chung\n", 1)[1]
+        self.assertIn("Không dựng abstraction mới khi <2 implementation", quy_uoc)
+        self.assertIn("kể cả khi chỉ có 1 consumer", quy_uoc)
 
         brainstorm = read("skills", "solution-brainstorm", "SKILL.md")
         converge = flat(brainstorm.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0])
