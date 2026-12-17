@@ -465,6 +465,7 @@ SHARED_REFERENCE_FILES = {
     "ticket-dir.md": "skills/feature-workflow/ticket-dir.md",
     "deliverable-routing.md": "skills/feature-workflow/deliverable-routing.md",
     "resume.md": "skills/feature-workflow/resume.md",
+    "legacy-resume.md": "skills/feature-workflow/legacy-resume.md",
     "test-expectation-change.md": "skills/feature-workflow/test-expectation-change.md",
     "blocker-decision.md": "skills/feature-workflow/blocker-decision.md",
     "story-size.md": "skills/feature-workflow/story-size.md",

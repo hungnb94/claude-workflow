@@ -45,9 +45,7 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    `refactor` mà chưa có dòng thì ghi `<#> <subject>`; commit trong
    `git log --oneline --grep='không có cải thiện:' BASE..HEAD` mà chưa có dòng thì ghi
    `<#> không có cải thiện: xem body <hash>`; không đọc body hay diff.
-5. Đang ở B5: File Ra `01` tới `04` đều `xong` và chưa có `05-verify.md` thì chạy B5. Run cũ có mục
-   `## Bằng chứng cuối` trong `05-review-<n>.md` mà không có `06-verify.md`: coi B5 chưa chạy và chạy B5 từ đầu;
-   mục cũ đó không tính vào giới hạn lần sửa của B5. Đã có `05-verify.md`: đọc nó và
+5. Đang ở B5: File Ra `01` tới `04` đều `xong` và chưa có `05-verify.md` thì chạy B5. Đã có `05-verify.md`: đọc nó và
    `git log --oneline BASE..HEAD`.
    Các lần sửa đã ghi trong `05-verify.md` được tính vào giới hạn lần sửa của B5. Commit trên nhánh mà
    chưa file nào ghi thì ghi vào lần sửa tương ứng trước.

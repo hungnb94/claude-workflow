@@ -107,7 +107,8 @@ Principles:
   remote, or `local/<repo folder>` without one): `01-requirements.md` to `07-evidence.md`, and the next
   step starts only from that file.
   Run `/feature-workflow <slug>` in a fresh session to resume
-  ([`resume.md`](skills/feature-workflow/resume.md)).
+  ([`resume.md`](skills/feature-workflow/resume.md); a run from before verify moved ahead of review follows
+  [`legacy-resume.md`](skills/feature-workflow/legacy-resume.md)).
 - **Blind reviewer**: `fw-5-review` sees the requirements, the standards, and the diff, not the plan;
   it has no Edit or Write tool and runs no build or test command (B5 checks those).
 - **One writer at a time**: only `fw-4-implement` writes code, one fresh agent at a time;
