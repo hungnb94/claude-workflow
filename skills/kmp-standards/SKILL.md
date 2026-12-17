@@ -47,6 +47,13 @@ làm mặc định.
 - Logic phức tạp hoặc cần test: định nghĩa interface trong `commonMain`,
   cung cấp implementation khác nhau ở platform source set,
   inject qua DI framework dự án đang dùng - không trộn hai cơ chế inject song song. [4]
+- Interface đếm theo implementation, không theo consumer (nơi gọi). Nguồn dữ liệu thứ 2 mà task cần
+  (fake, mock, stub, offline, demo, backend chưa xong; chọn lúc build, runtime hay trong test) là implementation thứ 2,
+  kể cả khi chỉ có 1 consumer. Chỉ 1 implementation và task không cần nguồn thứ 2 thì không tạo interface -
+  tránh over-engineering. [4,7,18,19]
+- Anti-pattern: `if (useMock)` hay cờ build chọn nguồn dữ liệu bên trong repository hoặc data source;
+  mock data viết cứng trong API client thật.
+  Interface đặt ở `commonMain`, implementation thật và fake chọn ở DI (module của DI framework hoặc entry point). [4,7,19]
 - Trước khi tự viết platform code, kiểm tra thư viện multiplatform có sẵn cho nhu cầu phổ biến (network, logging...)
   trên klibs.io. [5]
 - Đặt `expect`/`actual` theo từng package/domain rõ ràng thay vì gom nhiều `expect` không liên quan vào một file lớn -
