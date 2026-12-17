@@ -1746,7 +1746,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("a caller is set (Step 0)", skill.split("### Step 3.", 1)[1].split("### Step 4.", 1)[0])
         self.assertIn("a caller is set (Step 0)", skill.split("### Step 6.", 1)[1])
         caller = skill.split("### Step 0.", 1)[1].split("### Step 1.", 1)[0]
-        for token in ("Read the requirements file", "**Assumptions**", "`BRIEF`"):
+        for token in ("Read the requirements file", "**Assumptions**", "take the place of the Step 3 answers"):
             self.assertIn(token, caller)
         templates = (ROOT_DIR / "skills" / "solution-brainstorm" / "templates.md").read_text(encoding="utf-8")
         self.assertIn("Leave out the closing question when a caller is set", templates)
