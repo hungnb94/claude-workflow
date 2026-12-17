@@ -341,6 +341,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for line in vi.RETURN_FRAME:
             with self.subTest(line=line):
                 self.assertIn(line, table)
+        self.assertNotIn("`Explore`", table)
         self.assertIn("`git status --porcelain`", flat(section(read("skills", "feature-workflow", "SKILL.md"), vi.COORDINATOR_HEADING)))
         coordinator = flat(section(read("skills", "feature-workflow", "SKILL.md"), vi.COORDINATOR_HEADING))
         for token in ("Ngoại lệ chỉ cho B1", "`platforms.md`", "không giới hạn lượng đọc", "file:line", "`01-requirements.md` ngay khi tìm thấy", "B2-B7 giữ dòng `Cấm`"):
