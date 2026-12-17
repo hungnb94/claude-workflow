@@ -83,8 +83,8 @@ AGENTS = {
     "plan": "fw-3-plan",
     "plan_review": "fw-3-plan-review",
     "implement": "fw-4-implement",
-    "review": "fw-5-review",
-    "verify": "fw-6-verify",
+    "verify": "fw-5-verify",
+    "review": "fw-6-review",
     "evidence": "fw-7-evidence",
 }
 
@@ -488,7 +488,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         review_content = (
             "---\n"
-            "name: fw-5-review\n"
+            "name: fw-6-review\n"
             "description: Senior Quality Auditor - Objective review\n"
             "tools:\n"
             "  - Read\n"
@@ -497,7 +497,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "---\n"
             "Review content\n"
         )
-        (self.repo_root / "agents" / "fw-5-review.md").write_text(
+        (self.repo_root / "agents" / "fw-6-review.md").write_text(
             review_content, encoding="utf-8"
         )
 
@@ -508,7 +508,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "---\n"
             "| Bước | Agent |\n"
             "| 1 | `fw-1-spec` |\n"
-            "| 5 | `fw-5-review` |\n"
+            "| 5 | `fw-6-review` |\n"
         )
         (self.repo_root / "skills" / "sample-workflow" / "SKILL.md").write_text(
             skill_content, encoding="utf-8"
@@ -629,27 +629,27 @@ class TestVerifyIntegrity(unittest.TestCase):
         # Add Edit to review agent
         bad_review = (
             "---\n"
-            "name: fw-5-review\n"
+            "name: fw-6-review\n"
             "description: Senior Quality Auditor\n"
             "tools:\n"
             "  - Read\n"
             "  - Edit\n"
             "---\n"
         )
-        (self.repo_root / "agents" / "fw-5-review.md").write_text(bad_review, encoding="utf-8")
+        (self.repo_root / "agents" / "fw-6-review.md").write_text(bad_review, encoding="utf-8")
         self.assertFalse(vi.check_read_only_tool_isolation(self.repo_root))
 
     def test_review_tool_isolation_fail_with_write(self):
         bad_review = (
             "---\n"
-            "name: fw-5-review\n"
+            "name: fw-6-review\n"
             "description: Senior Quality Auditor\n"
             "tools:\n"
             "  - Read\n"
             "  - Write\n"
             "---\n"
         )
-        (self.repo_root / "agents" / "fw-5-review.md").write_text(bad_review, encoding="utf-8")
+        (self.repo_root / "agents" / "fw-6-review.md").write_text(bad_review, encoding="utf-8")
         self.assertFalse(vi.check_read_only_tool_isolation(self.repo_root))
 
     def _write_verify_agent(self, *tools):
@@ -672,7 +672,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertFalse(vi.check_read_only_tool_isolation(self.repo_root))
 
     def test_verify_agent_runs_checks_without_writing(self):
-        """Verify fw-6-verify runs every CHECKS command with read-only tools on a cheap model and returns command, exit code, and error lines."""
+        """Verify fw-5-verify runs every CHECKS command with read-only tools on a cheap model and returns command, exit code, and error lines."""
         agent = (ROOT_DIR / "agents" / f"{AGENTS['verify']}.md").read_text(encoding="utf-8")
         frontmatter = vi.parse_frontmatter(agent)
         self.assertEqual(frontmatter["name"], AGENTS['verify'])
@@ -1033,7 +1033,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         sources = (
             ("agents", "fw-4-implement.md", "Không xoá, skip hay nới lỏng test", "Thấy việc khác"),
-            ("agents", "fw-5-review.md", "không test hay assertion nào bị xoá, nới lỏng hay skip", "- Phạm vi:"),
+            ("agents", "fw-6-review.md", "không test hay assertion nào bị xoá, nới lỏng hay skip", "- Phạm vi:"),
         )
         condition = "grep ở `HEAD` không còn tham chiếu"
         for directory, name, start, end in sources:
@@ -1171,7 +1171,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for name in fw_agents:
             with self.subTest(agent=name):
                 self.assertNotIn("`.workflows/`", read("agents", f"{name}.md"))
-        self.assertEqual(fw_agents, [AGENTS['blocker'], AGENTS['plan'], AGENTS['plan_review'], AGENTS['implement'], AGENTS['review'], AGENTS['verify'], AGENTS['evidence']])
+        self.assertEqual(fw_agents, [AGENTS['blocker'], AGENTS['plan'], AGENTS['plan_review'], AGENTS['implement'], AGENTS['verify'], AGENTS['review'], AGENTS['evidence']])
         self.assertIn(f"`{AGENTS['review']}`", body)
         reviewer = read("agents", f"{AGENTS['review']}.md")
         tools = vi.parse_frontmatter(reviewer)["tools"]
@@ -2117,7 +2117,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, report)
 
     def test_feature_workflow_evidence_runs_in_fresh_agent(self):
-        """Verify B6 and B7 are delegated to a fresh fw-6-verify and fw-7-evidence, pass exactly the inputs each agent declares, B7 skips the agent without UI, and the B7 status gates the final report."""
+        """Verify B6 and B7 are delegated to a fresh fw-5-verify and fw-7-evidence, pass exactly the inputs each agent declares, B7 skips the agent without UI, and the B7 status gates the final report."""
 
         body = workflow_text().split("---", 2)[2]
         section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
@@ -2941,7 +2941,7 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_reviewer_rates_leftover_replaced_path_major(self):
         """Verify the reviewer flags a leftover replaced path under Maintain and rates it Major, not Minor."""
 
-        text = read("agents", "fw-5-review.md")
+        text = read("agents", "fw-6-review.md")
         steps = " ".join(text.split("<steps>", 1)[1].split("</steps>", 1)[0].split())
         severity = " ".join(text.split("<severity>", 1)[1].split("</severity>", 1)[0].split())
         maintain = steps.split("- Maintain:", 1)[1].split("- Boy Scout:", 1)[0]
@@ -2974,7 +2974,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, usage)
 
     def test_reviewer_uses_comment_check_output(self):
-        """Verify B5 passes COMMENT_CHECK to fw-5-review, which lists added comments from the script and still rechecks old ones."""
+        """Verify B5 passes COMMENT_CHECK to fw-6-review, which lists added comments from the script and still rechecks old ones."""
         reviewer = read("agents", f"{AGENTS['review']}.md")
         inputs = reviewer.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
@@ -3027,7 +3027,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("mục sửa file có sẵn không có cải thiện và không có lý do", " ".join(minor.split()))
 
     def test_reviewer_holds_the_former_diff_check_rules(self):
-        """Verify fw-5-review holds the test and scope rules diff-check used to run, rating loosened tests Blocker and out-of-scope files Major (#151)."""
+        """Verify fw-6-review holds the test and scope rules diff-check used to run, rating loosened tests Blocker and out-of-scope files Major (#151)."""
         reviewer = read("agents", f"{AGENTS['review']}.md")
         steps = reviewer.split("<steps>", 1)[1].split("</steps>", 1)[0]
         test_rule = flat(steps.split("- Test:", 1)[1].split("\n   - ", 1)[0])
@@ -3147,7 +3147,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"kết quả comment check của lần verify mới nhất", report)
 
     def test_only_verify_runs_checks(self):
-        """Verify that among the fw-* agents only fw-6-verify declares and runs CHECKS, and that feature-workflow passes CHECKS only in the fw-6-verify spawn of B6, so a story runs the checks once when nothing needs fixing."""
+        """Verify that among the fw-* agents only fw-5-verify declares and runs CHECKS, and that feature-workflow passes CHECKS only in the fw-5-verify spawn of B6, so a story runs the checks once when nothing needs fixing."""
         for path in sorted((ROOT_DIR / "agents").glob("fw-*.md")):
             text = path.read_text(encoding="utf-8")
             inputs = text.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
@@ -3643,9 +3643,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         resume_b6 = flat(resume.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
         rows = (
             "Có dòng `Kiểm diff: <vấn đề>` (run cũ): theo `## Run có lô sửa diff hoặc dòng Kiểm diff` của file làm tiếp run bố cục cũ",
-            "Có `Mốc sửa` và `HEAD` khác `Mốc sửa` (có commit sửa, kể cả khi không có dòng `xong` nào), chưa có lần chạy trong `## Verify sau sửa`: một `fw-6-verify` mới",
+            "Có `Mốc sửa` và `HEAD` khác `Mốc sửa` (có commit sửa, kể cả khi không có dòng `xong` nào), chưa có lần chạy trong `## Verify sau sửa`: một `fw-5-verify` mới",
             "Lần chạy mới nhất trong `## Verify sau sửa` đỏ: `Vòng sửa` với file của bước là `06-review.md`",
-            "không spawn `fw-5-review` lần nữa",
+            "không spawn `fw-6-review` lần nữa",
         )
         for row in rows:
             with self.subTest(row=row):
@@ -3799,7 +3799,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("B6 kiểm phát hiện", coordinator)
 
     def test_confirmed_findings_are_labeled_and_intent_changes_go_to_the_user(self):
-        """Verify fw-5-review labels each finding sửa rõ or đổi ý định, B5 keeps đổi ý định out of STEP and always asks via blocker-decision.md, fw-0-blocker takes SUBJECT ý định with (c) never met, and coordinator.md names the third blocker kind."""
+        """Verify fw-6-review labels each finding sửa rõ or đổi ý định, B5 keeps đổi ý định out of STEP and always asks via blocker-decision.md, fw-0-blocker takes SUBJECT ý định with (c) never met, and coordinator.md names the third blocker kind."""
         reviewer = flat(read("agents", f"{AGENTS['review']}.md").split("<output>", 1)[1])
         for token in (
             "`| # | Mức | file:line | Vấn đề | Bằng chứng | Loại sửa | Gợi ý sửa |`",
@@ -3828,7 +3828,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("phát hiện `đổi ý định`", row)
 
     def test_reviewer_findings_carry_checkable_evidence(self):
-        """Verify fw-5-review asks for file:line and a failing scenario per finding, writes `thiếu bằng chứng` when it has none, and B6 keeps one `## Phát hiện` table with that evidence (#153)."""
+        """Verify fw-6-review asks for file:line and a failing scenario per finding, writes `thiếu bằng chứng` when it has none, and B6 keeps one `## Phát hiện` table with that evidence (#153)."""
         reviewer = read("agents", f"{AGENTS['review']}.md")
         steps = flat(reviewer.split("<steps>", 1)[1].split("</steps>", 1)[0])
         for token in (
