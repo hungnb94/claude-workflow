@@ -39,7 +39,7 @@ the others can also be loaded by the model when the request fits.
 |---|---|
 | [`/feature-workflow`](skills/feature-workflow/SKILL.md) | Takes one story from requirements to reviewed, verified local commits in seven steps (see below). |
 | [`/requirements-interview`](skills/requirements-interview/SKILL.md) | Interviews you with question cards until the requirements and measurable acceptance criteria are agreed, looking up the code itself. Run alone it prints the result; `/feature-workflow` B1 runs it in caller mode. Never edits code. |
-| [`/solution-brainstorm`](skills/solution-brainstorm/SKILL.md) | Reads the codebase, lists 18 options from one generator working through two knowledge lenses, narrows them to 9, scores them on a fixed rubric, details the top 5, and asks you to choose. Never edits files. |
+| [`/solution-brainstorm`](skills/solution-brainstorm/SKILL.md) | Reads the codebase, lists 18 options itself, working through two knowledge lenses, narrows them to 9, scores them on a fixed rubric, details the top 5, and asks you to choose. Never edits files. |
 | [`/android-standards`](skills/android-standards/SKILL.md) | Android and Kotlin standards (coroutines, Flow, Clean Architecture, MVVM, Hilt, Compose, testing, Java to Kotlin migration). Loaded on its own when an Android project is detected. |
 | [`/kmp-standards`](skills/kmp-standards/SKILL.md) | Kotlin Multiplatform standards (source sets, expect/actual, Gradle, cross-target coroutines, performance). Loaded on its own when a KMP project is detected. |
 | [`/legacy-refactoring`](skills/legacy-refactoring/SKILL.md) | Rules for changing untested or legacy code (characterization tests, Boy Scout rule, Sprout/Wrap, seams, cost ladder, SRP and owner scope checks, Mikado). Loaded on its own when a task touches legacy code; `/solution-brainstorm` and `/feature-workflow` read it. |
@@ -82,7 +82,7 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
    until no decision is open and the acceptance criteria are measurable. It also records whether the story has UI
    and whether you asked for a video or screenshots (default: none).
 2. **B2 Solution**: runs Solution Brainstorm in caller mode and passes the story size. In caller mode it writes the
-   options itself at every size, with no generator subagent, and a small story runs the lighter `nhỏ` profile
+   options itself at every size, and a small story runs the lighter `nhỏ` profile
    (one lens, no web). Then it stops, shows the options and the recommendation, and
    waits for your pick (recorded as `Người dùng chọn: ...` in `02-solution.md`); with auto pilot it does not stop.
 3. **B3 Plan**: a fresh `fw-3-plan` picks the option and writes the step table in `03-plan.md`, then a blind `fw-3-plan-review`
@@ -219,7 +219,6 @@ then `export` in the shell that starts Claude Code.
 | [`fw-5-verify`](agents/fw-5-verify.md) | B5, B6 | Sonnet | Read, Bash | Runs every build and test command and `comment-check.sh` once without writing files |
 | [`fw-6-review`](agents/fw-6-review.md) | B6 | Opus | Read, Grep, Glob, Bash | Reviews the diff against requirements and standards without the plan; reports Blocker/Major/Minor, each with file:line, the failing scenario, and `sửa rõ` or `đổi ý định` |
 | [`fw-7-evidence`](agents/fw-7-evidence.md) | B7 | Inherit | Read, Bash, Grep, Glob, Write | Records a video or screenshots of the changed UI into the ticket folder's `evidence/`; builds the app variants it records in parallel worktrees; runs no tests |
-| [`sb-1-generator`](agents/sb-1-generator.md) | Brainstorm | Sonnet | Read, Grep, Glob, WebSearch, WebFetch | Proposes options through one or more knowledge lenses; only when `/solution-brainstorm` runs on its own (caller mode writes them inline) |
 
 ## Project layout
 

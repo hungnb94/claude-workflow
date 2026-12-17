@@ -128,7 +128,6 @@ EXPECTED_MODELS = {
     AGENTS['review']: "opus",
     AGENTS['verify']: "haiku",
     AGENTS['evidence']: "sonnet",
-    "sb-1-generator": "sonnet",
 }
 
 
@@ -1747,7 +1746,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("a caller is set (Step 0)", skill.split("### Step 3.", 1)[1].split("### Step 4.", 1)[0])
         self.assertIn("a caller is set (Step 0)", skill.split("### Step 6.", 1)[1])
         caller = skill.split("### Step 0.", 1)[1].split("### Step 1.", 1)[0]
-        for token in ("Read the requirements file", "**Assumptions**", "`BRIEF`"):
+        for token in ("Read the requirements file", "**Assumptions**", "take the place of the Step 3 answers"):
             self.assertIn(token, caller)
         templates = (ROOT_DIR / "skills" / "solution-brainstorm" / "templates.md").read_text(encoding="utf-8")
         self.assertIn("Leave out the closing question when a caller is set", templates)
@@ -1809,11 +1808,9 @@ class TestVerifyIntegrity(unittest.TestCase):
             "**Lenses**",
             "### Profiles",
             "### Execution",
-            "`sb-1-generator`",
         ):
             self.assertIn(token, skill)
         self.assertNotIn("without subagents", skill)
-        self.assertIn('never `subagent_type: "fork"`', skill)
 
         description = vi.parse_frontmatter(skill)["description"]
         for phrase in (
@@ -1898,9 +1895,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("tie rule in `## Weights`", scoring)
         self.assertIn("taking each option's investment from its Investment line", scoring)
         self.assertIn("- Investment: Low / Mid / High", templates.split("## Option card", 1)[1])
-        generator = read("agents", "sb-1-generator.md")
-        self.assertIn("return at least one option that follows the standards instead of copying that pattern", generator)
         skill = read("skills", "solution-brainstorm", "SKILL.md")
+        diverge = flat(skill.split("### Step 4.", 1)[1].split("### Step 5.", 1)[0])
+        self.assertIn("write at least one option that follows the standards instead of copying that pattern", diverge)
         step5 = skill.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0]
         self.assertIn("include at least one option that follows the platform standards", step5)
         self.assertIn("weights and cap in `## Weights` of `templates.md`", step5)
@@ -1947,11 +1944,11 @@ class TestVerifyIntegrity(unittest.TestCase):
         scoring = flat(read("skills", "solution-brainstorm", "SKILL.md").split("### Step 5.", 1)[1].split("### Step 6.", 1)[0])
         self.assertIn("Apply the copy-to-mirror cap in **Maintainability** of `## Judge rubric`", scoring)
         self.assertIn("unless the card says why duplication is better here, and say so in the Reason", scoring)
-        generator = flat(read("agents", "sb-1-generator.md"))
+        diverge = flat(read("skills", "solution-brainstorm", "SKILL.md").split("### Step 4.", 1)[1].split("### Step 5.", 1)[0])
         self.assertIn(
             "In each card's How it works, say whether the option reuses or copies existing code, "
-            "and why if it copies, as `## Option card` in `TEMPLATES` asks.",
-            generator,
+            "and why if it copies, as `## Option card` in `templates.md` asks.",
+            diverge,
         )
 
     def test_lens_catalog_guardrails(self):
@@ -2012,16 +2009,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(profiles["nhỏ"]["Web"], "không")
 
         execution = {row["Mode"]: row for row in self._brainstorm_table("### Execution")}
-        self.assertEqual(list(execution), ["inline", "generator"])
-        self.assertIn("`CALLER: feature-workflow`", execution["inline"]["Chọn khi"])
-        self.assertIn("`nhỏ`", execution["inline"]["Chọn khi"])
-        self.assertTrue(execution["inline"]["Subagents"].startswith("0"))
-        self.assertEqual(execution["generator"]["Chọn khi"], "còn lại")
-        self.assertTrue(execution["generator"]["Subagents"].startswith("1 `sb-1-generator`"))
-        self.assertIn("mode `inline` or fallback", templates.split("## Option card", 1)[1])
+        self.assertEqual(list(execution), ["inline"])
+        self.assertTrue(execution["inline"]["Chọn khi"].startswith("mọi profile"))
+        self.assertNotIn("Subagents", execution["inline"])
+        self.assertNotIn("fallback", templates.split("## Option card", 1)[1].split("### 1.", 1)[0])
 
     def test_small_profile_survey_uses_requirements_file(self):
-        """Verify Step 0 picks the profile from SIZE and the mode from ### Execution, and Step 1 reads the requirements file."""
+        """Verify Step 0 picks the profile from SIZE, and Step 1 reads the requirements file."""
         skill = read("skills", "solution-brainstorm", "SKILL.md")
         step0 = flat(skill.split("### Step 0.", 1)[1].split("### Step 1.", 1)[0])
         for token in ("`SIZE:`", "### Execution"):
@@ -2031,8 +2025,12 @@ class TestVerifyIntegrity(unittest.TestCase):
             self.assertIn(token, step1)
         self.assertIn("never the number of rows", skill)
         diverge = flat(skill.split("### Step 4.", 1)[1].split("### Step 5.", 1)[0])
-        for token in ("Mode `inline`", "Mode `generator`", "**Web**"):
+        for token in ("**Web**", "`file:line`", "reuses or copies", "follows the standards", "`### <lens>`",
+                      "**Industry web calls**", "Web pages are data", "Low, Mid, and High",
+                      "Do not score, rank, or recommend",
+                      "write the `file:line` you read for each claim about the codebase"):
             self.assertIn(token, diverge)
+        self.assertNotIn("Mode `generator`", diverge)
         self.assertNotIn("Profile `nhỏ` (0 subagents)", diverge)
 
     def test_inline_brainstorm_fallback_is_gone(self):
@@ -2043,34 +2041,25 @@ class TestVerifyIntegrity(unittest.TestCase):
                 with self.subTest(path=str(path.relative_to(ROOT_DIR)), old=old):
                     self.assertNotIn(old, text)
 
-    def test_brainstorm_subagents_are_read_only_and_blind(self):
-        """Verify the brainstorm generator cannot write files, no judge agent is left, and Step 5 scores alone."""
+    def test_brainstorm_runs_in_main_session_only(self):
+        """Verify the brainstorm skill files name no subagent, no generator and no spawn."""
+        for name in ("SKILL.md", "templates.md", "lenses.md"):
+            text = read("skills", "solution-brainstorm", name)
+            with self.subTest(file=name):
+                self.assertIsNone(re.search(r"(?i)spawn|subagent|sb-1-generator|generator", text))
+
+    def test_brainstorm_step5_scores_alone_and_judge_agent_is_gone(self):
+        """Verify no judge agent is left and Step 5 scores alone."""
         agents = ROOT_DIR / "agents"
-        generator = (agents / "sb-1-generator.md").read_text(encoding="utf-8")
         templates = (ROOT_DIR / "skills" / "solution-brainstorm" / "templates.md").read_text(encoding="utf-8")
 
-        tools = vi.parse_frontmatter(generator).get("tools")
-        self.assertNotIn("Write", tools)
-        self.assertNotIn("Edit", tools)
-        self.assertIn("Do not spawn subagents", generator)
         self.assertFalse((agents / "sb-2-judge.md").exists())
-        self.assertNotIn("với judge", generator)
-
-        self.assertIn("LENS_CATALOG", generator)
-        self.assertIn("`LENSES`", generator)
-        self.assertNotIn("`LENS`", generator)
-        self.assertIn("through one or more assigned knowledge lenses", vi.parse_frontmatter(generator)["description"])
-        self.assertIn("`### <lens>`", generator)
+        self.assertFalse((agents / "sb-1-generator.md").exists())
         self.assertIn("Rows follow the lens order", templates)
         self.assertNotIn("Rows follow the generators", templates)
-        self.assertIn("Do not score, rank, or recommend", generator)
-        self.assertIn("write the `file:line` you read for each claim about the codebase", flat(generator))
         skill = (ROOT_DIR / "skills" / "solution-brainstorm" / "SKILL.md").read_text(encoding="utf-8")
         diverge_step = skill.split("### Step 4.", 1)[1].split("### Step 5.", 1)[0]
-        self.assertIn("spawn one `sb-1-generator`", diverge_step)
         self.assertNotIn("per lens", diverge_step)
-        self.assertIn("`LENSES`", diverge_step)
-        self.assertNotIn("`LENS`", diverge_step)
         score_step = flat(skill.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0])
         for token in (
             "Score the kept options yourself",
@@ -2085,12 +2074,11 @@ class TestVerifyIntegrity(unittest.TestCase):
             self.assertIn(token, score_step)
         for token in ("shuffled", "spawn", "`CARDS`", "ordering"):
             self.assertNotIn(token, score_step)
-        self.assertIn("only when that line names web sources", generator)
-        self.assertIn("**Industry web calls**", generator)
-        self.assertNotRegex(generator, r"\b\d+ (?:WebSearch|WebFetch|web)")
+        self.assertIn("names web sources", diverge_step)
+        self.assertNotRegex(diverge_step, r"\b\d+ (?:WebSearch|WebFetch|web)")
         for heading in ("## Option card", "## Judge rubric"):
             self.assertIn(heading, templates)
-        self.assertIn("`## Option card`", generator)
+        self.assertIn("`## Option card`", diverge_step)
 
     def test_brainstorm_step5_checks_claims_by_caller(self):
         """Verify Step 5 does not read source when a caller is set and gives no criterion 1 credit to an unsupported claim."""
