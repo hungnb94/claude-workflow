@@ -2,7 +2,7 @@
 
 Nguồn duy nhất cho quy tắc comment trong code do workflow viết hoặc sửa.
 Đọc bởi `/solution-brainstorm` (skeleton và bước implement ngay sau brainstorm), `/feature-workflow` (B4),
-agent `fw-4-implement`, agent `fw-5-review` và agent `fw-5-review-check`.
+agent `fw-4-implement` và agent `fw-5-review`.
 Sửa quy tắc ở đây, không chép lại vào skill hay agent.
 
 ## Mặc định

@@ -84,7 +84,6 @@ AGENTS = {
     "plan_review": "fw-3-plan-review",
     "implement": "fw-4-implement",
     "review": "fw-5-review",
-    "review_check": "fw-5-review-check",
     "verify": "fw-6-verify",
     "evidence": "fw-7-evidence",
 }
@@ -127,7 +126,6 @@ EXPECTED_MODELS = {
     AGENTS['plan_review']: "opus",
     AGENTS['implement']: "sonnet",
     AGENTS['review']: "opus",
-    AGENTS['review_check']: "opus",
     AGENTS['verify']: "haiku",
     AGENTS['evidence']: "sonnet",
     "sb-1-generator": "sonnet",
@@ -297,7 +295,6 @@ class TestVerifyIntegrity(unittest.TestCase):
             AGENTS['plan_review']: base,
             AGENTS['implement']: base + ["atomic-commit"],
             AGENTS['review']: base,
-            AGENTS['review_check']: base,
         }
         for name, skills in expected.items():
             with self.subTest(agent=name):
@@ -1037,7 +1034,6 @@ class TestVerifyIntegrity(unittest.TestCase):
         sources = (
             ("agents", "fw-4-implement.md", "Không xoá, skip hay nới lỏng test", "Thấy việc khác"),
             ("agents", "fw-5-review.md", "không test hay assertion nào bị xoá, nới lỏng hay skip", "- Phạm vi:"),
-            ("agents", "fw-5-review-check.md", "không test hay assertion nào bị xoá", "4. Không vấn đề nào"),
         )
         condition = "grep ở `HEAD` không còn tham chiếu"
         for directory, name, start, end in sources:
@@ -1173,7 +1169,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for name in fw_agents:
             with self.subTest(agent=name):
                 self.assertNotIn("`.workflows/`", read("agents", f"{name}.md"))
-        self.assertEqual(fw_agents, [AGENTS['blocker'], AGENTS['plan'], AGENTS['plan_review'], AGENTS['implement'], AGENTS['review'], AGENTS['review_check'], AGENTS['verify'], AGENTS['evidence']])
+        self.assertEqual(fw_agents, [AGENTS['blocker'], AGENTS['plan'], AGENTS['plan_review'], AGENTS['implement'], AGENTS['review'], AGENTS['verify'], AGENTS['evidence']])
         self.assertIn(f"`{AGENTS['review']}`", body)
         reviewer = read("agents", f"{AGENTS['review']}.md")
         tools = vi.parse_frontmatter(reviewer)["tools"]
@@ -1407,7 +1403,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, rows)
         self.assertNotIn("B6 kiểm phát hiện", rows)
-        self.assertNotIn(f"`{AGENTS['review_check']}`", rows)
+        self.assertNotIn("`fw-5-review-check`", rows)
         steps_line = flat(size)
         for token in (
             "B7: <lấy bằng chứng UI | không yêu cầu bằng chứng | không có UI>",
@@ -1431,7 +1427,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"`{TICKET['review']}`", skip)
         self.assertNotIn("`05-review-<n>.md`", skip)
         count = flat(section(size, "## Số subagent"))
-        for token in ("Trước", "Sau", f"`{AGENTS['plan_review']}`", f"`{AGENTS['implement']}`", f"`{AGENTS['review']}`", f"`{AGENTS['verify']}`", "0 (mode `inline`", "tối đa 5"):
+        for token in ("Trước", "Sau", f"`{AGENTS['plan_review']}`", f"`{AGENTS['implement']}`", f"`{AGENTS['review']}`", f"`{AGENTS['verify']}`", "0 (mode `inline`", "tối đa 4"):
             with self.subTest(token=token):
                 self.assertIn(token, count)
         self.assertNotIn("judge", count)
@@ -1441,17 +1437,18 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(after[0], "Sau")
         self.assertEqual(after[5], f"1 `{AGENTS['verify']}`")
         before = [c.strip() for c in count_rows[2].strip("|").split("|")]
-        self.assertEqual((before[1], before[7]), ("0", "7"))
-        self.assertEqual((after[1], after[7]), ("0", "5-8"))
+        self.assertEqual((before[1], before[7]), ("0", "6"))
+        self.assertEqual((after[1], after[7]), ("0", "4-6"))
         self.assertEqual(before[6], f"1 `{AGENTS['review']}`")
         self.assertNotIn("Explore", count)
-        for token in (f"1 `{AGENTS['review']}`", f"1 `{AGENTS['implement']}`", f"1 `{AGENTS['review_check']}` (`diff-check`)", f"1 `{AGENTS['verify']}` khi có sửa"):
+        for token in (f"1 `{AGENTS['review']}`", f"1 `{AGENTS['implement']}`", f"1 `{AGENTS['verify']}` khi có sửa"):
             with self.subTest(review_column=token):
                 self.assertIn(token, after[6])
         self.assertNotIn("Blocker/Major", after[6])
         self.assertNotIn("kiểm phát hiện)", count)
         self.assertNotIn("một lần review", count)
-        self.assertIn("(tối đa 8)", count)
+        self.assertIn("(tối đa 6)", count)
+        self.assertNotIn("diff-check", count)
         b2 = flat(read("skills", "feature-workflow", "SKILL.md").split("## B2.", 1)[1].split("## B3.", 1)[0])
         for token in ("`SIZE: <nhỏ|vừa|lớn>`", "phần trước ` - `"):
             self.assertIn(token, b2)
@@ -3627,7 +3624,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, step)
-        for gone in ("Kiểm diff", "diff-check", AGENTS['review_check']):
+        for gone in ("Kiểm diff", "diff-check", "fw-5-review-check"):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, review)
         self.assertLess(step.index(f"spawn ngay một `{AGENTS['verify']}` mới"), step.index("`Vòng sửa`"))
@@ -3731,47 +3728,20 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, out)
         self.assertNotIn("\n   ## Minor\n", out)
 
-    def test_review_check_is_a_read_only_diff_checker_without_finding_mode(self):
-        """Verify fw-5-review-check is a read-only, static diff checker with no finding-check mode left (#153)."""
-        checker = read("agents", f"{AGENTS['review_check']}.md")
-        frontmatter = vi.parse_frontmatter(checker)
-        self.assertEqual(frontmatter["name"], AGENTS['review_check'])
-        self.assertEqual(frontmatter["model"], EXPECTED_MODELS[AGENTS['review_check']])
-        self.assertTrue(frontmatter["description"].startswith("Diff Checker - "))
-        tools = frontmatter["tools"]
-        for tool in ("Read", "Grep", "Glob", "Bash"):
-            self.assertIn(tool, tools)
-        for tool in ("Edit", "Write"):
-            self.assertNotIn(tool, tools)
-        inputs = flat(checker.split("<inputs>", 1)[1].split("</inputs>", 1)[0])
-        for token in ("`LOẠI`: luôn là `LOẠI: diff-check`", "`REQUIREMENTS`", "`BASE` (mốc lần sửa)", "`STORY_BASE`", "`COMMENT_POLICY`", "`STANDARDS`", "`ITEMS`", "Thiếu input nào thì báo thiếu gì và dừng"):
-            with self.subTest(input=token):
-                self.assertIn(token, inputs)
-        for gone in ("`FINDINGS`", "Verdict", "`xác nhận`", "`chưa rõ`", "`bác`", "<diff-check>", "Finding Checker"):
-            with self.subTest(gone=gone):
-                self.assertNotIn(gone, checker)
-        steps = flat(checker.split("<steps>", 1)[1].split("</steps>", 1)[0])
-        for token in (
-            "Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`)",
-            "`Các quyết định`",
-            "CLAUDE.md, AGENTS.md, docs/adr",
-            "Luật dự án thắng chuẩn",
-            "`git diff <mốc>..HEAD`",
-            "test hay assertion nào bị xoá, skip hay nới lỏng",
-            "file nào nằm ngoài yêu cầu",
-            "`Tự quyết qua brainstorm`",
-            "trả `ổn`",
-            "`<file:line> | <vấn đề>`",
-        ):
-            with self.subTest(token=token):
-                self.assertIn(token, steps)
-        constraints = flat(checker.split("<constraints>", 1)[1].split("</constraints>", 1)[0])
-        for token in ("không chạy lệnh build hay test nào", "Không sửa file", "Không spawn subagent"):
-            with self.subTest(token=token):
-                self.assertIn(token, constraints)
-        output = flat(checker.split("<output>", 1)[1].split("</output>", 1)[0])
-        self.assertIn("tối đa 40 dòng", output)
-        self.assertIn("`ổn`", output)
+    def test_no_step_spawns_the_removed_diff_check(self):
+        """Verify fw-5-review-check and its diff-check are gone: the agent file is deleted and only the old-run rules of resume.md and legacy-resume.md may name them (#151)."""
+        self.assertFalse((ROOT_DIR / "agents" / "fw-5-review-check.md").exists())
+        self.assertNotIn("fw-5-review-check", vi.ROLE_SKILLS)
+        allowed = {"skills/feature-workflow/resume.md", "skills/feature-workflow/legacy-resume.md"}
+        paths = [ROOT_DIR / "README.md"] + sorted((ROOT_DIR / "skills").rglob("*.md")) + sorted((ROOT_DIR / "agents").glob("*.md")) + sorted((ROOT_DIR / "scripts").glob("*.py"))
+        for path in paths:
+            rel = str(path.relative_to(ROOT_DIR))
+            if rel in allowed:
+                continue
+            text = path.read_text(encoding="utf-8")
+            for gone in ("fw-5-review-check", "diff-check"):
+                with self.subTest(file=rel, gone=gone):
+                    self.assertNotIn(gone, text)
 
     def test_feature_workflow_b6_sends_every_finding_without_a_finding_check(self):
         """Verify B6 spawns no finding checker, records every finding with its evidence or `thiếu bằng chứng`, sends it to the fixer, and lists implementer rejections under `## Phát hiện bị bác` without stopping (#153)."""
@@ -3792,7 +3762,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for gone in ("`FINDINGS`", "verdict", "`chưa rõ`", "## Verdict"):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, b6)
-        self.assertNotIn(f"`{AGENTS['review_check']}` mới (trong plugin", b6)
+        self.assertNotIn("`fw-5-review-check` mới (trong plugin", b6)
         fix_step = flat(b6.split("\n3. ", 1)[1].split("\n4. ", 1)[0])
         for token in (
             "`<#> không sửa <lý do>; bằng chứng: <file:line>`",
@@ -4239,7 +4209,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertNotIn(gone, readme)
 
     def test_readme_describes_b6_without_finding_check(self):
-        """Verify README's B6 step says findings carry evidence and a fix label, no finding check runs, the implementer may reject a finding, and the Subagents table keeps fw-5-review-check only as the diff checker."""
+        """Verify README's B6 step says findings carry evidence and a fix label, no finding check runs, the implementer may reject a finding, the reviewer rates loosened tests and out-of-scope files, unreviewed fix commits are listed, and the Subagents table has no fw-5-review-check."""
         readme = read("README.md")
         feature = flat(readme.split("\n## Feature Workflow\n", 1)[1].split("\n## ", 1)[0])
         b6 = feature.split(f"**{STEPS['review']} ", 1)[1].split(f"**{STEPS['evidence']} ", 1)[0]
@@ -4256,10 +4226,11 @@ class TestVerifyIntegrity(unittest.TestCase):
         for gone in ("tries to disprove each finding", "confirm, unclear, or reject"):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, readme)
+        for token in ("a deleted, skipped or loosened test is a Blocker and a file outside the requirements is a Major", "`chưa review: <Mốc sửa>..HEAD`"):
+            with self.subTest(token=token):
+                self.assertIn(token, b6)
         table = readme.split("\n## Subagents\n", 1)[1].split("\n## ", 1)[0]
-        row = next(l for l in table.splitlines() if l.startswith(f"| [`{AGENTS['review_check']}`]"))
-        self.assertIn(f"| B4, {STEPS['review']} | Opus | Read, Grep, Glob, Bash |", row)
-        self.assertIn("`LOẠI: diff-check`", row)
+        self.assertNotIn("fw-5-review-check", table)
 
     def test_readme_names_implementer_fixes_in_subagent_table(self):
         """Verify README's fw-4-implement row says it serves B4, B5, and B6 and runs each item's own test."""
