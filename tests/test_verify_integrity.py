@@ -3394,6 +3394,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             "mục `## Verify sau sửa` của `06-review.md`",
             "sửa theo `Vòng sửa` với file của bước là `06-review.md`",
             f"Không spawn `{AGENTS['review']}` lần nữa",
+            "kiểm diff của các commit sửa",
+            "skip hay nới lỏng",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, step)
