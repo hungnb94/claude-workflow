@@ -88,19 +88,19 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
    one commit per row (about 9 rows per batch by default, more batches only when a batch is too heavy on context,
    batches run one after another). It runs no test, build, or lint: the tests it writes first run in B5.
    No diff check runs here: the B6 reviewer reads the whole `BASE..HEAD`.
-5. **B5 Verify**: a fresh `fw-6-verify` runs every build and test command once;
+5. **B5 Verify**: a fresh `fw-5-verify` runs every build and test command once;
    red commands go back to `fw-4-implement`, which reruns only the red test files, at most 2 fix rounds;
    a red test that existed before the story goes through the blocker flow before its expectation changes.
    It also runs `comment-check.sh` once per run; its hits go to `05-verify.md` and the final report
    but never turn B5 red.
-6. **B6 Review + fix**: a blind `fw-5-review` checks the diff, taking the added comment lines from `comment-check.sh`;
+6. **B6 Review + fix**: a blind `fw-6-review` checks the diff, taking the added comment lines from `comment-check.sh`;
    a deleted, skipped or loosened test is a Blocker and a file outside the requirements is a Major;
    each finding carries checkable evidence (file:line and the input or scenario that fails, or `thiếu bằng chứng`)
    and is labeled `sửa rõ` (fixed automatically) or `đổi ý định` (changes the requirements, so the user chooses
    through the blocker flow). There is no separate finding check: one fresh `fw-4-implement` fixes the findings,
    and may reject a wrong one with `không sửa` and file:line evidence instead of fixing it.
    Rejected findings and findings without evidence are listed in the final report.
-   Fix commits are not reviewed again: a fresh `fw-6-verify` runs again, its runs go to `## Verify sau sửa` of
+   Fix commits are not reviewed again: a fresh `fw-5-verify` runs again, its runs go to `## Verify sau sửa` of
    `06-review.md`, and the final report lists them as `chưa review: <Mốc sửa>..HEAD` for you to read before push.
 7. **B7 Evidence**: only on a green latest verify (B5, or the verify after the B6 fixes) at the current
    `HEAD`, only when you asked for a video or screenshots
@@ -118,7 +118,7 @@ Principles:
   Run `/feature-workflow <slug>` in a fresh session to resume
   ([`resume.md`](skills/feature-workflow/resume.md); a run from before verify moved ahead of review follows
   [`legacy-resume.md`](skills/feature-workflow/legacy-resume.md)).
-- **Blind reviewer**: `fw-5-review` sees the requirements, the standards, and the diff, not the plan;
+- **Blind reviewer**: `fw-6-review` sees the requirements, the standards, and the diff, not the plan;
   it has no Edit or Write tool and runs no build or test command (B5 checks those).
 - **One writer at a time**: only `fw-4-implement` writes code, one fresh agent at a time;
   the main session writes the workflow files.
@@ -211,8 +211,8 @@ then `export` in the shell that starts Claude Code.
 | [`fw-3-plan`](agents/fw-3-plan.md) | B3 | Opus | Read, Grep, Glob, Write | Picks the option by the maintainability rule, writes `03-plan.md` with the step table, and applies the Blocker and Major findings of the plan review |
 | [`fw-3-plan-review`](agents/fw-3-plan-review.md) | B3 | Opus | Read, Grep, Glob | Tries to break the plan without the author's reasoning; reports Blocker/Major/Minor with evidence per finding |
 | [`fw-4-implement`](agents/fw-4-implement.md) | B4, B5, B6 | Inherit | Read, Edit, Write, Bash, Grep, Glob | Codes a numbered list of items (step rows, review findings, or failed checks) test first and commits each without running tests; for a failed check it reruns only the red test files |
-| [`fw-5-review`](agents/fw-5-review.md) | B6 | Opus | Read, Grep, Glob, Bash | Reviews the diff against requirements and standards without the plan; reports Blocker/Major/Minor, each with file:line, the failing scenario, and `sửa rõ` or `đổi ý định` |
-| [`fw-6-verify`](agents/fw-6-verify.md) | B5, B6 | Sonnet | Read, Bash | Runs every build and test command and `comment-check.sh` once without writing files |
+| [`fw-5-verify`](agents/fw-5-verify.md) | B5, B6 | Sonnet | Read, Bash | Runs every build and test command and `comment-check.sh` once without writing files |
+| [`fw-6-review`](agents/fw-6-review.md) | B6 | Opus | Read, Grep, Glob, Bash | Reviews the diff against requirements and standards without the plan; reports Blocker/Major/Minor, each with file:line, the failing scenario, and `sửa rõ` or `đổi ý định` |
 | [`fw-7-evidence`](agents/fw-7-evidence.md) | B7 | Inherit | Read, Bash, Grep, Glob, Write | Records a video or screenshots of the changed UI into the ticket folder's `evidence/`; builds the app variants it records in parallel worktrees; runs no tests |
 | [`sb-1-generator`](agents/sb-1-generator.md) | Brainstorm | Sonnet | Read, Grep, Glob, WebSearch, WebFetch | Proposes options through one or more knowledge lenses; only when `/solution-brainstorm` runs on its own (caller mode writes them inline) |
 

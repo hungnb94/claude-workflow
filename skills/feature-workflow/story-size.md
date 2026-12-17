@@ -55,16 +55,16 @@ việc, không chạy lại nó.
 
 ## Số subagent
 
-Số subagent tối đa cho một story `nhỏ`, giả định không UI và `fw-5-review` chạy đúng một lần (B6). B6 không có
-bước kiểm phát hiện: mọi phát hiện đi thẳng vào danh sách sửa. Không bước nào kiểm diff riêng: `fw-5-review` kiểm
+Số subagent tối đa cho một story `nhỏ`, giả định không UI và `fw-6-review` chạy đúng một lần (B6). B6 không có
+bước kiểm phát hiện: mọi phát hiện đi thẳng vào danh sách sửa. Không bước nào kiểm diff riêng: `fw-6-review` kiểm
 test bị xoá hay nới lỏng và file ngoài yêu cầu trong cùng lần review. B6 có sửa phát hiện thì thêm một
-`fw-4-implement` và một `fw-6-verify`. `fw-0-blocker` chỉ spawn khi có dòng bị chặn
+`fw-4-implement` và một `fw-5-verify`. `fw-0-blocker` chỉ spawn khi có dòng bị chặn
 nên không tính. Số này dùng trong PR; wall time chưa đo.
 
 | | B1 | B2 | B3 | B4 | B5 | B6 | Tổng |
 |---|---|---|---|---|---|---|---|
-| Trước | 0 | 1 generator | 1 `fw-3-plan` + 1 `fw-3-plan-review` | 1 `fw-4-implement` | 1 `fw-6-verify` | 1 `fw-5-review` | 6 |
-| Sau | 0 | 0 (mode `inline`, viết inline) | 1 `fw-3-plan` (bỏ review kế hoạch) | 1 `fw-4-implement` | 1 `fw-6-verify` | 1 `fw-5-review` (+ 1 `fw-4-implement`, 1 `fw-6-verify` khi có sửa) | 4-6 |
+| Trước | 0 | 1 generator | 1 `fw-3-plan` + 1 `fw-3-plan-review` | 1 `fw-4-implement` | 1 `fw-5-verify` | 1 `fw-6-review` | 6 |
+| Sau | 0 | 0 (mode `inline`, viết inline) | 1 `fw-3-plan` (bỏ review kế hoạch) | 1 `fw-4-implement` | 1 `fw-5-verify` | 1 `fw-6-review` (+ 1 `fw-4-implement`, 1 `fw-5-verify` khi có sửa) | 4-6 |
 
-Không có sửa ở B6: 1 `fw-3-plan`, 1 `fw-4-implement`, 1 `fw-6-verify`, 1 `fw-5-review` (tối đa 4). Có sửa ở B6:
-thêm 1 `fw-4-implement` và 1 `fw-6-verify` (tối đa 6).
+Không có sửa ở B6: 1 `fw-3-plan`, 1 `fw-4-implement`, 1 `fw-5-verify`, 1 `fw-6-review` (tối đa 4). Có sửa ở B6:
+thêm 1 `fw-4-implement` và 1 `fw-5-verify` (tối đa 6).
