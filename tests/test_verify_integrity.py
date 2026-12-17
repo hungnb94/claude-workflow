@@ -1381,6 +1381,16 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, count)
         self.assertNotIn("judge", count)
+        count_rows = [line for line in section(size, "## Số subagent").splitlines() if line.startswith("|")]
+        self.assertEqual([c.strip() for c in count_rows[0].strip("|").split("|")], ["", "B1", "B2", "B3", "B4", STEPS["verify"], STEPS["review"], "Tổng"])
+        after = [c.strip() for c in count_rows[3].strip("|").split("|")]
+        self.assertEqual(after[0], "Sau")
+        self.assertEqual(after[5], f"1 `{AGENTS['verify']}`")
+        for token in (f"1 `{AGENTS['review']}`", f"1 `{AGENTS['review_check']}` chỉ khi có Blocker/Major", f"1 `{AGENTS['implement']}`", "(`diff-check`)", f"1 `{AGENTS['verify']}` khi có sửa"):
+            with self.subTest(review_column=token):
+                self.assertIn(token, after[6])
+        self.assertNotIn("một lần review", count)
+        self.assertIn("(tối đa 10)", count)
         b2 = flat(read("skills", "feature-workflow", "SKILL.md").split("## B2.", 1)[1].split("## B3.", 1)[0])
         for token in ("`SIZE: <nhỏ|vừa|lớn>`", "phần trước ` - `"):
             self.assertIn(token, b2)

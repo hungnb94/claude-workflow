@@ -54,15 +54,16 @@ việc, không chạy lại nó.
 
 ## Số subagent
 
-Số subagent tối đa cho một story `nhỏ`, giả định không UI và một lần review. `fw-5-review-check` spawn
-một lần mỗi lần review (không mỗi phát hiện), cộng một lần `LOẠI: diff-check` ở bước 7 của B4
-(`${CLAUDE_SKILL_DIR}/b4-code.md`). `fw-0-blocker` chỉ spawn khi có dòng bị chặn nên không tính. Số này dùng trong PR;
-wall time chưa đo.
+Số subagent tối đa cho một story `nhỏ`, giả định không UI và `fw-5-review` chạy đúng một lần (B6). `fw-5-review-check`
+spawn một lần mỗi lần kiểm phát hiện (không mỗi phát hiện), cộng một lần `LOẠI: diff-check` ở bước 7 của B4
+(`${CLAUDE_SKILL_DIR}/b4-code.md`). B6 có sửa phát hiện thì thêm một `fw-4-implement`, một `LOẠI: diff-check` và một
+`fw-6-verify`. `fw-0-blocker` chỉ spawn khi có dòng bị chặn nên không tính. Số này dùng trong PR; wall time chưa đo.
 
 | | B1 | B2 | B3 | B4 | B5 | B6 | Tổng |
 |---|---|---|---|---|---|---|---|
-| Trước | 1 `Explore` | 1 generator | 1 `fw-3-plan` + 1 `fw-3-plan-review` | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-5-review` + 1 `fw-5-review-check` | 1 `fw-6-verify` | 9 |
-| Sau | 1 `Explore` | 0 (profile `nhỏ`, viết inline) | 1 `fw-3-plan` (bỏ review kế hoạch) | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-5-review` (+ 1 `fw-5-review-check` chỉ khi có Blocker/Major) | 1 `fw-6-verify` | 6-7 |
+| Trước | 1 `Explore` | 1 generator | 1 `fw-3-plan` + 1 `fw-3-plan-review` | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-6-verify` | 1 `fw-5-review` + 1 `fw-5-review-check` | 9 |
+| Sau | 1 `Explore` | 0 (profile `nhỏ`, viết inline) | 1 `fw-3-plan` (bỏ review kế hoạch) | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-6-verify` | 1 `fw-5-review` (+ 1 `fw-5-review-check` chỉ khi có Blocker/Major; + 1 `fw-4-implement`, 1 `fw-5-review-check` (`diff-check`), 1 `fw-6-verify` khi có sửa) | 6-10 |
 
-Không có Blocker/Major: 1 `Explore`, 1 `fw-3-plan`, 1 `fw-4-implement`, 1 `fw-5-review-check`
-(`diff-check`), 1 `fw-5-review`, 1 `fw-6-verify` (tối đa 6).
+Không có Blocker/Major và không có sửa ở B6: 1 `Explore`, 1 `fw-3-plan`, 1 `fw-4-implement`, 1 `fw-5-review-check`
+(`diff-check`), 1 `fw-6-verify`, 1 `fw-5-review` (tối đa 6). Có Blocker/Major và có sửa ở B6: thêm 1 `fw-5-review-check`
+(kiểm phát hiện), 1 `fw-4-implement`, 1 `fw-5-review-check` (`diff-check`) và 1 `fw-6-verify` (tối đa 10).
