@@ -260,8 +260,8 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, steps)
         self.assertNotIn("tối đa 3 lô", steps)
 
-    def test_blocker_agent_can_skill_and_write_but_stays_off_the_edit_tool_and_degrades_without_spawn(self):
-        """Verify fw-0-blocker has the Skill and Write tools but not Edit, matches the fw agent name pattern, calls solution-brainstorm in caller mode, falls back to inline brainstorm when it cannot spawn, fails on a Skill error, and returns the auto-decide verdict."""
+    def test_blocker_agent_can_skill_and_write_but_stays_off_the_edit_tool(self):
+        """Verify fw-0-blocker has the Skill and Write tools but not Edit, matches the fw agent name pattern, calls solution-brainstorm in caller mode, fails on a Skill error, and returns the auto-decide verdict."""
         agent = read("agents", f"{AGENTS['blocker']}.md")
         frontmatter = vi.parse_frontmatter(agent)
         self.assertEqual(frontmatter["name"], AGENTS['blocker'])
@@ -271,7 +271,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         self.assertEqual(set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE)), {"BLOCKER", "REQUIREMENTS", "OUT", "SUBJECT"})
         steps = flat(agent.split("<steps>", 1)[1].split("</steps>", 1)[0])
-        for token in ("git log -S", "git log -L", "workflow:solution-brainstorm", "`CALLER: feature-workflow`", "`brainstorm: inline`", "Skill tool lỗi", "Auto-decide margin", "dòng `Top 2:`"):
+        for token in ("git log -S", "git log -L", "workflow:solution-brainstorm", "`CALLER: feature-workflow`", "Skill tool lỗi", "Auto-decide margin", "dòng `Top 2:`"):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
         self.assertIn("auto-decide: đạt", flat(agent.split("<output>", 1)[1]))
@@ -407,7 +407,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(plan_review=token):
                 self.assertIn(token, plan_review)
         blocker = flat(read("skills", "feature-workflow", "blocker-decision.md"))
-        for token in (f"`{AGENTS['blocker']}`", "`OUT`", "`SUBJECT`", "`brainstorm: inline`", "`auto-decide: đạt`"):
+        for token in (f"`{AGENTS['blocker']}`", "`OUT`", "`SUBJECT`", "`auto-decide: đạt`"):
             with self.subTest(blocker=token):
                 self.assertIn(token, blocker)
         self.assertIn(f"`{AGENTS['blocker']}`", flat(read("skills", "feature-workflow", "test-expectation-change.md")))
@@ -2012,6 +2012,14 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("Mode `inline`", "Mode `generator`", "**Web**"):
             self.assertIn(token, diverge)
         self.assertNotIn("Profile `nhỏ` (0 subagents)", diverge)
+
+    def test_inline_brainstorm_fallback_is_gone(self):
+        """Verify no file keeps the old cannot-spawn fallback or the brainstorm: inline marker."""
+        for path in (*ROOT_DIR.glob("agents/*.md"), *ROOT_DIR.glob("skills/**/*.md"), ROOT_DIR / "README.md"):
+            text = path.read_text(encoding="utf-8")
+            for old in ("brainstorm: inline", "Không spawn được `sb-1-generator`", "không spawn được `sb-1-generator`"):
+                with self.subTest(path=str(path.relative_to(ROOT_DIR)), old=old):
+                    self.assertNotIn(old, text)
 
     def test_brainstorm_subagents_are_read_only_and_blind(self):
         """Verify the brainstorm generator cannot write files, no judge agent is left, and Step 5 scores alone."""

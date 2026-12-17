@@ -19,8 +19,8 @@ Mọi lần giao lại cho `fw-4-implement` ở đây theo luật `Retry trên O
    (`Vòng sửa`); `<#>` là số của dòng, phát hiện hay mục) và `SUBJECT`
    (`test`, `vùng` hoặc `ý định`, kèm `file:line` hay tên test). Agent chạy history rồi gọi Skill `solution-brainstorm`
    với `CALLER: feature-workflow`, ghi `OUT`, không đụng `02-solution.md`, và trả khuyến nghị cùng dòng
-   `auto-decide: đạt` hoặc `auto-decide: không đạt (<điều kiện>)`. Agent không spawn được `sb-1-generator` thì ghi
-   `brainstorm: inline` vào `OUT`; agent trả `hỏng` (Skill lỗi) thì dừng và báo người dùng.
+   `auto-decide: đạt` hoặc `auto-decide: không đạt (<điều kiện>)`. Agent trả `hỏng` (Skill lỗi) thì dừng và báo
+   người dùng.
    Phát hiện `đổi ý định`: `BLOCKER` là phát hiện (kèm `file:line`), `SUBJECT` là `ý định`; chạy bước 1-2 để có
    shortlist, bỏ bước 3 (không tự quyết), luôn hỏi người dùng ở bước 4. Người dùng chọn một phương án thì giao
    lại phát hiện đó cho `fw-4-implement` như một phát hiện `sửa rõ` của cùng lần sửa (cùng mốc sửa, rồi
