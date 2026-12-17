@@ -3460,7 +3460,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, constraints)
         output = flat(checker.split("<output>", 1)[1].split("</output>", 1)[0])
-        for token in ("tối đa 40 dòng", "`xác nhận=<n> chưa rõ=<n> bác=<n>`", "`| # | Verdict | Bằng chứng |`", "giữ nguyên số `#` reviewer đặt"):
+        for token in ("tối đa 40 dòng", "`xác nhận=<n> chưa rõ=<n> bác=<n>`", "`| # | Verdict | Loại sửa | Bằng chứng |`", "giữ nguyên số `#` reviewer đặt"):
             with self.subTest(token=token):
                 self.assertIn(token, output)
 
@@ -3511,7 +3511,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, check)
         fix_step = flat(b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0])
-        self.assertIn(f"Chỉ phát hiện `xác nhận` hoặc `chưa rõ` vào `STEP`; phát hiện `bác` không bao giờ giao cho `{AGENTS['implement']}`", fix_step)
+        self.assertIn(f"Chỉ phát hiện `sửa rõ` hoặc `chưa rõ` vào `STEP`; phát hiện `bác` không bao giờ giao cho `{AGENTS['implement']}`", fix_step)
         round_two = flat(b4.split("\n4. ", 1)[1].split("**Ra:**", 1)[0])
         self.assertIn("Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major không bị bác", round_two)
         self.assertIn("trừ phát hiện bị bác", round_two)
@@ -3520,6 +3520,32 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("mục `## Phát hiện bị bác`", out)
         fix_review = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n5. Review lần sửa:", 1)[1].split("**Ra:**", 1)[0]
         self.assertNotIn(AGENTS['review_check'], fix_review)
+
+    def test_confirmed_findings_are_labeled_and_intent_changes_go_to_the_user(self):
+        """Verify fw-5-review-check labels confirmed findings sửa rõ or đổi ý định, B5 keeps đổi ý định out of STEP and always asks via blocker-decision.md, fw-0-blocker takes SUBJECT ý định with (c) never met, and coordinator.md names the third blocker kind."""
+        checker = flat(read("agents", f"{AGENTS['review_check']}.md"))
+        for token in ("`Loại sửa`", "`sửa rõ`", "`đổi ý định`", "`Các quyết định` của `REQUIREMENTS`"):
+            with self.subTest(file="checker", token=token):
+                self.assertIn(token, checker)
+        b5 = flat(section(read("skills", "feature-workflow", "b5-review.md"), "## B5. Review và sửa"))
+        for token in (
+            "Phát hiện `đổi ý định` không vào `STEP`",
+            "với `SUBJECT` `ý định`, luôn hỏi người dùng, không tự quyết",
+            "như một phát hiện `sửa rõ` của cùng lần sửa",
+            "`đổi ý định: <phương án> (người dùng chọn)`",
+        ):
+            with self.subTest(file="b5", token=token):
+                self.assertIn(token, b5)
+        decision = flat(read("skills", "feature-workflow", "blocker-decision.md"))
+        for token in ("`SUBJECT` là `ý định`", "bỏ bước 3 (không tự quyết), luôn hỏi người dùng ở bước 4"):
+            with self.subTest(file="blocker-decision", token=token):
+                self.assertIn(token, decision)
+        blocker = flat(read("agents", "fw-0-blocker.md"))
+        for token in ("`ý định`", "`auto-decide: không đạt (c)`", "phát hiện `đổi ý định`"):
+            with self.subTest(file="fw-0-blocker", token=token):
+                self.assertIn(token, blocker)
+        row = [l for l in read("skills", "feature-workflow", "coordinator.md").splitlines() if "`fw-0-blocker`" in l][0]
+        self.assertIn("phát hiện `đổi ý định`", row)
 
     def test_feature_workflow_b4_records_verdicts_in_fixed_table(self):
         """Verify B5 writes every verdict into a fixed `## Verdict` table and resume detects missing verdicts from that table."""
@@ -3531,8 +3557,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         out = b4.split("**Ra:**", 1)[1]
         for token in (
             "\n   ## Verdict\n",
-            "| # | Verdict | Bằng chứng |",
-            "| <# của reviewer> | <xác nhận, chưa rõ hoặc bác> | <file:line, đường gọi hoặc input → output> |",
+            "| # | Verdict | Loại sửa | Bằng chứng |",
+            "| <# của reviewer> | <xác nhận, chưa rõ hoặc bác> | <sửa rõ, đổi ý định hoặc -> | <file:line, đường gọi hoặc input → output> |",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, out)

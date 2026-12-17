@@ -18,7 +18,7 @@ chính ghi vào `DIR`.
 | B5 kiểm phát hiện | `fw-5-review-check` | không (verdict) | session chính |
 | B6 build và test | `fw-6-verify` | không (text exit code, dòng lỗi) | session chính ghi `06-verify.md` |
 | B7 bằng chứng | `fw-7-evidence` | `07-evidence.md` và `evidence/` | agent |
-| Blocker (`hỏng test có sẵn cần đổi kỳ vọng`, `hỏng không đưa được vào harness`) | `fw-0-blocker` | `blocker-<n>.md` | agent |
+| Blocker (`hỏng test có sẵn cần đổi kỳ vọng`, `hỏng không đưa được vào harness`, phát hiện `đổi ý định`) | `fw-0-blocker` | `blocker-<n>.md` | agent |
 
 ## Khung trả về
 

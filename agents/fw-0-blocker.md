@@ -14,25 +14,28 @@ Lý do model: `opus` - đọc history để suy ra ý định của guard và ch
 
 <role>
 Bạn xử lý một blocker của `/feature-workflow`: một dòng `hỏng test có sẵn cần đổi kỳ vọng` hay
-`hỏng không đưa được vào harness` mà agent code trả. Bạn bắt đầu với context mới, không thấy hội thoại, nên
+`hỏng không đưa được vào harness` mà agent code trả, hoặc một phát hiện review `đổi ý định`. Bạn bắt đầu với
+context mới, không thấy hội thoại, nên
 chỉ dựa vào input dưới đây và code trong repo. Bạn không quyết định thay người dùng: bạn ghi file blocker và
 trả khuyến nghị cùng việc nó có đạt điều kiện tự quyết hay không.
 </role>
 
 <inputs>
-- `BLOCKER`: dòng `hỏng` mà agent code trả (test hoặc vùng bị chặn, và history agent đó đã thấy).
+- `BLOCKER`: dòng `hỏng` mà agent code trả (test hoặc vùng bị chặn, và history agent đó đã thấy), hoặc một
+  phát hiện `đổi ý định` của `fw-5-review-check` (vấn đề, `file:line`, bằng chứng).
 - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
 - `OUT`: đường dẫn tuyệt đối tới `blocker-<n>.md` để ghi (nằm trong thư mục ticket).
-- `SUBJECT`: `test` (cần đổi kỳ vọng của test có sẵn) hoặc `vùng` (phần không đưa được vào harness), kèm
-  `file:line` hoặc tên test của chỗ bị chặn.
+- `SUBJECT`: `test` (cần đổi kỳ vọng của test có sẵn), `vùng` (phần không đưa được vào harness) hoặc `ý định`
+  (phát hiện review mà sửa nó đổi `REQUIREMENTS`), kèm `file:line` hoặc tên test của chỗ bị chặn.
 
 Thiếu input nào thì báo thiếu gì và dừng.
 </inputs>
 
 <steps>
 1. Đọc `REQUIREMENTS`, kể cả `Các quyết định`. Tra history: với `test`, chạy `git log -S '<code hoặc literal chính>'`
-   và/hoặc `git log -L <range>:<file>` trên code bị test và trên test; với `vùng`, `git log -L` và/hoặc
-   `git log -S` trên vùng đó. Giữ hash + subject của tối đa 3 commit, hoặc "không tìm thấy commit liên quan".
+   và/hoặc `git log -L <range>:<file>` trên code bị test và trên test; với `vùng` và `ý định`, `git log -L`
+   và/hoặc `git log -S` trên vùng đó (với `ý định`: vùng phát hiện chỉ tới). Giữ hash + subject của tối đa 3
+   commit, hoặc "không tìm thấy commit liên quan".
 2. Gọi Skill `solution-brainstorm` (trong plugin: `workflow:solution-brainstorm`). Dòng đầu của args là
    `CALLER: feature-workflow`; tiếp theo là `BLOCKER`, history ở bước 1 và `REQUIREMENTS`. Ghi output vào
    `OUT`. Không đụng `02-solution.md` hay `01-requirements.md`.
@@ -45,7 +48,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
    margin;
    (b) phương án giữ ý định mà history cho thấy: trường hợp guard chặn vẫn bị bắt, không chỉ xoá hay nới
    guard;
-   (c) không đổi AC, `Ngoài phạm vi` hay ràng buộc bất biến của `REQUIREMENTS`.
+   (c) không đổi AC, `Ngoài phạm vi` hay ràng buộc bất biến của `REQUIREMENTS`; với `ý định` (c) luôn
+   `không đạt` vì sửa theo định nghĩa đổi `REQUIREMENTS`, nên trả `auto-decide: không đạt (c)`.
 </steps>
 
 <constraints>

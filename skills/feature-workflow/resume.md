@@ -55,9 +55,10 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    reviewer. Phát hiện chưa
    có verdict là phát hiện chưa có dòng trong mục `## Verdict`. Phát hiện đã ghi trạng thái sửa mà
    không có verdict (run cũ) giữ nguyên trạng thái, không kiểm và không vào `## Phát hiện bị bác`.
-   Phát hiện `bác` không bao giờ giao cho `fw-4-implement`. Dòng `bác` trong `## Verdict` mà chưa có
-   trong `## Phát hiện bị bác` (bị ngắt giữa hai lần ghi ở bước 2 của B5) thì chép sang theo khung ở
-   bước 2 của B5 (`${CLAUDE_SKILL_DIR}/b5-review.md`).
+   Phát hiện `bác` không bao giờ giao cho `fw-4-implement`. Phát hiện `xác nhận` có `Loại sửa` `đổi ý định`
+   mà chưa có trạng thái thì xử lý theo bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`. Dòng
+   `bác` trong `## Verdict` mà chưa có trong `## Phát hiện bị bác` (bị ngắt giữa hai lần ghi ở bước 2 của B5)
+   thì chép sang theo khung ở bước 2 của B5 (`${CLAUDE_SKILL_DIR}/b5-review.md`).
    Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng, trừ lý do
    `hỏng không đưa được vào harness`: không hỏi câu đó mà theo bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`;
    Minor `hỏng` vào "Minor đã bỏ qua" của `Báo cáo cuối`, không hỏi. Phát hiện ghi

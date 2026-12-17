@@ -13,16 +13,22 @@
    Truyền `REQUIREMENTS`, `BASE`, `COMMENT_POLICY`, `STANDARDS` như bước 1, và `FINDINGS` là bảng phát
    hiện của vòng (cột `#`, `Mức`, `file:line`, `Vấn đề`; bỏ gợi ý sửa). Không truyền `02-solution.md` hay
    `04-implementation.md`. Rút gọn theo `Quy mô`: `story-size.md`.
-   Ghi verdict và bằng chứng của mỗi phát hiện vào mục `## Verdict` của `05-review-<n>.md` theo khung ở
-   **Ra**, ngay khi agent trả về, trước khi sửa. Đếm verdict từ bảng, không từ dòng tổng. Verdict
-   `xác nhận` hay `bác` mà bằng chứng không có file:line, đường gọi hay `input → output` thì hạ thành
+   Ghi verdict, `Loại sửa` (`sửa rõ`, `đổi ý định` hoặc `-`) và bằng chứng của mỗi phát hiện vào mục `## Verdict`
+   của `05-review-<n>.md` theo khung ở **Ra**, ngay khi agent trả về, trước khi sửa. Phát hiện `xác nhận` không có
+   `Loại sửa` là `sửa rõ`; Minor không qua checker (rút gọn `nhỏ`) coi là `sửa rõ`. Đếm verdict từ bảng, không từ
+   dòng tổng.
+   Verdict `xác nhận` hay `bác` mà bằng chứng không có file:line, đường gọi hay `input → output` thì hạ thành
    `chưa rõ`. Phát hiện không có dòng verdict là `chưa rõ`. Agent trả `lỗi`: chạy lại một lần bằng agent
    mới; vẫn lỗi thì mọi phát hiện chưa có verdict là `chưa rõ`, ghi lý do vào file. Sau bước này mỗi phát
    hiện có đúng một dòng trong `## Verdict`, kể cả dòng hạ thành `chưa rõ`.
    Phát hiện `bác` chép vào mục `## Phát hiện bị bác` của
    `05-review-<n>.md` theo khung `| # | Mức | file:line | Vấn đề | Bằng chứng bác |`.
-3. Chỉ phát hiện `xác nhận` hoặc `chưa rõ` vào `STEP`; phát hiện `bác` không bao giờ giao cho
-   `fw-4-implement`.
+3. Chỉ phát hiện `sửa rõ` hoặc `chưa rõ` vào `STEP`; phát hiện `bác` không bao giờ giao cho
+   `fw-4-implement`. Phát hiện `đổi ý định` không vào `STEP`: xử lý theo `## Quyết định khi bị chặn` của
+   `blocker-decision.md` với `SUBJECT` `ý định`, luôn hỏi người dùng, không tự quyết. Người dùng chọn một
+   phương án thì phát hiện đó giao lại cho `fw-4-implement` như một phát hiện `sửa rõ` của cùng lần sửa
+   (cùng `Mốc sửa`, cùng agent nếu chưa spawn), ghi trạng thái `đổi ý định: <phương án> (người dùng chọn)`;
+   không chọn thì ghi `không sửa: người dùng không chọn`, tính là Blocker hoặc Major còn lại ở `Báo cáo cuối`.
    Mỗi vòng spawn đúng một `fw-4-implement` mới cho mọi Blocker, Major của vòng đó và mọi Minor của vòng
    đó có file nằm trong `git diff --name-only BASE..HEAD` (file story đã chạm), chỉ khi danh sách đó
    không rỗng (rỗng thì không spawn), truyền như bước 5 của B4 với `STEP` là danh sách các phát hiện đó
@@ -58,9 +64,9 @@
 
    ## Verdict
 
-   | # | Verdict | Bằng chứng |
-   |---|---|---|
-   | <# của reviewer> | <xác nhận, chưa rõ hoặc bác> | <file:line, đường gọi hoặc input → output> |
+   | # | Verdict | Loại sửa | Bằng chứng |
+   |---|---|---|---|
+   | <# của reviewer> | <xác nhận, chưa rõ hoặc bác> | <sửa rõ, đổi ý định hoặc -> | <file:line, đường gọi hoặc input → output> |
 
    ## Minor
 

@@ -105,7 +105,7 @@ Có đề xuất đổi assertion, expected value hay hành vi mà một test c�
 
 ## Quyết định khi bị chặn
 
-Agent code trả dòng `hỏng test có sẵn cần đổi kỳ vọng` hoặc `hỏng không đưa được vào harness`: đọc
+Dòng `hỏng test có sẵn cần đổi kỳ vọng`, `hỏng không đưa được vào harness` hay phát hiện `đổi ý định`: đọc
 [`blocker-decision.md`](blocker-decision.md) (`${CLAUDE_SKILL_DIR}/blocker-decision.md`) trước khi hỏi người dùng.
 
 ## B1. Chốt yêu cầu
@@ -276,8 +276,9 @@ mục `## Minor` của các `05-review-<n>.md`, và Minor của `### Review lầ
 `## Phát hiện bị bác` của mọi `05-review-<n>.md`, kèm bằng chứng bác, để người dùng tự xem lại), `Việc phát sinh`,
 `Cải thiện` (các dòng `## Cải thiện` của `04-implementation.md`, mọi `05-review-<n>.md` và các lần sửa của
 `06-verify.md`, mỗi cải thiện một dòng),
-đường dẫn `DIR`, và lệnh `git push -u origin <nhánh>` để họ tự push. Báo cáo có một khối riêng chép nguyên mọi dòng
-`Tự quyết qua brainstorm` trong `Các quyết định` của `01-requirements.md`, kèm history, để người dùng chép vào PR
+các dòng `đổi ý định: <phương án> (người dùng chọn)`, đường dẫn `DIR`, và lệnh `git push -u origin <nhánh>` để họ
+tự push. Báo cáo có một khối riêng chép nguyên mọi dòng `Tự quyết qua brainstorm` trong `Các quyết định` của
+`01-requirements.md`, kèm history, để người dùng chép vào PR
 body.
 Trạng thái B7 là `chưa kiểm: <lý do>` thì báo "chờ kiểm UI" kèm lý do, không báo xong.
 `Việc phát sinh` của `04-implementation.md`, mọi `05-review-<n>.md` và các lần sửa của `06-verify.md` có dòng

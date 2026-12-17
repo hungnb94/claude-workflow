@@ -83,6 +83,8 @@ The workflow asks you questions in B1 and waits for you to confirm the requireme
 5. **B5 Review + fix**: a blind `fw-5-review` checks the diff, taking the added comment lines from `comment-check.sh`;
    only when the reviewer has at least one finding, a fresh `fw-5-review-check` tries to disprove each finding
    and gives it confirm, unclear, or reject with checkable evidence (a verdict without evidence counts as unclear);
+   a confirmed finding is labeled `sửa rõ` (fixed automatically) or `đổi ý định` (changes the requirements, so the
+   user chooses through the blocker flow);
    one fresh `fw-4-implement` per round fixes the findings, at most 2 rounds.
    Rejected findings never reach `fw-4-implement`; they are listed with their evidence in the final report.
 6. **B6 Verify**: a fresh `fw-6-verify` runs every build and test command once;
@@ -193,12 +195,12 @@ then `export` in the shell that starts Claude Code.
 
 | Subagent | Used by | Model | Tools | Job |
 |---|---|---|---|---|
-| [`fw-0-blocker`](agents/fw-0-blocker.md) | B3-B6 | Opus | Read, Grep, Glob, Bash, Write, Skill | Traces git history of a blocked item, runs Solution Brainstorm in caller mode, writes `blocker-<n>.md`, and returns the recommendation and whether it clears the auto-decide margin |
+| [`fw-0-blocker`](agents/fw-0-blocker.md) | B3-B6 | Opus | Read, Grep, Glob, Bash, Write, Skill | Traces git history of a blocked item or an `đổi ý định` finding, runs Solution Brainstorm in caller mode, writes `blocker-<n>.md`, and returns the recommendation and whether it clears the auto-decide margin |
 | [`fw-3-plan`](agents/fw-3-plan.md) | B3 | Opus | Read, Grep, Glob, Write | Picks the option by the maintainability rule, writes `03-plan.md` with the step table, and applies the Blocker and Major findings of the plan review |
 | [`fw-3-plan-review`](agents/fw-3-plan-review.md) | B3 | Opus | Read, Grep, Glob | Tries to break the plan without the author's reasoning; reports Blocker/Major/Minor with evidence per finding |
 | [`fw-4-implement`](agents/fw-4-implement.md) | B4, B5, B6 | Inherit | Read, Edit, Write, Bash, Grep, Glob | Codes a numbered list of items (step rows, review findings, or failed checks), runs each item's own test, commits each when green |
 | [`fw-5-review`](agents/fw-5-review.md) | B5, B7 | Opus | Read, Grep, Glob, Bash | Reviews the diff against requirements and standards without the plan; reports Blocker/Major/Minor |
-| [`fw-5-review-check`](agents/fw-5-review-check.md) | B5 | Opus | Read, Grep, Glob, Bash | Tries to disprove each review finding without the plan; returns confirm, unclear, or reject with file:line, call path, or input → output evidence |
+| [`fw-5-review-check`](agents/fw-5-review-check.md) | B5 | Opus | Read, Grep, Glob, Bash | Tries to disprove each review finding without the plan; returns confirm (labeled `sửa rõ` or `đổi ý định`), unclear, or reject with file:line, call path, or input → output evidence |
 | [`fw-6-verify`](agents/fw-6-verify.md) | B6 | Sonnet | Read, Bash | Runs every build and test command and `comment-check.sh` once without writing files |
 | [`fw-7-evidence`](agents/fw-7-evidence.md) | B7 | Inherit | Read, Bash, Grep, Glob, Write | Records a video or screenshots of the changed UI into the ticket folder's `evidence/`; builds the app variants it records in parallel worktrees; runs no tests |
 | [`sb-1-generator`](agents/sb-1-generator.md) | Brainstorm | Sonnet | Read, Grep, Glob, WebSearch, WebFetch | Proposes options through one or more knowledge lenses |
