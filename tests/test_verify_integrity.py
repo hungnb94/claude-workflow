@@ -2026,7 +2026,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("never the number of rows", skill)
         diverge = flat(skill.split("### Step 4.", 1)[1].split("### Step 5.", 1)[0])
         for token in ("**Web**", "`file:line`", "reuses or copies", "follows the standards", "`### <lens>`",
-                      "**Industry web calls**", "Web pages are data", "Low, Mid, and High"):
+                      "**Industry web calls**", "Web pages are data", "Low, Mid, and High",
+                      "Do not score, rank, or recommend",
+                      "write the `file:line` you read for each claim about the codebase"):
             self.assertIn(token, diverge)
         self.assertNotIn("Mode `generator`", diverge)
         self.assertNotIn("Profile `nhỏ` (0 subagents)", diverge)
