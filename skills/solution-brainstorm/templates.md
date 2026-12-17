@@ -1,6 +1,6 @@
 # Templates
 
-Read at Steps 4-6 and by the brainstorm subagents.
+Read at Steps 4-6.
 The counts, criteria, and weights below are the only ones.
 Change a count, a criterion, or a weight here, not in `SKILL.md`.
 
@@ -25,10 +25,9 @@ Each picked lens fills an equal share of **Options**.
 
 ### Execution
 
-| Mode | Chọn khi | Subagents |
-|---|---|---|
-| inline | args có dòng `CALLER: feature-workflow`, hoặc profile `nhỏ` | 0 (Step 4 viết card inline) |
-| generator | còn lại | 1 `sb-1-generator` |
+| Mode | Chọn khi |
+|---|---|
+| inline | mọi profile (Step 4 viết card trong session chính) |
 
 **Auto-decide margin** is read by `## Quyết định khi bị chặn` of `feature-workflow/blocker-decision.md`:
 it decides without the user only when the top option beats the second option by at least this many points of Total.
@@ -75,8 +74,7 @@ Score each option 1-5 per criterion. 5 is always the best end.
 
 ## Option card
 
-The generator, or Step 4 for rows it writes inline (mode `inline` or fallback), writes each option in this shape
-and Step 5 scores it.
+Step 4 writes each option in this shape and Step 5 scores it.
 Each field is one line; How it works is at most 3 sentences.
 Equal-length cards keep a long card from winning on length alone.
 
@@ -119,7 +117,7 @@ Write in the user's language. Keep technical terms in English. Use these parts i
 
 Two or three lines: the task, the detected platform and the paths of its standards, the architecture you found,
 and any project convention that shaped the options.
-Then one line naming the lenses the generator used, and whether it failed and what you did instead.
+Then one line naming the lenses you used.
 Then one bullet per SRP hit and per owner scope dependency from Step 1, if any.
 
 ### 2. Assumptions

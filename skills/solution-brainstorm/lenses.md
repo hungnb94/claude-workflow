@@ -1,14 +1,14 @@
 # Knowledge Lenses
 
-Read by `solution-brainstorm` at Step 4 and by the `sb-1-generator` subagent.
-Each lens gives the generator its own knowledge, so the lenses propose different options.
-To add a kind of knowledge, add a section here; do not add rules to `SKILL.md` or to the agent.
+Read by `solution-brainstorm` at Step 4.
+Each lens gives Step 4 its own knowledge, so the lenses propose different options.
+To add a kind of knowledge, add a section here; do not add rules to `SKILL.md`.
 
 Every lens has these lines:
 
-- **Knowledge**: what the generator reads before it writes options.
+- **Knowledge**: what Step 4 reads before it writes options.
   Paths are relative to the target repo root unless they name this folder.
-- **Ask**: the question the generator answers with its options.
+- **Ask**: the question Step 4 answers with its options.
 - **Pick**: when the orchestrator picks this lens.
 
 Pick order: take `conventions` first, then the other lenses in the order below whose **Pick** line matches,
