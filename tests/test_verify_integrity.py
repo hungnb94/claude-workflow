@@ -1287,7 +1287,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Số hàng ở mỗi Mức tuỳ câu, không cần đều", question_flat)
         self.assertIn("➡️ Đề xuất: <lựa chọn>, vì <lý do>.", question)
         for token in (
-            "`Bối cảnh` mở bằng 1-2 câu lời thường tả cái người dùng thấy hôm nay",
+            "- Bối cảnh: <1-2 câu lời thường tả cái người dùng thấy hôm nay>",
             "Mỗi thuật ngữ dự án (class, module, flag, tên màn hình) giải thích ở lần đầu xuất hiện hoặc thay bằng cái người dùng thấy",
             "cột `Người dùng thấy gì` bắt buộc có ví dụ cụ thể (màn hình, giá trị hoặc kịch bản)",
         ):
