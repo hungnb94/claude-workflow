@@ -118,26 +118,25 @@ Dòng `hỏng test có sẵn cần đổi kỳ vọng`, `hỏng không đưa đ�
 Trước câu hỏi đầu tiên, nhận diện nền tảng qua `platforms.md` theo `standards-lookup.md` (đường dẫn: `<Base directory
 của skill này>/../solution-brainstorm/standards-lookup.md`; không có thì Glob
 `**/solution-brainstorm/standards-lookup.md`) và đọc chuẩn tìm được, rồi đọc [`b1-questions.md`](b1-questions.md) (cùng
-thư mục, `${CLAUDE_SKILL_DIR}/b1-questions.md`). Việc nhận diện và đọc chuẩn giao cho `Explore`; session chính chỉ ghi
-đường dẫn vào `Chuẩn áp dụng`, không đọc nội dung chuẩn. File này giữ số câu mỗi vòng, số lựa chọn, luật lựa chọn, khung
-câu hỏi và cú pháp trả lời; mỗi câu hỏi viết theo `## Question card` của file đó.
+thư mục, `${CLAUDE_SKILL_DIR}/b1-questions.md`). Session chính tự nhận diện và đọc chuẩn theo ngoại lệ ở
+`## Session chính là coordinator`, rồi ghi đường dẫn vào `Chuẩn áp dụng`. File này giữ số câu mỗi vòng, số lựa chọn,
+luật lựa chọn, khung câu hỏi và cú pháp trả lời; mỗi câu hỏi viết theo `## Question card` của file đó.
 
 Phỏng vấn người dùng theo cây quyết định, như skill grilling: mỗi vòng hỏi mọi câu đã đủ điều kiện để
 hỏi, chờ trả lời rồi mới tính vòng sau. Người trả lời có thể gần như không biết gì về code, nên:
 
-- Mọi sự thật có trong code do `Explore` tra và trả lời; session chính không đọc source. Chỉ hỏi những gì
-  người dùng phải quyết định.
+- Mọi sự thật có trong code do session chính tra và trả lời. Chỉ hỏi những gì người dùng phải quyết định.
 - Story sửa code lệch chuẩn hoặc lẫn trách nhiệm (`## Code cũ bị chạm` của `<Base directory của skill
   này>/../legacy-refactoring/SKILL.md`): mặc định là characterization test rồi refactor phần chạm tới. Chỉ khi người
   dùng chọn sửa tại chỗ tối thiểu cho một vùng thì ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc
   vùng>`; không có dòng đó nghĩa là không đồng ý.
-- Với mỗi constant, flag, config key hay rule story đổi hoặc đặt sau toggle, brief `Explore` grep **mọi**
-  tham chiếu (production code, UI, service, test, config/JSON): tìm tên đầy đủ hoặc import trước, rồi literal
-  value khi code chép giá trị (ví dụ `5 * 60`, `300_000`). Ghi từng chỗ dùng kèm file:line vào mục file hoặc
-  khu vực liên quan của `01-requirements.md`, đánh dấu in scope hoặc out of scope kèm lý do.
-- Code `Explore` nêu làm mẫu: brief `Explore` đối chiếu mẫu với **Anti-patterns** và **Outdated signals** của
-  nền tảng trong `platforms.md` và chuẩn, và trả file:line; mẫu lỗi thời ghi vào mục file hoặc khu vực liên
-  quan của `01-requirements.md` với nhãn `không copy` kèm file:line.
+- Với mỗi constant, flag, config key hay rule story đổi hoặc đặt sau toggle, session chính grep **mọi** tham chiếu
+  (production code, UI, service, test, config/JSON): tìm tên đầy đủ hoặc import trước, rồi literal value khi code
+  chép giá trị (ví dụ `5 * 60`, `300_000`). Ghi từng chỗ dùng kèm file:line vào mục file hoặc khu vực liên quan của
+  `01-requirements.md`, đánh dấu in scope hoặc out of scope kèm lý do.
+- Code nêu làm mẫu: session chính đối chiếu mẫu với **Anti-patterns** và **Outdated signals** của nền
+  tảng trong `platforms.md` và chuẩn, và ghi file:line; mẫu lỗi thời ghi vào mục file hoặc khu vực liên quan của
+  `01-requirements.md` với nhãn `không copy` kèm file:line.
 
 Trước khi trình bản tóm tắt, AC có từ như "giống", "đúng", "đẹp", "không bị đè" mà không có cách đo
 thì viết lại thành điều kiện đo được (con số, mốc so, kịch bản kiểm).

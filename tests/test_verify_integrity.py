@@ -347,14 +347,15 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, coordinator)
 
-    def test_feature_workflow_b1_reads_standards_through_explore_and_b3_hands_the_plan_to_fw_3_plan(self):
-        """Verify B1 has Explore read platforms.md and the standards while the main session records only paths, and B3 gives the plan to fw-3-plan."""
+    def test_feature_workflow_b1_reads_standards_itself_and_b3_hands_the_plan_to_fw_3_plan(self):
+        """Verify B1 has the main session read platforms.md and the standards itself under the B1 exception, with no Explore, and B3 gives the plan to fw-3-plan."""
         text = flat(workflow_text())
         b1 = text.split("## B1. Chốt yêu cầu", 1)[1].split("## B2.", 1)[0]
         b3 = text.split("## B3. Lập kế hoạch", 1)[1].split("## B4.", 1)[0]
-        for token in ("`Explore`", "`platforms.md`", "chỉ ghi đường dẫn vào `Chuẩn áp dụng`"):
+        self.assertNotIn("`Explore`", b1)
+        for token in ("`platforms.md`", "Session chính tự nhận diện và đọc chuẩn theo ngoại lệ", "rồi ghi đường dẫn vào `Chuẩn áp dụng`"):
             with self.subTest(token=token):
-                self.assertIn(token, b1)
+                self.assertIn(token, flat(b1))
         self.assertIn(f"`{AGENTS['plan']}`", b3)
 
     def test_coordinator_rules_fail_when_a_rule_is_missing(self):
@@ -2320,17 +2321,17 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(flat_out.index("mục `Môi trường chạy`"), flat_out.index("| # | AC |"))
 
     def test_feature_workflow_b1_flags_outdated_models_not_to_copy(self):
-        """Verify B1 has Explore check a named model against Anti-patterns and Outdated signals and lists `không copy` patterns in Ra."""
+        """Verify B1 has the main session check a named model against Anti-patterns and Outdated signals and lists `không copy` patterns in Ra."""
 
         skill = workflow_text()
         b1 = skill.split("\n## B1.", 1)[1].split("\n## B2.", 1)[0]
-        bullet = flat(b1.split("- Code `Explore` nêu làm mẫu", 1)[1].split("\n\n", 1)[0])
+        bullet = flat(b1.split("- Code nêu làm mẫu", 1)[1].split("\n\n", 1)[0])
         for token in (
-            "brief `Explore` đối chiếu",
+            "session chính đối chiếu",
             "**Anti-patterns**",
             "Outdated signals",
             "`platforms.md`",
-            "trả file:line",
+            "ghi file:line",
             "`01-requirements.md`",
             "`không copy`",
             "kèm file:line",
@@ -2352,7 +2353,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in (
             "constant, flag, config key hay rule",
             "đặt sau toggle",
-            "brief `Explore` grep **mọi** tham chiếu",
+            "session chính grep **mọi** tham chiếu",
             "(production code, UI, service, test, config/JSON)",
             "tìm tên đầy đủ hoặc import trước, rồi literal value khi code chép giá trị",
             "`5 * 60`",
