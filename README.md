@@ -38,6 +38,7 @@ the others can also be loaded by the model when the request fits.
 | Skill | What it does |
 |---|---|
 | [`/feature-workflow`](skills/feature-workflow/SKILL.md) | Takes one story from requirements to reviewed, verified local commits in seven steps (see below). |
+| [`/requirements-interview`](skills/requirements-interview/SKILL.md) | Interviews you with question cards until the requirements and measurable acceptance criteria are agreed, looking up the code itself. Run alone it prints the result; `/feature-workflow` B1 runs it in caller mode. Never edits code. |
 | [`/solution-brainstorm`](skills/solution-brainstorm/SKILL.md) | Reads the codebase, lists 18 options from one generator working through two knowledge lenses, narrows them to 9, scores them on a fixed rubric, details the top 5, and asks you to choose. Never edits files. |
 | [`/android-standards`](skills/android-standards/SKILL.md) | Android and Kotlin standards (coroutines, Flow, Clean Architecture, MVVM, Hilt, Compose, testing, Java to Kotlin migration). Loaded on its own when an Android project is detected. |
 | [`/kmp-standards`](skills/kmp-standards/SKILL.md) | Kotlin Multiplatform standards (source sets, expect/actual, Gradle, cross-target coroutines, performance). Loaded on its own when a KMP project is detected. |
