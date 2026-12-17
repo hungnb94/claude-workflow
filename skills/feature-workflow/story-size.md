@@ -24,7 +24,7 @@ dòng `Các bước` thiếu B4, B5 hay B6 (`## Không bao giờ bỏ`).
 Xét theo số file dự kiến chạm, có đổi public API hay data không, và rủi ro; một tiêu chí rơi vào mức cao
 hơn thì lấy mức cao hơn. Mặc định khi không rõ quy mô: `vừa` (giữ hành vi đầy đủ).
 
-Một Blocker từ review (B5) hay B7 nâng story lên `vừa` cho phần còn lại của run: ghi `Quy mô: vừa - nâng
+Một Blocker từ review (B6) hay B7 nâng story lên `vừa` cho phần còn lại của run: ghi `Quy mô: vừa - nâng
 do Blocker <file:line>` vào file Ra của bước đó và không dùng các rút gọn chỉ dành cho `nhỏ` nữa. Một
 Blocker nâng story lên `vừa`, không hạ quy mô `lớn`.
 
@@ -37,8 +37,8 @@ Mỗi dòng là một rút gọn; cột `Quy mô` ghi quy mô được dùng nó
 | B2 tìm giải pháp | `nhỏ` | Chạy profile `nhỏ` của `### Profiles` trong `solution-brainstorm` (0 subagent, chỉ lens `conventions`, không web), truyền qua dòng `SIZE:` ở args. Vẫn chạy B2, không bỏ | `—` |
 | B3 bước 1-2 (chọn phương án) | `nhỏ` | Chỉ có một phương án thì bỏ bước 1-2, dùng phương án đó | `bỏ qua: nhỏ, chỉ một phương án` |
 | B3 review kế hoạch | `nhỏ` | Không spawn `fw-3-plan-review`; ghi dòng bỏ qua vào `03-plan.md` | `bỏ qua: nhỏ, review kế hoạch không cần` |
-| B5 kiểm phát hiện | `nhỏ` | Chỉ spawn `fw-5-review-check` cho phát hiện Blocker/Major; Minor vào thẳng danh sách sửa | `bỏ qua: nhỏ, Minor không cần kiểm` |
-| B6 lệnh build và test | mọi quy mô | Chạy tập con lệnh chỉ khi `Lệnh build và test` có mapping đường dẫn → lệnh rõ ràng và mọi file của `git diff --name-only BASE..HEAD` khớp mapping; không có mapping hoặc không chắc thì chạy hết | `bỏ qua: <lệnh> không khớp file đổi` |
+| B5 lệnh build và test | mọi quy mô | Chạy tập con lệnh chỉ khi `Lệnh build và test` có mapping đường dẫn → lệnh rõ ràng và mọi file của `git diff --name-only BASE..HEAD` khớp mapping; không có mapping hoặc không chắc thì chạy hết | `bỏ qua: <lệnh> không khớp file đổi` |
+| B6 kiểm phát hiện | `nhỏ` | Chỉ spawn `fw-5-review-check` cho phát hiện Blocker/Major; Minor vào thẳng danh sách sửa | `bỏ qua: nhỏ, Minor không cần kiểm` |
 
 ## Không bao giờ bỏ
 
@@ -49,7 +49,7 @@ Không chắc một rút gọn có áp dụng không thì không rút gọn.
 ## Ghi bỏ qua
 
 Mỗi việc bị bỏ ghi một dòng `bỏ qua: <lý do>` vào file Ra của bước đó (ví dụ `03-plan.md` cho B3,
-`05-review-<n>.md` cho B5), kèm tên việc. `Làm tiếp` coi việc đó là xong: dòng `bỏ qua:` thay cho kết quả của
+`06-review.md` cho B6), kèm tên việc. `Làm tiếp` coi việc đó là xong: dòng `bỏ qua:` thay cho kết quả của
 việc, không chạy lại nó.
 
 ## Số subagent

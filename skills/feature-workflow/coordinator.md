@@ -14,9 +14,9 @@ chính ghi vào `DIR`.
 | B3 review kế hoạch | `fw-3-plan-review` | `03-plan.md` mục `## Review kế hoạch` | session chính, từ text agent trả |
 | B4 code từng lô, `Vòng sửa` | `fw-4-implement` | không (commit; dòng `<#> xong <hash>`) | session chính ghi vào `04-implementation.md` |
 | B4 kiểm diff, `Vòng sửa` kiểm diff | `fw-5-review-check` `LOẠI: diff-check` | không (text `ổn` hoặc vấn đề) | session chính |
-| B5 review | `fw-5-review` | không (text phát hiện) | session chính ghi `05-review-<n>.md` |
-| B5 kiểm phát hiện | `fw-5-review-check` | không (verdict) | session chính |
-| B6 build và test | `fw-6-verify` | không (text exit code, dòng lỗi) | session chính ghi `06-verify.md` |
+| B5 build và test | `fw-6-verify` | không (text exit code, dòng lỗi) | session chính ghi `05-verify.md` |
+| B6 review | `fw-5-review` | không (text phát hiện) | session chính ghi `06-review.md` |
+| B6 kiểm phát hiện | `fw-5-review-check` | không (verdict) | session chính |
 | B7 bằng chứng | `fw-7-evidence` | `07-evidence.md` và `evidence/` | agent |
 | Blocker (`hỏng test có sẵn cần đổi kỳ vọng`, `hỏng không đưa được vào harness`, phát hiện `đổi ý định`) | `fw-0-blocker` | `blocker-<n>.md` | agent |
 

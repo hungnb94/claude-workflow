@@ -5,9 +5,9 @@ description: Làm trọn một story hoặc tính năng, từ lúc chốt yêu c
 
 # Feature Workflow (7 bước)
 
-Làm một story theo 7 bước cố định: chốt yêu cầu, tìm giải pháp, lập kế hoạch, code, review rồi sửa, verify (build
-và test), lấy bằng chứng UI (video hoặc ảnh của UI đã đổi) khi người dùng yêu cầu. Mỗi bước ghi một file, và bước
-sau chỉ chạy khi đã đọc được file của bước trước.
+Làm một story theo 7 bước cố định: chốt yêu cầu, tìm giải pháp, lập kế hoạch, code, verify (build và
+test), review rồi sửa, lấy bằng chứng UI (video hoặc ảnh của UI đã đổi) khi người dùng yêu cầu. Mỗi bước
+ghi một file, và bước sau chỉ chạy khi đã đọc được file của bước trước.
 
 Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 7 bước."
 
@@ -56,7 +56,7 @@ Hội thoại dài sẽ bị tóm tắt và mất chi tiết; file trong `DIR` t
   `Làm tiếp` coi là xong.
 - Trạng thái nằm trong file, không nằm trong chat: tiến độ, việc phát sinh và kết quả từng lần sửa được
   ghi vào file của bước ngay khi có, không đợi cuối bước.
-- Retry trên Opus: giao lại cho `fw-4-implement` một dòng, phát hiện hay mục đã `hỏng` (ở B4, B5,
+- Retry trên Opus: giao lại cho `fw-4-implement` một dòng, phát hiện hay mục đã `hỏng` (ở B4, B6,
   `Vòng sửa`, `Làm tiếp` hay `Quyết định khi bị chặn`) thì spawn agent đó với tham số `model: "opus"`; mục
   chưa từng `hỏng` dùng model của agent.
 
@@ -68,7 +68,7 @@ Người dùng chọn làm tiếp một run cũ (session mới chạy `/feature-
 ## Vòng sửa
 
 Luật sửa lệnh đỏ của bước verify; B7 không có vòng sửa. "Xong", "xanh", "đã sửa" chỉ đúng khi vừa chạy lại; kết
-quả cũ hay lời tự đánh giá không tính. File của bước là file của bước gọi `Vòng sửa` (B6 gọi với `06-verify.md`).
+quả cũ hay lời tự đánh giá không tính. File của bước là file của bước gọi `Vòng sửa` (B5 gọi với `05-verify.md`).
 
 - Trước khi spawn, ghi `HEAD` lúc đó vào file của bước làm mốc của lần sửa. Spawn một `fw-4-implement`
   mới, truyền như bước 5 của B4 với `STEP` là các mục đỏ của bước (mỗi mục kèm exit code và dòng lỗi),
@@ -95,7 +95,7 @@ quả cũ hay lời tự đánh giá không tính. File của bước là file c
   nó; chỉ chạy lại bằng agent mới khi working tree đã sạch. Lỗi khác: chạy lại một lần bằng agent mới;
   vẫn lỗi thì dừng và báo người dùng.
 - Không viết "should pass", "looks correct" khi không kèm output. Lint sạch không thay build hay test.
-  Test của mục mà agent code chạy không thay lần chạy của B6; `fw-5-review` review tĩnh, không chạy lệnh
+  Test của mục mà agent code chạy không thay lần chạy của B5; `fw-5-review` review tĩnh, không chạy lệnh
   build hay test nào.
 
 ## Đổi kỳ vọng của test có sẵn
@@ -229,31 +229,31 @@ Làm theo [`b4-code.md`](b4-code.md) (`${CLAUDE_SKILL_DIR}/b4-code.md`) khi vào
 **Ra:** `04-implementation.md` gồm: phương án đã chọn; nhánh; `BASE`; dòng `Số lô`; `Bảng bước` với mọi dòng
 `xong`; `Việc phát sinh`; `## Cải thiện`; danh sách commit (`git log --oneline BASE..HEAD`).
 
-## B5. Review và sửa
+## B5. Verify
 
 **Vào:** `04-implementation.md`.
 
-Làm theo [`b5-review.md`](b5-review.md) (`${CLAUDE_SKILL_DIR}/b5-review.md`) khi vào bước này.
+Làm theo [`b5-verify.md`](b5-verify.md) (`${CLAUDE_SKILL_DIR}/b5-verify.md`) khi vào bước này.
 
-**Ra:** `05-review-<n>.md` gồm: các phát hiện của reviewer, verdict và bằng chứng của mỗi phát hiện trong
-mục `## Verdict` theo khung `## Verdict` và `## Minor` trong `b5-review.md`, mục `## Phát hiện bị bác`, và với
+**Ra:** `05-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi, comment check) và các
+lần sửa (mốc, dòng agent trả, kết quả kiểm diff, `## Cải thiện`, `## Việc phát sinh`). Ghi `Trạng thái: xong` khi lần chạy
+mới nhất không có lệnh đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
+
+## B6. Review và sửa
+
+**Vào:** `05-verify.md` có `Trạng thái: xong`, và `04-implementation.md` để lấy `BASE`.
+
+Làm theo [`b6-review.md`](b6-review.md) (`${CLAUDE_SKILL_DIR}/b6-review.md`) khi vào bước này.
+
+**Ra:** `06-review.md` gồm: các phát hiện của reviewer, verdict và bằng chứng của mỗi phát hiện trong
+mục `## Verdict` theo khung `## Verdict` và `## Minor` trong `b6-review.md`, mục `## Phát hiện bị bác`, và với
 mỗi phát hiện không bị bác: đã sửa (commit nào), `hỏng` (lý do) hay không sửa (lý do); Minor ghi trong mục
 `## Minor` theo khung, cột `#` giữ đúng số
 `#` reviewer đặt (cũng là số trong `STEP`); dòng `Mốc sửa: <hash>`; `## Cải thiện`; `## Việc phát sinh`.
 
-## B6. Verify
-
-**Vào:** `05-review-<n>.md` mới nhất.
-
-Làm theo [`b6-verify.md`](b6-verify.md) (`${CLAUDE_SKILL_DIR}/b6-verify.md`) khi vào bước này.
-
-**Ra:** `06-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi, comment check) và các
-lần sửa (mốc, dòng agent trả, kết quả kiểm diff, `## Cải thiện`, `## Việc phát sinh`). Ghi `Trạng thái: xong` khi lần chạy
-mới nhất không có lệnh đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
-
 ## B7. Bằng chứng
 
-**Vào:** `06-verify.md`.
+**Vào:** `06-review.md` có `Trạng thái: xong`.
 
 Làm theo [`b7-evidence.md`](b7-evidence.md) (`${CLAUDE_SKILL_DIR}/b7-evidence.md`) khi vào bước này.
 
@@ -267,21 +267,21 @@ thay đổi code do `fw-4-implement` làm, mỗi lần một agent.
 
 ## Báo cáo cuối
 
-Chạy sau B7, kể cả khi B5 không sửa gì, rồi báo người dùng: nhánh, `BASE`, danh sách commit, từng lệnh và exit code
-của lần chạy B6 mới nhất (từ `06-verify.md`), kết quả comment check của lần chạy B6 mới nhất (exit code, số hit, các
+Chạy sau B7, kể cả khi B6 không sửa gì, rồi báo người dùng: nhánh, `BASE`, danh sách commit, từng lệnh và exit code
+của lần chạy B5 mới nhất (từ `05-verify.md`), kết quả comment check của lần chạy B5 mới nhất (exit code, số hit, các
 dòng hit), trạng thái B7 của lần chạy B7 mới nhất (từ `07-evidence.md`) kèm đường dẫn tuyệt đối tới từng file video
-hoặc ảnh để người dùng tự xem, các commit sửa của B6 (từ mốc lần sửa đầu tới `HEAD`),
+hoặc ảnh để người dùng tự xem, các commit sửa của B5 (từ mốc lần sửa đầu tới `HEAD`),
 Blocker hoặc Major còn lại (không tính phát hiện bị bác), Minor đã bỏ qua (các dòng `hỏng` và `không sửa` trong
-mục `## Minor` của các `05-review-<n>.md`), "Phát hiện bị bác" (các dòng trong mục
-`## Phát hiện bị bác` của mọi `05-review-<n>.md`, kèm bằng chứng bác, để người dùng tự xem lại), `Việc phát sinh`,
-`Cải thiện` (các dòng `## Cải thiện` của `04-implementation.md`, mọi `05-review-<n>.md` và các lần sửa của
-`06-verify.md`, mỗi cải thiện một dòng),
+mục `## Minor` của `06-review.md`), "Phát hiện bị bác" (các dòng trong mục
+`## Phát hiện bị bác` của `06-review.md`, kèm bằng chứng bác, để người dùng tự xem lại), `Việc phát sinh`,
+`Cải thiện` (các dòng `## Cải thiện` của `04-implementation.md`, `06-review.md` và các lần sửa của
+`05-verify.md`, mỗi cải thiện một dòng),
 các dòng `đổi ý định: <phương án> (người dùng chọn)`, đường dẫn `DIR`, và lệnh `git push -u origin <nhánh>` để họ
 tự push. Báo cáo có một khối riêng chép nguyên mọi dòng `Tự quyết qua brainstorm` trong `Các quyết định` của
 `01-requirements.md`, kèm history, để người dùng chép vào PR
 body.
 Trạng thái B7 là `chưa kiểm: <lý do>` thì báo "chờ kiểm UI" kèm lý do, không báo xong.
-`Việc phát sinh` của `04-implementation.md`, mọi `05-review-<n>.md` và các lần sửa của `06-verify.md` có dòng
+`Việc phát sinh` của `04-implementation.md`, `06-review.md` và các lần sửa của `05-verify.md` có dòng
 bắt đầu bằng `[lỗi thời]` thì ghi `DIR/cleanup-issue.md` theo khung `## Task / Chore` của
 `<Base directory của skill này>/../issue-writing/templates.md`, dòng đầu `# <Title>` (động từ + đối tượng), thân
 lấy file, pattern, chuẩn thay thế từ các dòng đó, rồi báo đường dẫn và tiêu đề; không có dòng nào thì không ghi

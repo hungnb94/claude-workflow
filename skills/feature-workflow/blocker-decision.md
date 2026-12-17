@@ -4,7 +4,7 @@ cùng thư mục.
 ## Quyết định khi bị chặn
 
 Luật cho dòng `hỏng test có sẵn cần đổi kỳ vọng` và `hỏng không đưa được vào harness` mà agent code trả, và
-cho phát hiện `đổi ý định` của `fw-5-review-check` (`SUBJECT` `ý định`), ở B4, B5, `Vòng sửa` và `Làm tiếp`
+cho phát hiện `đổi ý định` của `fw-5-review-check` (`SUBJECT` `ý định`), ở B4, B6, `Vòng sửa` và `Làm tiếp`
 (`resume.md`). Chạy trước mọi câu hỏi gửi người dùng về blocker đó. Dòng `hỏng` khác
 vẫn theo luật của bước đó.
 Mọi lần giao lại cho `fw-4-implement` ở đây theo luật `Retry trên Opus` của `## Luật chuyển bước` trong
@@ -15,7 +15,7 @@ Mọi lần giao lại cho `fw-4-implement` ở đây theo luật `Retry trên O
    subject của tối đa 3 commit, hoặc "không tìm thấy commit liên quan".
 2. Giao một `fw-0-blocker` mới (trong plugin: `workflow:fw-0-blocker`), truyền `BLOCKER` (dòng `hỏng` agent
    trả), `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `OUT` là `DIR/blocker-<bước>-<#>.md`
-   (`<bước>` là `b3`, `b4-<vòng>` hoặc `b5-<lần sửa>`; `<#>` là số của dòng, phát hiện hay mục) và `SUBJECT`
+   (`<bước>` là `b3`, `b4-<vòng>` hoặc `b6-<lần sửa>`; `<#>` là số của dòng, phát hiện hay mục) và `SUBJECT`
    (`test`, `vùng` hoặc `ý định`, kèm `file:line` hay tên test). Agent chạy history rồi gọi Skill `solution-brainstorm`
    với `CALLER: feature-workflow`, ghi `OUT`, không đụng `02-solution.md`, và trả khuyến nghị cùng dòng
    `auto-decide: đạt` hoặc `auto-decide: không đạt (<điều kiện>)`. Agent không spawn được `sb-1-generator` thì ghi
@@ -37,7 +37,7 @@ Mọi lần giao lại cho `fw-4-implement` ở đây theo luật `Retry trên O
    vào `Các quyết định` của `01-requirements.md` (`<n>` là chênh Total giữa phương án đứng đầu và phương án thứ hai),
    không hỏi người dùng, rồi giao lại cho một `fw-4-implement` mới với `DESIGN` là file blocker kèm heading của
    phương án đó: ở B4 `STEP` chỉ có dòng đó; dòng đó `xong` rồi mới giao các dòng `chưa` còn lại của lô
-   như bước 5 của B4 với `DESIGN` gốc (`${CLAUDE_SKILL_DIR}/b4-code.md`); ở B5 giao lại phát hiện đó; ở B6
+   như bước 5 của B4 với `DESIGN` gốc (`${CLAUDE_SKILL_DIR}/b4-code.md`); ở B6 giao lại phát hiện đó; ở B5
    (`Vòng sửa`) giao lại mục đó, vẫn là lần sửa đó.
 4. Không đủ: hỏi người dùng một câu kèm shortlist các phương án `⭐ top` của file blocker (số phương án là
    **Detailed** trong `## Counts`; Total và một dòng mỗi phương án), khuyến nghị,

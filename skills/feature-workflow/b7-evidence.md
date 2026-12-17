@@ -2,8 +2,8 @@
 
 ## B7. Bằng chứng
 
-1. Chỉ chạy khi lần chạy mới nhất trong `06-verify.md` không có lệnh đỏ và có `HEAD` bằng
-   `git rev-parse --short HEAD`. Không thì làm B6 trước (chạy lại, hoặc sửa theo `Vòng sửa` nếu đỏ), không
+1. Chỉ chạy khi lần chạy mới nhất trong `05-verify.md` không có lệnh đỏ và có `HEAD` bằng
+   `git rev-parse --short HEAD`. Không thì làm B5 trước (chạy lại, hoặc sửa theo `Vòng sửa` nếu đỏ), không
    lấy bằng chứng trên code chưa qua build và test.
 2. `Bằng chứng UI` lấy từ `07-evidence.md`, không có thì từ `01-requirements.md`, thiếu là `không`; bước này không
    sửa `01-requirements.md`. Yêu cầu video hay ảnh sau B1: ghi `Bằng chứng UI: <video|ảnh>` vào `07-evidence.md`,
@@ -24,5 +24,5 @@
    `RUN_DIR` của lần chạy này (kiểm bằng `ls`) thì bỏ; không còn file nào thì ghi `chưa kiểm: không có file bằng chứng`.
    `chưa kiểm` không chặn và không mở vòng sửa, chỉ đổi lời báo cuối. Trạng thái B7 chỉ ghi vào `07-evidence.md` và báo
    cáo cuối, không ghi vào `01-requirements.md`; file đó không đổi sau B1, trừ dòng `Sửa tại chỗ được đồng ý` của bước 6
-   B4 (kể cả khi hỏi ở B5, `Làm tiếp` hay `Vòng sửa`), dòng `Đổi kỳ vọng được đồng ý` của `test-expectation-change.md`
+   B4 (kể cả khi hỏi ở B6, `Làm tiếp` hay `Vòng sửa`), dòng `Đổi kỳ vọng được đồng ý` của `test-expectation-change.md`
    và dòng `Tự quyết qua brainstorm` của `blocker-decision.md`.
