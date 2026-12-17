@@ -128,7 +128,6 @@ EXPECTED_MODELS = {
     AGENTS['review']: "opus",
     AGENTS['verify']: "haiku",
     AGENTS['evidence']: "sonnet",
-    "sb-1-generator": "sonnet",
 }
 
 
@@ -2053,6 +2052,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         templates = (ROOT_DIR / "skills" / "solution-brainstorm" / "templates.md").read_text(encoding="utf-8")
 
         self.assertFalse((agents / "sb-2-judge.md").exists())
+        self.assertFalse((agents / "sb-1-generator.md").exists())
         self.assertIn("Rows follow the lens order", templates)
         self.assertNotIn("Rows follow the generators", templates)
         skill = (ROOT_DIR / "skills" / "solution-brainstorm" / "SKILL.md").read_text(encoding="utf-8")
