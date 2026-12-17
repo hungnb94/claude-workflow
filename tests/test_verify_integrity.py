@@ -3396,20 +3396,22 @@ class TestVerifyIntegrity(unittest.TestCase):
             f"Không spawn `{AGENTS['review']}` lần nữa",
             "kiểm diff của các commit sửa",
             "skip hay nới lỏng",
+            "`HEAD` khác `Mốc sửa`, kể cả khi agent ở bước 3 không trả dòng `xong` nào",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, step)
+        self.assertNotIn("trả ít nhất một dòng `xong`", step)
         self.assertLess(step.index("`Kiểm diff: ổn`"), step.index(f"spawn một `{AGENTS['verify']}` mới"))
         self.assertLess(step.index(f"spawn một `{AGENTS['verify']}` mới"), step.index("`Vòng sửa`"))
         self.assertEqual(review.count(f"Spawn agent `{AGENTS['review']}`"), 1)
         out = flat(section(read("skills", "feature-workflow", "SKILL.md"), f"## {STEPS['review']}. Review và sửa").split("**Ra:**", 1)[1])
-        for token in ("`## Verify sau sửa`", "dòng `Kiểm diff: <ổn hoặc vấn đề>`", "lần chạy mới nhất trong `## Verify sau sửa` không có lệnh đỏ"):
+        for token in ("`## Verify sau sửa`", "dòng `Kiểm diff: <ổn hoặc vấn đề>`", "không có commit sửa (`HEAD` bằng `Mốc sửa`, hoặc không có `Mốc sửa`)", "lần chạy mới nhất trong `## Verify sau sửa` không có lệnh đỏ"):
             with self.subTest(out=token):
                 self.assertIn(token, out)
         resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
         resume_b6 = flat(resume.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
         rows = (
-            "Có `Mốc sửa` và commit sửa đã ghi, chưa có dòng `Kiểm diff`: chạy kiểm diff như bước 4 của B6 với `BASE` là `Mốc sửa`",
+            "Có `Mốc sửa` và `HEAD` khác `Mốc sửa` (có commit sửa, kể cả khi không có dòng `xong` nào), chưa có dòng `Kiểm diff`: chạy kiểm diff như bước 4 của B6 với `BASE` là `Mốc sửa`",
             "`Kiểm diff: <vấn đề>`: dừng, báo người dùng, không verify",
             "`Kiểm diff: ổn`, chưa có lần chạy trong `## Verify sau sửa`: một `fw-6-verify` mới",
             "Lần chạy mới nhất trong `## Verify sau sửa` đỏ: `Vòng sửa` với file của bước là `06-review.md`",

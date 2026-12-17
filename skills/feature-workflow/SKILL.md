@@ -252,7 +252,7 @@ mỗi phát hiện không bị bác: đã sửa (commit nào), `hỏng` (lý do)
 `## Minor` theo khung, cột `#` giữ đúng số
 `#` reviewer đặt (cũng là số trong `STEP`); dòng `Mốc sửa: <hash>` và dòng `Kiểm diff: <ổn hoặc vấn đề>` khi có commit
 sửa; `## Cải thiện`; `## Việc phát sinh`; `## Verify sau sửa` (các lần chạy và các lần sửa). Ghi `Trạng thái: xong` khi
-không có gì phải sửa, hoặc lần chạy mới nhất trong `## Verify sau sửa` không có lệnh đỏ.
+không có commit sửa (`HEAD` bằng `Mốc sửa`, hoặc không có `Mốc sửa`), hoặc lần chạy mới nhất trong `## Verify sau sửa` không có lệnh đỏ.
 
 ## B7. Bằng chứng
 
