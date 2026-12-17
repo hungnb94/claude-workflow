@@ -4,7 +4,7 @@ cùng thư mục.
 ## Quyết định khi bị chặn
 
 Luật cho dòng `hỏng test có sẵn cần đổi kỳ vọng` và `hỏng không đưa được vào harness` mà agent code trả, và
-cho phát hiện `đổi ý định` của `fw-5-review-check` (`SUBJECT` `ý định`), ở B4, B6, `Vòng sửa` và `Làm tiếp`
+cho phát hiện `đổi ý định` của `fw-5-review` (`SUBJECT` `ý định`), ở B4, B6, `Vòng sửa` và `Làm tiếp`
 (`resume.md`). Chạy trước mọi câu hỏi gửi người dùng về blocker đó. Dòng `hỏng` khác
 vẫn theo luật của bước đó.
 Mọi lần giao lại cho `fw-4-implement` ở đây theo luật `Retry trên Opus` của `## Luật chuyển bước` trong

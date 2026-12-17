@@ -70,17 +70,12 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    `git log --oneline BASE..HEAD`. Commit sửa chưa ghi vào
    file đó: ghi `xong <commit>` vào phát hiện tương ứng trước, để không sửa một phát hiện hai lần.
    Commit `refactor` mà sau nó chưa có commit sửa của cùng phát hiện thì chưa tính `xong`.
-   Sau đó, trước các luật dưới đây: `06-review.md` có phát hiện mà chưa có verdict (bị
-   ngắt giữa reviewer và kiểm phát hiện) thì kiểm như bước 2 của B6 bằng một `fw-5-review-check` mới,
-   chỉ cho các phát hiện chưa có verdict và chưa ghi trạng thái sửa (`xong`, `hỏng`, `không sửa`),
-   danh sách rỗng thì không spawn (`${CLAUDE_SKILL_DIR}/b6-review.md`); verdict đã ghi giữ nguyên, không chạy lại
-   reviewer. Phát hiện chưa
-   có verdict là phát hiện chưa có dòng trong mục `## Verdict`. Phát hiện đã ghi trạng thái sửa mà
-   không có verdict (run cũ) giữ nguyên trạng thái, không kiểm và không vào `## Phát hiện bị bác`.
-   Phát hiện `bác` không bao giờ giao cho `fw-4-implement`. Phát hiện `xác nhận` có `Loại sửa` `đổi ý định`
-   mà chưa có trạng thái thì xử lý theo bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`. Dòng
-   `bác` trong `## Verdict` mà chưa có trong `## Phát hiện bị bác` (bị ngắt giữa hai lần ghi ở bước 2 của B6)
-   thì chép sang theo khung ở bước 2 của B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`).
+   Sau đó, trước các luật dưới đây: `06-review.md` có mục `## Verdict` (run có bước kiểm phát hiện cũ) thì áp
+   mục `## Run có mục Verdict` của file làm tiếp run bố cục cũ (`## Làm tiếp` của `SKILL.md` chỉ tới) trước;
+   không spawn `fw-5-review-check` để kiểm phát hiện. Phát hiện `không sửa: bị bác` không bao giờ giao cho `fw-4-implement`;
+   dòng đó mà chưa có trong `## Phát hiện bị bác` (bị ngắt giữa hai lần ghi ở bước 3 của B6) thì chép sang theo
+   khung ở bước 3 của B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`). Phát hiện `đổi ý định` mà chưa có trạng thái thì
+   xử lý theo bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`.
    Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng, trừ lý do
    `hỏng không đưa được vào harness`: không hỏi câu đó mà theo bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`;
    Minor `hỏng` vào "Minor đã bỏ qua" của `Báo cáo cuối`, không hỏi. Phát hiện ghi

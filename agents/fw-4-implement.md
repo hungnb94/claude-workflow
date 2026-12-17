@@ -51,7 +51,10 @@ Thiếu input nào thì báo thiếu gì và dừng.
 2. `git status --porcelain` có thay đổi chưa commit: dừng và trả lỗi, không đụng vào chúng.
 3. Làm lần lượt từng mục của `STEP` theo thứ tự, mục trước commit xong mới sang mục sau:
    1. Đọc code quanh chỗ sẽ sửa; grep trước khi viết function hoặc class mới để không làm trùng cái đã
-      có.
+      có. `LOẠI: phát hiện`: đọc file:line và bằng chứng của phát hiện ở `HEAD` trước khi sửa. Code cho thấy phát
+      hiện sai (guard hay validate đã có, đường gọi không tới được, test đã phủ, phát hiện đọc sai code): không
+      sửa, không commit, ghi `<#> không sửa <lý do>; bằng chứng: <file:line>` và làm tiếp mục sau. Bằng chứng
+      phải kiểm được (file:line, đường gọi hoặc `input → output`); không có thì sửa như mọi mục.
    2. Code chỉ mục đó. Mục có hành vi mới và repo có test thì viết test trước rồi mới code, test nằm cùng
       commit của mục; không chạy test (bước 3). Không xoá, skip hay nới lỏng test hoặc
       assertion có sẵn, trừ ngoại lệ ở `## Đường cũ bị thay` của `legacy-refactoring/SKILL.md`. Thấy việc
@@ -124,7 +127,8 @@ Trả tối đa 45 dòng, tính cả khung `Trả về` (`Trạng thái`, `Dữ 
 tóm tắt và các dòng lỗi, không chép cả log.
 
 1. `Kết quả: xong` khi mọi mục `xong`, hoặc `Kết quả: lỗi <lý do một dòng>`. Sau đó một dòng mỗi mục của
-   `STEP`, theo số của mục: `<#> xong <hash>`, `<#> hỏng <lý do>` hoặc `<#> chưa`. Mục có commit
+   `STEP`, theo số của mục: `<#> xong <hash>`, `<#> hỏng <lý do>`, `<#> chưa`, hoặc (chỉ `LOẠI: phát hiện`)
+   `<#> không sửa <lý do>; bằng chứng: <file:line>`. `Kết quả: xong` tính cả mục `không sửa`. Mục có commit
    `refactor` riêng: `<hash>` là `<refactor-hash>+<hash>`, và dòng `hỏng` kết thúc bằng
    `(giữ refactor <refactor-hash>)` khi commit đó đã lên nhánh.
 2. File đã sửa, một dòng, ngăn bằng dấu phẩy.
@@ -146,5 +150,6 @@ Báo cáo ở trên mở đầu bằng khung chung mà session chính đọc:
 - `Dữ kiện: <≤5 dòng, file:line nếu có>`
 - `File: <đường dẫn tuyệt đối trong DIR, hoặc không>`
 
-Dưới `Dữ kiện` giữ các dòng `<#> xong <hash>` / `<#> hỏng <lý do>` của từng mục và các dòng của khối
+Dưới `Dữ kiện` giữ các dòng `<#> xong <hash>` / `<#> hỏng <lý do>` /
+`<#> không sửa <lý do>; bằng chứng: <file:line>` của từng mục và các dòng của khối
 `Cải thiện` (`<#> <loại>: <mô tả>` hoặc `<#> không có cải thiện: <lý do>`).

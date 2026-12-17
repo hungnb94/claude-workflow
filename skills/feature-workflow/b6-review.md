@@ -5,26 +5,14 @@
 1. Spawn agent `fw-5-review` (trong plugin: `workflow:fw-5-review`). Chỉ truyền `REQUIREMENTS` (đường dẫn tuyệt
    đối tới `01-requirements.md`), `BASE`, `COMMENT_POLICY` (đường dẫn tuyệt đối), `COMMENT_CHECK`
    (`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`), và `STANDARDS` (các đường dẫn
-   trong `Chuẩn áp dụng`, hoặc `không có`). Không truyền `02-solution.md` hay `04-implementation.md`, không dùng
-   `subagent_type: "fork"`: reviewer phải đánh giá code mà không biết ý định của người viết.
-2. Ghi kết quả vào `06-review.md` ngay khi reviewer trả về, trước khi sửa, rồi kiểm
-   phát hiện. Reviewer có ≥ 1 phát hiện thì spawn một `fw-5-review-check` mới (trong plugin:
-   `workflow:fw-5-review-check`), không dùng `subagent_type: "fork"`; 0 phát hiện thì không spawn.
-   Truyền `REQUIREMENTS`, `BASE`, `COMMENT_POLICY`, `STANDARDS` như bước 1, và `FINDINGS` là bảng phát
-   hiện của review (cột `#`, `Mức`, `file:line`, `Vấn đề`; bỏ gợi ý sửa). Không truyền `02-solution.md` hay
-   `04-implementation.md`. Rút gọn theo `Quy mô`: `story-size.md`.
-   Ghi verdict, `Loại sửa` (`sửa rõ`, `đổi ý định` hoặc `-`) và bằng chứng của mỗi phát hiện vào mục `## Verdict`
-   của `06-review.md` theo khung ở **Ra**, ngay khi agent trả về, trước khi sửa. Phát hiện `xác nhận` không có
-   `Loại sửa` là `sửa rõ`; Minor không qua checker (rút gọn `nhỏ`) coi là `sửa rõ`. Đếm verdict từ bảng, không từ
-   dòng tổng.
-   Verdict `xác nhận` hay `bác` mà bằng chứng không có file:line, đường gọi hay `input → output` thì hạ thành
-   `chưa rõ`. Phát hiện không có dòng verdict là `chưa rõ`. Agent trả `lỗi`: chạy lại một lần bằng agent
-   mới; vẫn lỗi thì mọi phát hiện chưa có verdict là `chưa rõ`, ghi lý do vào file. Sau bước này mỗi phát
-   hiện có đúng một dòng trong `## Verdict`, kể cả dòng hạ thành `chưa rõ`.
-   Phát hiện `bác` chép vào mục `## Phát hiện bị bác` của
-   `06-review.md` theo khung `| # | Mức | file:line | Vấn đề | Bằng chứng bác |`.
-3. Chỉ phát hiện `sửa rõ` hoặc `chưa rõ` vào `STEP`; phát hiện `bác` không bao giờ giao cho
-   `fw-4-implement`. Phát hiện `đổi ý định` không vào `STEP`: xử lý theo `## Quyết định khi bị chặn` của
+   trong `Chuẩn áp dụng`, hoặc `không có`). Không truyền `02-solution.md` hay `04-implementation.md`,
+   không dùng `subagent_type: "fork"`: reviewer phải đánh giá code mà không biết ý định của người viết.
+2. Ghi mọi phát hiện của reviewer vào mục `## Phát hiện` của `06-review.md` theo khung ở **Ra**
+   ngay khi reviewer trả về, trước khi sửa, giữ nguyên số `#`, `Bằng chứng` và `Loại sửa` reviewer ghi. Không có
+   bước kiểm phát hiện: không spawn agent nào để bác phát hiện. Ô `Bằng chứng` không có file:line, hoặc không có
+   input, kịch bản hay đường gọi làm sai, thì ghi `thiếu bằng chứng` (giữ phần reviewer đã ghi); phát hiện đó
+   vẫn vào danh sách sửa. Ô `Loại sửa` trống thì là `sửa rõ`. Có Blocker thì nâng `Quy mô` theo `story-size.md`.
+3. Phát hiện `đổi ý định` không vào `STEP`: xử lý theo `## Quyết định khi bị chặn` của
    `blocker-decision.md` với `SUBJECT` `ý định`, luôn hỏi người dùng, không tự quyết. Người dùng chọn một
    phương án thì phát hiện đó giao lại cho `fw-4-implement` như một phát hiện `sửa rõ` của cùng lần sửa
    (cùng `Mốc sửa`, cùng agent nếu chưa spawn), ghi trạng thái `đổi ý định: <phương án> (người dùng chọn)`;
@@ -32,15 +20,18 @@
    Spawn đúng một `fw-4-implement` mới cho mọi Blocker, Major và mọi Minor có file nằm trong
    `git diff --name-only BASE..HEAD` (file story đã chạm), chỉ khi danh sách đó
    không rỗng (rỗng thì không spawn), truyền như bước 5 của B4 với `STEP` là danh sách các phát hiện đó
-   (mỗi mục kèm số `#` reviewer đặt, file:line, vấn đề, gợi ý sửa), dòng đầu `LOẠI: phát hiện`
+   (mỗi mục kèm số `#` reviewer đặt, file:line, vấn đề, bằng chứng, gợi ý sửa), dòng đầu `LOẠI: phát hiện`
    (`${CLAUDE_SKILL_DIR}/b4-code.md`); không đánh số lại.
-   Trong các phát hiện không bị bác, Minor có file ngoài
-   danh sách đó ghi `không sửa: ngoài diff` vào mục `## Minor` của `06-review.md`.
+   Minor có file ngoài danh sách đó ghi `không sửa: ngoài diff` vào cột `Trạng thái` của `## Phát hiện`.
    Trước khi spawn, ghi `HEAD` lúc đó vào `06-review.md` thành một dòng `Mốc sửa: <hash>`.
    Agent sửa mỗi phát hiện bằng một commit mới, kèm test khi phát hiện thêm hành vi, không chạy test. Agent
-   trả về thì ghi ngay vào `06-review.md` từng phát hiện theo đúng dòng agent trả:
+   trả về thì ghi ngay vào `06-review.md` (cột `Trạng thái` của `## Phát hiện`) từng phát hiện theo đúng dòng agent trả:
    `<#> xong <hash>` ghi `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, chép nguyên như bước 6
-   của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`). Chép khối `Cải thiện` của agent vào mục `## Cải thiện` của
+   của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`). `<#> không sửa <lý do>; bằng chứng: <file:line>` (agent thấy
+   phát hiện sai): ghi `không sửa: bị bác` vào `Trạng thái`, chép phát hiện vào mục `## Phát hiện bị bác` theo
+   khung `| # | Mức | file:line | Vấn đề | Bằng chứng bác |` (lý do và bằng chứng agent trả), và chạy tiếp,
+   không hỏi người dùng; phát hiện bị bác không tính là Blocker hay Major còn lại.
+   Chép khối `Cải thiện` của agent vào mục `## Cải thiện` của
    `06-review.md`. Chép nguyên từng dòng `Việc phát sinh` của agent (giữ tag `[lỗi thời]`) vào mục
    `## Việc phát sinh` của `06-review.md`. Blocker hoặc Major
    `hỏng`: dừng và hỏi người dùng làm lại hay dừng, trừ lý do `hỏng không đưa được vào harness` hay
@@ -70,24 +61,19 @@
    Mốc sửa: <hash HEAD trước khi spawn fw-4-implement>
    Kiểm diff: <ổn hoặc vấn đề>
 
-   ## Verdict
+   ## Phát hiện
 
-   | # | Verdict | Loại sửa | Bằng chứng |
-   |---|---|---|---|
-   | <# của reviewer> | <xác nhận, chưa rõ hoặc bác> | <sửa rõ, đổi ý định hoặc -> | <file:line, đường gọi hoặc input → output> |
-
-   ## Minor
-
-   | # | file:line | Vấn đề | Trạng thái |
-   |---|---|---|---|
-   | <# của reviewer> | <file:line> | <vấn đề> | xong <commit> |
+   | # | Mức | file:line | Vấn đề | Bằng chứng | Loại sửa | Trạng thái |
+   |---|---|---|---|---|---|---|
+   | <# của reviewer> | <Blocker, Major hoặc Minor> | <file:line> | <vấn đề> | <input → output, đường gọi, hoặc thiếu bằng chứng> | <sửa rõ hoặc đổi ý định> | xong <commit> |
 
    ## Verify sau sửa
 
    <các lần chạy của `fw-6-verify` và các lần sửa của `Vòng sửa`>
    ```
 
-Trạng thái Minor: `xong <commit>`, `hỏng <lý do>`, `không sửa: <lý do>`.
+Trạng thái: trống (chưa sửa), `xong <commit>`, `hỏng <lý do>`, `không sửa: <lý do>` (kể cả `không sửa: bị bác`,
+`không sửa: ngoài diff`), `đổi ý định: <phương án> (người dùng chọn)`.
 
 `06-review.md` còn có `## Phát hiện bị bác`, `## Cải thiện` và `## Việc phát sinh` như các mục ở bước 2-3. Dòng
 `Mốc sửa` và `Kiểm diff` chỉ có khi có commit sửa. `Trạng thái: xong` khi không có commit sửa (`HEAD` bằng
