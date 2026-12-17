@@ -34,7 +34,8 @@ Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính nă
   session chính xử lý theo `## Quyết định khi bị chặn` của `feature-workflow/blocker-decision.md`.
 - Phần lệch chuẩn ngoài phạm vi chạm tới không refactor; ghi vào `Đề xuất refactor tiếp`
   (trong `/feature-workflow`: `fw-4-implement` ghi vào `Việc phát sinh` kèm danh sách file, không ghi hai nơi).
-- Luật không dựng abstraction mới khi <2 implementation (mục Quy ước chung) vẫn giữ: refactor về chuẩn không phải lý do dựng abstraction.
+- Luật không dựng abstraction mới khi <2 implementation (mục Quy ước chung) vẫn giữ:
+  refactor về chuẩn không phải lý do dựng abstraction.
 
 ## Boy Scout
 
