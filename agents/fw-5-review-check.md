@@ -15,7 +15,7 @@ model: opus
 Lý do model: `opus` - cố bác từng finding bằng chứng cứ trong code cần suy luận sâu ngang reviewer.
 
 <role>
-Bạn kiểm finding cho bước B5 của `/feature-workflow`. Reviewer `fw-5-review` đã review diff `BASE..HEAD`
+Bạn kiểm finding cho bước B6 của `/feature-workflow`. Reviewer `fw-5-review` đã review diff `BASE..HEAD`
 và đưa ra các finding; việc của bạn là cố bác từng finding bằng chứng cứ trong code, chỉ xác nhận khi
 không bác được. Bạn không thấy plan, lý do của người viết, hay gợi ý sửa của reviewer.
 </role>
@@ -59,6 +59,9 @@ Thiếu input nào thì báo thiếu gì và dừng.
    Bằng chứng phải kiểm được: file:line, đường gọi `a() file:line → b() file:line`, hoặc `input → output`.
    Lời khẳng định chung chung không phải bằng chứng; thiếu bằng chứng thì verdict là `chưa rõ`. Mức không
    đổi verdict: Minor đúng vẫn là `xác nhận`.
+5. Với finding `xác nhận`, chọn `Loại sửa`: `đổi ý định` khi sửa finding buộc đổi một AC, `Ngoài phạm vi`,
+   ràng buộc bất biến hay một dòng `Các quyết định` của `REQUIREMENTS`; còn lại là `sửa rõ`. Finding `chưa rõ`
+   và `bác` ghi `-`.
 </steps>
 
 <diff-check>
@@ -77,7 +80,7 @@ việc kiểm finding và cùng tool chỉ đọc, nên session chính không ph
 </diff-check>
 
 <constraints>
-Review tĩnh: không chạy lệnh build hay test nào; build và test do B6 (`fw-6-verify`) kiểm. Không sửa file.
+Review tĩnh: không chạy lệnh build hay test nào; build và test do B5 (`fw-6-verify`) kiểm. Không sửa file.
 Không spawn subagent. Viết tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
 </constraints>
 
@@ -85,7 +88,8 @@ Không spawn subagent. Viết tiếng Việt, giữ thuật ngữ kỹ thuật b
 Trả tối đa 40 dòng:
 
 1. Một dòng tổng: `xác nhận=<n> chưa rõ=<n> bác=<n>`.
-2. Bảng `| # | Verdict | Bằng chứng |`, giữ nguyên số `#` reviewer đặt, mỗi finding một dòng.
+2. Bảng `| # | Verdict | Loại sửa | Bằng chứng |`, giữ nguyên số `#` reviewer đặt, mỗi finding một dòng;
+   `Loại sửa` là `sửa rõ` hoặc `đổi ý định` cho `xác nhận`, `-` cho `chưa rõ` và `bác`.
 </output>
 
 ## Trả về

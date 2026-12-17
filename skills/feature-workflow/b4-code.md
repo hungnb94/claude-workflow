@@ -27,7 +27,7 @@
    - `LEGACY_RULES`: `<Base directory của skill này>/../legacy-refactoring/SKILL.md`.
 
    Agent làm lần lượt từng dòng: code theo TDD nếu repo có test (test của dòng đỏ rồi xanh), chỉ chạy
-   test của dòng, không chạy lệnh của `Lệnh build và test` (B6 chạy chúng), xanh mới tự commit dòng đó
+   test của dòng, không chạy lệnh của `Lệnh build và test` (B5 chạy chúng), xanh mới tự commit dòng đó
    (chỉ `git add -- <file>`, không `--no-verify`), rồi sang dòng sau.
 6. Agent trả về thì ghi ngay từng dòng trong `Bảng bước` theo đúng dòng agent trả: `<#> xong <hash>` ghi
    `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, `<#> chưa` giữ `chưa`. `<commit>` chép
@@ -51,7 +51,7 @@
    chính không đọc diff. Thay đổi theo một dòng
    `Tự quyết qua brainstorm` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không tính là nới lỏng khi trường
    hợp được guard vẫn bị bắt. B4 không chạy
-   B6 hay B7: hai bước đó chạy một lần sau B5. Diff có vấn đề: thêm dòng vào
+   B5 hay B7: B5 chạy một lần sau B4. Diff có vấn đề: thêm dòng vào
    `Bảng bước`, ghi vào một lô mới (số lô kế tiếp) và cập nhật `Số lô`; lô sửa này không theo luật
    kích thước lô của `plan-review.md`. Ghi lô đó trong `Số lô` là lô sửa diff kèm lần sửa (ví dụ `lô 2: sửa diff lần 1`).
    Sửa bằng một `fw-4-implement` mới, truyền như bước 5 với `STEP` là các dòng mới, rồi làm lại bước
@@ -59,4 +59,4 @@
    Commit trộn nhiều thay đổi thì không sửa được vì không viết lại commit: ghi vào `Việc phát sinh` và
    nói trong báo cáo cuối. Không tự
    sửa code trong session chính. Ghi `Trạng thái: xong` khi mọi dòng `xong` và diff đã kiểm; không
-   dựa vào kết quả kiểm của agent code, vì nó chỉ chạy test của dòng: build và test chạy ở B6.
+   dựa vào kết quả kiểm của agent code, vì nó chỉ chạy test của dòng: build và test chạy ở B5.

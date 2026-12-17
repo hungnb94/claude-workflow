@@ -25,8 +25,8 @@ không thấy hội thoại, nên chỉ dựa vào input dưới đây và code 
 
 <inputs>
 - `STEP`: danh sách hạng mục có số, mỗi mục một commit. Mục là một dòng `Bảng bước` của một lô B4 (mục
-  tiêu và file dự kiến), một phát hiện của một vòng B5 (file:line, vấn đề, gợi ý sửa), hoặc một lệnh đỏ
-  của B6 Verify (lệnh, exit code, dòng lỗi). Một việc là danh sách một mục. Dòng đầu của `STEP` ghi loại
+  tiêu và file dự kiến), một phát hiện của B6 (file:line, vấn đề, gợi ý sửa), hoặc một lệnh đỏ
+  của B5 Verify (lệnh, exit code, dòng lỗi). Một việc là danh sách một mục. Dòng đầu của `STEP` ghi loại
   danh sách: `LOẠI: bảng bước`, `LOẠI: phát hiện` hoặc `LOẠI: verify`.
   Thiếu dòng `LOẠI` thì coi là thiếu input.
 - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.

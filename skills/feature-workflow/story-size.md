@@ -24,7 +24,7 @@ dòng `Các bước` thiếu B4, B5 hay B6 (`## Không bao giờ bỏ`).
 Xét theo số file dự kiến chạm, có đổi public API hay data không, và rủi ro; một tiêu chí rơi vào mức cao
 hơn thì lấy mức cao hơn. Mặc định khi không rõ quy mô: `vừa` (giữ hành vi đầy đủ).
 
-Một Blocker từ review (B5) hay B7 nâng story lên `vừa` cho phần còn lại của run: ghi `Quy mô: vừa - nâng
+Một Blocker từ review (B6) nâng story lên `vừa` cho phần còn lại của run: ghi `Quy mô: vừa - nâng
 do Blocker <file:line>` vào file Ra của bước đó và không dùng các rút gọn chỉ dành cho `nhỏ` nữa. Một
 Blocker nâng story lên `vừa`, không hạ quy mô `lớn`.
 
@@ -37,10 +37,8 @@ Mỗi dòng là một rút gọn; cột `Quy mô` ghi quy mô được dùng nó
 | B2 tìm giải pháp | `nhỏ` | Chạy profile `nhỏ` của `### Profiles` trong `solution-brainstorm` (0 subagent, chỉ lens `conventions`, không web), truyền qua dòng `SIZE:` ở args. Vẫn chạy B2, không bỏ | `—` |
 | B3 bước 1-2 (chọn phương án) | `nhỏ` | Chỉ có một phương án thì bỏ bước 1-2, dùng phương án đó | `bỏ qua: nhỏ, chỉ một phương án` |
 | B3 review kế hoạch | `nhỏ` | Không spawn `fw-3-plan-review`; ghi dòng bỏ qua vào `03-plan.md` | `bỏ qua: nhỏ, review kế hoạch không cần` |
-| B5 kiểm phát hiện | `nhỏ` | Chỉ spawn `fw-5-review-check` cho phát hiện Blocker/Major; Minor vào thẳng danh sách sửa | `bỏ qua: nhỏ, Minor không cần kiểm` |
-| B5 vòng 2 trở đi | mọi quy mô | Chỉ review các commit sửa: `BASE` = mốc sửa (HEAD trước vòng sửa) | `bỏ qua: đã review ở vòng trước` |
-| B6 lệnh build và test | mọi quy mô | Chạy tập con lệnh chỉ khi `Lệnh build và test` có mapping đường dẫn → lệnh rõ ràng và mọi file của `git diff --name-only BASE..HEAD` khớp mapping; không có mapping hoặc không chắc thì chạy hết | `bỏ qua: <lệnh> không khớp file đổi` |
-| B7 bước 5 review lần sửa | mọi quy mô | Commit sửa chỉ chạm file test hoặc định dạng thì bỏ review lần sửa | `bỏ qua: sửa chỉ chạm file test hoặc định dạng` |
+| B5 lệnh build và test | mọi quy mô | Chạy tập con lệnh chỉ khi `Lệnh build và test` có mapping đường dẫn → lệnh rõ ràng và mọi file của `git diff --name-only BASE..HEAD` khớp mapping; không có mapping hoặc không chắc thì chạy hết | `bỏ qua: <lệnh> không khớp file đổi` |
+| B6 kiểm phát hiện | `nhỏ` | Chỉ spawn `fw-5-review-check` cho phát hiện Blocker/Major; Minor vào thẳng danh sách sửa | `bỏ qua: nhỏ, Minor không cần kiểm` |
 
 ## Không bao giờ bỏ
 
@@ -51,20 +49,21 @@ Không chắc một rút gọn có áp dụng không thì không rút gọn.
 ## Ghi bỏ qua
 
 Mỗi việc bị bỏ ghi một dòng `bỏ qua: <lý do>` vào file Ra của bước đó (ví dụ `03-plan.md` cho B3,
-`05-review-<n>.md` cho B5), kèm tên việc. `Làm tiếp` coi việc đó là xong: dòng `bỏ qua:` thay cho kết quả của
+`06-review.md` cho B6), kèm tên việc. `Làm tiếp` coi việc đó là xong: dòng `bỏ qua:` thay cho kết quả của
 việc, không chạy lại nó.
 
 ## Số subagent
 
-Số subagent tối đa cho một story `nhỏ`, giả định không UI và một vòng review. `fw-5-review-check` spawn
-một lần mỗi vòng review (không mỗi phát hiện), cộng một lần `LOẠI: diff-check` ở bước 7 của B4
-(`${CLAUDE_SKILL_DIR}/b4-code.md`). `fw-0-blocker` chỉ spawn khi có dòng bị chặn nên không tính. Số này dùng trong PR;
-wall time chưa đo.
+Số subagent tối đa cho một story `nhỏ`, giả định không UI và `fw-5-review` chạy đúng một lần (B6). `fw-5-review-check`
+spawn một lần mỗi lần kiểm phát hiện (không mỗi phát hiện), cộng một lần `LOẠI: diff-check` ở bước 7 của B4
+(`${CLAUDE_SKILL_DIR}/b4-code.md`). B6 có sửa phát hiện thì thêm một `fw-4-implement`, một `LOẠI: diff-check` và một
+`fw-6-verify`. `fw-0-blocker` chỉ spawn khi có dòng bị chặn nên không tính. Số này dùng trong PR; wall time chưa đo.
 
 | | B1 | B2 | B3 | B4 | B5 | B6 | Tổng |
 |---|---|---|---|---|---|---|---|
-| Trước | 1 `Explore` | 1 generator | 1 `fw-3-plan` + 1 `fw-3-plan-review` | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-5-review` + 1 `fw-5-review-check` | 1 `fw-6-verify` | 9 |
-| Sau | 1 `Explore` | 0 (profile `nhỏ`, viết inline) | 1 `fw-3-plan` (bỏ review kế hoạch) | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-5-review` (+ 1 `fw-5-review-check` chỉ khi có Blocker/Major) | 1 `fw-6-verify` | 6-7 |
+| Trước | 1 `Explore` | 1 generator | 1 `fw-3-plan` + 1 `fw-3-plan-review` | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-6-verify` | 1 `fw-5-review` + 1 `fw-5-review-check` | 9 |
+| Sau | 1 `Explore` | 0 (profile `nhỏ`, viết inline) | 1 `fw-3-plan` (bỏ review kế hoạch) | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-6-verify` | 1 `fw-5-review` (+ 1 `fw-5-review-check` chỉ khi có Blocker/Major; + 1 `fw-4-implement`, 1 `fw-5-review-check` (`diff-check`), 1 `fw-6-verify` khi có sửa) | 6-10 |
 
-Không có Blocker/Major: 1 `Explore`, 1 `fw-3-plan`, 1 `fw-4-implement`, 1 `fw-5-review-check`
-(`diff-check`), 1 `fw-5-review`, 1 `fw-6-verify` (tối đa 6).
+Không có Blocker/Major và không có sửa ở B6: 1 `Explore`, 1 `fw-3-plan`, 1 `fw-4-implement`, 1 `fw-5-review-check`
+(`diff-check`), 1 `fw-6-verify`, 1 `fw-5-review` (tối đa 6). Có Blocker/Major và có sửa ở B6: thêm 1 `fw-5-review-check`
+(kiểm phát hiện), 1 `fw-4-implement`, 1 `fw-5-review-check` (`diff-check`) và 1 `fw-6-verify` (tối đa 10).
