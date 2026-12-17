@@ -34,7 +34,8 @@ Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính nă
   session chính xử lý theo `## Quyết định khi bị chặn` của `feature-workflow/blocker-decision.md`.
 - Phần lệch chuẩn ngoài phạm vi chạm tới không refactor; ghi vào `Đề xuất refactor tiếp`
   (trong `/feature-workflow`: `fw-4-implement` ghi vào `Việc phát sinh` kèm danh sách file, không ghi hai nơi).
-- Luật không dựng abstraction mới khi <2 consumer (mục Quy ước chung) vẫn giữ: refactor về chuẩn không phải lý do dựng abstraction.
+- Luật không dựng abstraction mới khi <2 implementation (mục Quy ước chung) vẫn giữ:
+  refactor về chuẩn không phải lý do dựng abstraction.
 
 ## Boy Scout
 
@@ -45,7 +46,7 @@ Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính nă
 - Cải thiện ít nhất một chỗ trong phạm vi, không đổi hành vi. Được phép (danh sách đóng): đổi tên cho rõ,
   tách hàm, bỏ lặp, thay magic number bằng hằng có tên, xoá code chết hoặc comment cũ, đơn giản điều kiện,
   thêm test thiếu cho hành vi bị chạm. Loại khác không tính là cải thiện.
-- Cấm: đổi hành vi; thêm abstraction mới (luật <2 consumer ở mục Quy ước chung vẫn giữ); đổi chỉ format;
+- Cấm: đổi hành vi; thêm abstraction mới (luật <2 implementation ở mục Quy ước chung vẫn giữ); đổi chỉ format;
   đổi ngoài phạm vi chạm.
 - Commit `refactor` riêng, test xanh, đứng trước commit tính năng của mục.
   Mục cũng chạy `## Code cũ bị chạm` thì commit `refactor` của mục đó tính là cải thiện; không tạo commit thứ hai.
@@ -96,7 +97,7 @@ Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính nă
 | Bậc | fw (thêm tính năng) | Đủ khi | Leo bậc kế khi |
 |---|---|---|---|
 | 1 | Sprout/Wrap | Thay đổi nhỏ, độc lập, không cần sửa logic cũ | Phải sửa logic đang có, hoặc điểm gọi buộc thêm nhánh điều kiện |
-| 2 | dependency-breaking Feathers | Sửa/tạo seam được trong phạm vi một story | Phải thay thành phần có ≥2 consumer, đường cũ/mới cùng tồn tại qua nhiều commit |
+| 2 | dependency-breaking Feathers | Sửa/tạo seam được trong phạm vi một story | Phải thay thành phần có ≥2 implementation hoặc ≥2 consumer, đường cũ/mới cùng tồn tại qua nhiều commit |
 | 3 | Branch by Abstraction | Phần thay thế nằm trong codebase | Thay cả hệ thống con qua ranh giới ngoài |
 | 4 | Strangler Fig | Bậc cuối | Không có - đề nghị chẻ story |
 
@@ -108,8 +109,11 @@ Thứ tự chi phí trong bậc 1 của fw: Sprout Method < Sprout Class < Wrap 
 - Leo bậc phải ghi `Lý do bậc rẻ hơn không đủ`; thiếu thông tin thì ghi câu hỏi, không đoán.
 - Chỉ so bậc giữa các option cùng phạm vi owner; bậc rẻ hơn không bù cho owner rộng hơn.
 - Sprout/Wrap chỉ chèn MỘT điểm gọi không điều kiện (hoặc rename + method bọc), không thêm nhánh if-else vào method cũ.
-- Không dựng abstraction mới khi <2 consumer; Branch by Abstraction chỉ khi ≥2 consumer.
-- Seam Extract Interface có fake trong test không tính là abstraction 1 consumer.
+- Interface đếm theo implementation, không theo consumer (nơi gọi). Nguồn dữ liệu thứ 2 mà task cần
+  (fake, mock, stub, offline, demo, backend chưa xong; chọn lúc build, runtime hay trong test) là implementation thứ 2,
+  kể cả khi chỉ có 1 consumer. Chỉ 1 implementation và task không cần nguồn thứ 2 thì không tạo interface.
+- Không dựng abstraction mới khi <2 implementation;
+  Extract Interface và Branch by Abstraction được dùng khi ≥2 implementation, kể cả khi chỉ có 1 consumer.
 - Không tự leo bậc khi thực thi; không đạt thì ghi lý do và BLOCKED.
 
 ## Test đầy đủ cho code mới

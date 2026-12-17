@@ -40,7 +40,7 @@ Test: `test_tax_for_known_region`, `test_tax_for_zero_amount`, `test_tax_for_unk
 - Bậc: 1
 - Mũ: feature
 - Khi dùng: class cũ không đưa vào harness được; class mới là class cụ thể, không interface.
-- Khi leo bậc: hành vi mới buộc sửa logic cũ, hoặc cần thay thế thành phần có ≥2 consumer.
+- Khi leo bậc: hành vi mới buộc sửa logic cũ, hoặc cần thay thế thành phần có ≥2 implementation hoặc ≥2 consumer.
 - Các bước: viết test fail cho class mới; viết class mới; chèn MỘT điểm gọi không điều kiện tại code cũ.
 - Test bắt buộc: unit test happy/edge/error cho class mới; ghi nợ chưa test cho điểm gọi nếu không đưa vào harness được.
 - Nợ còn lại: code cũ vẫn chưa test.
@@ -60,7 +60,7 @@ Test: `test_tax_for_known_region`, `test_tax_for_zero_amount`, `test_tax_for_unk
 - Bậc: 1
 - Mũ: feature
 - Khi dùng: như Wrap Method nhưng không muốn làm to class cũ, hoặc nhiều nơi gọi cần cùng lớp bọc (decorator).
-- Khi leo bậc: lớp bọc buộc phải dựng interface mới cho <2 consumer, hoặc phải sửa logic cũ.
+- Khi leo bậc: lớp bọc buộc phải dựng interface mới khi chỉ có 1 implementation, hoặc phải sửa logic cũ.
 - Các bước: viết test fail cho lớp bọc; dùng lại kiểu sẵn có của class cũ; thay chỗ khởi tạo bằng lớp bọc.
 - Test bắt buộc: unit test happy/edge/error cho lớp bọc; ghi nợ chưa test cho class cũ.
 - Nợ còn lại: code cũ vẫn chưa test.
@@ -70,7 +70,7 @@ Test: `test_tax_for_known_region`, `test_tax_for_zero_amount`, `test_tax_for_unk
 - Bậc: 2
 - Mũ: chung
 - Khi dùng: constructor tự tạo dependency cứng nên không khởi tạo được trong test.
-- Khi leo bậc: dependency có ≥2 consumer cần thay song song.
+- Khi leo bậc: dependency có ≥2 implementation hoặc ≥2 consumer cần thay song song.
 - Các bước: thêm tham số dependency vào constructor; giữ constructor cũ truyền giá trị mặc định; viết characterization test.
 - Test bắt buộc: characterization test chốt hành vi hiện tại trước khi sửa.
 - Nợ còn lại: constructor cũ còn tồn tại để tương thích.
@@ -79,11 +79,12 @@ Test: `test_tax_for_known_region`, `test_tax_for_zero_amount`, `test_tax_for_unk
 
 - Bậc: 2
 - Mũ: chung
-- Khi dùng: cần thay dependency bằng fake trong test.
-- Khi leo bậc: interface sẽ có ≥2 consumer thật và cần chạy đường cũ/mới song song.
+- Khi dùng: cần thay dependency bằng fake trong test, hoặc task cần nguồn dữ liệu thứ 2 (implementation thứ 2).
+- Khi leo bậc: đường cũ/mới phải cùng tồn tại qua nhiều commit trong lúc chuyển dần các consumer.
 - Các bước: trích interface chỉ gồm phương thức được dùng; cho class cũ implement; truyền fake trong test.
-- Test bắt buộc: characterization test dùng fake; seam có fake không tính là abstraction 1 consumer.
-- Nợ còn lại: interface chỉ phục vụ seam, cần gỡ khi không còn cần.
+- Test bắt buộc: characterization test dùng fake; fake là implementation thứ 2, nên seam không phải abstraction 1 implementation.
+- Nợ còn lại: interface chỉ có fake trong test thì là seam, cần gỡ khi không còn cần;
+  interface có implementation thứ 2 mà task cần lúc build hoặc runtime không phải nợ.
 
 ### Extract and Override Call
 
@@ -99,7 +100,7 @@ Test: `test_tax_for_known_region`, `test_tax_for_zero_amount`, `test_tax_for_unk
 
 - Bậc: 3
 - Mũ: chung
-- Khi dùng: thay thành phần có ≥2 consumer, đường cũ/mới cùng tồn tại qua nhiều commit.
+- Khi dùng: thay thành phần có ≥2 implementation hoặc ≥2 consumer, đường cũ/mới cùng tồn tại qua nhiều commit.
   Parallel Change (expand, migrate, contract) là biến thể nhỏ.
 - Khi leo bậc: thay cả hệ thống con qua ranh giới ngoài (sang Strangler Fig).
 - Các bước: dựng abstraction trên đường cũ; chuyển từng consumer sang abstraction;
