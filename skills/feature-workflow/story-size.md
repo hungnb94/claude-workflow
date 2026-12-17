@@ -38,7 +38,6 @@ Mỗi dòng là một rút gọn; cột `Quy mô` ghi quy mô được dùng nó
 | B3 bước 1-2 (chọn phương án) | `nhỏ` | Chỉ có một phương án thì bỏ bước 1-2, dùng phương án đó | `bỏ qua: nhỏ, chỉ một phương án` |
 | B3 review kế hoạch | `nhỏ` | Không spawn `fw-3-plan-review`; ghi dòng bỏ qua vào `03-plan.md` | `bỏ qua: nhỏ, review kế hoạch không cần` |
 | B5 kiểm phát hiện | `nhỏ` | Chỉ spawn `fw-5-review-check` cho phát hiện Blocker/Major; Minor vào thẳng danh sách sửa | `bỏ qua: nhỏ, Minor không cần kiểm` |
-| B5 vòng 2 trở đi | mọi quy mô | Chỉ review các commit sửa: `BASE` = mốc sửa (HEAD trước vòng sửa) | `bỏ qua: đã review ở vòng trước` |
 | B6 lệnh build và test | mọi quy mô | Chạy tập con lệnh chỉ khi `Lệnh build và test` có mapping đường dẫn → lệnh rõ ràng và mọi file của `git diff --name-only BASE..HEAD` khớp mapping; không có mapping hoặc không chắc thì chạy hết | `bỏ qua: <lệnh> không khớp file đổi` |
 
 ## Không bao giờ bỏ
@@ -55,8 +54,8 @@ việc, không chạy lại nó.
 
 ## Số subagent
 
-Số subagent tối đa cho một story `nhỏ`, giả định không UI và một vòng review. `fw-5-review-check` spawn
-một lần mỗi vòng review (không mỗi phát hiện), cộng một lần `LOẠI: diff-check` ở bước 7 của B4
+Số subagent tối đa cho một story `nhỏ`, giả định không UI và một lần review. `fw-5-review-check` spawn
+một lần mỗi lần review (không mỗi phát hiện), cộng một lần `LOẠI: diff-check` ở bước 7 của B4
 (`${CLAUDE_SKILL_DIR}/b4-code.md`). `fw-0-blocker` chỉ spawn khi có dòng bị chặn nên không tính. Số này dùng trong PR;
 wall time chưa đo.
 

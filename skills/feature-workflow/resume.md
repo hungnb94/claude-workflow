@@ -67,14 +67,13 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    bước 2 và bước 3 của B5, hoặc lúc agent đang sửa) thì xử lý như bước 3 của B5: Minor có file ngoài
    `git diff --name-only BASE..HEAD` ghi `không sửa: ngoài diff`, phần còn lại
    giao cho một `fw-4-implement` mới.
-   Khôi phục `## Cải thiện` của `05-review-<n>.md` từ `git log --oneline <mốc>..<giới hạn>`, `<mốc>` là hash trong
-   dòng `Mốc sửa vòng <n>` của `05-review-<n>.md` (không phải `BASE`), `<giới hạn>` là mốc của vòng n+1 nếu đã có,
-   không thì dải là `<mốc>..HEAD`: commit có subject `refactor` mà chưa có dòng trong file đó thì ghi `<#> <subject>`; commit
-   trong `git log --oneline --grep='không có cải thiện:' <mốc>..<giới hạn>` mà chưa có dòng trong file đó thì
-   ghi `<#> không có cải thiện: xem body <hash>`; không đọc body hay diff. File không có dòng `Mốc sửa vòng <n>`
-   (run cũ) thì không khôi phục `## Cải thiện` của vòng đó, không quay về `BASE`, và báo trong `Báo cáo cuối`.
-6. File Ra `01` tới `04` đều `xong` và chưa có `06-verify.md`: vòng review mới nhất là vòng 1 và có
-   Blocker hoặc Major không bị bác thì chạy vòng 2 của B5; còn lại chạy B6. Run cũ có mục `## Bằng chứng cuối`
+   Khôi phục `## Cải thiện` của `05-review-<n>.md` từ `git log --oneline <mốc>..HEAD`, `<mốc>` là hash trong dòng
+   `Mốc sửa: <hash>` của `05-review-<n>.md` (không phải `BASE`): commit có subject `refactor` mà chưa có dòng
+   trong file đó thì ghi `<#> <subject>`; commit trong `git log --oneline --grep='không có cải thiện:' <mốc>..HEAD`
+   mà chưa có dòng trong file đó thì ghi `<#> không có cải thiện: xem body <hash>`; không đọc body hay diff. File
+   không có dòng `Mốc sửa: <hash>` (run cũ) thì không khôi phục `## Cải thiện`, không quay về `BASE`, và báo trong
+   `Báo cáo cuối`.
+6. File Ra `01` tới `04` đều `xong` và chưa có `06-verify.md`: chạy B6. Run cũ có mục `## Bằng chứng cuối`
    trong `05-review-<n>.md` mà không có `06-verify.md`: coi B6 chưa chạy và chạy B6 từ đầu; mục cũ đó
    không tính vào giới hạn lần sửa của B6.
 7. Đang ở B6 hoặc B7: đọc `06-verify.md`, `07-evidence.md` (nếu có) và `git log --oneline BASE..HEAD`.

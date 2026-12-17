@@ -85,7 +85,7 @@ The workflow asks you questions in B1 and waits for you to confirm the requireme
    and gives it confirm, unclear, or reject with checkable evidence (a verdict without evidence counts as unclear);
    a confirmed finding is labeled `sửa rõ` (fixed automatically) or `đổi ý định` (changes the requirements, so the
    user chooses through the blocker flow);
-   one fresh `fw-4-implement` per round fixes the findings, at most 2 rounds.
+   one fresh `fw-4-implement` fixes the findings.
    Rejected findings never reach `fw-4-implement`; they are listed with their evidence in the final report.
 6. **B6 Verify**: a fresh `fw-6-verify` runs every build and test command once;
    red commands go back to `fw-4-implement`, at most 2 fix rounds.

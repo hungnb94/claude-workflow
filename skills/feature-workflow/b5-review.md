@@ -7,11 +7,11 @@
    (`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`), và `STANDARDS` (các đường dẫn
    trong `Chuẩn áp dụng`, hoặc `không có`). Không truyền `02-solution.md` hay `04-implementation.md`, không dùng
    `subagent_type: "fork"`: reviewer phải đánh giá code mà không biết ý định của người viết.
-2. Ghi kết quả vào `05-review-<n>.md` (n là số vòng) ngay khi reviewer trả về, trước khi sửa, rồi kiểm
+2. Ghi kết quả vào `05-review-<n>.md` ngay khi reviewer trả về, trước khi sửa, rồi kiểm
    phát hiện. Reviewer có ≥ 1 phát hiện thì spawn một `fw-5-review-check` mới (trong plugin:
    `workflow:fw-5-review-check`), không dùng `subagent_type: "fork"`; 0 phát hiện thì không spawn.
    Truyền `REQUIREMENTS`, `BASE`, `COMMENT_POLICY`, `STANDARDS` như bước 1, và `FINDINGS` là bảng phát
-   hiện của vòng (cột `#`, `Mức`, `file:line`, `Vấn đề`; bỏ gợi ý sửa). Không truyền `02-solution.md` hay
+   hiện của review (cột `#`, `Mức`, `file:line`, `Vấn đề`; bỏ gợi ý sửa). Không truyền `02-solution.md` hay
    `04-implementation.md`. Rút gọn theo `Quy mô`: `story-size.md`.
    Ghi verdict, `Loại sửa` (`sửa rõ`, `đổi ý định` hoặc `-`) và bằng chứng của mỗi phát hiện vào mục `## Verdict`
    của `05-review-<n>.md` theo khung ở **Ra**, ngay khi agent trả về, trước khi sửa. Phát hiện `xác nhận` không có
@@ -29,14 +29,14 @@
    phương án thì phát hiện đó giao lại cho `fw-4-implement` như một phát hiện `sửa rõ` của cùng lần sửa
    (cùng `Mốc sửa`, cùng agent nếu chưa spawn), ghi trạng thái `đổi ý định: <phương án> (người dùng chọn)`;
    không chọn thì ghi `không sửa: người dùng không chọn`, tính là Blocker hoặc Major còn lại ở `Báo cáo cuối`.
-   Mỗi vòng spawn đúng một `fw-4-implement` mới cho mọi Blocker, Major của vòng đó và mọi Minor của vòng
-   đó có file nằm trong `git diff --name-only BASE..HEAD` (file story đã chạm), chỉ khi danh sách đó
+   Spawn đúng một `fw-4-implement` mới cho mọi Blocker, Major và mọi Minor có file nằm trong
+   `git diff --name-only BASE..HEAD` (file story đã chạm), chỉ khi danh sách đó
    không rỗng (rỗng thì không spawn), truyền như bước 5 của B4 với `STEP` là danh sách các phát hiện đó
    (mỗi mục kèm số `#` reviewer đặt, file:line, vấn đề, gợi ý sửa), dòng đầu `LOẠI: phát hiện`
    (`${CLAUDE_SKILL_DIR}/b4-code.md`); không đánh số lại.
    Trong các phát hiện không bị bác, Minor có file ngoài
    danh sách đó ghi `không sửa: ngoài diff` vào mục `## Minor` của `05-review-<n>.md`.
-   Trước khi spawn, ghi `HEAD` lúc đó vào `05-review-<n>.md` thành một dòng `Mốc sửa vòng <n>: <hash>`.
+   Trước khi spawn, ghi `HEAD` lúc đó vào `05-review-<n>.md` thành một dòng `Mốc sửa: <hash>`.
    Agent sửa mỗi phát hiện bằng một commit mới, test của phát hiện xanh. Agent trả về thì
    ghi ngay vào `05-review-<n>.md` từng phát hiện theo đúng dòng agent trả:
    `<#> xong <hash>` ghi `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, chép nguyên như bước 6
@@ -52,15 +52,13 @@
    của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng, trừ ngoại lệ ở `## Đường cũ bị thay`
    của `legacy-refactoring`, kể cả luật thay đổi tự quyết
    ở bước 7 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`)); diff có vấn đề thì ghi
-   vào `05-review-<n>.md` và nêu trong báo cáo cuối. Vòng này không chạy B6 hay B7, và
+   vào `05-review-<n>.md` và nêu trong báo cáo cuối. Bước này không chạy B6 hay B7, và
    không thêm dòng vào `Bảng bước` của `04-implementation.md` đã xong.
-4. Chạy vòng 2 chỉ khi vòng 1 có Blocker hoặc Major không bị bác. Không có vòng 3: còn Blocker hoặc Major
-   sau vòng 2 (trừ phát hiện bị bác) thì báo người dùng. Rút gọn theo `Quy mô`: `story-size.md`.
 
 **Ra:** khung của `05-review-<n>.md`:
 
    ```markdown
-   Mốc sửa vòng <n>: <hash HEAD trước khi spawn fw-4-implement>
+   Mốc sửa: <hash HEAD trước khi spawn fw-4-implement>
 
    ## Verdict
 
