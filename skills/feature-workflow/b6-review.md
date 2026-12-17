@@ -47,18 +47,25 @@
    `hỏng test có sẵn cần đổi kỳ vọng`: không hỏi câu đó mà xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md`.
    Minor `hỏng` chỉ ghi, không dừng. Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>`: xử lý theo
    `## Quyết định khi bị chặn` của `blocker-decision.md`, ở mọi mức kể cả Minor. Agent trả `lỗi` mà
-   không có dòng nào cho các phát hiện: dừng và báo người dùng như bước 6 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`). Sửa
-   xong thì kiểm diff
-   của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng, trừ ngoại lệ ở `## Đường cũ bị thay`
-   của `legacy-refactoring`, kể cả luật thay đổi tự quyết
-   ở bước 7 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`)); diff có vấn đề thì ghi
-   vào `06-review.md` và nêu trong báo cáo cuối. Bước này không chạy B5 hay B7, và
+   không có dòng nào cho các phát hiện: dừng và báo người dùng như bước 6 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`).
+   Bước này không chạy B5 hay B7, và
    không thêm dòng vào `Bảng bước` của `04-implementation.md` đã xong.
+4. Có commit sửa (agent ở bước 3 trả ít nhất một dòng `xong`): giao kiểm diff cho một `fw-5-review-check` mới với
+   `LOẠI: diff-check`, `BASE` là `Mốc sửa`, `REQUIREMENTS`, `COMMENT_POLICY`, `STANDARDS` và `ITEMS` (các phát hiện
+   đã sửa). Agent kiểm diff của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng, trừ ngoại lệ
+   ở `## Đường cũ bị thay` của `legacy-refactoring`, kể cả luật thay đổi tự quyết ở bước 7 của B4
+   (`${CLAUDE_SKILL_DIR}/b4-code.md`)). Ghi kết quả vào `06-review.md` thành một dòng `Kiểm diff: ổn` hoặc
+   `Kiểm diff: <vấn đề>`. Diff có vấn đề: dừng, báo người dùng, không verify, không báo xong.
+   Diff ổn: spawn một `fw-6-verify` mới như bước 1 của B5 (`${CLAUDE_SKILL_DIR}/b5-verify.md`) và ghi lần chạy
+   vào mục `## Verify sau sửa` của `06-review.md` như bước 2 của B5. Có lệnh đỏ: sửa theo `Vòng sửa` với file của
+   bước là `06-review.md`, dòng đầu `LOẠI: verify`; các lần sửa và lần chạy lại ghi tiếp vào `## Verify sau sửa`.
+   Không spawn `fw-5-review` lần nữa: commit sửa chỉ qua kiểm diff và verify, không review lại.
 
 **Ra:** khung của `06-review.md`:
 
    ```markdown
    Mốc sửa: <hash HEAD trước khi spawn fw-4-implement>
+   Kiểm diff: <ổn hoặc vấn đề>
 
    ## Verdict
 
@@ -71,6 +78,14 @@
    | # | file:line | Vấn đề | Trạng thái |
    |---|---|---|---|
    | <# của reviewer> | <file:line> | <vấn đề> | xong <commit> |
+
+   ## Verify sau sửa
+
+   <các lần chạy của `fw-6-verify` và các lần sửa của `Vòng sửa`>
    ```
 
 Trạng thái Minor: `xong <commit>`, `hỏng <lý do>`, `không sửa: <lý do>`.
+
+`06-review.md` còn có `## Phát hiện bị bác`, `## Cải thiện` và `## Việc phát sinh` như các mục ở bước 2-3. Dòng
+`Mốc sửa` và `Kiểm diff` chỉ có khi có commit sửa. `Trạng thái: xong` khi không có gì phải sửa, hoặc lần chạy mới
+nhất trong `## Verify sau sửa` không có lệnh đỏ.

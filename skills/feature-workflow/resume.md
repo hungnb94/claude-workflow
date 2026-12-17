@@ -93,6 +93,14 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    mà chưa có dòng trong file đó thì ghi `<#> không có cải thiện: xem body <hash>`; không đọc body hay diff. File
    không có dòng `Mốc sửa: <hash>` (run cũ) thì không khôi phục `## Cải thiện`, không quay về `BASE`, và báo trong
    `Báo cáo cuối`.
+   Sau các luật trên, đọc `06-review.md` theo thứ tự này, dừng ở dấu hiệu đầu tiên khớp (không spawn `fw-5-review`
+   lần nữa):
+   - Có `Mốc sửa` và commit sửa đã ghi, chưa có dòng `Kiểm diff`: chạy kiểm diff như bước 4 của B6 với `BASE` là
+     `Mốc sửa` (`${CLAUDE_SKILL_DIR}/b6-review.md`).
+   - `Kiểm diff: <vấn đề>`: dừng, báo người dùng, không verify.
+   - `Kiểm diff: ổn`, chưa có lần chạy trong `## Verify sau sửa`: một `fw-6-verify` mới.
+   - Lần chạy mới nhất trong `## Verify sau sửa` đỏ: `Vòng sửa` với file của bước là `06-review.md`; lần sửa đã ghi
+     tính vào giới hạn, lần sửa bị ngắt hay đã xong chưa chạy lại xử lý như bước 5.
 7. Đang ở B7: đọc `05-verify.md`, `06-review.md` và `07-evidence.md` (nếu có). Commit trên nhánh chưa file nào ghi
    thì ghi vào file của bước tương ứng trước.
    - Lần chạy B7 mới nhất có trạng thái B7 (`không có UI`, `không yêu cầu bằng chứng`, `video: <file>`,
@@ -100,7 +108,7 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
      lại. Ngoại lệ: trạng thái `không yêu cầu bằng chứng` mà người dùng giờ yêu cầu video hay ảnh thì chạy lại B7 từ
      bước 2 (bước 2 ghi `Bằng chứng UI` vào `07-evidence.md`).
 
-   Không rơi vào trường hợp nào ở trên thì chạy B7; bước 1 của B7 chạy lại B5 khi cần
+   Không rơi vào trường hợp nào ở trên thì chạy B7; bước 1 của B7 verify lại khi cần
    (`${CLAUDE_SKILL_DIR}/b7-evidence.md`). Run cũ có
    `07-evidence.md` theo khung cũ (bảng trạng thái AC, không có trạng thái B7) thì chạy lại B7 theo luật mới.
 8. Lần chạy B7 bị ngắt (thư mục trong `DIR/evidence/` mà chưa có `RUN_DIR` nào đã ghi trỏ tới):

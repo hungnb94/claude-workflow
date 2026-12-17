@@ -2,8 +2,9 @@
 
 ## B7. Bằng chứng
 
-1. Chỉ chạy khi lần chạy mới nhất trong `05-verify.md` không có lệnh đỏ và có `HEAD` bằng
-   `git rev-parse --short HEAD`. Không thì làm B5 trước (chạy lại, hoặc sửa theo `Vòng sửa` nếu đỏ), không
+1. Chỉ chạy khi lần verify mới nhất (`## Verify sau sửa` của `06-review.md` nếu có, không thì `05-verify.md`) không
+   có lệnh đỏ và có `HEAD` bằng `git rev-parse --short HEAD`. Không thì verify lại: có `## Verify sau sửa` thì bằng một
+   `fw-6-verify` mới ghi vào đó (sửa theo `Vòng sửa` với file `06-review.md` nếu đỏ), không có thì làm B5 trước, không
    lấy bằng chứng trên code chưa qua build và test.
 2. `Bằng chứng UI` lấy từ `07-evidence.md`, không có thì từ `01-requirements.md`, thiếu là `không`; bước này không
    sửa `01-requirements.md`. Yêu cầu video hay ảnh sau B1: ghi `Bằng chứng UI: <video|ảnh>` vào `07-evidence.md`,

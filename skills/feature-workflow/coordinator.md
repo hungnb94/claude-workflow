@@ -13,8 +13,8 @@ chính ghi vào `DIR`.
 | B3 viết `03-plan.md`, áp fix của review | `fw-3-plan` | `03-plan.md` | agent |
 | B3 review kế hoạch | `fw-3-plan-review` | `03-plan.md` mục `## Review kế hoạch` | session chính, từ text agent trả |
 | B4 code từng lô, `Vòng sửa` | `fw-4-implement` | không (commit; dòng `<#> xong <hash>`) | session chính ghi vào `04-implementation.md` |
-| B4 kiểm diff, `Vòng sửa` kiểm diff | `fw-5-review-check` `LOẠI: diff-check` | không (text `ổn` hoặc vấn đề) | session chính |
-| B5 build và test | `fw-6-verify` | không (text exit code, dòng lỗi) | session chính ghi `05-verify.md` |
+| B4 kiểm diff, B6 kiểm diff sau sửa, `Vòng sửa` kiểm diff | `fw-5-review-check` `LOẠI: diff-check` | không (text `ổn` hoặc vấn đề) | session chính |
+| B5 build và test, B6 verify sau sửa | `fw-6-verify` | không (text exit code, dòng lỗi) | session chính ghi `05-verify.md` hoặc `## Verify sau sửa` của `06-review.md` |
 | B6 review | `fw-5-review` | không (text phát hiện) | session chính ghi `06-review.md` |
 | B6 kiểm phát hiện | `fw-5-review-check` | không (verdict) | session chính |
 | B7 bằng chứng | `fw-7-evidence` | `07-evidence.md` và `evidence/` | agent |

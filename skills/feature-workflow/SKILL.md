@@ -68,7 +68,8 @@ Người dùng chọn làm tiếp một run cũ (session mới chạy `/feature-
 ## Vòng sửa
 
 Luật sửa lệnh đỏ của bước verify; B7 không có vòng sửa. "Xong", "xanh", "đã sửa" chỉ đúng khi vừa chạy lại; kết
-quả cũ hay lời tự đánh giá không tính. File của bước là file của bước gọi `Vòng sửa` (B5 gọi với `05-verify.md`).
+quả cũ hay lời tự đánh giá không tính. File của bước là file của bước gọi `Vòng sửa` (B5 gọi với `05-verify.md`,
+verify sau sửa của B6 gọi với `06-review.md`).
 
 - Trước khi spawn, ghi `HEAD` lúc đó vào file của bước làm mốc của lần sửa. Spawn một `fw-4-implement`
   mới, truyền như bước 5 của B4 với `STEP` là các mục đỏ của bước (mỗi mục kèm exit code và dòng lỗi),
@@ -249,7 +250,9 @@ Làm theo [`b6-review.md`](b6-review.md) (`${CLAUDE_SKILL_DIR}/b6-review.md`) kh
 mục `## Verdict` theo khung `## Verdict` và `## Minor` trong `b6-review.md`, mục `## Phát hiện bị bác`, và với
 mỗi phát hiện không bị bác: đã sửa (commit nào), `hỏng` (lý do) hay không sửa (lý do); Minor ghi trong mục
 `## Minor` theo khung, cột `#` giữ đúng số
-`#` reviewer đặt (cũng là số trong `STEP`); dòng `Mốc sửa: <hash>`; `## Cải thiện`; `## Việc phát sinh`.
+`#` reviewer đặt (cũng là số trong `STEP`); dòng `Mốc sửa: <hash>` và dòng `Kiểm diff: <ổn hoặc vấn đề>` khi có commit
+sửa; `## Cải thiện`; `## Việc phát sinh`; `## Verify sau sửa` (các lần chạy và các lần sửa). Ghi `Trạng thái: xong` khi
+không có gì phải sửa, hoặc lần chạy mới nhất trong `## Verify sau sửa` không có lệnh đỏ.
 
 ## B7. Bằng chứng
 
@@ -268,9 +271,10 @@ thay đổi code do `fw-4-implement` làm, mỗi lần một agent.
 ## Báo cáo cuối
 
 Chạy sau B7, kể cả khi B6 không sửa gì, rồi báo người dùng: nhánh, `BASE`, danh sách commit, từng lệnh và exit code
-của lần chạy B5 mới nhất (từ `05-verify.md`), kết quả comment check của lần chạy B5 mới nhất (exit code, số hit, các
+của lần verify mới nhất (`## Verify sau sửa` của `06-review.md` nếu có, không thì `05-verify.md`),
+kết quả comment check của lần verify mới nhất (exit code, số hit, các
 dòng hit), trạng thái B7 của lần chạy B7 mới nhất (từ `07-evidence.md`) kèm đường dẫn tuyệt đối tới từng file video
-hoặc ảnh để người dùng tự xem, các commit sửa của B5 (từ mốc lần sửa đầu tới `HEAD`),
+hoặc ảnh để người dùng tự xem, các commit sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và của B6 (từ `Mốc sửa` tới `HEAD`),
 Blocker hoặc Major còn lại (không tính phát hiện bị bác), Minor đã bỏ qua (các dòng `hỏng` và `không sửa` trong
 mục `## Minor` của `06-review.md`), "Phát hiện bị bác" (các dòng trong mục
 `## Phát hiện bị bác` của `06-review.md`, kèm bằng chứng bác, để người dùng tự xem lại), `Việc phát sinh`,
