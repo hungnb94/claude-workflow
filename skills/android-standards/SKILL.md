@@ -19,8 +19,9 @@ rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì
 - Migrate Java -> Kotlin chỉ khi task sửa logic đáng kể trong file đó, và là commit riêng đứng trước
   commit đổi hành vi (`migration.md`).
 - Test theo hành vi qua API công khai (mục Testing).
-- Không thêm abstraction (interface 1 impl, Strategy, Hilt map multibinding, gateway) hay đưa component
+- Không thêm abstraction (Strategy, Hilt map multibinding, gateway) hay đưa component
   vào `:core:ui` hoặc module dùng chung khi chỉ có 1 consumer.
+  Interface đếm theo implementation, không theo consumer (luật interface ở mục SOLID).
 - Mỗi commit một thay đổi nhỏ; test không tính vào độ lớn thay đổi.
 
 ## Đọc thêm khi cần
@@ -71,7 +72,10 @@ rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì
   không nối dài chuỗi `if-else`/`switch` kiểm tra `==` cụ thể. [14]
 - DIP: ViewModel/UseCase phụ thuộc interface của Repository, bind bằng Hilt `@Binds`, không phụ thuộc class cụ thể. [7]
 - ISP: interface nhỏ theo đúng nhu cầu của caller; không gộp nhiều trách nhiệm vào 1 interface lớn. [14]
-- Không tạo interface cho class chỉ có 1 impl và không cần fake khi test - tránh over-engineering. [14]
+- Interface đếm theo implementation, không theo consumer (nơi gọi). Nguồn dữ liệu thứ 2 mà task cần
+  (fake, mock, stub, offline, demo, backend chưa xong; chọn lúc build, runtime hay trong test) là implementation thứ 2,
+  kể cả khi chỉ có 1 consumer. Chỉ 1 implementation và task không cần nguồn thứ 2 thì không tạo interface -
+  tránh over-engineering. [6,11,14,28]
 - Không dùng Strategy/Hilt map multibinding/gateway khi chỉ có 1 consumer; không đưa component vào `:core:ui`
   (hay module dùng chung khác) khi chỉ có 1 nơi dùng - chờ nơi dùng thứ 2 (rule of three). [14,17]
 
@@ -174,6 +178,9 @@ rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì
 - Constructor injection (`@Inject constructor`) là cách chính; dùng `@Binds` cho interface thay vì `@Provides`. [7]
 - Tránh anti-pattern: inject `ViewModel` vào `Repository`; inject `Context` tràn lan; lạm dụng `@Singleton`;
   trộn Service Locator thủ công với Hilt; nhét business logic vào Module DI. [7]
+- Anti-pattern: `if (useMock)` hay cờ `BuildConfig` chọn nguồn dữ liệu bên trong Repository hoặc DataSource;
+  mock data viết cứng trong API client hoặc interceptor thật.
+  Chọn implementation ở module DI: `@Binds` theo flavor hoặc build variant, `@TestInstallIn` trong test. [11,27,28]
 
 ### Compose state hoisting
 

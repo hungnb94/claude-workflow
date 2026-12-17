@@ -13,7 +13,7 @@ Read by `android-standards` khi cần nguồn của một luật. Số thứ t�
 5. Compose - Where to hoist state - [developer.android.com/develop/ui/compose/state-hoisting](https://developer.android.com/develop/ui/compose/state-hoisting)
     Accessed 2026-09-25
 6. Testing - Test doubles - [developer.android.com/training/testing/fundamentals/test-doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
-    Accessed 2026-09-25
+    Org: Google. Accessed 2026-09-25
 7. Dependency injection with Hilt - [developer.android.com/training/dependency-injection/hilt-android](https://developer.android.com/training/dependency-injection/hilt-android)
     Accessed 2026-09-25
 8. Kotlin-Java interop - [developer.android.com/kotlin/interop](https://developer.android.com/kotlin/interop)
@@ -23,14 +23,14 @@ Read by `android-standards` khi cần nguồn của một luật. Số thứ t�
 10. Kotlin null safety - [kotlinlang.org/docs/null-safety.html](https://kotlinlang.org/docs/null-safety.html)
     Accessed 2026-09-25
 11. Now in Android (Google reference app) - [github.com/android/nowinandroid](https://github.com/android/nowinandroid)
-    Accessed 2026-09-25
+    Org: Google. Accessed 2026-09-25
 12. Manuel Vivo (Android DevRel) - "A safer way to collect flows from Android UIs" -
     loạt bài coroutines/Flow trên Android Developers Medium.
     Accessed 2026-09-25
 13. Marcin Moskała - *Effective Kotlin* (kt.academy) - "Item 1: Limit mutability".
     Accessed 2026-09-25
 14. droidcon - "SOLID principles in practice: the clean architecture" (droidcon.com).
-    Accessed 2026-09-25
+    Org: droidcon. Accessed 2026-09-25
 15. Robert C. Martin - *Clean Code* (2008), ch.10 "Classes" - mô tả class ngắn gọn không dùng "and/or/if/but"; SRP.
     Accessed 2026-10-09
 16. Kent Beck - *Test-Driven Development: By Example* (2002) - Red/Green/Refactor.
@@ -68,3 +68,9 @@ Read by `android-standards` khi cần nguồn của một luật. Số thứ t�
     Compose runtime gửi `sendApplyNotifications` trước mỗi frame -
     [blog.zachklipp.com/introduction-to-the-compose-snapshot-system](https://blog.zachklipp.com/introduction-to-the-compose-snapshot-system/)
     Accessed 2026-12-01
+27. Hilt testing guide - thay binding bằng fake qua module `@TestInstallIn` + `@Binds` -
+    [developer.android.com/training/dependency-injection/hilt-testing](https://developer.android.com/training/dependency-injection/hilt-testing)
+    Org: Google. Accessed 2026-12-17
+28. Martin Fowler (Pete Hodgson) - "Feature Toggles" - Inversion of Decision, Strategy thay cho rẽ nhánh điều kiện -
+    [martinfowler.com/articles/feature-toggles.html](https://martinfowler.com/articles/feature-toggles.html)
+    Org: Thoughtworks. Accessed 2026-12-17
