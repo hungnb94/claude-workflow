@@ -258,7 +258,7 @@ mới nhất không có lệnh đỏ. Lần chạy mới có lệnh đỏ thì b
 Làm theo [`b7-evidence.md`](b7-evidence.md) (`${CLAUDE_SKILL_DIR}/b7-evidence.md`) khi vào bước này.
 
 **Ra:** `07-evidence.md` gồm: các lần chạy (`HEAD`, `RUN_DIR` nếu có, trạng thái B7, các file, dòng `Thời gian` và
-thời gian boot) và `### Review lần sửa` nếu có. Ghi `Trạng thái: xong` khi đã ghi lần chạy và `Review lần sửa` nếu cần.
+thời gian boot). Ghi `Trạng thái: xong` khi đã ghi lần chạy.
 
 ## Không làm
 
@@ -270,9 +270,9 @@ thay đổi code do `fw-4-implement` làm, mỗi lần một agent.
 Chạy sau B7, kể cả khi B5 không sửa gì, rồi báo người dùng: nhánh, `BASE`, danh sách commit, từng lệnh và exit code
 của lần chạy B6 mới nhất (từ `06-verify.md`), kết quả comment check của lần chạy B6 mới nhất (exit code, số hit, các
 dòng hit), trạng thái B7 của lần chạy B7 mới nhất (từ `07-evidence.md`) kèm đường dẫn tuyệt đối tới từng file video
-hoặc ảnh để người dùng tự xem, các commit sửa của B6 (từ mốc lần sửa đầu tới `HEAD`) và kết quả `### Review lần sửa`,
+hoặc ảnh để người dùng tự xem, các commit sửa của B6 (từ mốc lần sửa đầu tới `HEAD`),
 Blocker hoặc Major còn lại (không tính phát hiện bị bác), Minor đã bỏ qua (các dòng `hỏng` và `không sửa` trong
-mục `## Minor` của các `05-review-<n>.md`, và Minor của `### Review lần sửa`), "Phát hiện bị bác" (các dòng trong mục
+mục `## Minor` của các `05-review-<n>.md`), "Phát hiện bị bác" (các dòng trong mục
 `## Phát hiện bị bác` của mọi `05-review-<n>.md`, kèm bằng chứng bác, để người dùng tự xem lại), `Việc phát sinh`,
 `Cải thiện` (các dòng `## Cải thiện` của `04-implementation.md`, mọi `05-review-<n>.md` và các lần sửa của
 `06-verify.md`, mỗi cải thiện một dòng),

@@ -91,7 +91,6 @@ The workflow asks you questions in B1 and waits for you to confirm the requireme
    red commands go back to `fw-4-implement`, at most 2 fix rounds.
    It also runs `comment-check.sh` once per run; its hits go to `06-verify.md` and the final report
    but never turn B6 red.
-   If fixes added commits, one fresh `fw-5-review` reviews just those commits after B7.
 7. **B7 Evidence**: only on a green B6 at the current `HEAD`, only when you asked for a video or screenshots
    and the story has UI, a fresh `fw-7-evidence` records them for the changed UI.
    A story with no UI is recorded as `không có UI`; any other run records
@@ -199,7 +198,7 @@ then `export` in the shell that starts Claude Code.
 | [`fw-3-plan`](agents/fw-3-plan.md) | B3 | Opus | Read, Grep, Glob, Write | Picks the option by the maintainability rule, writes `03-plan.md` with the step table, and applies the Blocker and Major findings of the plan review |
 | [`fw-3-plan-review`](agents/fw-3-plan-review.md) | B3 | Opus | Read, Grep, Glob | Tries to break the plan without the author's reasoning; reports Blocker/Major/Minor with evidence per finding |
 | [`fw-4-implement`](agents/fw-4-implement.md) | B4, B5, B6 | Inherit | Read, Edit, Write, Bash, Grep, Glob | Codes a numbered list of items (step rows, review findings, or failed checks), runs each item's own test, commits each when green |
-| [`fw-5-review`](agents/fw-5-review.md) | B5, B7 | Opus | Read, Grep, Glob, Bash | Reviews the diff against requirements and standards without the plan; reports Blocker/Major/Minor |
+| [`fw-5-review`](agents/fw-5-review.md) | B5 | Opus | Read, Grep, Glob, Bash | Reviews the diff against requirements and standards without the plan; reports Blocker/Major/Minor |
 | [`fw-5-review-check`](agents/fw-5-review-check.md) | B5 | Opus | Read, Grep, Glob, Bash | Tries to disprove each review finding without the plan; returns confirm (labeled `sửa rõ` or `đổi ý định`), unclear, or reject with file:line, call path, or input → output evidence |
 | [`fw-6-verify`](agents/fw-6-verify.md) | B6 | Sonnet | Read, Bash | Runs every build and test command and `comment-check.sh` once without writing files |
 | [`fw-7-evidence`](agents/fw-7-evidence.md) | B7 | Inherit | Read, Bash, Grep, Glob, Write | Records a video or screenshots of the changed UI into the ticket folder's `evidence/`; builds the app variants it records in parallel worktrees; runs no tests |

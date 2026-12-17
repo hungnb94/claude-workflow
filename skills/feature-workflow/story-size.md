@@ -40,7 +40,6 @@ Mỗi dòng là một rút gọn; cột `Quy mô` ghi quy mô được dùng nó
 | B5 kiểm phát hiện | `nhỏ` | Chỉ spawn `fw-5-review-check` cho phát hiện Blocker/Major; Minor vào thẳng danh sách sửa | `bỏ qua: nhỏ, Minor không cần kiểm` |
 | B5 vòng 2 trở đi | mọi quy mô | Chỉ review các commit sửa: `BASE` = mốc sửa (HEAD trước vòng sửa) | `bỏ qua: đã review ở vòng trước` |
 | B6 lệnh build và test | mọi quy mô | Chạy tập con lệnh chỉ khi `Lệnh build và test` có mapping đường dẫn → lệnh rõ ràng và mọi file của `git diff --name-only BASE..HEAD` khớp mapping; không có mapping hoặc không chắc thì chạy hết | `bỏ qua: <lệnh> không khớp file đổi` |
-| B7 bước 5 review lần sửa | mọi quy mô | Commit sửa chỉ chạm file test hoặc định dạng thì bỏ review lần sửa | `bỏ qua: sửa chỉ chạm file test hoặc định dạng` |
 
 ## Không bao giờ bỏ
 
