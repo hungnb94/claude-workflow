@@ -24,7 +24,7 @@ dòng `Các bước` thiếu B4, B5 hay B6 (`## Không bao giờ bỏ`).
 Xét theo số file dự kiến chạm, có đổi public API hay data không, và rủi ro; một tiêu chí rơi vào mức cao
 hơn thì lấy mức cao hơn. Mặc định khi không rõ quy mô: `vừa` (giữ hành vi đầy đủ).
 
-Một Blocker từ review (B6) hay B7 nâng story lên `vừa` cho phần còn lại của run: ghi `Quy mô: vừa - nâng
+Một Blocker từ review (B6) nâng story lên `vừa` cho phần còn lại của run: ghi `Quy mô: vừa - nâng
 do Blocker <file:line>` vào file Ra của bước đó và không dùng các rút gọn chỉ dành cho `nhỏ` nữa. Một
 Blocker nâng story lên `vừa`, không hạ quy mô `lớn`.
 
