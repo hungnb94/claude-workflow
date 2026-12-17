@@ -1385,6 +1385,22 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("`SIZE: <nhỏ|vừa|lớn>`", "phần trước ` - `"):
             self.assertIn(token, b2)
 
+    def test_b2_stops_for_user_choice_unless_auto_pilot(self):
+        """Verify B2 stops for the user's pick, B3 uses it, auto pilot keeps the rule, and resume handles both."""
+        skill = read("skills", "feature-workflow", "SKILL.md")
+        b2 = flat(skill.split("## B2.", 1)[1].split("## B3.", 1)[0])
+        for token in ("thì dừng, trình các phương án giữ lại", "hỏi lại", "không dùng luật của B3 bước 1 thay", "`Người dùng chọn: <phương án>`", "dòng `auto pilot` thì sang B3 không dừng"):
+            with self.subTest(token=token):
+                self.assertIn(token, b2)
+        self.assertNotIn("Không dừng hỏi người dùng sau bước này", skill)
+        b3 = flat(skill.split("## B3.", 1)[1].split("## B4.", 1)[0])
+        self.assertIn("dùng phương án đó, bỏ bước 1", b3)
+        self.assertIn("không chọn thay người dùng", b3)
+        self.assertIn("`auto pilot`", flat(skill.split("## Khởi tạo", 1)[1].split("## Làm tiếp", 1)[0]))
+        resume = flat(read("skills", "feature-workflow", "resume.md"))
+        self.assertIn("thiếu dòng `Người dùng chọn:`", resume)
+        self.assertIn("`auto pilot` thì sang B3 không hỏi", resume)
+
     def test_resume_treats_skip_as_done(self):
         """Verify resume.md treats any task recorded as `bỏ qua:` as done at every step and points to story-size.md."""
         resume = flat(read("skills", "feature-workflow", "resume.md"))
@@ -3909,7 +3925,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         self.assertNotIn(f"fixed together by one `{AGENTS['implement']}` after the last round", readme)
         feature = flat(readme.split("\n## Feature Workflow\n", 1)[1].split("\n## ", 1)[0])
-        for token in ("about 9 rows per batch by default", "batches run one after another", f"one fresh `{AGENTS['implement']}` per round", f"a fresh `{AGENTS['verify']}` runs every build and test command once", f"only on a green {STEPS['verify']} at the current `HEAD`, only when you asked for a video or screenshots and the story has UI", "`không có UI`", "`không yêu cầu bằng chứng` and no emulator is booted early", "whether you asked for a video or screenshots (default: none)", "It grades no acceptance criterion", f"then runs B2-{STEPS['evidence']} on its own"):
+        for token in ("about 9 rows per batch by default", "batches run one after another", f"one fresh `{AGENTS['implement']}` per round", f"a fresh `{AGENTS['verify']}` runs every build and test command once", f"only on a green {STEPS['verify']} at the current `HEAD`, only when you asked for a video or screenshots and the story has UI", "`không có UI`", "`không yêu cầu bằng chứng` and no emulator is booted early", "whether you asked for a video or screenshots (default: none)", "It grades no acceptance criterion", f"B3-{STEPS['evidence']} then run on their own"):
             with self.subTest(token=token):
                 self.assertIn(token, feature)
         self.assertNotIn("max 3 batches", feature)

@@ -67,13 +67,15 @@ For a code change, B1 also sets a story size
 a `Các bước` line you confirm: a small story runs fewer subagents, while code (B4), review (B5) and build/test (B6)
 always run when code changes. A resumed run treats a step recorded as `bỏ qua: <reason>` as done.
 
-The workflow asks you questions in B1 and waits for you to confirm the requirements, then runs B2-B7 on its own:
+The workflow asks you questions in B1 and waits for you to confirm the requirements, and, after B2, which solution to plan. B3-B7 then run on their own.
+Turn on auto pilot with `auto pilot` (or the token `auto`) in the `/feature-workflow` args to skip the B2 question; B3 then picks the option by rule:
 
 1. **B1 Requirements**: interviews you with question cards
    ([`b1-questions.md`](skills/feature-workflow/b1-questions.md)) until the acceptance criteria are measurable,
    and records whether the story has UI and whether you asked for a video or screenshots (default: none).
 2. **B2 Solution**: runs Solution Brainstorm in caller mode and passes the story size,
-   so a small story runs the lighter `nhỏ` profile.
+   so a small story runs the lighter `nhỏ` profile. Then it stops, shows the options and the recommendation, and
+   waits for your pick (recorded as `Người dùng chọn: ...` in `02-solution.md`); with auto pilot it does not stop.
 3. **B3 Plan**: a fresh `fw-3-plan` picks the option and writes the step table in `03-plan.md`, then a blind `fw-3-plan-review`
    tries to break the plan once (no checker); Blockers and Majors are fixed in the plan before any code.
    A small story skips the plan review.
