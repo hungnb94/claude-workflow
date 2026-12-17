@@ -81,15 +81,9 @@ verify sau sửa của B6 gọi với `06-review.md`).
 - Ghi lần sửa và các dòng agent trả (`<#> xong <hash>`, `<#> hỏng <lý do>`, chép nguyên `<hash>` kể cả dạng
   `<refactor-hash>+<hash>`) vào file của bước, cùng khối `Cải thiện` của agent (mục `## Cải thiện` trong lần sửa của
   file của bước) và từng dòng `Việc phát sinh` của agent, chép nguyên (giữ tag `[lỗi thời]`, mục `## Việc phát sinh`
-  trong lần sửa của file của bước), rồi giao kiểm diff của lần sửa cho một `fw-5-review-check` mới (trong plugin:
-  `workflow:fw-5-review-check`) với `LOẠI: diff-check`, `BASE` là mốc, `STORY_BASE` (như bước 5 của B4),
-  `REQUIREMENTS`, `COMMENT_POLICY`, `STANDARDS` và `ITEMS` (các mục đã sửa, kèm dòng test agent trả). Agent chạy
-  `git diff <mốc>..HEAD` và kiểm như bước 7 của B4 (không test hay assertion nào bị xoá, skip hay nới lỏng, trừ ngoại
-  lệ ở `## Đường cũ bị thay` của `legacy-refactoring` và test nhánh thêm sau `STORY_BASE` được sửa theo luật của
-  diff-check, không file nào nằm ngoài yêu cầu, kể cả luật thay đổi tự quyết ở bước 7 của B4)
-  (`${CLAUDE_SKILL_DIR}/b4-code.md`); session chính không đọc diff.
-  Agent trả vấn đề: ghi vào file của bước. Diff có vấn đề: ghi vào file của bước, không chạy lại, dừng và báo người
-  dùng, không báo xong. Agent trả `ổn` là diff ổn. Diff ổn thì chạy lại verify của bước gọi bằng một `fw-6-verify` mới.
+  trong lần sửa của file của bước), rồi chạy lại verify của bước gọi bằng một `fw-6-verify` mới. Không kiểm diff
+  giữa hai bước đó; session chính không đọc diff. Commit sửa của B5 được `fw-5-review` review ở B6; commit sửa
+  sau review B6 chỉ qua verify và được liệt kê ở dòng `chưa review` của `Báo cáo cuối`.
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
 - Tối đa 2 lần sửa, đếm trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm output.
 - Mục `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, xử lý
@@ -199,7 +193,7 @@ Test đã viết ở B4 chưa chạy lần nào; chúng chạy lần đầu ở 
 Làm theo [`b5-verify.md`](b5-verify.md) (`${CLAUDE_SKILL_DIR}/b5-verify.md`) khi vào bước này.
 
 **Ra:** `05-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi, comment check) và các
-lần sửa (mốc, dòng agent trả, kết quả kiểm diff, `## Cải thiện`, `## Việc phát sinh`). Ghi `Trạng thái: xong` khi lần
+lần sửa (mốc, dòng agent trả, `## Cải thiện`, `## Việc phát sinh`). Ghi `Trạng thái: xong` khi lần
 chạy mới nhất không có lệnh đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
 
 ## B6. Review và sửa
@@ -212,7 +206,7 @@ Làm theo [`b6-review.md`](b6-review.md) (`${CLAUDE_SKILL_DIR}/b6-review.md`) kh
 một dòng với bằng chứng (hoặc `thiếu bằng chứng`), `Loại sửa` và trạng thái: đã sửa (commit nào), `hỏng` (lý do)
 hay không sửa (lý do), cột `#` giữ đúng số
 `#` reviewer đặt (cũng là số trong `STEP`); mục `## Phát hiện bị bác` (các dòng `không sửa` của agent sửa);
-dòng `Mốc sửa: <hash>` và dòng `Kiểm diff: <ổn hoặc vấn đề>` khi có commit
+dòng `Mốc sửa: <hash>` khi có commit
 sửa; `## Cải thiện`; `## Việc phát sinh`; `## Verify sau sửa` (các lần chạy và các lần sửa). Ghi `Trạng thái: xong` khi
 không có commit sửa (`HEAD` bằng `Mốc sửa`, hoặc không có `Mốc sửa`),
 hoặc lần chạy mới nhất trong `## Verify sau sửa` không có lệnh đỏ.
@@ -238,7 +232,9 @@ của lần verify mới nhất (`## Verify sau sửa` của `06-review.md` nế
 kết quả comment check của lần verify mới nhất (exit code, số hit, các
 dòng hit), trạng thái B7 của lần chạy B7 mới nhất (từ `07-evidence.md`) kèm đường dẫn tuyệt đối tới từng file video
 hoặc ảnh để người dùng tự xem, các commit sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và của B6 (từ `Mốc sửa` tới
-`HEAD`), Blocker hoặc Major còn lại (không tính phát hiện bị bác), Minor đã bỏ qua (các Minor `hỏng` và `không sửa` trong
+`HEAD`), dòng `chưa review: <Mốc sửa>..HEAD` khi `06-review.md` có `Mốc sửa` khác `HEAD` (commit sửa sau review B6
+chỉ qua verify, không qua review nào; người dùng tự xem trước khi push), Blocker hoặc Major còn lại (không tính
+phát hiện bị bác), Minor đã bỏ qua (các Minor `hỏng` và `không sửa` trong
 mục `## Phát hiện` của `06-review.md`, trừ `không sửa: bị bác`), "Phát hiện bị bác" (các dòng trong mục
 `## Phát hiện bị bác` của `06-review.md`, kèm bằng chứng bác, để người dùng tự xem lại), "Phát hiện thiếu bằng
 chứng" (các dòng `thiếu bằng chứng` trong `## Phát hiện`, kèm trạng thái, để người dùng tự xem lại), `Việc phát sinh`,

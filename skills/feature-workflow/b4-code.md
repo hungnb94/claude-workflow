@@ -46,21 +46,7 @@
    Người dùng chọn sửa tại chỗ tối thiểu cho vùng đó thì ghi dòng `Sửa tại chỗ được đồng ý: <vùng>` vào
    `Các quyết định` của `01-requirements.md`, rồi giao lại như bước 3 của `## Quyết định khi bị chặn` của
    `blocker-decision.md`; không chọn thì dừng.
-7. Mọi dòng đã `xong`: đọc `git log --oneline BASE..HEAD`, rồi giao kiểm diff cho một `fw-5-review-check`
-   mới (trong plugin: `workflow:fw-5-review-check`) với `LOẠI: diff-check`, `BASE`, `REQUIREMENTS`,
-   `COMMENT_POLICY`, `STANDARDS`, `STORY_BASE` (cùng `BASE`) và `ITEMS` (các dòng của `Bảng bước`, mỗi dòng kèm
-   dòng của nó trong `## Test của mục`). Agent chạy `git diff BASE..HEAD`, kiểm mỗi dòng có hành vi mới có test
-   trong commit của nó, kiểm không test hay assertion nào bị xoá, skip hay nới lỏng (trừ ngoại lệ ở
-   `## Đường cũ bị thay` của `legacy-refactoring`) và không file nào nằm ngoài yêu cầu; session
-   chính không đọc diff. Thay đổi theo một dòng
-   `Tự quyết qua brainstorm` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không tính là nới lỏng khi trường
-   hợp được guard vẫn bị bắt. B4 không chạy
-   B5 hay B7: B5 chạy một lần sau B4. Diff có vấn đề: thêm dòng vào
-   `Bảng bước`, ghi vào một lô mới (số lô kế tiếp) và cập nhật `Số lô`; lô sửa này không theo luật
-   kích thước lô của `plan-review.md`. Ghi lô đó trong `Số lô` là lô sửa diff kèm lần sửa (ví dụ `lô 2: sửa diff lần 1`).
-   Sửa bằng một `fw-4-implement` mới, truyền như bước 5 với `STEP` là các dòng mới, rồi làm lại bước
-   này; sau 2 lần vẫn chưa ổn (đếm các lô sửa diff trong `Số lô`) thì dừng và báo người dùng.
-   Commit trộn nhiều thay đổi thì không sửa được vì không viết lại commit: ghi vào `Việc phát sinh` và
-   nói trong báo cáo cuối. Không tự
-   sửa code trong session chính. Ghi `Trạng thái: xong` khi mọi dòng `xong` và diff-check trả `ổn`. Test
-   đã được viết nhưng chưa chạy lần nào: agent code không chạy test, build hay lint; chúng chạy lần đầu ở B5.
+7. Mọi dòng đã `xong`: ghi `Trạng thái: xong`. B4 không kiểm diff và không spawn agent kiểm nào: test bị xoá,
+   skip hay nới lỏng và file nằm ngoài yêu cầu do `fw-5-review` bắt ở B6, vì nó review cả `BASE..HEAD`. B4 không chạy
+   B5 hay B7: B5 chạy một lần sau B4. Không tự sửa code trong session chính. Test đã được viết nhưng chưa chạy
+   lần nào: agent code không chạy test, build hay lint; chúng chạy lần đầu ở B5.

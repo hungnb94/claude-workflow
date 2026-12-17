@@ -23,7 +23,7 @@ Làm tiếp theo dấu hiệu, dừng ở dấu hiệu đầu tiên khớp:
 
 | Dấu hiệu | Làm |
 |---|---|
-| `05-review-<n>.md` mới nhất chưa `Trạng thái: xong` | phục hồi commit và verdict như bước 6 của `resume.md` cho file đó (ghi `xong <commit>`, áp `## Run có mục Verdict` bên dưới, xử lý dòng `hỏng`), không chạy lại reviewer; sửa nốt phát hiện mở bằng một `fw-4-implement` mới, rồi kiểm diff (`fw-5-review-check` với `LOẠI: diff-check`, `BASE` là `Mốc sửa vòng <n>`), rồi verify vào `06-verify.md` cũ; Blocker hoặc Major mở sau vòng 1 không chạy vòng 2 |
+| `05-review-<n>.md` mới nhất chưa `Trạng thái: xong` | phục hồi commit và verdict như bước 6 của `resume.md` cho file đó (ghi `xong <commit>`, áp `## Run có mục Verdict` bên dưới, xử lý dòng `hỏng`), không chạy lại reviewer; sửa nốt phát hiện mở bằng một `fw-4-implement` mới, rồi verify thẳng vào `06-verify.md` cũ, không kiểm diff; Blocker hoặc Major mở sau vòng 1 không chạy vòng 2 |
 | `05-review-<n>.md` xong, chưa có `06-verify.md` (kể cả có `## Bằng chứng cuối`) | một `fw-6-verify` mới, ghi `06-verify.md` cũ; mục `## Bằng chứng cuối` không tính vào giới hạn lần sửa |
 | `06-verify.md` cũ đỏ | `Vòng sửa` với file `06-verify.md` cũ |
 | `06-verify.md` cũ xanh, `HEAD` khớp | chạy B7 theo `b7-evidence.md`, nguồn theo bảng map |
@@ -32,6 +32,19 @@ Làm tiếp theo dấu hiệu, dừng ở dấu hiệu đầu tiên khớp:
 `## Cải thiện` của `05-review-<n>.md` khôi phục từ `git log --oneline <mốc>..<giới hạn>`: `<mốc>` là dòng
 `Mốc sửa vòng <n>` của file đó, `<giới hạn>` là mốc của vòng sau nếu đã có, không thì `HEAD`. Không dòng nào ở trên
 quay về B6 mới hay ghi lần chạy vào file của bố cục mới.
+
+## Run có lô sửa diff hoặc dòng Kiểm diff
+
+Run trước #151 có bước kiểm diff (`LOẠI: diff-check` của `fw-5-review-check`), bước nay đã bỏ. Bước 4 và bước 6 của
+`resume.md` áp mục này khi gặp dấu vết của nó:
+
+- `Số lô` của `04-implementation.md` có lô `sửa diff` (ví dụ `lô 2: sửa diff lần 1`): coi là lô thường. Dòng `xong`
+  giữ nguyên, dòng `chưa` giao cho `fw-4-implement` như bước 5 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`). Mọi dòng
+  `xong` thì B4 xong, không kiểm diff.
+- `06-review.md` có `Kiểm diff: <vấn đề>`: dừng, báo người dùng vấn đề đã ghi, không verify.
+- `06-review.md` có `Kiểm diff: ổn`: bỏ qua dòng đó; bước 6 của `resume.md` chạy như run mới (có commit sửa mà chưa
+  có lần chạy trong `## Verify sau sửa` thì một `fw-6-verify` mới như bước 4 của B6,
+  `${CLAUDE_SKILL_DIR}/b6-review.md`).
 
 ## Run có mục Verdict
 
