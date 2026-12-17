@@ -47,6 +47,17 @@ STEP_POINTER = re.compile(
 )
 
 
+def interview_text():
+    """Return the body of the requirements-interview SKILL.md, without its frontmatter."""
+    return read("skills", "requirements-interview", "SKILL.md").split("---", 2)[2]
+
+
+def interview_parts():
+    """Return the interview part (before `## Output`) and the output part of requirements-interview."""
+    intake, out = interview_text().split("\n## Output\n", 1)
+    return intake, out
+
+
 def workflow_text():
     """Return SKILL.md with each step pointer line replaced by the body of its step file."""
     skill = read("skills", "feature-workflow", "SKILL.md")
@@ -353,10 +364,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         text = flat(workflow_text())
         b1 = text.split("## B1. Chốt yêu cầu", 1)[1].split("## B2.", 1)[0]
         b3 = text.split("## B3. Lập kế hoạch", 1)[1].split("## B4.", 1)[0]
+        interview = flat(interview_text())
         self.assertNotIn("`Explore`", b1)
-        for token in ("`platforms.md`", "Session chính tự nhận diện và đọc chuẩn theo ngoại lệ", "rồi ghi đường dẫn vào `Chuẩn áp dụng`"):
+        self.assertNotIn("`Explore`", interview)
+        self.assertIn("theo ngoại lệ ở `## Session chính là coordinator`", b1)
+        for token in ("`platforms.md`", "Tự nhận diện và đọc chuẩn", "rồi ghi đường dẫn vào `Chuẩn áp dụng`"):
             with self.subTest(token=token):
-                self.assertIn(token, flat(b1))
+                self.assertIn(token, interview)
         self.assertIn(f"`{AGENTS['plan']}`", b3)
 
     def test_coordinator_rules_fail_when_a_rule_is_missing(self):
@@ -1086,9 +1100,11 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         workflow = workflow_text()
         b1 = " ".join(workflow.split("\n## B1.", 1)[1].split("\n## B2.", 1)[0].split())
-        self.assertIn("ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>`", b1)
-        self.assertIn("`<Base directory của skill này>/../legacy-refactoring/SKILL.md`", b1)
-        self.assertIn("không có dòng đó nghĩa là không đồng ý", b1)
+        interview = flat(interview_text())
+        self.assertIn("ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>`", interview)
+        self.assertIn("`<Base directory của skill này>/../legacy-refactoring/SKILL.md`", interview)
+        self.assertIn("không có dòng đó nghĩa là không đồng ý", interview)
+        self.assertIn("kèm dòng `Sửa tại chỗ được đồng ý` nếu có", interview)
         self.assertIn("kèm dòng `Sửa tại chỗ được đồng ý` nếu có", b1)
 
         implementer = read("agents", f"{AGENTS['implement']}.md")
@@ -1191,7 +1207,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertRegex(criteria, r"(?m)^7\. Maintainability")
         self.assertNotIn("vòng 2", review_step)
         self.assertNotIn("Không có vòng 3", review_step)
-        self.assertIn("[`b1-questions.md`](b1-questions.md)", steps[0])
+        self.assertIn("Gọi Skill `requirements-interview` (trong plugin: `workflow:requirements-interview`)", flat(steps[0]))
         self.assertIn("Không push, không tạo PR", body)
         self.assertIn("Session chính không tự sửa code", body)
 
@@ -1229,8 +1245,8 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertNotIn("standards-workflow", path.read_text(encoding="utf-8"))
 
     def test_feature_workflow_b1_question_card(self):
-        """Verify B1 keeps its counts, choice rules, question card, and answer syntax in b1-questions.md, each under its own heading, and SKILL.md only points to it."""
-        card = read("skills", "feature-workflow", "b1-questions.md")
+        """Verify the interview keeps its counts, choice rules, question card, and answer syntax in questions.md, each under its own heading, and SKILL.md only points to it."""
+        card = read("skills", "requirements-interview", "questions.md")
         headings = re.findall(r"^## (.+)$", card, flags=re.MULTILINE)
         self.assertEqual(headings, ["Counts", "Luật lựa chọn", "Question card", "Trả lời"])
 
@@ -1245,7 +1261,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "ít nhất 1 lựa chọn theo chuẩn đã đọc",
             "ít nhất 1 lựa chọn ngoài khung: đặt lại vấn đề, tách story, không làm, hoặc hướng khác",
             "Không có hai lựa chọn chỉ khác nhau ở chi tiết",
-            "không về cách code: việc đó của B2",
+            "không về cách code: việc đó của `solution-brainstorm`",
             "Hàng xếp theo Mức từ Low tới High",
             "Hai luật \"ít nhất 1\" trên áp dụng cho câu 6 lựa chọn",
             "Câu chỉ có 2 lựa chọn thì một trong hai là lựa chọn theo chuẩn, và câu đó nói vì sao không có hướng ngoài khung",
@@ -1254,7 +1270,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Hai hàng chỉ khác nhau ở một chi tiết người dùng thấy (một dòng in, một nhãn, một tên cột) là cùng một hướng: gộp lại",
             "Mỗi hàng tự đứng được: không ô nào mô tả bằng tham chiếu tới hàng khác (\"Như (x)\", \"giống (x)\")",
             "không có hai hàng cùng nội dung ở cột Người dùng thấy gì",
-            "Câu mà các lựa chọn chỉ khác nhau ở cách code thì không hỏi ở B1",
+            "Câu mà các lựa chọn chỉ khác nhau ở cách code thì không hỏi ở đây",
             "Hàng xếp theo Mức từ Low tới High, kể cả hàng ngoài khung",
         ):
             with self.subTest(rule=token):
@@ -1307,13 +1323,15 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(answer=token):
                 self.assertIn(token, answer)
 
+        self.assertNotIn("B1", card)
         skill = read("skills", "feature-workflow", "SKILL.md")
-        b1 = flat(section(skill, "## B1. Chốt yêu cầu"))
-        self.assertIn("[`b1-questions.md`](b1-questions.md)", b1)
-        self.assertIn("`${CLAUDE_SKILL_DIR}/b1-questions.md`", b1)
+        interview = read("skills", "requirements-interview", "SKILL.md")
+        b1 = flat(interview_text())
+        self.assertIn("[`questions.md`](questions.md)", b1)
+        self.assertIn("`${CLAUDE_SKILL_DIR}/questions.md`", b1)
         before_first_question = b1.split("Trước câu hỏi đầu tiên, ", 1)[1].split(". ", 1)[0]
         self.assertIn("nhận diện nền tảng qua `platforms.md`", before_first_question)
-        self.assertIn("và đọc chuẩn tìm được, rồi đọc [`b1-questions.md`]", before_first_question)
+        self.assertIn("và đọc chuẩn tìm được, rồi đọc [`questions.md`]", before_first_question)
         self.assertEqual(b1.count("Trước câu hỏi đầu tiên"), 1)
         for old in (
             "3-4 lựa chọn",
@@ -1326,10 +1344,12 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(removed=old):
                 self.assertNotIn(old, b1)
         self.assertNotRegex(skill, r"\b6 lựa chọn")
-        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("b1-questions.md"), "skills/feature-workflow/b1-questions.md")
+        self.assertNotRegex(interview, r"\b6 lựa chọn")
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("questions.md"), "skills/requirements-interview/questions.md")
+        self.assertNotIn("b1-questions.md", vi.SHARED_REFERENCE_FILES)
 
         readme = read("README.md")
-        self.assertIn("(skills/feature-workflow/b1-questions.md)", readme)
+        self.assertIn("(skills/requirements-interview/questions.md)", readme)
         self.assertNotIn("3-4 choices", readme)
         self.assertNotIn("along one axis", readme)
         b1_readme = flat(readme).split("**B1 Requirements**", 1)[1].split("**B2 Solution**", 1)[0]
@@ -1482,11 +1502,11 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(len(skill.splitlines()), 500)
 
     def test_deliverable_routing_registered(self):
-        """Verify deliverable-routing.md is a shared reference and README links it before b1-questions.md in the Feature Workflow section."""
+        """Verify deliverable-routing.md is a shared reference and README links it before questions.md in the Feature Workflow section."""
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("deliverable-routing.md"),
                          "skills/feature-workflow/deliverable-routing.md")
         workflow = section(read("README.md"), "## Feature Workflow")
-        b1_link = workflow.index("(skills/feature-workflow/b1-questions.md)")
+        b1_link = workflow.index("(skills/requirements-interview/questions.md)")
         routing_link = workflow.index("(skills/feature-workflow/deliverable-routing.md)")
         self.assertLess(routing_link, b1_link)
 
@@ -1524,8 +1544,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         workflow = read("skills", "feature-workflow", "SKILL.md")
         b1 = workflow.split("## B1.", 1)[1].split("## B2.", 1)[0]
         b3 = workflow.split(f"## {STEPS['code']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0]
-        self.assertIn("../solution-brainstorm/standards-lookup.md", b1)
-        self.assertIn("`platforms.md`", b1)
+        interview = interview_text()
+        self.assertIn("../solution-brainstorm/standards-lookup.md", interview)
+        self.assertIn("`platforms.md`", interview)
+        self.assertIn("`Chuẩn áp dụng`", interview)
         self.assertIn("`Chuẩn áp dụng`", b1)
         self.assertIn("`Chuẩn áp dụng`", b3)
         brainstorm = read("skills", "solution-brainstorm", "SKILL.md")
@@ -2265,13 +2287,11 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertEqual(description, plugin["description"])
 
     def test_feature_workflow_b1_writes_measurable_ac_and_ui_field(self):
-        """Verify B1 writes every AC as a measurable `# | AC` row and records a UI field the user confirms in the summary."""
-        skill = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8")
-        body = skill.split("---", 2)[2]
-        b1 = body.split("## B1.", 1)[1].split("## B2.", 1)[0]
+        """Verify the interview writes every AC as a measurable `# | AC` row and records a UI field the user confirms in the summary."""
+        intake, out = interview_parts()
+        b1 = intake + out
         self.assertNotIn("acceptance criteria kiểm được", b1)
 
-        intake, out = b1.split("**Ra:**", 1)
         for word in ('"giống"', '"đúng"', '"đẹp"', '"không bị đè"', "viết lại"):
             with self.subTest(word=word):
                 self.assertIn(word, intake)
@@ -2284,20 +2304,21 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(old=token):
                 self.assertNotIn(token, b1)
 
-        flat_intake = " ".join(intake.split())
-        flat_out = " ".join(out.split())
+        flat_intake = flat(intake)
+        flat_out = flat(out)
         for token in ("người dùng thấy được", "kể cả CLI và TUI", "Tự điền trường `UI`", "hỏi người dùng", "Bản tóm tắt có dòng `UI`"):
             with self.subTest(intake=token):
                 self.assertIn(token, flat_intake)
-        self.assertLess(flat_intake.index("Bản tóm tắt có dòng `UI`"), flat_intake.index("Chưa xác nhận thì không sang B2"))
-        for token in ("trường `UI`", "`UI: không`", "`UI: <nền tảng>: <màn hình/luồng đổi>, <cách mở tới đó>`", "thiếu trường `UI` thì chưa ghi `Trạng thái: xong` và chưa sang B2"):
+        self.assertLess(flat_intake.index("Bản tóm tắt có dòng `UI`"), flat_intake.index("Chưa xác nhận thì chưa xong"))
+        for token in ("trường `UI`", "`UI: không`", "`UI: <nền tảng>: <màn hình/luồng đổi>, <cách mở tới đó>`", "thiếu trường `UI` thì chưa xong"):
             with self.subTest(out=token):
                 self.assertIn(token, flat_out)
+        workflow_b1 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B1. Chốt yêu cầu"))
+        self.assertIn("thiếu trường `UI` thì chưa ghi `Trạng thái: xong` và chưa sang B2", workflow_b1)
 
     def test_feature_workflow_b1_defines_evidence_opt_in_field(self):
-        """Verify B1 defines the `Bằng chứng UI` field once: default `không`, set only on an explicit user request (#147)."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
-        intake, out = (flat(part) for part in body.split("## B1.", 1)[1].split("## B2.", 1)[0].split("**Ra:**", 1))
+        """Verify the interview defines the `Bằng chứng UI` field once: default `không`, set only on an explicit user request (#147)."""
+        intake, out = (flat(part) for part in interview_parts())
         for token in (
             "`Bằng chứng UI: <không | video | ảnh>`",
             "mặc định `không`",
@@ -2310,30 +2331,30 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(intake.index("`Bằng chứng UI: <không | video | ảnh>`"), intake.index("trình bản tóm tắt yêu cầu"))
         summary = "Bản tóm tắt có dòng `UI` và dòng `Bằng chứng UI`"
         self.assertIn(summary, intake)
-        self.assertLess(intake.index(summary), intake.index("Chưa xác nhận thì không sang B2"))
+        self.assertLess(intake.index(summary), intake.index("Chưa xác nhận thì chưa xong"))
         self.assertIn("trường `Bằng chứng UI`", out)
-        self.assertIn("B7 dựa vào nó và `Bằng chứng UI` để quyết định", out)
+        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
+        b1 = flat(section(body, "## B1. Chốt yêu cầu"))
+        self.assertIn("B7 dựa vào trường `UI` và `Bằng chứng UI` để quyết định", b1)
         self.assertIn("khi người dùng yêu cầu", flat(body.split("Câu mở đầu", 1)[0]))
 
     def test_feature_workflow_b1_ac_table_has_no_removed_columns(self):
-        """Verify the B1 AC table template has no `Phép kiểm`, `Người chấm` or `Môi trường` column.
+        """Verify the interview AC table template has no `Phép kiểm`, `Người chấm` or `Môi trường` column.
 
         28edd22 removed these columns when B7 began capturing only UI evidence; the run environment now lives in
         its own `Môi trường chạy` section, so the old AC-table column must not come back.
         """
-        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
-        out = body.split("## B1.", 1)[1].split("## B2.", 1)[0].split("**Ra:**", 1)[1]
+        out = interview_parts()[1]
         table = out.split("```markdown\n| # | AC |", 1)[1].split("```", 1)[0]
         for token in ("Phép kiểm", "Người chấm", "Môi trường"):
             with self.subTest(column=token):
                 self.assertNotIn(token, table)
 
     def test_feature_workflow_b1_records_run_environment(self):
-        """Verify B1 asks about device, test account and config in the same round and records them without secrets."""
-        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
-        intake, out = body.split("## B1.", 1)[1].split("## B2.", 1)[0].split("**Ra:**", 1)
-        flat_intake = " ".join(intake.split())
-        flat_out = " ".join(out.split())
+        """Verify the interview asks about device, test account and config in the same round and records them without secrets."""
+        intake, out = interview_parts()
+        flat_intake = flat(intake)
+        flat_out = flat(out)
         for token in (
             "Khi `Bằng chứng UI` khác `không`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài"
             " hay người kiểm",
@@ -2341,7 +2362,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "thiết bị hoặc emulator nào",
             "tài khoản test hay môi trường nào",
             "cách đưa config hoặc feature flag cho app (JSON local, remote config, build flag, ...)",
-            "mục `Môi trường chạy` của `01-requirements.md`",
+            "mục `Môi trường chạy`",
             "Không ghi secret",
             "\"người dùng cung cấp lúc chạy\" hoặc tên env var",
             "`Môi trường chạy: không cần`",
@@ -2355,45 +2376,41 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(flat_out.index("mục `Môi trường chạy`"), flat_out.index("| # | AC |"))
 
     def test_feature_workflow_b1_flags_outdated_models_not_to_copy(self):
-        """Verify B1 has the main session check a named model against Anti-patterns and Outdated signals and lists `không copy` patterns in Ra."""
+        """Verify the interview checks a named model against Anti-patterns and Outdated signals and lists `không copy` patterns in its output."""
 
-        skill = workflow_text()
-        b1 = skill.split("\n## B1.", 1)[1].split("\n## B2.", 1)[0]
-        bullet = flat(b1.split("- Code nêu làm mẫu", 1)[1].split("\n\n", 1)[0])
+        intake, out = interview_parts()
+        bullet = flat(intake.split("- Code nêu làm mẫu", 1)[1].split("\n\n", 1)[0])
         for token in (
-            "session chính đối chiếu",
+            "đối chiếu mẫu",
             "**Anti-patterns**",
             "Outdated signals",
             "`platforms.md`",
             "ghi file:line",
-            "`01-requirements.md`",
             "`không copy`",
             "kèm file:line",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, bullet)
-        out = flat(b1.split("**Ra:**", 1)[1])
+        out = flat(out)
         self.assertIn("`không copy`", out)
         self.assertIn("file hoặc khu vực liên quan (kèm danh sách chỗ dùng", out)
         self.assertLess(len(read("skills", "feature-workflow", "SKILL.md").splitlines()), 300)
 
     def test_feature_workflow_b1_lists_every_usage_of_changed_symbols(self):
-        """Verify B1 greps every usage of each changed constant, flag, config key, or rule and shows the list."""
-        body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
-        b1 = body.split("## B1.", 1)[1].split("## B2.", 1)[0]
-        intake, out = (flat(part) for part in b1.split("**Ra:**", 1))
+        """Verify the interview greps every usage of each changed constant, flag, config key, or rule and shows the list."""
+        intake, out = (flat(part) for part in interview_parts())
         bullets = intake.split("Người trả lời có thể gần như không biết gì về code, nên:", 1)[1]
         bullets = bullets.split("Trước khi trình bản tóm tắt", 1)[0]
         for token in (
             "constant, flag, config key hay rule",
             "đặt sau toggle",
-            "session chính grep **mọi** tham chiếu",
+            "grep **mọi** tham chiếu",
             "(production code, UI, service, test, config/JSON)",
             "tìm tên đầy đủ hoặc import trước, rồi literal value khi code chép giá trị",
             "`5 * 60`",
             "`300_000`",
             "file:line",
-            "mục file hoặc khu vực liên quan của `01-requirements.md`",
+            "mục file hoặc khu vực liên quan",
             "in scope hoặc out of scope kèm lý do",
         ):
             with self.subTest(bullet=token):
@@ -2408,20 +2425,57 @@ class TestVerifyIntegrity(unittest.TestCase):
         )
         summary = intake.split("Khi không còn quyết định nào mở, trình bản tóm tắt", 1)[1]
         self.assertIn("Bản tóm tắt có danh sách chỗ dùng", summary)
-        self.assertLess(summary.index("Bản tóm tắt có danh sách chỗ dùng"), summary.index("Chưa xác nhận thì không sang B2"))
+        self.assertLess(summary.index("Bản tóm tắt có danh sách chỗ dùng"), summary.index("Chưa xác nhận thì chưa xong"))
         self.assertIn("file hoặc khu vực liên quan (kèm danh sách chỗ dùng", out)
 
     def test_feature_workflow_b1_keeps_build_and_test_out_of_ac(self):
-        """Verify B1 keeps build and test commands out of the AC table and lists only visible behavior as AC."""
-        body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
-        out = " ".join(body.split("## B1.", 1)[1].split("## B2.", 1)[0].split("**Ra:**", 1)[1].split())
-        for token in (
-            "Build và test không làm AC: chúng thuộc mục `Lệnh build và test`",
-            "Bảng AC chỉ ghi hành vi thấy được.",
-        ):
+        """Verify the interview keeps build and test commands out of the AC table and B1 records them in `Lệnh build và test`."""
+        out = flat(interview_parts()[1])
+        for token in ("Build và test không làm AC", "Bảng AC chỉ ghi hành vi thấy được."):
             with self.subTest(token=token):
                 self.assertIn(token, out)
         self.assertLess(out.index("| # | AC |"), out.index("Build và test không làm AC"))
+        b1 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B1. Chốt yêu cầu"))
+        self.assertIn("Build và test không làm AC: chúng thuộc mục `Lệnh build và test`", b1)
+
+    def test_requirements_interview_runs_alone_or_for_a_caller(self):
+        """Verify the interview prints the summary when run alone and, for feature-workflow, writes 01-requirements.md without the done line."""
+        skill = read("skills", "requirements-interview", "SKILL.md")
+        self.assertIn("\nname: requirements-interview\n", skill)
+        self.assertIn("\nargument-hint: <story hoặc Jira key>\n", skill)
+        inputs = flat(section(skill, "## Đầu vào"))
+        for token in ("Rỗng thì hỏi người dùng", "`jira-lookup`", "`CALLER: feature-workflow`", "`DIR: <đường dẫn>`"):
+            with self.subTest(inputs=token):
+                self.assertIn(token, inputs)
+        out = flat(section(skill, "## Output"))
+        for token in (
+            "Chạy riêng: trình bản tóm tắt, chờ xác nhận, rồi in bản yêu cầu đã xác nhận trong chat. Không ghi file.",
+            "ghi bản yêu cầu vào `<DIR>/01-requirements.md`, không ghi dòng `Trạng thái: xong`",
+            "trả quyền cho caller",
+        ):
+            with self.subTest(out=token):
+                self.assertIn(token, out)
+        for field in ("Kết quả bàn giao", "Quy mô", "Các bước", "Lệnh build và test", "auto pilot"):
+            with self.subTest(workflow_only=field):
+                self.assertNotIn(field, skill)
+
+    def test_feature_workflow_b1_calls_requirements_interview(self):
+        """Verify B1 hands the interview to requirements-interview and keeps only the workflow fields and the confirmation."""
+        b1 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B1. Chốt yêu cầu"))
+        for token in (
+            "Gọi Skill `requirements-interview` (trong plugin: `workflow:requirements-interview`). Dòng đầu của args là `CALLER: feature-workflow`",
+            "`DIR: <DIR>`",
+            "dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>`",
+            "mục `Lệnh build và test`",
+            "dòng `auto pilot`",
+            "Trình một bản tóm tắt",
+            "Chưa xác nhận thì không sang B2",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, b1)
+        for rule in ("## Question card", "grep **mọi**", "Khi `Bằng chứng UI` khác `không`", '"không bị đè"'):
+            with self.subTest(moved=rule):
+                self.assertNotIn(rule, b1)
 
     def test_feature_workflow_keeps_state_in_files(self):
         """Verify the workflow resumes from its files and writes progress to them as it happens."""

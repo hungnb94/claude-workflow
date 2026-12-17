@@ -40,9 +40,10 @@ agent và khung trả về: [`coordinator.md`](coordinator.md) (`${CLAUDE_SKILL_
   `git diff --name-only`.
 - Cấm: không đọc source, không đọc nội dung `git diff`, không sửa code, không chạy build hay test, không nạp
   skill chuẩn. Việc đó là của agent trong bảng.
-- Ngoại lệ chỉ cho B1: session chính tự tra (Grep, Glob, Read source, `platforms.md`, chuẩn), không giới hạn lượng
-  đọc, và ghi dữ kiện kèm file:line vào `01-requirements.md` ngay khi tìm thấy, vì kết quả tra quyết định câu hỏi
-  kế; giao subagent thì mất chi tiết và tốn một vòng. B2-B7 giữ dòng `Cấm`.
+- Ngoại lệ chỉ cho B1 (trong lúc chạy skill `requirements-interview` và bước 2 của B1): session chính tự tra (Grep,
+  Glob, Read source, `platforms.md`, chuẩn), không giới hạn lượng đọc, và ghi dữ kiện kèm file:line vào
+  `01-requirements.md` ngay khi tìm thấy, vì kết quả tra quyết định câu hỏi kế; giao subagent thì mất chi tiết và tốn
+  một vòng. B2-B7 giữ dòng `Cấm`.
 
 ## Luật chuyển bước
 
@@ -115,75 +116,28 @@ Dòng `hỏng test có sẵn cần đổi kỳ vọng`, `hỏng không đưa đ�
 
 **Vào:** `STORY`.
 
-Trước câu hỏi đầu tiên, nhận diện nền tảng qua `platforms.md` theo `standards-lookup.md` (đường dẫn: `<Base directory
-của skill này>/../solution-brainstorm/standards-lookup.md`; không có thì Glob
-`**/solution-brainstorm/standards-lookup.md`) và đọc chuẩn tìm được, rồi đọc [`b1-questions.md`](b1-questions.md) (cùng
-thư mục, `${CLAUDE_SKILL_DIR}/b1-questions.md`). Session chính tự nhận diện và đọc chuẩn theo ngoại lệ ở
-`## Session chính là coordinator`, rồi ghi đường dẫn vào `Chuẩn áp dụng`. File này giữ số câu mỗi vòng, số lựa chọn,
-luật lựa chọn, khung câu hỏi và cú pháp trả lời; mỗi câu hỏi viết theo `## Question card` của file đó.
-
-Phỏng vấn người dùng theo cây quyết định, như skill grilling: mỗi vòng hỏi mọi câu đã đủ điều kiện để
-hỏi, chờ trả lời rồi mới tính vòng sau. Người trả lời có thể gần như không biết gì về code, nên:
-
-- Mọi sự thật có trong code do session chính tra và trả lời. Chỉ hỏi những gì người dùng phải quyết định.
-- Story sửa code lệch chuẩn hoặc lẫn trách nhiệm (`## Code cũ bị chạm` của `<Base directory của skill
-  này>/../legacy-refactoring/SKILL.md`): mặc định là characterization test rồi refactor phần chạm tới. Chỉ khi người
-  dùng chọn sửa tại chỗ tối thiểu cho một vùng thì ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc
-  vùng>`; không có dòng đó nghĩa là không đồng ý.
-- Với mỗi constant, flag, config key hay rule story đổi hoặc đặt sau toggle, session chính grep **mọi** tham chiếu
-  (production code, UI, service, test, config/JSON): tìm tên đầy đủ hoặc import trước, rồi literal value khi code
-  chép giá trị (ví dụ `5 * 60`, `300_000`). Ghi từng chỗ dùng kèm file:line vào mục file hoặc khu vực liên quan của
-  `01-requirements.md`, đánh dấu in scope hoặc out of scope kèm lý do.
-- Code nêu làm mẫu: session chính đối chiếu mẫu với **Anti-patterns** và **Outdated signals** của nền
-  tảng trong `platforms.md` và chuẩn, và ghi file:line; mẫu lỗi thời ghi vào mục file hoặc khu vực liên quan của
-  `01-requirements.md` với nhãn `không copy` kèm file:line.
-
-Trước khi trình bản tóm tắt, AC có từ như "giống", "đúng", "đẹp", "không bị đè" mà không có cách đo
-thì viết lại thành điều kiện đo được (con số, mốc so, kịch bản kiểm).
-
-Story có UI khi nó đổi thứ người dùng thấy được: màn hình app, trang web, kể cả CLI và TUI. Tự điền
-trường `UI` khi code và story đã rõ nền tảng, màn hình hay luồng đổi và cách mở tới đó; thiếu điều nào thì hỏi người
-dùng.
-
-Trường `Bằng chứng UI` là `Bằng chứng UI: <không | video | ảnh>`, mặc định `không`: chỉ đặt `video` hay `ảnh`
-khi người dùng yêu cầu rõ quay video hay chụp ảnh trong `STORY` hoặc một câu trả lời; không có câu hỏi riêng
-cho trường này. `UI: không` thì luôn `Bằng chứng UI: không`.
-
-Khi `Bằng chứng UI` khác `không`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài hay người
-kiểm, B1 hỏi trong cùng vòng (mỗi câu theo `## Question card` của `b1-questions.md`): thiết bị hoặc emulator nào (hay có
-sẵn không); tài khoản test hay môi trường nào; cách đưa config hoặc feature flag cho app (JSON local, remote config,
-build flag, ...). Ghi câu trả lời vào mục `Môi trường chạy` của `01-requirements.md`. Không ghi secret: chỉ ghi "người
-dùng cung cấp lúc chạy" hoặc tên env var. Story không cần gì trong số đó thì ghi `Môi trường chạy: không cần`.
-
-Còn quyết định mở thì hỏi thêm vòng; câu trả lời mơ hồ cũng tính là quyết định còn mở: hỏi tiếp đúng câu đó, không
-đoán. Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận.
-Bản tóm tắt có dòng nền tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn
-tuyệt đối của nó theo bước 2 của `standards-lookup.md`.
-Bản tóm tắt có dòng `UI` và dòng `Bằng chứng UI` để người dùng xác nhận cùng.
-Bản tóm tắt có dòng `Kết quả bàn giao: <loại>: <output cụ thể>`, dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` và dòng
-`Các bước` (theo `story-size.md`) để người dùng xác nhận cùng.
-Bản tóm tắt có danh sách chỗ dùng ở trên để người dùng thấy chỗ nào đổi, chỗ nào không.
-Chưa xác nhận thì không sang B2.
+1. Gọi Skill `requirements-interview` (trong plugin: `workflow:requirements-interview`). Dòng đầu của args là
+   `CALLER: feature-workflow`; tiếp theo là dòng `DIR: <DIR>` rồi `STORY`. Skill phỏng vấn người dùng theo
+   `questions.md` của nó, tự tra code theo ngoại lệ ở `## Session chính là coordinator`, và ghi phần yêu cầu của nó vào
+   `01-requirements.md` (chưa có `Trạng thái: xong`).
+2. Skill trả quyền: session chính, vẫn theo ngoại lệ đó, ghi thêm vào `01-requirements.md` dòng `Kết quả bàn giao:
+   <loại>: <output cụ thể>` (theo `deliverable-routing.md`), dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` và dòng `Các bước`
+   (theo `story-size.md`), mục `Lệnh build và test` (mọi lệnh build, test và check của repo), và dòng `auto pilot` khi
+   một câu trả lời bật nó (`## Khởi tạo`).
+3. Trình một bản tóm tắt gồm phần của skill (theo `## Bản tóm tắt` của skill) và các dòng ở bước 2, rồi chờ người dùng
+   xác nhận. Bản tóm tắt có dòng `Kết quả bàn giao: <loại>: <output cụ thể>`, dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` và
+   dòng `Các bước` (theo `story-size.md`) để người dùng xác nhận cùng. Người dùng sửa thì cập nhật file; câu trả lời mở
+   thêm quyết định thì hỏi tiếp theo `questions.md` của skill. Chưa xác nhận thì không sang B2.
 
 **Ra:** `01-requirements.md` gồm: mục tiêu; dòng `Kết quả bàn giao: <loại>: <output cụ thể>`; trường `Quy mô:
-<nhỏ|vừa|lớn> - <lý do>`; dòng `Các bước`; bảng AC theo khung dưới; trường `UI`; trường `Bằng chứng UI`; mục `Môi trường
-chạy`; ngoài phạm vi; các quyết định (câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi
-ro bug; file hoặc khu vực liên quan (kèm danh sách chỗ dùng ở trên và các mẫu `không copy`, nếu có); mục `Lệnh build và
-test` (mọi lệnh build, test và check của repo); ràng buộc bất biến người dùng nêu, nếu có; mục `Chuẩn áp dụng` ghi những
-gì `standards-lookup.md` bảo ghi (nền tảng, đường dẫn tuyệt đối tới chuẩn hoặc `không có`, thứ tự ưu tiên).
+<nhỏ|vừa|lớn> - <lý do>`; dòng `Các bước`; bảng AC; trường `UI`; trường `Bằng chứng UI`; mục `Môi trường chạy`; ngoài
+phạm vi; các quyết định (câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi ro bug; file
+hoặc khu vực liên quan (kèm danh sách chỗ dùng và các mẫu `không copy`, nếu có); mục `Lệnh build và test`; ràng buộc bất
+biến người dùng nêu, nếu có; mục `Chuẩn áp dụng`. Khung các mục của skill nằm ở `## Output` của nó.
 
-```markdown
-| # | AC |
-|---|---|
-| 1 | <điều kiện đo được> |
-```
-
-Trường `UI` là `UI: không`, hoặc `UI: <nền tảng>: <màn hình/luồng đổi>, <cách mở tới đó>`; B7 dựa vào
-nó và `Bằng chứng UI` để quyết định có lấy bằng chứng UI hay không. Bảng AC còn ô trống, hoặc thiếu trường `UI` thì chưa
-ghi `Trạng thái: xong` và chưa sang B2.
-
-Build và test không làm AC: chúng thuộc mục `Lệnh build và test`, chạy riêng một lần sau khi code xong.
-Bảng AC chỉ ghi hành vi thấy được.
+B7 dựa vào trường `UI` và `Bằng chứng UI` để quyết định có lấy bằng chứng UI hay không. Bảng AC còn ô trống, hoặc thiếu
+trường `UI` thì chưa ghi `Trạng thái: xong` và chưa sang B2. Build và test không làm AC: chúng thuộc mục `Lệnh build và
+test`, chạy riêng một lần sau khi code xong.
 
 ## B2. Tìm giải pháp
 

@@ -1,0 +1,104 @@
+---
+name: requirements-interview
+description: Phỏng vấn người dùng bằng question card để chốt yêu cầu và AC đo được của một story trước khi code. Dùng khi người dùng gõ /requirements-interview, "chốt yêu cầu", "lấy yêu cầu", hoặc khi /feature-workflow B1 gọi. Không dùng để tìm giải pháp (solution-brainstorm) hay viết ticket (issue-writing).
+argument-hint: <story hoặc Jira key>
+---
+
+# Requirements Interview
+
+Chốt yêu cầu của một story bằng cách phỏng vấn người dùng, tự tra code để trả lời những gì code đã có, và chỉ hỏi
+những gì người dùng phải quyết định. Kết quả là bản yêu cầu có AC đo được.
+
+## Đầu vào
+
+- `STORY` = `$ARGUMENTS`. Rỗng thì hỏi người dùng muốn làm gì, không đoán.
+- Có Jira key (kể cả nằm trong URL): dùng skill `jira-lookup` lấy title và description làm `STORY`.
+- Dòng đầu của args là `CALLER: feature-workflow`: chế độ caller. Các dòng kế là `DIR: <đường dẫn>` rồi `STORY`.
+  Không có dòng đó: chạy riêng.
+
+## Nhận diện chuẩn
+
+Trước câu hỏi đầu tiên, nhận diện nền tảng qua `platforms.md` theo `standards-lookup.md` (đường dẫn: `<Base directory
+của skill này>/../solution-brainstorm/standards-lookup.md`; không có thì Glob
+`**/solution-brainstorm/standards-lookup.md`) và đọc chuẩn tìm được, rồi đọc [`questions.md`](questions.md) (cùng
+thư mục, `${CLAUDE_SKILL_DIR}/questions.md`). Tự nhận diện và đọc chuẩn, rồi ghi đường dẫn vào `Chuẩn áp dụng`. File
+`questions.md` giữ số câu mỗi vòng, số lựa chọn, luật lựa chọn, khung câu hỏi và cú pháp trả lời; mỗi câu hỏi viết theo
+`## Question card` của file đó.
+
+## Phỏng vấn
+
+Phỏng vấn người dùng theo cây quyết định, như skill grilling: mỗi vòng hỏi mọi câu đã đủ điều kiện để
+hỏi, chờ trả lời rồi mới tính vòng sau. Tự tra code (Grep, Glob, Read), không giới hạn lượng đọc, và ghi dữ kiện kèm
+file:line ngay khi tìm thấy, vì kết quả tra quyết định câu hỏi kế. Người trả lời có thể gần như không biết gì về code,
+nên:
+
+- Mọi sự thật có trong code do bạn tra và trả lời. Chỉ hỏi những gì người dùng phải quyết định.
+- Story sửa code lệch chuẩn hoặc lẫn trách nhiệm (`## Code cũ bị chạm` của `<Base directory của skill
+  này>/../legacy-refactoring/SKILL.md`): mặc định là characterization test rồi refactor phần chạm tới. Chỉ khi người
+  dùng chọn sửa tại chỗ tối thiểu cho một vùng thì ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc
+  vùng>`; không có dòng đó nghĩa là không đồng ý.
+- Với mỗi constant, flag, config key hay rule story đổi hoặc đặt sau toggle, grep **mọi** tham chiếu
+  (production code, UI, service, test, config/JSON): tìm tên đầy đủ hoặc import trước, rồi literal value khi code
+  chép giá trị (ví dụ `5 * 60`, `300_000`). Ghi từng chỗ dùng kèm file:line vào mục file hoặc khu vực liên quan,
+  đánh dấu in scope hoặc out of scope kèm lý do.
+- Code nêu làm mẫu: đối chiếu mẫu với **Anti-patterns** và **Outdated signals** của nền tảng trong `platforms.md` và
+  chuẩn, và ghi file:line; mẫu lỗi thời ghi vào mục file hoặc khu vực liên quan với nhãn `không copy` kèm file:line.
+
+Trước khi trình bản tóm tắt, AC có từ như "giống", "đúng", "đẹp", "không bị đè" mà không có cách đo
+thì viết lại thành điều kiện đo được (con số, mốc so, kịch bản kiểm).
+
+Story có UI khi nó đổi thứ người dùng thấy được: màn hình app, trang web, kể cả CLI và TUI. Tự điền
+trường `UI` khi code và story đã rõ nền tảng, màn hình hay luồng đổi và cách mở tới đó; thiếu điều nào thì hỏi người
+dùng.
+
+Trường `Bằng chứng UI` là `Bằng chứng UI: <không | video | ảnh>`, mặc định `không`: chỉ đặt `video` hay `ảnh`
+khi người dùng yêu cầu rõ quay video hay chụp ảnh trong `STORY` hoặc một câu trả lời; không có câu hỏi riêng
+cho trường này. `UI: không` thì luôn `Bằng chứng UI: không`.
+
+Khi `Bằng chứng UI` khác `không`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài hay người
+kiểm, hỏi trong cùng vòng (mỗi câu theo `## Question card` của `questions.md`): thiết bị hoặc emulator nào (hay có
+sẵn không); tài khoản test hay môi trường nào; cách đưa config hoặc feature flag cho app (JSON local, remote config,
+build flag, ...). Ghi câu trả lời vào mục `Môi trường chạy`. Không ghi secret: chỉ ghi "người dùng cung cấp lúc chạy"
+hoặc tên env var. Story không cần gì trong số đó thì ghi `Môi trường chạy: không cần`.
+
+Còn quyết định mở thì hỏi thêm vòng; câu trả lời mơ hồ cũng tính là quyết định còn mở: hỏi tiếp đúng câu đó, không
+đoán. Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận.
+
+## Bản tóm tắt
+
+Bản tóm tắt có dòng nền tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn tuyệt đối của
+nó theo bước 2 của `standards-lookup.md`. Bản tóm tắt có dòng `UI` và dòng `Bằng chứng UI` để người dùng xác nhận cùng.
+Bản tóm tắt có danh sách chỗ dùng ở trên để người dùng thấy chỗ nào đổi, chỗ nào không. Chưa xác nhận thì chưa xong.
+
+## Output
+
+Bản yêu cầu gồm: mục tiêu; bảng AC theo khung dưới; trường `UI`; trường `Bằng chứng UI`; mục `Môi trường chạy`; ngoài
+phạm vi; các quyết định (câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi ro bug; file
+hoặc khu vực liên quan (kèm danh sách chỗ dùng ở trên và các mẫu `không copy`, nếu có); ràng buộc bất biến người dùng
+nêu, nếu có; mục `Chuẩn áp dụng` ghi những gì `standards-lookup.md` bảo ghi (nền tảng, đường dẫn tuyệt đối tới chuẩn
+hoặc `không có`, thứ tự ưu tiên).
+
+```markdown
+| # | AC |
+|---|---|
+| 1 | <điều kiện đo được> |
+```
+
+Trường `UI` là `UI: không`, hoặc `UI: <nền tảng>: <màn hình/luồng đổi>, <cách mở tới đó>`. Bảng AC còn ô trống, hoặc
+thiếu trường `UI` thì chưa xong.
+
+Build và test không làm AC: chúng chạy riêng sau khi code xong. Bảng AC chỉ ghi hành vi thấy được.
+
+- Chạy riêng: trình bản tóm tắt, chờ xác nhận, rồi in bản yêu cầu đã xác nhận trong chat. Không ghi file.
+- Chế độ caller: khi không còn quyết định nào mở, ghi bản yêu cầu vào `<DIR>/01-requirements.md`, không ghi dòng
+  `Trạng thái: xong` và không tự trình bản tóm tắt; trả quyền cho caller. Caller thêm trường của nó, trình bản tóm tắt
+  và chờ người dùng xác nhận.
+
+## Không làm
+
+Không sửa code, không tạo nhánh, không commit. Chạy riêng thì không ghi file.
+
+## Báo cáo
+
+Chạy riêng: bản yêu cầu đã xác nhận và các quyết định còn để ngỏ (nếu có). Chế độ caller: một dòng đường dẫn
+`01-requirements.md` đã ghi.

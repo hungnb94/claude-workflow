@@ -1,6 +1,6 @@
 # Standards lookup
 
-Read by `solution-brainstorm` (Step 1) and `feature-workflow` (B1). This is the only place that says how to
+Read by `solution-brainstorm` (Step 1) and `requirements-interview`. This is the only place that says how to
 turn `platforms.md` into the standards a task follows. Change the procedure here, not in a caller.
 
 1. Read `platforms.md` (next to this file). A section matches when at least one signal on its **Detect**

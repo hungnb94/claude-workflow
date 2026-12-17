@@ -1,7 +1,7 @@
-# Câu hỏi B1
+# Câu hỏi phỏng vấn
 
-Đọc bởi B1 của `/feature-workflow` trước câu hỏi đầu tiên. Con số, luật lựa chọn và khung câu hỏi của B1
-chỉ nằm ở đây; sửa ở đây, không chép vào `SKILL.md`.
+Đọc bởi `requirements-interview` trước câu hỏi đầu tiên. Con số, luật lựa chọn và khung câu hỏi của cuộc phỏng
+vấn chỉ nằm ở đây; sửa ở đây, không chép vào `SKILL.md`.
 
 ## Counts
 
@@ -24,8 +24,8 @@ chỉ nằm ở đây; sửa ở đây, không chép vào `SKILL.md`.
   (một dòng in, một nhãn, một tên cột) là cùng một hướng: gộp lại và tìm một hướng khác; và không có
   hai hàng cùng nội dung ở cột Người dùng thấy gì.
 - Mỗi hàng tự đứng được: không ô nào mô tả bằng tham chiếu tới hàng khác ("Như (x)", "giống (x)").
-- Lựa chọn nói về yêu cầu (người dùng thấy gì, làm tới đâu), không về cách code: việc đó của B2. Câu
-  mà các lựa chọn chỉ khác nhau ở cách code thì không hỏi ở B1.
+- Lựa chọn nói về yêu cầu (người dùng thấy gì, làm tới đâu), không về cách code: việc đó của
+  `solution-brainstorm`. Câu mà các lựa chọn chỉ khác nhau ở cách code thì không hỏi ở đây.
 - Hàng xếp theo Mức từ Low tới High, kể cả hàng ngoài khung. Mức là phạm vi và công sức của lựa chọn:
   Low, Mid hoặc High.
 - Đúng 1 hàng có ⭐, là lựa chọn trong dòng `➡️ Đề xuất`.

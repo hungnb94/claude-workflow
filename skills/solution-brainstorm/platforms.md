@@ -1,7 +1,7 @@
 # Platforms
 
 Registry read through `standards-lookup.md`
-(next to this file) by `solution-brainstorm` Step 1 and `feature-workflow` B1.
+(next to this file) by `solution-brainstorm` Step 1 and `requirements-interview`.
 Each `##` section is one platform.
 To add a platform, add a section here; do not edit a caller.
 
