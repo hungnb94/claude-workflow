@@ -1383,7 +1383,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"`{TICKET['review']}`", skip)
         self.assertNotIn("`05-review-<n>.md`", skip)
         count = flat(section(size, "## Số subagent"))
-        for token in ("Trước", "Sau", f"`{AGENTS['plan_review']}`", f"`{AGENTS['implement']}`", f"`{AGENTS['review']}`", f"`{AGENTS['verify']}`", "0 (profile `nhỏ`", "tối đa 6"):
+        for token in ("Trước", "Sau", f"`{AGENTS['plan_review']}`", f"`{AGENTS['implement']}`", f"`{AGENTS['review']}`", f"`{AGENTS['verify']}`", "0 (profile `nhỏ`", "tối đa 5"):
             with self.subTest(token=token):
                 self.assertIn(token, count)
         self.assertNotIn("judge", count)
@@ -1392,11 +1392,15 @@ class TestVerifyIntegrity(unittest.TestCase):
         after = [c.strip() for c in count_rows[3].strip("|").split("|")]
         self.assertEqual(after[0], "Sau")
         self.assertEqual(after[5], f"1 `{AGENTS['verify']}`")
+        before = [c.strip() for c in count_rows[2].strip("|").split("|")]
+        self.assertEqual((before[1], before[7]), ("0", "8"))
+        self.assertEqual((after[1], after[7]), ("0", "5-9"))
+        self.assertNotIn("Explore", count)
         for token in (f"1 `{AGENTS['review']}`", f"1 `{AGENTS['review_check']}` chỉ khi có Blocker/Major", f"1 `{AGENTS['implement']}`", "(`diff-check`)", f"1 `{AGENTS['verify']}` khi có sửa"):
             with self.subTest(review_column=token):
                 self.assertIn(token, after[6])
         self.assertNotIn("một lần review", count)
-        self.assertIn("(tối đa 10)", count)
+        self.assertIn("(tối đa 9)", count)
         b2 = flat(read("skills", "feature-workflow", "SKILL.md").split("## B2.", 1)[1].split("## B3.", 1)[0])
         for token in ("`SIZE: <nhỏ|vừa|lớn>`", "phần trước ` - `"):
             self.assertIn(token, b2)
