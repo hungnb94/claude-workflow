@@ -2455,6 +2455,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         rules = body.split("## Luật chuyển bước", 1)[1].split("\n## ", 1)[0]
         self.assertIn("`Explore`", rules)
         self.assertIn("dòng tóm tắt và các dòng\n  lỗi", rules)
+        keep_small = flat(rules.split("- Giữ context của session chính nhỏ:", 1)[1].split("\n- ", 1)[0])
+        for token in ("từ B2", "ngoại lệ"):
+            with self.subTest(token=token):
+                self.assertIn(token, keep_small)
+        resume = flat(read("skills", "feature-workflow", "resume.md"))
+        read_ban = resume.split("không đọc diff hay source", 1)[1].split("; ", 1)[0]
+        self.assertIn("trừ B1", read_ban)
 
         b3 = body.split(f"## {STEPS['code']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0]
         spawn = b3.split("\n5. ", 1)[1].split("\n6. ", 1)[0]
