@@ -25,16 +25,19 @@
    - `COMMENT_POLICY`: `<Base directory của skill này>/../solution-brainstorm/comment-policy.md`.
    - `COMMIT_STYLE`: `<Base directory của skill này>/../atomic-commit/SKILL.md`.
    - `LEGACY_RULES`: `<Base directory của skill này>/../legacy-refactoring/SKILL.md`.
+   - `STORY_BASE`: `BASE` trong `04-implementation.md`.
 
-   Agent làm lần lượt từng dòng: code theo TDD nếu repo có test (test của dòng đỏ rồi xanh), chỉ chạy
-   test của dòng, không chạy lệnh của `Lệnh build và test` (B5 chạy chúng), xanh mới tự commit dòng đó
-   (chỉ `git add -- <file>`, không `--no-verify`), rồi sang dòng sau.
+   Agent làm lần lượt từng dòng: viết test của dòng trước rồi code nếu repo có test, không chạy test,
+   build hay lint nào (test đã viết chạy lần đầu ở B5), tự commit dòng đó (chỉ `git add -- <file>`, không
+   `--no-verify`), rồi sang dòng sau. Commit có thể chứa test đỏ cho tới khi B5 và `Vòng sửa` sửa.
 6. Agent trả về thì ghi ngay từng dòng trong `Bảng bước` theo đúng dòng agent trả: `<#> xong <hash>` ghi
    `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, `<#> chưa` giữ `chưa`. `<commit>` chép
    nguyên `<hash>`, kể cả dạng `<refactor-hash>+<hash>` của mục có commit `refactor` riêng; `<lý do>`
    chép nguyên, kể cả `(giữ refactor <refactor-hash>)`. Chép nguyên từng dòng trong
    `Việc phát sinh` của nó (giữ tag `[lỗi thời]`) vào mục cùng tên của `04-implementation.md`; không làm luôn
    việc ngoài phạm vi.
+   Chép các dòng test của mục (`<#> | <file test>` hoặc `<#> | không có test của mục: <lý do>`) vào mục
+   `## Test của mục` của `04-implementation.md`.
    Chép khối `Cải thiện` của nó (`<#> <loại>: <mô tả>` hoặc `<#> không có cải thiện: <lý do>`) vào mục
    `## Cải thiện` của `04-implementation.md`.
    Có dòng `hỏng` hoặc agent trả `lỗi`: dừng, không chạy lô sau, báo người dùng lỗi và những gì đã thử.
@@ -45,9 +48,10 @@
    `blocker-decision.md`; không chọn thì dừng.
 7. Mọi dòng đã `xong`: đọc `git log --oneline BASE..HEAD`, rồi giao kiểm diff cho một `fw-5-review-check`
    mới (trong plugin: `workflow:fw-5-review-check`) với `LOẠI: diff-check`, `BASE`, `REQUIREMENTS`,
-   `COMMENT_POLICY`, `STANDARDS` và `ITEMS` (các dòng của `Bảng bước`). Agent chạy `git diff BASE..HEAD`,
-   kiểm không test hay assertion nào bị xoá, skip hay nới lỏng (trừ ngoại lệ ở `## Đường cũ bị thay` của
-   `legacy-refactoring`) và không file nào nằm ngoài yêu cầu; session
+   `COMMENT_POLICY`, `STANDARDS`, `STORY_BASE` (cùng `BASE`) và `ITEMS` (các dòng của `Bảng bước`, mỗi dòng kèm
+   dòng của nó trong `## Test của mục`). Agent chạy `git diff BASE..HEAD`, kiểm mỗi dòng có hành vi mới có test
+   trong commit của nó, kiểm không test hay assertion nào bị xoá, skip hay nới lỏng (trừ ngoại lệ ở
+   `## Đường cũ bị thay` của `legacy-refactoring`) và không file nào nằm ngoài yêu cầu; session
    chính không đọc diff. Thay đổi theo một dòng
    `Tự quyết qua brainstorm` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không tính là nới lỏng khi trường
    hợp được guard vẫn bị bắt. B4 không chạy
@@ -58,5 +62,5 @@
    này; sau 2 lần vẫn chưa ổn (đếm các lô sửa diff trong `Số lô`) thì dừng và báo người dùng.
    Commit trộn nhiều thay đổi thì không sửa được vì không viết lại commit: ghi vào `Việc phát sinh` và
    nói trong báo cáo cuối. Không tự
-   sửa code trong session chính. Ghi `Trạng thái: xong` khi mọi dòng `xong` và diff đã kiểm; không
-   dựa vào kết quả kiểm của agent code, vì nó chỉ chạy test của dòng: build và test chạy ở B5.
+   sửa code trong session chính. Ghi `Trạng thái: xong` khi mọi dòng `xong` và diff-check trả `ổn`. Test
+   đã được viết nhưng chưa chạy lần nào: agent code không chạy test, build hay lint; chúng chạy lần đầu ở B5.

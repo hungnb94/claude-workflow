@@ -21,8 +21,8 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    mà `$ARGUMENTS` chỉ là slug: hỏi lại người dùng nội dung story. Ở mọi bước, việc có dòng
    `bỏ qua: <lý do>` trong file Ra coi là xong, không chạy lại (`## Ghi bỏ qua` của
    `${CLAUDE_SKILL_DIR}/story-size.md`).
-2. Có thay đổi chưa commit: đó thường là việc dở của một `fw-4-implement` bị ngắt, chưa qua test của
-   mục. Đề nghị người dùng stash hoặc bỏ, không commit nó; bước đó làm lại bằng một agent mới. Làm bước
+2. Có thay đổi chưa commit: đó thường là việc dở của một `fw-4-implement` bị ngắt, chưa commit
+   xong mục. Đề nghị người dùng stash hoặc bỏ, không commit nó; bước đó làm lại bằng một agent mới. Làm bước
    này trước khi switch nhánh.
 3. Đã có `04-implementation.md`: nhánh ghi trong file đó (mặc định `feature/<SLUG>`) phải còn và chứa
    `BASE` (`git merge-base --is-ancestor <BASE> <nhánh>`); switch sang nhánh đó. Không thoả thì dừng và
