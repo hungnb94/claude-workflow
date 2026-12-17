@@ -72,6 +72,8 @@ thuật ngữ dự án chưa giải thích, hoặc người mới không phân b
 Ghi cú pháp trả lời một lần mỗi vòng, sau câu cuối của vòng, không lặp trong từng câu:
 
 ```markdown
-Trả lời: `yes` (nhận mọi đề xuất), `<số câu><chữ>` như `1c 2a` (chọn theo câu), hoặc trả lời
-tự do.
+Trả lời: `yes` (nhận mọi đề xuất), `<số câu><chữ>` như `1c 2a` (chọn theo câu), `<số câu>?` như `2?`
+(chưa hiểu, giải thích thêm), hoặc trả lời tự do.
 ```
+
+Câu có `<số câu>?` được viết lại đơn giản hơn, không lặp nguyên văn, rồi hỏi lại ở vòng sau.

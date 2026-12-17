@@ -1296,7 +1296,14 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         answer = flat(section(card, "## Trả lời"))
         self.assertIn("một lần mỗi vòng", answer)
-        for token in ("`yes` (nhận mọi đề xuất)", "`<số câu><chữ>` như `1c 2a` (chọn theo câu)", "trả lời tự do"):
+        for token in (
+            "`yes` (nhận mọi đề xuất)",
+            "`<số câu><chữ>` như `1c 2a` (chọn theo câu)",
+            "`<số câu>?`",
+            "chưa hiểu, giải thích thêm",
+            "viết lại đơn giản hơn, không lặp nguyên",
+            "trả lời tự do",
+        ):
             with self.subTest(answer=token):
                 self.assertIn(token, answer)
 
