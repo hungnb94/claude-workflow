@@ -24,8 +24,8 @@ Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 7 bước."
 - `SLUG`: Jira key nếu có; `STORY` trùng tên một thư mục trong `<ROOT><PROJECT>/` hoặc `<repo root>/.workflows/`
   thì dùng tên đó; còn lại kebab-case tối đa 4 từ. `DIR` không có file thì theo mục `Chuyển ticket cũ` của
   `ticket-dir.md` trước. `DIR` đã có file, hoặc nhánh `feature/<SLUG>` đã tồn tại: hỏi muốn làm tiếp (theo mục
-  `Làm tiếp` của `resume.md`), đặt slug mới, hay chạy lại từ đầu (ghi đè file; nhánh cũ do người dùng tự xoá/đổi tên trước).
-  Chạy lại mà `04-implementation.md` cũ có `BASE` và `BASE..HEAD` còn commit trên nhánh hiện tại: liệt kê
+  `Làm tiếp` của `resume.md`), đặt slug mới, hay chạy lại từ đầu (ghi đè file; nhánh cũ do người dùng tự xoá/đổi tên
+  trước). Chạy lại mà `04-implementation.md` cũ có `BASE` và `BASE..HEAD` còn commit trên nhánh hiện tại: liệt kê
   các commit đó và hỏi người dùng giữ hay bỏ trước khi ghi đè. Không ghi đè im lặng.
 - `git status --porcelain` có thay đổi chưa commit: liệt kê, hỏi người dùng commit hoặc stash trước, không
   commit lẫn chúng. Người dùng chọn làm tiếp thì theo bước 2 của `resume.md` thay cho dòng này.
@@ -40,6 +40,9 @@ agent và khung trả về: [`coordinator.md`](coordinator.md) (`${CLAUDE_SKILL_
   `git diff --name-only`.
 - Cấm: không đọc source, không đọc nội dung `git diff`, không sửa code, không chạy build hay test, không nạp
   skill chuẩn. Việc đó là của agent trong bảng.
+- Ngoại lệ chỉ cho B1: session chính tự tra (Grep, Glob, Read source, `platforms.md`, chuẩn), không giới hạn lượng
+  đọc, và ghi dữ kiện kèm file:line vào `01-requirements.md` ngay khi tìm thấy, vì kết quả tra quyết định câu hỏi
+  kế; giao subagent thì mất chi tiết và tốn một vòng. B2-B7 giữ dòng `Cấm`.
 
 ## Luật chuyển bước
 
@@ -50,8 +53,8 @@ Hội thoại dài sẽ bị tóm tắt và mất chi tiết; file trong `DIR` t
 - Trước khi làm bước N, đọc file Ra của bước N-1. Thiếu file hoặc thiếu dòng trạng thái thì làm lại bước
   N-1, không đoán nội dung của nó.
 - Xong mỗi bước, báo người dùng một dòng: bước nào xong, file nào.
-- Giữ context của session chính nhỏ: ở mọi bước, việc tìm kiếm hay đọc nhiều file giao subagent
-  `Explore` và chỉ nhận về bản tóm tắt có file:line; output dài của lệnh chỉ giữ dòng tóm tắt và các dòng
+- Giữ context của session chính nhỏ: từ B2 (B1: xem ngoại lệ ở mục coordinator), việc tìm kiếm hay đọc nhiều file giao
+  subagent `Explore` và chỉ nhận về bản tóm tắt có file:line; output dài của lệnh chỉ giữ dòng tóm tắt và các dòng
   lỗi.
 - Trả lời giữa run mâu thuẫn với `Kết quả bàn giao`: theo `## Mâu thuẫn giữa run` của `deliverable-routing.md`.
 - Rút gọn theo `Quy mô` của B1: `${CLAUDE_SKILL_DIR}/story-size.md`; việc bỏ ghi `bỏ qua: <lý do>`,
@@ -100,8 +103,8 @@ verify sau sửa của B6 gọi với `06-review.md`).
 
 ## Đổi kỳ vọng của test có sẵn
 
-Có đề xuất đổi assertion, expected value hay hành vi mà một test có sẵn kiểm: đọc
-[`test-expectation-change.md`](test-expectation-change.md) (`${CLAUDE_SKILL_DIR}/test-expectation-change.md`) rồi làm theo.
+Có đề xuất đổi assertion, expected value hay hành vi mà một test có sẵn kiểm: đọc và làm theo
+[`test-expectation-change.md`](test-expectation-change.md) (`${CLAUDE_SKILL_DIR}/test-expectation-change.md`).
 
 ## Quyết định khi bị chặn
 
@@ -115,32 +118,32 @@ Dòng `hỏng test có sẵn cần đổi kỳ vọng`, `hỏng không đưa đ�
 Trước câu hỏi đầu tiên, nhận diện nền tảng qua `platforms.md` theo `standards-lookup.md` (đường dẫn: `<Base directory
 của skill này>/../solution-brainstorm/standards-lookup.md`; không có thì Glob
 `**/solution-brainstorm/standards-lookup.md`) và đọc chuẩn tìm được, rồi đọc [`b1-questions.md`](b1-questions.md) (cùng
-thư mục, `${CLAUDE_SKILL_DIR}/b1-questions.md`). Việc nhận diện và đọc chuẩn giao cho `Explore`; session chính chỉ ghi
-đường dẫn vào `Chuẩn áp dụng`, không đọc nội dung chuẩn. File này giữ số câu mỗi vòng, số lựa chọn, luật lựa chọn, khung
-câu hỏi và cú pháp trả lời; mỗi câu hỏi viết theo `## Question card` của file đó.
+thư mục, `${CLAUDE_SKILL_DIR}/b1-questions.md`). Session chính tự nhận diện và đọc chuẩn theo ngoại lệ ở
+`## Session chính là coordinator`, rồi ghi đường dẫn vào `Chuẩn áp dụng`. File này giữ số câu mỗi vòng, số lựa chọn,
+luật lựa chọn, khung câu hỏi và cú pháp trả lời; mỗi câu hỏi viết theo `## Question card` của file đó.
 
 Phỏng vấn người dùng theo cây quyết định, như skill grilling: mỗi vòng hỏi mọi câu đã đủ điều kiện để
 hỏi, chờ trả lời rồi mới tính vòng sau. Người trả lời có thể gần như không biết gì về code, nên:
 
-- Mọi sự thật có trong code do `Explore` tra và trả lời; session chính không đọc source. Chỉ hỏi những gì
-  người dùng phải quyết định.
+- Mọi sự thật có trong code do session chính tra và trả lời. Chỉ hỏi những gì người dùng phải quyết định.
 - Story sửa code lệch chuẩn hoặc lẫn trách nhiệm (`## Code cũ bị chạm` của `<Base directory của skill
   này>/../legacy-refactoring/SKILL.md`): mặc định là characterization test rồi refactor phần chạm tới. Chỉ khi người
   dùng chọn sửa tại chỗ tối thiểu cho một vùng thì ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc
   vùng>`; không có dòng đó nghĩa là không đồng ý.
-- Với mỗi constant, flag, config key hay rule story đổi hoặc đặt sau toggle, brief `Explore` grep **mọi**
-  tham chiếu (production code, UI, service, test, config/JSON): tìm tên đầy đủ hoặc import trước, rồi literal
-  value khi code chép giá trị (ví dụ `5 * 60`, `300_000`). Ghi từng chỗ dùng kèm file:line vào mục file hoặc
-  khu vực liên quan của `01-requirements.md`, đánh dấu in scope hoặc out of scope kèm lý do.
-- Code `Explore` nêu làm mẫu: brief `Explore` đối chiếu mẫu với **Anti-patterns** và **Outdated signals** của
-  nền tảng trong `platforms.md` và chuẩn, và trả file:line; mẫu lỗi thời ghi vào mục file hoặc khu vực liên
-  quan của `01-requirements.md` với nhãn `không copy` kèm file:line.
+- Với mỗi constant, flag, config key hay rule story đổi hoặc đặt sau toggle, session chính grep **mọi** tham chiếu
+  (production code, UI, service, test, config/JSON): tìm tên đầy đủ hoặc import trước, rồi literal value khi code
+  chép giá trị (ví dụ `5 * 60`, `300_000`). Ghi từng chỗ dùng kèm file:line vào mục file hoặc khu vực liên quan của
+  `01-requirements.md`, đánh dấu in scope hoặc out of scope kèm lý do.
+- Code nêu làm mẫu: session chính đối chiếu mẫu với **Anti-patterns** và **Outdated signals** của nền
+  tảng trong `platforms.md` và chuẩn, và ghi file:line; mẫu lỗi thời ghi vào mục file hoặc khu vực liên quan của
+  `01-requirements.md` với nhãn `không copy` kèm file:line.
 
 Trước khi trình bản tóm tắt, AC có từ như "giống", "đúng", "đẹp", "không bị đè" mà không có cách đo
 thì viết lại thành điều kiện đo được (con số, mốc so, kịch bản kiểm).
 
 Story có UI khi nó đổi thứ người dùng thấy được: màn hình app, trang web, kể cả CLI và TUI. Tự điền
-trường `UI` khi code và story đã rõ nền tảng, màn hình hay luồng đổi và cách mở tới đó; thiếu điều nào thì hỏi người dùng.
+trường `UI` khi code và story đã rõ nền tảng, màn hình hay luồng đổi và cách mở tới đó; thiếu điều nào thì hỏi người
+dùng.
 
 Trường `Bằng chứng UI` là `Bằng chứng UI: <không | video | ảnh>`, mặc định `không`: chỉ đặt `video` hay `ảnh`
 khi người dùng yêu cầu rõ quay video hay chụp ảnh trong `STORY` hoặc một câu trả lời; không có câu hỏi riêng
@@ -152,12 +155,15 @@ sẵn không); tài khoản test hay môi trường nào; cách đưa config ho�
 build flag, ...). Ghi câu trả lời vào mục `Môi trường chạy` của `01-requirements.md`. Không ghi secret: chỉ ghi "người
 dùng cung cấp lúc chạy" hoặc tên env var. Story không cần gì trong số đó thì ghi `Môi trường chạy: không cần`.
 
-Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận. Bản tóm tắt có dòng nền tảng và
-chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn tuyệt đối của nó theo bước 2 của
-`standards-lookup.md`. Bản tóm tắt có dòng `UI` và dòng `Bằng chứng UI` để người dùng xác nhận cùng. Bản tóm tắt có dòng
-`Kết quả bàn giao: <loại>: <output cụ thể>`, dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` và dòng `Các bước` (theo
-`story-size.md`) để người dùng xác nhận cùng. Bản tóm tắt có danh sách chỗ dùng ở trên để người dùng thấy chỗ nào đổi,
-chỗ nào không. Chưa xác nhận thì không sang B2.
+Còn quyết định mở thì hỏi thêm vòng; câu trả lời mơ hồ cũng tính là quyết định còn mở: hỏi tiếp đúng câu đó, không
+đoán. Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận.
+Bản tóm tắt có dòng nền tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn
+tuyệt đối của nó theo bước 2 của `standards-lookup.md`.
+Bản tóm tắt có dòng `UI` và dòng `Bằng chứng UI` để người dùng xác nhận cùng.
+Bản tóm tắt có dòng `Kết quả bàn giao: <loại>: <output cụ thể>`, dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` và dòng
+`Các bước` (theo `story-size.md`) để người dùng xác nhận cùng.
+Bản tóm tắt có danh sách chỗ dùng ở trên để người dùng thấy chỗ nào đổi, chỗ nào không.
+Chưa xác nhận thì không sang B2.
 
 **Ra:** `01-requirements.md` gồm: mục tiêu; dòng `Kết quả bàn giao: <loại>: <output cụ thể>`; trường `Quy mô:
 <nhỏ|vừa|lớn> - <lý do>`; dòng `Các bước`; bảng AC theo khung dưới; trường `UI`; trường `Bằng chứng UI`; mục `Môi trường
@@ -235,8 +241,8 @@ Làm theo [`b4-code.md`](b4-code.md) (`${CLAUDE_SKILL_DIR}/b4-code.md`) khi vào
 Làm theo [`b5-verify.md`](b5-verify.md) (`${CLAUDE_SKILL_DIR}/b5-verify.md`) khi vào bước này.
 
 **Ra:** `05-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi, comment check) và các
-lần sửa (mốc, dòng agent trả, kết quả kiểm diff, `## Cải thiện`, `## Việc phát sinh`). Ghi `Trạng thái: xong` khi lần chạy
-mới nhất không có lệnh đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
+lần sửa (mốc, dòng agent trả, kết quả kiểm diff, `## Cải thiện`, `## Việc phát sinh`). Ghi `Trạng thái: xong` khi lần
+chạy mới nhất không có lệnh đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
 
 ## B6. Review và sửa
 
@@ -273,8 +279,8 @@ Chạy sau B7, kể cả khi B6 không sửa gì, rồi báo người dùng: nh�
 của lần verify mới nhất (`## Verify sau sửa` của `06-review.md` nếu có, không thì `05-verify.md`),
 kết quả comment check của lần verify mới nhất (exit code, số hit, các
 dòng hit), trạng thái B7 của lần chạy B7 mới nhất (từ `07-evidence.md`) kèm đường dẫn tuyệt đối tới từng file video
-hoặc ảnh để người dùng tự xem, các commit sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và của B6 (từ `Mốc sửa` tới `HEAD`),
-Blocker hoặc Major còn lại (không tính phát hiện bị bác), Minor đã bỏ qua (các dòng `hỏng` và `không sửa` trong
+hoặc ảnh để người dùng tự xem, các commit sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và của B6 (từ `Mốc sửa` tới
+`HEAD`), Blocker hoặc Major còn lại (không tính phát hiện bị bác), Minor đã bỏ qua (các dòng `hỏng` và `không sửa` trong
 mục `## Minor` của `06-review.md`), "Phát hiện bị bác" (các dòng trong mục
 `## Phát hiện bị bác` của `06-review.md`, kèm bằng chứng bác, để người dùng tự xem lại), `Việc phát sinh`,
 `Cải thiện` (các dòng `## Cải thiện` của `04-implementation.md`, `06-review.md` và các lần sửa của

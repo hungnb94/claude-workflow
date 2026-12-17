@@ -71,9 +71,10 @@ The workflow asks you questions in B1 and waits for you to confirm the requireme
 solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pilot` (or the token `auto`) in the
 `/feature-workflow` args to skip the B2 question; B3 then picks the option by rule:
 
-1. **B1 Requirements**: interviews you with question cards
-   ([`b1-questions.md`](skills/feature-workflow/b1-questions.md)) until the acceptance criteria are measurable,
-   and records whether the story has UI and whether you asked for a video or screenshots (default: none).
+1. **B1 Requirements**: interviews you in plain words with question cards
+   ([`b1-questions.md`](skills/feature-workflow/b1-questions.md)), looks up the code itself, and keeps asking
+   until no decision is open and the acceptance criteria are measurable. It also records whether the story has UI
+   and whether you asked for a video or screenshots (default: none).
 2. **B2 Solution**: runs Solution Brainstorm in caller mode and passes the story size,
    so a small story runs the lighter `nhỏ` profile. Then it stops, shows the options and the recommendation, and
    waits for your pick (recorded as `Người dùng chọn: ...` in `02-solution.md`); with auto pilot it does not stop.

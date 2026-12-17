@@ -61,9 +61,9 @@ spawn một lần mỗi lần kiểm phát hiện (không mỗi phát hiện), c
 
 | | B1 | B2 | B3 | B4 | B5 | B6 | Tổng |
 |---|---|---|---|---|---|---|---|
-| Trước | 1 `Explore` | 1 generator | 1 `fw-3-plan` + 1 `fw-3-plan-review` | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-6-verify` | 1 `fw-5-review` + 1 `fw-5-review-check` | 9 |
-| Sau | 1 `Explore` | 0 (profile `nhỏ`, viết inline) | 1 `fw-3-plan` (bỏ review kế hoạch) | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-6-verify` | 1 `fw-5-review` (+ 1 `fw-5-review-check` chỉ khi có Blocker/Major; + 1 `fw-4-implement`, 1 `fw-5-review-check` (`diff-check`), 1 `fw-6-verify` khi có sửa) | 6-10 |
+| Trước | 0 | 1 generator | 1 `fw-3-plan` + 1 `fw-3-plan-review` | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-6-verify` | 1 `fw-5-review` + 1 `fw-5-review-check` | 8 |
+| Sau | 0 | 0 (profile `nhỏ`, viết inline) | 1 `fw-3-plan` (bỏ review kế hoạch) | 1 `fw-4-implement` + 1 `fw-5-review-check` | 1 `fw-6-verify` | 1 `fw-5-review` (+ 1 `fw-5-review-check` chỉ khi có Blocker/Major; + 1 `fw-4-implement`, 1 `fw-5-review-check` (`diff-check`), 1 `fw-6-verify` khi có sửa) | 5-9 |
 
-Không có Blocker/Major và không có sửa ở B6: 1 `Explore`, 1 `fw-3-plan`, 1 `fw-4-implement`, 1 `fw-5-review-check`
-(`diff-check`), 1 `fw-6-verify`, 1 `fw-5-review` (tối đa 6). Có Blocker/Major và có sửa ở B6: thêm 1 `fw-5-review-check`
-(kiểm phát hiện), 1 `fw-4-implement`, 1 `fw-5-review-check` (`diff-check`) và 1 `fw-6-verify` (tối đa 10).
+Không có Blocker/Major và không có sửa ở B6: 1 `fw-3-plan`, 1 `fw-4-implement`, 1 `fw-5-review-check`
+(`diff-check`), 1 `fw-6-verify`, 1 `fw-5-review` (tối đa 5). Có Blocker/Major và có sửa ở B6: thêm 1 `fw-5-review-check`
+(kiểm phát hiện), 1 `fw-4-implement`, 1 `fw-5-review-check` (`diff-check`) và 1 `fw-6-verify` (tối đa 9).

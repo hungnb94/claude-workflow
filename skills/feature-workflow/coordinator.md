@@ -9,7 +9,6 @@ chính ghi vào `DIR`.
 
 | Việc | Agent | File Ra trong `DIR` | Ai ghi |
 |---|---|---|---|
-| B1 đọc `platforms.md`, chuẩn và dữ kiện code | `Explore` | không (tóm tắt có file:line) | session chính ghi đường dẫn vào `01-requirements.md` |
 | B3 viết `03-plan.md`, áp fix của review | `fw-3-plan` | `03-plan.md` | agent |
 | B3 review kế hoạch | `fw-3-plan-review` | `03-plan.md` mục `## Review kế hoạch` | session chính, từ text agent trả |
 | B4 code từng lô, `Vòng sửa` | `fw-4-implement` | không (commit; dòng `<#> xong <hash>`) | session chính ghi vào `04-implementation.md` |

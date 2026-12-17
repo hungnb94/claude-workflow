@@ -29,9 +29,6 @@ chỉ nằm ở đây; sửa ở đây, không chép vào `SKILL.md`.
 - Hàng xếp theo Mức từ Low tới High, kể cả hàng ngoài khung. Mức là phạm vi và công sức của lựa chọn:
   Low, Mid hoặc High.
 - Đúng 1 hàng có ⭐, là lựa chọn trong dòng `➡️ Đề xuất`.
-- Trước khi gửi vòng câu hỏi, soát từng câu theo các luật trên và viết lại câu trượt, nhất là: hàng theo
-  chuẩn có ghi chuẩn nó theo, không ô nào dẫn tới hàng khác, không có hai hàng chỉ khác một chi tiết
-  người dùng thấy.
 
 ## Question card
 
@@ -41,9 +38,10 @@ code, nên viết bằng lời thường.
 ```markdown
 ❓ **Q1** - **<tiêu đề>**
 
-- Quyết định cần chốt: <một câu>; nếu chọn sai: <hậu quả>
-- Bối cảnh: phần nào của hệ thống, hiện đang chạy ra sao (dẫn file:line hoặc màn hình), giải thích
-  thuật ngữ bằng lời thường.
+- Quyết định cần chốt: <một câu>
+- Vì sao quan trọng: chọn sai thì người dùng thấy hỏng gì
+- Bối cảnh: <1-2 câu lời thường tả cái người dùng thấy hôm nay>; phần nào của hệ thống, hiện đang chạy ra
+  sao (dẫn file:line hoặc màn hình).
 
 | Lựa chọn | Mức | Người dùng thấy gì | Impact lên code và rủi ro bug | Khi nào chọn |
 |---|---|---|---|---|
@@ -60,13 +58,21 @@ code, nên viết bằng lời thường.
 ⭐ đặt ở hàng được đề xuất, hàng nào cũng được; khung đặt nó ở (c) chỉ làm ví dụ. Số hàng ở mỗi Mức tuỳ
 câu, không cần đều.
 
+Luật lời thường: mỗi thuật ngữ dự án (class, module, flag, tên màn hình) giải thích ở lần đầu xuất hiện hoặc thay bằng
+cái người dùng thấy. Trong bảng, cột `Người dùng thấy gì` bắt buộc có ví dụ cụ thể (màn hình, giá trị hoặc kịch bản).
+
 Câu chỉ có 2 lựa chọn thì bảng có 2 hàng (a), (b), và dòng `Quyết định cần chốt` nói vì sao chỉ có 2.
+
+Trước khi gửi vòng, soát từng câu theo các luật ở `## Luật lựa chọn` và khung card trên, rồi soát thêm: card còn
+thuật ngữ dự án chưa giải thích, hoặc người mới không phân biệt được các lựa chọn, thì viết lại câu đó.
 
 ## Trả lời
 
 Ghi cú pháp trả lời một lần mỗi vòng, sau câu cuối của vòng, không lặp trong từng câu:
 
 ```markdown
-Trả lời: `yes` (nhận mọi đề xuất), `<số câu><chữ>` như `1c 2a` (chọn theo câu), hoặc trả lời
-tự do.
+Trả lời: `yes` (nhận mọi đề xuất), `<số câu><chữ>` như `1c 2a` (chọn theo câu), `<số câu>?` như `2?`
+(chưa hiểu, giải thích thêm), hoặc trả lời tự do.
 ```
+
+Câu có `<số câu>?` được viết lại đơn giản hơn, không lặp nguyên văn, rồi hỏi lại ở vòng sau.

@@ -7,7 +7,8 @@ Context đầy hoặc session bị ngắt thì người dùng có thể mở ses
 `DIR` không có file: theo mục `Chuyển ticket cũ` của [`ticket-dir.md`](ticket-dir.md).
 
 Làm tiếp chỉ cần các file trong `DIR` và các lệnh git ngắn của `## Session chính là coordinator` trong
-`SKILL.md` (`git status --porcelain`, `git log --oneline`, `git diff --name-only`); không đọc diff hay source,
+`SKILL.md` (`git status --porcelain`, `git log --oneline`, `git diff --name-only`); không đọc diff hay source
+(trừ B1: xem ngoại lệ ở `## Session chính là coordinator`),
 việc cần đọc chúng giao agent theo bảng trong [`coordinator.md`](coordinator.md).
 
 Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` theo luật `Retry trên Opus` của
