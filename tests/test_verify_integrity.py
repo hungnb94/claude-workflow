@@ -2201,7 +2201,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         }
         for name, description in descriptions.items():
             with self.subTest(manifest=name):
-                self.assertTrue(description.startswith("Six-step feature workflow ("), description)
+                self.assertTrue(description.startswith("Seven-step feature workflow ("), description)
                 self.assertNotIn("Four-step", description)
                 self.assertIn("build and test verify", description)
                 self.assertIn("UI evidence", description)
