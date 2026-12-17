@@ -521,7 +521,6 @@ ROLE_SKILLS = {
     "fw-3-plan-review": STANDARD_SKILLS,
     "fw-4-implement": STANDARD_SKILLS + ["atomic-commit"],
     "fw-5-review": STANDARD_SKILLS,
-    "fw-5-review-check": STANDARD_SKILLS,
 }
 
 

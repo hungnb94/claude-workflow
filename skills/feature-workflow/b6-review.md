@@ -42,24 +42,17 @@
    Bước này không chạy B5 hay B7, và
    không thêm dòng vào `Bảng bước` của `04-implementation.md` đã xong.
 4. Có commit sửa (`HEAD` khác `Mốc sửa`, kể cả khi agent ở bước 3 không trả dòng `xong` nào,
-   ví dụ commit `refactor` rồi `hỏng`): giao kiểm diff cho một
-   `fw-5-review-check` mới với
-   `LOẠI: diff-check`, `BASE` là `Mốc sửa`, `STORY_BASE` (`BASE` của `04-implementation.md`), `REQUIREMENTS`,
-   `COMMENT_POLICY`, `STANDARDS` và `ITEMS` (các phát hiện đã sửa, kèm dòng test agent trả). Agent kiểm diff
-   của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng, trừ ngoại lệ ở
-   `## Đường cũ bị thay` của `legacy-refactoring`, kể cả luật thay đổi tự quyết ở bước 7 của B4
-   (`${CLAUDE_SKILL_DIR}/b4-code.md`)). Ghi kết quả vào `06-review.md` thành một dòng `Kiểm diff: ổn` hoặc
-   `Kiểm diff: <vấn đề>`. Diff có vấn đề: dừng, báo người dùng, không verify, không báo xong.
-   Diff ổn: spawn một `fw-6-verify` mới như bước 1 của B5 (`${CLAUDE_SKILL_DIR}/b5-verify.md`) và ghi lần chạy
-   vào mục `## Verify sau sửa` của `06-review.md` như bước 2 của B5. Có lệnh đỏ: sửa theo `Vòng sửa` với file của
+   ví dụ commit `refactor` rồi `hỏng`): spawn ngay một `fw-6-verify` mới như bước 1 của B5
+   (`${CLAUDE_SKILL_DIR}/b5-verify.md`), không kiểm diff trước, và ghi lần chạy vào mục `## Verify sau sửa` của
+   `06-review.md` như bước 2 của B5. Có lệnh đỏ: sửa theo `Vòng sửa` với file của
    bước là `06-review.md`, dòng đầu `LOẠI: verify`; các lần sửa và lần chạy lại ghi tiếp vào `## Verify sau sửa`.
-   Không spawn `fw-5-review` lần nữa: commit sửa chỉ qua kiểm diff và verify, không review lại.
+   Không spawn `fw-5-review` lần nữa: commit sửa chỉ qua verify, không review lại; `Báo cáo cuối` liệt kê dải
+   `Mốc sửa..HEAD` ở dòng `chưa review`.
 
 **Ra:** khung của `06-review.md`:
 
    ```markdown
    Mốc sửa: <hash HEAD trước khi spawn fw-4-implement>
-   Kiểm diff: <ổn hoặc vấn đề>
 
    ## Phát hiện
 
@@ -76,5 +69,5 @@ Trạng thái: trống (chưa sửa), `xong <commit>`, `hỏng <lý do>`, `khôn
 `không sửa: ngoài diff`), `đổi ý định: <phương án> (người dùng chọn)`.
 
 `06-review.md` còn có `## Phát hiện bị bác`, `## Cải thiện` và `## Việc phát sinh` như các mục ở bước 2-3. Dòng
-`Mốc sửa` và `Kiểm diff` chỉ có khi có commit sửa. `Trạng thái: xong` khi không có commit sửa (`HEAD` bằng
+`Mốc sửa` chỉ có khi có commit sửa. `Trạng thái: xong` khi không có commit sửa (`HEAD` bằng
 `Mốc sửa`, hoặc không có `Mốc sửa`), hoặc lần chạy mới nhất trong `## Verify sau sửa` không có lệnh đỏ.

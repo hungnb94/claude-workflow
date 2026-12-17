@@ -24,7 +24,7 @@ Mọi lần giao lại cho `fw-4-implement` ở đây theo luật `Retry trên O
    Phát hiện `đổi ý định`: `BLOCKER` là phát hiện (kèm `file:line`), `SUBJECT` là `ý định`; chạy bước 1-2 để có
    shortlist, bỏ bước 3 (không tự quyết), luôn hỏi người dùng ở bước 4. Người dùng chọn một phương án thì giao
    lại phát hiện đó cho `fw-4-implement` như một phát hiện `sửa rõ` của cùng lần sửa (cùng mốc sửa, rồi
-   diff-check và verify của luồng sửa hiện hành); ghi trạng thái `đổi ý định: <phương án> (người dùng chọn)`,
+   verify của luồng sửa hiện hành); ghi trạng thái `đổi ý định: <phương án> (người dùng chọn)`,
    `Báo cáo cuối` liệt kê các dòng này, và không ghi vào `01-requirements.md`.
 3. Tự quyết khi agent trả `auto-decide: đạt`, nghĩa là đủ cả ba:
    (a) phương án đứng đầu theo Total trong dòng `Top 2:` của `Recommendation` của file đó hơn phương án
