@@ -20,6 +20,8 @@ Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 7 bước."
 - Có Jira key (kể cả nằm trong URL): dùng skill `jira-lookup` lấy title và description làm `STORY`.
 - Phân loại kết quả bàn giao theo ý định, không theo từ khoá, bằng [`deliverable-routing.md`](deliverable-routing.md)
   (`${CLAUDE_SKILL_DIR}/deliverable-routing.md`) trước khi tạo nhánh hay chạy B1; chỉ loại `code` đi tiếp.
+- Session đang ở plan mode: chạy B1-B3 trong plan file rồi dừng ở `ExitPlanMode` theo
+  [`plan-mode.md`](plan-mode.md) (`${CLAUDE_SKILL_DIR}/plan-mode.md`); file đó thắng các luật ghi `DIR` bên dưới.
 - `DIR`: theo [`ticket-dir.md`](ticket-dir.md) (`${CLAUDE_SKILL_DIR}/ticket-dir.md`), dùng `SLUG` bên dưới.
 - `SLUG`: Jira key nếu có; `STORY` trùng tên một thư mục trong `<ROOT><PROJECT>/` hoặc `<repo root>/.workflows/`
   thì dùng tên đó; còn lại kebab-case tối đa 4 từ. `DIR` không có file thì theo mục `Chuyển ticket cũ` của
@@ -171,6 +173,7 @@ khuyến nghị, chép từ output của brainstorm; cộng dòng `Người dùn
 4. Giao `fw-3-plan` (trong plugin: `workflow:fw-3-plan`) viết `03-plan.md` cùng bước 1-3 và chia lô; review
    kế hoạch theo `Quy mô` và xử lý phát hiện theo [`plan-review.md`](plan-review.md) (cùng thư mục,
    `${CLAUDE_SKILL_DIR}/plan-review.md`). Ghi `Trạng thái: xong` chỉ khi `03-plan.md` không còn Blocker hay Major mở.
+   Plan mode: xong bước này thì gọi `ExitPlanMode` và chờ duyệt theo `plan-mode.md` trước khi sang B4.
 
 **Ra:** `03-plan.md` gồm: phương án đã chọn và điểm; đánh giá maintain và mở rộng; thiết kế nếu phải tự viết; dòng `Số
 lô`; `Bảng bước`; `Việc phát sinh`; mục `## Review kế hoạch` (kết quả review hoặc dòng `bỏ qua:`).

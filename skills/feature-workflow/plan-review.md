@@ -3,6 +3,10 @@
 Đọc bởi `/feature-workflow` ở bước 4 của B3: ghi `03-plan.md`, chia lô, review kế hoạch và xử lý phát hiện.
 Review kế hoạch chạy đúng một vòng, không có checker.
 
+Plan mode: mọi đường dẫn `REQUIREMENTS`, `SOLUTION`, `PLAN` dưới đây là plan file kèm heading, `fw-3-plan` nhận thêm
+`TRẢ: text`, và session chính ghi text agent trả vào mục `## 03-plan.md` của plan file
+(`${CLAUDE_SKILL_DIR}/plan-mode.md`).
+
 ## Ghi 03-plan.md
 
 Giao `fw-3-plan` (trong plugin: `workflow:fw-3-plan`) ghi vào `03-plan.md` (chưa có dòng trạng thái); truyền

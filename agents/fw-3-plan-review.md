@@ -23,6 +23,8 @@ khi có dòng code nào được viết.
 - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
 - `SOLUTION`: đường dẫn tuyệt đối tới `02-solution.md`.
 - `PLAN`: đường dẫn tuyệt đối tới `03-plan.md`.
+- Caller ở plan mode: ba đường dẫn trên là plan file kèm heading (`## 01-requirements.md`, `## 02-solution.md`,
+  `## 03-plan.md`); chỉ đọc mục đó của plan file.
 - `STANDARDS`: các đường dẫn tuyệt đối tới chuẩn nền tảng (đường dẫn kèm heading nghĩa là chỉ dùng mục
   đó của file), hoặc `không có`.
   Skill chuẩn đã preload qua `skills:`: skill preload và `STANDARDS` cùng tồn tại; `STANDARDS` thắng khi khác,

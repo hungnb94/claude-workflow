@@ -15,6 +15,8 @@ những gì người dùng phải quyết định. Kết quả là bản yêu c�
 - Có Jira key (kể cả nằm trong URL): dùng skill `jira-lookup` lấy title và description làm `STORY`.
 - Dòng đầu của args là `CALLER: feature-workflow`: chế độ caller. Các dòng kế là `DIR: <đường dẫn>` rồi `STORY`.
   Không có dòng đó: chạy riêng.
+- Chế độ caller có thêm dòng `PLAN_FILE: <đường dẫn>` (caller đang ở plan mode): mọi chỗ ghi
+  `<DIR>/01-requirements.md` ghi vào mục `## 01-requirements.md` của plan file đó thay thế, không ghi gì vào `DIR`.
 
 ## Nhận diện chuẩn
 
@@ -91,8 +93,8 @@ Build và test không làm AC: chúng chạy riêng sau khi code xong. Bảng AC
 
 - Chạy riêng: trình bản tóm tắt, chờ xác nhận, rồi in bản yêu cầu đã xác nhận trong chat. Không ghi file.
 - Chế độ caller: khi không còn quyết định nào mở, ghi bản yêu cầu vào `<DIR>/01-requirements.md`, không ghi dòng
-  `Trạng thái: xong` và không tự trình bản tóm tắt; trả quyền cho caller. Caller thêm trường của nó, trình bản tóm tắt
-  và chờ người dùng xác nhận.
+  `Trạng thái: xong` và không tự trình bản tóm tắt; trả quyền cho caller. Có `PLAN_FILE`: ghi vào mục của plan
+  file theo `## Đầu vào`. Caller thêm trường của nó, trình bản tóm tắt và chờ người dùng xác nhận.
 
 ## Không làm
 

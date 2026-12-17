@@ -68,6 +68,10 @@ For a code change, B1 also sets a story size
 a `Các bước` line you confirm: a small story runs fewer subagents, while code (B4), build/test (B5) and review (B6)
 always run when code changes. A resumed run treats a step recorded as `bỏ qua: <reason>` as done.
 
+Started in plan mode ([`plan-mode.md`](skills/feature-workflow/plan-mode.md)), the workflow runs B1-B3 inside the
+plan file with no branch and no write to the ticket folder, then stops at `ExitPlanMode`. Once you approve, it writes
+the three step files to the ticket folder and goes on with B4.
+
 The workflow asks you questions in B1 and waits for you to confirm the requirements, and, after B2, which
 solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pilot` (or the token `auto`) in the
 `/feature-workflow` args to skip the B2 question; B3 then picks the option by rule:
