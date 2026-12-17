@@ -40,9 +40,12 @@ Every section has a **Detect** line. A section is either:
   (use cases, optional) / data (repositories, services).
 - **Patterns**: MVVM with SwiftUI and observable state; unidirectional data flow;
   repository over network and persistence; dependency injection by initializer or environment;
-  structured concurrency (async/await, actors); coordinator or typed navigation path for flow.
+  structured concurrency (async/await, actors); coordinator or typed navigation path for flow;
+  a protocol for a data source with a second source the task needs (fake, mock, demo, offline),
+  the real or fake implementation picked at injection or by build configuration.
 - **Anti-patterns**: massive view controller; business logic inside views; singletons as hidden dependencies;
-  shared mutable state without actor isolation; force unwraps on external data; completion-handler pyramids in new code.
+  shared mutable state without actor isolation; force unwraps on external data; completion-handler pyramids in new code;
+  a mock flag branching inside a repository or service; mock data hard-coded in the real API client.
 - **Outdated signals**: Objective-C sources;
   UIKit-only screens with storyboards in a project that targets modern SwiftUI; completion handlers or Combine chains
   where async/await is available; `ObservableObject` where the Observation framework is available.
@@ -54,10 +57,13 @@ Every section has a **Detect** line. A section is either:
 - **Standard architecture**: UI layer (views and view models) / data layer (repositories and services).
   A domain layer is optional for complex logic.
 - **Patterns**: MVVM; repository as single source of truth; immutable state; unidirectional data flow;
-  dependency injection with a provider-style package; feature-first folders; a typed router.
+  dependency injection with a provider-style package; feature-first folders; a typed router;
+  an abstract class for a repository or service with a second source the task needs (fake, mock, demo, offline),
+  the real or fake implementation picked at injection or by flavor.
 - **Anti-patterns**: business logic in widgets; `setState` for state shared across screens;
   widgets calling network or storage directly; god view models; deep widget trees without extraction;
-  unbounded `BuildContext` passing into logic.
+  unbounded `BuildContext` passing into logic;
+  a mock flag branching inside a repository or service; mock data hard-coded in the real API client.
 - **Outdated signals**: no null safety; `scoped_model` or very old state packages;
   deprecated navigator-1 route tables in a project that uses a router package;
   widgets from deprecated APIs flagged by the analyzer.
@@ -70,10 +76,13 @@ Every section has a **Detect** line. A section is either:
   (API client, query cache) / shared UI and utilities.
 - **Patterns**: component composition; colocated feature folders; server state in a query cache,
   client state kept small; typed API client; accessibility by default; code splitting by route;
-  error and loading boundaries; tests at the component and user-flow level.
+  error and loading boundaries; tests at the component and user-flow level;
+  a typed interface for the API client with a second source the task needs (mock, demo, offline),
+  the real or mock implementation picked at the composition root, by build mode, or by request mocking in tests.
 - **Anti-patterns**: prop drilling through many levels; global store for server data;
   business logic in presentational components; fetching inside deeply nested components; untyped API responses;
-  barrel files that break tree shaking.
+  barrel files that break tree shaking;
+  a mock flag branching inside the API client or a data hook; mock data hard-coded in the real API client.
 - **Outdated signals**: AngularJS (1.x); class components and legacy lifecycle methods in a hooks-based codebase;
   Create React App tooling; jQuery-driven DOM updates;
   JavaScript without types in a project that already uses TypeScript elsewhere.
@@ -87,10 +96,13 @@ Every section has a **Detect** line. A section is either:
 - **Patterns**: layered or hexagonal architecture; repository over persistence; DTOs at the boundary;
   input validation at the edge; idempotent writes and retries for external calls; transactions around one use case;
   structured logging, metrics and tracing; configuration from the environment; versioned APIs;
-  migrations in version control.
+  migrations in version control;
+  a port (interface) for an external client or repository with a second source the task needs
+  (fake, stub, sandbox, offline), the adapter picked by dependency injection or configuration.
 - **Anti-patterns**: business logic in controllers; domain entities leaked as API responses; N+1 queries;
   shared mutable state across requests; swallowed exceptions; secrets in code;
-  chatty calls between services without timeouts.
+  chatty calls between services without timeouts;
+  a mock flag branching inside a repository or external client; mock data hard-coded in the real client.
 - **Outdated signals**: raw SQL string concatenation; unsupported runtime or framework versions;
   synchronous blocking calls in an async stack; hand-rolled auth or password hashing; schema changes applied by hand.
 
