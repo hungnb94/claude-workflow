@@ -3,7 +3,7 @@
 ## B5. Verify
 
 Build và test chỉ chạy ở bước này, sau B4: một lần, cộng các lần chạy lại sau mỗi lần sửa của B5. B4,
-B6 và agent code không chạy chúng. Hit của comment check không làm B5 đỏ và không mở `Vòng sửa`.
+bước 1-3 của B6 và agent code không chạy chúng; verify sau sửa của B6 dùng lại bước 1-2. Hit của comment check không làm B5 đỏ và không mở `Vòng sửa`.
 
 1. Spawn một agent `fw-6-verify` mới (trong plugin: `workflow:fw-6-verify`), không dùng
    `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `CHECKS` (các

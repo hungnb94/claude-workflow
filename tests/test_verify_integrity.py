@@ -3315,7 +3315,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         verify_step = " ".join(body.split(f"\n## {STEPS['verify']}. Verify\n", 1)[1].split("\n## ", 1)[0].split())
         for token in (
             f"Build và test chỉ chạy ở bước này, sau {STEPS['code']}: một lần, cộng các lần chạy lại sau mỗi lần sửa của {STEPS['verify']}.",
-            f"{STEPS['code']}, {STEPS['review']} và agent code không chạy chúng",
+            f"{STEPS['code']}, bước 1-3 của {STEPS['review']} và agent code không chạy chúng; verify sau sửa của {STEPS['review']} dùng lại bước 1-2",
             f"Ghi lần chạy vào `{TICKET['verify']}` ngay khi agent trả về",
             f"Có lệnh đỏ: không sang {STEPS['review']}, không báo xong",
             f"Sửa theo `Vòng sửa` với file của bước là `{TICKET['verify']}`, dòng đầu `LOẠI: verify`, `STEP` là các lệnh đỏ",
