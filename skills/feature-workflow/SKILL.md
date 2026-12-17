@@ -56,8 +56,6 @@ Hội thoại dài sẽ bị tóm tắt và mất chi tiết; file trong `DIR` t
 - Trả lời giữa run mâu thuẫn với `Kết quả bàn giao`: theo `## Mâu thuẫn giữa run` của `deliverable-routing.md`.
 - Rút gọn theo `Quy mô` của B1: `${CLAUDE_SKILL_DIR}/story-size.md`; việc bỏ ghi `bỏ qua: <lý do>`,
   `Làm tiếp` coi là xong.
-- Trạng thái nằm trong file, không nằm trong chat: tiến độ, việc phát sinh và kết quả từng lần sửa được
-  ghi vào file của bước ngay khi có, không đợi cuối bước.
 - Retry trên Opus: giao lại cho `fw-4-implement` một dòng, phát hiện hay mục đã `hỏng` (ở B4, B6,
   `Vòng sửa`, `Làm tiếp` hay `Quyết định khi bị chặn`) thì spawn agent đó với tham số `model: "opus"`; mục
   chưa từng `hỏng` dùng model của agent.

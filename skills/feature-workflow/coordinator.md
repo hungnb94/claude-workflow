@@ -1,5 +1,5 @@
 Phần của skill `feature-workflow`. Luật coordinator nằm ở `## Session chính là coordinator` của `SKILL.md`;
-file này giữ bảng việc → agent và khung trả về.
+file này giữ bảng việc → agent, khung trả về và luật ghi trạng thái.
 
 ## Bảng việc → agent
 
@@ -31,3 +31,8 @@ Mọi agent `fw-*` mở đầu báo cáo bằng khung này (mục `## Trả về
 `fw-4-implement` giữ các dòng `<#> xong <hash>` và `<#> hỏng <lý do>` dưới `Dữ kiện`,
 và giữ thêm khối `Cải thiện` dưới `Dữ kiện`.
 Session chính chỉ đọc khung và file trong `DIR`, không đọc lại output dài của agent.
+
+## Trạng thái nằm trong file
+
+Trạng thái nằm trong file, không nằm trong chat: tiến độ, việc phát sinh và kết quả từng lần sửa được ghi vào
+file của bước ngay khi có, không đợi cuối bước.
