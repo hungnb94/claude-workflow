@@ -1035,7 +1035,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         sources = (
             ("agents", "fw-4-implement.md", "Không xoá, skip hay nới lỏng test", "Thấy việc khác"),
-            ("agents", "fw-5-review.md", "không test nào bị xoá, nới lỏng hay skip", "- Phạm vi:"),
+            ("agents", "fw-5-review.md", "không test hay assertion nào bị xoá, nới lỏng hay skip", "- Phạm vi:"),
             ("agents", "fw-5-review-check.md", "không test hay assertion nào bị xoá", "4. Không vấn đề nào"),
             ("skills/feature-workflow", "b4-code.md", "không test hay assertion nào bị xoá", "session"),
             ("skills/feature-workflow", "b6-review.md", "không test hay assertion nào bị xoá", "Diff có vấn đề"),
@@ -3008,6 +3008,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("vá triệu chứng thay vì sửa gốc", major)
         minor = severity.split("- Minor:", 1)[1]
         self.assertNotIn("triệu chứng", minor)
+
         self.assertNotIn("base kém", minor)
 
         read_log = " ".join(steps.split("\n2. ", 1)[1].split("\n3. ", 1)[0].split())
@@ -3019,6 +3020,26 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("cải thiện Boy Scout chỉ mang tính hình thức", major)
         self.assertIn("làm đổi hành vi", major)
         self.assertIn("mục sửa file có sẵn không có cải thiện và không có lý do", " ".join(minor.split()))
+
+    def test_reviewer_holds_the_former_diff_check_rules(self):
+        """Verify fw-5-review holds the test and scope rules diff-check used to run, rating loosened tests Blocker and out-of-scope files Major (#151)."""
+        reviewer = read("agents", f"{AGENTS['review']}.md")
+        steps = reviewer.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        test_rule = flat(steps.split("- Test:", 1)[1].split("\n   - ", 1)[0])
+        for token in (
+            "không test hay assertion nào bị xoá, nới lỏng hay skip",
+            "trừ test xoá đúng ngoại lệ ở `## Đường cũ bị thay` của `legacy-refactoring`",
+            "một dòng `Tự quyết qua brainstorm` của `REQUIREMENTS` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không tính là nới lỏng khi trường hợp được guard vẫn bị bắt",
+            "Test nhánh này thêm (không có ở `git show BASE:<file>`) phải khớp AC của `REQUIREMENTS` khi là test tính năng, hoặc khớp hành vi ở `BASE` khi là characterization test; lệch thì là nới lỏng",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, test_rule)
+        self.assertIn("- Phạm vi: thay đổi hoặc file nằm ngoài yêu cầu.", steps)
+        severity = reviewer.split("<severity>", 1)[1].split("</severity>", 1)[0]
+        blocker = flat(severity.split("- Blocker:", 1)[1].split("\n- ", 1)[0])
+        major = flat(severity.split("- Major:", 1)[1].split("\n- ", 1)[0])
+        self.assertIn("test hay assertion bị xoá, skip hay nới lỏng", blocker)
+        self.assertIn("file nằm ngoài yêu cầu", major)
 
     def test_implementer_deletes_replaced_path_and_tags_outdated_lines(self):
         """Verify the implementer points at the replaced-path rule and defines the outdated tag once, in the output."""

@@ -51,9 +51,13 @@ Thiếu input nào thì báo thiếu gì và dừng.
      code ở `HEAD` vẫn chưa xử lý là một phát hiện (file:line của chỗ đó); phát hiện này mức Major,
      Blocker khi nó làm một acceptance criterion không đạt.
    - Bug: edge case, lỗi, null, đồng thời, và hồi quy ở những nơi gọi cũ.
-   - Test: hành vi mới có test; không test nào bị xoá, nới lỏng hay skip, trừ ngoại lệ ở `## Đường cũ bị thay`
-     của `legacy-refactoring`.
-   - Phạm vi: thay đổi nằm ngoài yêu cầu.
+   - Test: hành vi mới có test; không test hay assertion nào bị xoá, nới lỏng hay skip, trừ test xoá đúng ngoại lệ ở
+     `## Đường cũ bị thay` của `legacy-refactoring` (kiểm từng test bị xoá theo điều kiện của mục đó). Thay đổi theo
+     một dòng `Tự quyết qua brainstorm` của `REQUIREMENTS` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không tính là nới
+     lỏng khi trường hợp được guard vẫn bị bắt, và phải đúng phương án của dòng đó. Test nhánh này thêm (không có ở
+     `git show BASE:<file>`) phải khớp AC của `REQUIREMENTS` khi là test tính năng, hoặc khớp hành vi ở `BASE` khi
+     là characterization test; lệch thì là nới lỏng.
+   - Phạm vi: thay đổi hoặc file nằm ngoài yêu cầu.
    - Maintain: thêm trách nhiệm vào class vốn đã lẫn nhiều việc; nối thêm nhánh `if`/`when` thay vì
      dùng điểm mở rộng có sẵn; abstraction chỉ có một nơi dùng; function hoặc class mới làm cùng việc
      với code đã có trong repo (grep theo tên, từ đồng nghĩa và kiểu dữ liệu; dẫn file:line của bản có
@@ -72,9 +76,10 @@ Thiếu input nào thì báo thiếu gì và dừng.
 </steps>
 
 <severity>
-- Blocker: không đạt acceptance criterion, build hoặc test đỏ, mất dữ liệu, lỗ hổng bảo mật.
-- Major: bug xảy ra trong tình huống thực tế, hành vi mới thiếu test, rủi ro hồi quy, vấn đề maintain sẽ
-  lan sang code khác, build thêm lên base kém mà không refactor phần chạm tới, vá triệu chứng thay vì
+- Blocker: không đạt acceptance criterion, build hoặc test đỏ, test hay assertion bị xoá, skip hay nới lỏng (ngoài
+  các ngoại lệ ở mục Test), mất dữ liệu, lỗ hổng bảo mật.
+- Major: bug xảy ra trong tình huống thực tế, hành vi mới thiếu test, file nằm ngoài yêu cầu, rủi ro hồi quy,
+  vấn đề maintain sẽ lan sang code khác, build thêm lên base kém mà không refactor phần chạm tới, vá triệu chứng thay vì
   sửa gốc, cải thiện Boy Scout chỉ mang tính hình thức (ngoài danh sách được phép) hoặc làm đổi hành vi,
   đường cũ bị thay còn lại mà không còn tham chiếu.
 - Minor: đặt tên, comment, dọn dẹp nhỏ, mục sửa file có sẵn không có cải thiện và không có lý do.
