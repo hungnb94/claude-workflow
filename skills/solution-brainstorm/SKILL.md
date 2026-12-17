@@ -140,7 +140,8 @@ Score the kept options yourself, in one pass in label order (A first):
    Judge the mechanism, not the writing: a longer or more confident card earns nothing for its length.
 3. When a card makes a claim about the codebase that changes a score, check it.
    When a caller is set (Step 0), do not Read or Grep source: rely on the `file:line` in the card,
-   or on the requirements file when profile `nhỏ` does not Read source; a claim without evidence earns no points in criterion 1.
+   or on the requirements file when profile `nhỏ` does not Read source;
+   a claim without evidence earns no points in criterion 1.
    Without a caller, check the claim with Read or Grep; a false claim lowers criterion 1 and says so in the Reason.
 4. Apply the cap in `## Weights` to an option that copies a pattern the standards in your Context notes name as an anti-pattern
    or outdated, and say so in the Reason.
