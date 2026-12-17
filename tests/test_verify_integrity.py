@@ -3738,7 +3738,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in (
             f"giao lại cho một `{AGENTS['implement']}` mới",
             f"ở {STEPS['code']} `STEP` chỉ có dòng đó; dòng đó `xong` rồi mới giao các dòng `chưa` còn lại của lô như bước 5 của {STEPS['code']} với `DESIGN` gốc",
-            f"ở {STEPS['review']} giao lại phát hiện đó",
+            f"ở {STEPS['review']} (blocker của review) giao lại phát hiện đó",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, blocker)
@@ -3763,7 +3763,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             fix_loop,
         )
         blocker = flat(section(read("skills", "feature-workflow", "blocker-decision.md"), "## Quyết định khi bị chặn"))
-        self.assertIn(f"ở {STEPS['verify']} (`Vòng sửa`) giao lại mục đó, vẫn là lần sửa đó", blocker)
+        self.assertIn(f"ở `Vòng sửa` ({STEPS['verify']} hoặc verify sau sửa của {STEPS['review']}) giao lại mục đó, vẫn là lần sửa đó", blocker)
         resume = section(read("skills", "feature-workflow", "resume.md"), "## Làm tiếp")
         resume_b3 = flat(resume.split("\n4. ", 1)[1].split("\n5. ", 1)[0])
         self.assertIn(
