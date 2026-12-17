@@ -2015,7 +2015,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("fallback", templates.split("## Option card", 1)[1].split("### 1.", 1)[0])
 
     def test_small_profile_survey_uses_requirements_file(self):
-        """Verify Step 0 picks the profile from SIZE and the mode from ### Execution, and Step 1 reads the requirements file."""
+        """Verify Step 0 picks the profile from SIZE, and Step 1 reads the requirements file."""
         skill = read("skills", "solution-brainstorm", "SKILL.md")
         step0 = flat(skill.split("### Step 0.", 1)[1].split("### Step 1.", 1)[0])
         for token in ("`SIZE:`", "### Execution"):
