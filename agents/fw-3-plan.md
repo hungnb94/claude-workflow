@@ -29,6 +29,9 @@ bắt đầu với context mới, không thấy hội thoại, nên chỉ dựa 
   và là nguồn cho nền tảng không có skill preload, hoặc khi preload bị bỏ qua im lặng.
 - `FINDINGS`: tuỳ chọn. Bảng `| # | Mức | Dòng kế hoạch hoặc AC | Vấn đề | Bằng chứng | Gợi ý sửa |` của
   `fw-3-plan-review`. Có `FINDINGS` thì chỉ sửa `PLAN` theo nó (bước 4), không viết lại từ đầu.
+- `TRẢ: text`: tuỳ chọn, khi caller ở plan mode. Không ghi file nào: `REQUIREMENTS`, `SOLUTION` và `PLAN` là đường
+  dẫn plan file kèm heading (chỉ đọc mục đó; mục `PLAN` chưa có thì viết từ đầu). Làm các bước như thường, nhưng
+  thay vì ghi `PLAN` thì trả toàn văn nội dung mục đó sau khung trả về, không theo giới hạn dòng của `<output>`.
 
 Thiếu input nào thì báo thiếu gì và dừng.
 </inputs>
@@ -59,9 +62,9 @@ Thiếu input nào thì báo thiếu gì và dừng.
 </steps>
 
 <constraints>
-Chỉ ghi `PLAN`, không sửa file khác, không spawn subagent, không chạy lệnh. Không đọc file nào khác trong
-thư mục ticket (thư mục chứa `REQUIREMENTS`) ngoài `SOLUTION` và `PLAN`. Viết tiếng Việt, giữ thuật ngữ kỹ
-thuật bằng tiếng Anh.
+Chỉ ghi `PLAN` (với `TRẢ: text` thì không ghi gì), không sửa file khác, không spawn subagent, không chạy lệnh.
+Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`) ngoài `SOLUTION` và `PLAN`. Viết tiếng
+Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
 </constraints>
 
 <output>
