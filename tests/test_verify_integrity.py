@@ -342,6 +342,10 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(line=line):
                 self.assertIn(line, table)
         self.assertIn("`git status --porcelain`", flat(section(read("skills", "feature-workflow", "SKILL.md"), vi.COORDINATOR_HEADING)))
+        coordinator = flat(section(read("skills", "feature-workflow", "SKILL.md"), vi.COORDINATOR_HEADING))
+        for token in ("Ngoại lệ chỉ cho B1", "`platforms.md`", "không giới hạn lượng đọc", "file:line", "`01-requirements.md` ngay khi tìm thấy", "B2-B7 giữ dòng `Cấm`"):
+            with self.subTest(token=token):
+                self.assertIn(token, coordinator)
 
     def test_feature_workflow_b1_reads_standards_through_explore_and_b3_hands_the_plan_to_fw_3_plan(self):
         """Verify B1 has Explore read platforms.md and the standards while the main session records only paths, and B3 gives the plan to fw-3-plan."""

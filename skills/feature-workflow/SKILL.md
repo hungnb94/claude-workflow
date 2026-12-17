@@ -40,6 +40,9 @@ agent và khung trả về: [`coordinator.md`](coordinator.md) (`${CLAUDE_SKILL_
   `git diff --name-only`.
 - Cấm: không đọc source, không đọc nội dung `git diff`, không sửa code, không chạy build hay test, không nạp
   skill chuẩn. Việc đó là của agent trong bảng.
+- Ngoại lệ chỉ cho B1: session chính tự tra (Grep, Glob, Read source, `platforms.md`, chuẩn), không giới hạn lượng
+  đọc, và ghi dữ kiện kèm file:line vào `01-requirements.md` ngay khi tìm thấy, vì kết quả tra quyết định câu hỏi
+  kế; giao subagent thì mất chi tiết và tốn một vòng. B2-B7 giữ dòng `Cấm`.
 
 ## Luật chuyển bước
 
