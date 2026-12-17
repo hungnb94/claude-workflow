@@ -1530,6 +1530,27 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("dòng `Kết quả bàn giao: <loại>: <output cụ thể>`", ra)
         self.assertLess(len(skill.splitlines()), 500)
 
+    def test_plan_mode_registered(self):
+        """Verify plan-mode.md is a shared reference, linked from SKILL.md Khởi tạo and the README Feature Workflow section."""
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("plan-mode.md"), "skills/feature-workflow/plan-mode.md")
+        init = section(read("skills", "feature-workflow", "SKILL.md"), "## Khởi tạo")
+        self.assertIn("[`plan-mode.md`](plan-mode.md)", init)
+        self.assertIn("`${CLAUDE_SKILL_DIR}/plan-mode.md`", init)
+        workflow = section(read("README.md"), "## Feature Workflow")
+        self.assertIn("(skills/feature-workflow/plan-mode.md)", workflow)
+
+    def test_plan_mode_runs_b1_to_b3_and_hands_over(self):
+        """Verify plan-mode.md keeps B1-B3 in the plan file, gates on ExitPlanMode, then writes DIR and goes to B4."""
+        plan_mode = flat(read("skills", "feature-workflow", "plan-mode.md"))
+        for needle in ("`PLAN_FILE`", "`ExitPlanMode`", "`TRẢ: text`", "`## 01-requirements.md`",
+                       "`## 02-solution.md`", "`## 03-plan.md`", "kể cả `auto pilot`", "Không tạo nhánh"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, plan_mode)
+        self.assertLess(plan_mode.index("`ExitPlanMode`"), plan_mode.index("sang B4"))
+        self.assertIn("`PLAN_FILE: <đường dẫn>`", flat(read("skills", "requirements-interview", "SKILL.md")))
+        self.assertIn("`TRẢ: text`", flat(read("agents", "fw-3-plan.md")))
+        self.assertIn("plan mode", flat(section(read("skills", "feature-workflow", "resume.md"), "## Làm tiếp")))
+
     def test_standards_lookup_is_single_source(self):
         """Verify both callers detect standards through the shared lookup and every pointer resolves to a skill."""
 
