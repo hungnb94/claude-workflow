@@ -154,7 +154,8 @@ sẵn không); tài khoản test hay môi trường nào; cách đưa config ho�
 build flag, ...). Ghi câu trả lời vào mục `Môi trường chạy` của `01-requirements.md`. Không ghi secret: chỉ ghi "người
 dùng cung cấp lúc chạy" hoặc tên env var. Story không cần gì trong số đó thì ghi `Môi trường chạy: không cần`.
 
-Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận. Bản tóm tắt có dòng nền tảng và
+Còn quyết định mở thì hỏi thêm vòng; câu trả lời mơ hồ cũng tính là quyết định còn mở: hỏi tiếp đúng câu đó, không
+đoán. Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận. Bản tóm tắt có dòng nền tảng và
 chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn tuyệt đối của nó theo bước 2 của
 `standards-lookup.md`. Bản tóm tắt có dòng `UI` và dòng `Bằng chứng UI` để người dùng xác nhận cùng. Bản tóm tắt có dòng
 `Kết quả bàn giao: <loại>: <output cụ thể>`, dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` và dòng `Các bước` (theo

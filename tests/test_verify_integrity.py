@@ -2364,6 +2364,14 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(bullet=token):
                 self.assertIn(token, bullets)
+        ask_more = "Còn quyết định mở thì hỏi thêm vòng; câu trả lời mơ hồ cũng tính là quyết định còn mở: hỏi tiếp đúng câu đó, không đoán."
+        for token in ("câu trả lời mơ hồ cũng tính là quyết định còn mở", "không đoán"):
+            with self.subTest(token=token):
+                self.assertIn(token, intake)
+        self.assertEqual(
+            intake.index(ask_more) + len(ask_more) + 1,
+            intake.index("Khi không còn quyết định nào mở, trình bản tóm tắt"),
+        )
         summary = intake.split("Khi không còn quyết định nào mở, trình bản tóm tắt", 1)[1]
         self.assertIn("Bản tóm tắt có danh sách chỗ dùng", summary)
         self.assertLess(summary.index("Bản tóm tắt có danh sách chỗ dùng"), summary.index("Chưa xác nhận thì không sang B2"))
