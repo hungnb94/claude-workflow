@@ -29,9 +29,6 @@ chỉ nằm ở đây; sửa ở đây, không chép vào `SKILL.md`.
 - Hàng xếp theo Mức từ Low tới High, kể cả hàng ngoài khung. Mức là phạm vi và công sức của lựa chọn:
   Low, Mid hoặc High.
 - Đúng 1 hàng có ⭐, là lựa chọn trong dòng `➡️ Đề xuất`.
-- Trước khi gửi vòng câu hỏi, soát từng câu theo các luật trên và viết lại câu trượt, nhất là: hàng theo
-  chuẩn có ghi chuẩn nó theo, không ô nào dẫn tới hàng khác, không có hai hàng chỉ khác một chi tiết
-  người dùng thấy.
 
 ## Question card
 
@@ -66,6 +63,9 @@ Luật lời thường: `Bối cảnh` mở bằng 1-2 câu lời thường tả
 cột `Người dùng thấy gì` bắt buộc có ví dụ cụ thể (màn hình, giá trị hoặc kịch bản).
 
 Câu chỉ có 2 lựa chọn thì bảng có 2 hàng (a), (b), và dòng `Quyết định cần chốt` nói vì sao chỉ có 2.
+
+Trước khi gửi vòng, soát từng câu theo các luật ở `## Luật lựa chọn` và khung card trên, rồi soát thêm: card còn
+thuật ngữ dự án chưa giải thích, hoặc người mới không phân biệt được các lựa chọn, thì viết lại câu đó.
 
 ## Trả lời
 

@@ -1253,14 +1253,13 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Hàng đó ghi rõ nó theo chuẩn hay convention nào (tên chuẩn hoặc file:line)",
             "Hai hàng chỉ khác nhau ở một chi tiết người dùng thấy (một dòng in, một nhãn, một tên cột) là cùng một hướng: gộp lại",
             "Mỗi hàng tự đứng được: không ô nào mô tả bằng tham chiếu tới hàng khác (\"Như (x)\", \"giống (x)\")",
-            "nhất là: hàng theo chuẩn có ghi chuẩn nó theo, không ô nào dẫn tới hàng khác, không có hai hàng chỉ khác một chi tiết người dùng thấy",
             "không có hai hàng cùng nội dung ở cột Người dùng thấy gì",
             "Câu mà các lựa chọn chỉ khác nhau ở cách code thì không hỏi ở B1",
             "Hàng xếp theo Mức từ Low tới High, kể cả hàng ngoài khung",
-            "Trước khi gửi vòng câu hỏi, soát từng câu theo các luật trên và viết lại câu trượt",
         ):
             with self.subTest(rule=token):
                 self.assertIn(token, rules)
+        self.assertNotIn("Trước khi gửi vòng", rules)
 
         question = section(card, "## Question card")
         decision = "- Quyết định cần chốt: <một câu>"
@@ -1275,6 +1274,15 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(len(re.findall(r"^\| \([a-f]\) ⭐", question, flags=re.MULTILINE)), 1)
         self.assertEqual(re.findall(r"^\| \([a-f]\)[^|]*\| ([^|]*) \|", question, flags=re.MULTILINE), ["<Low/Mid/High>"] * 6)
         question_flat = flat(question)
+        for token in (
+            "Trước khi gửi vòng, soát từng câu theo các luật ở `## Luật lựa chọn` và khung card trên",
+            "card còn thuật ngữ dự án chưa giải thích",
+            "người mới không phân biệt được các lựa chọn",
+            "thì viết lại câu đó",
+        ):
+            with self.subTest(self_check=token):
+                self.assertIn(token, question_flat)
+        self.assertEqual(question_flat.count("Trước khi gửi vòng"), 1)
         self.assertIn("⭐ đặt ở hàng được đề xuất, hàng nào cũng được", question_flat)
         self.assertIn("Số hàng ở mỗi Mức tuỳ câu, không cần đều", question_flat)
         self.assertIn("➡️ Đề xuất: <lựa chọn>, vì <lý do>.", question)
