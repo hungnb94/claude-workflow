@@ -118,6 +118,7 @@ Principles:
   Run `/feature-workflow <slug>` in a fresh session to resume
   ([`resume.md`](skills/feature-workflow/resume.md); a run from before verify moved ahead of review follows
   [`legacy-resume.md`](skills/feature-workflow/legacy-resume.md)).
+  Agent renames (#152): `fw-6-verify` is now `fw-5-verify` and `fw-5-review` is now `fw-6-review`.
 - **Blind reviewer**: `fw-6-review` sees the requirements, the standards, and the diff, not the plan;
   it has no Edit or Write tool and runs no build or test command (B5 checks those).
 - **One writer at a time**: only `fw-4-implement` writes code, one fresh agent at a time;
