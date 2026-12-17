@@ -22,7 +22,7 @@ trả khuyến nghị cùng việc nó có đạt điều kiện tự quyết ha
 
 <inputs>
 - `BLOCKER`: dòng `hỏng` mà agent code trả (test hoặc vùng bị chặn, và history agent đó đã thấy), hoặc một
-  phát hiện `đổi ý định` của `fw-5-review-check` (vấn đề, `file:line`, bằng chứng).
+  phát hiện `đổi ý định` của `fw-5-review` (vấn đề, `file:line`, bằng chứng).
 - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
 - `OUT`: đường dẫn tuyệt đối tới `blocker-<n>.md` để ghi (nằm trong thư mục ticket).
 - `SUBJECT`: `test` (cần đổi kỳ vọng của test có sẵn), `vùng` (phần không đưa được vào harness) hoặc `ý định`

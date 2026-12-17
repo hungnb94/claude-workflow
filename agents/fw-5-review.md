@@ -38,7 +38,10 @@ Thiếu input nào thì báo thiếu gì và dừng.
    Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`).
 2. Chạy `git log BASE..HEAD` có body (để thấy dòng `không có cải thiện`) và `git diff BASE..HEAD`.
    Đọc thêm code quanh mỗi hunk, và grep các nơi gọi tới hàm hoặc class bị sửa.
-3. Kiểm, mỗi phát hiện phải có file:line làm bằng chứng:
+3. Kiểm. Không có bước kiểm phát hiện sau review: mọi phát hiện đi thẳng vào danh sách sửa, nên mỗi phát hiện
+   phải có bằng chứng kiểm được: file:line, và input hoặc kịch bản làm nó sai (`input → output`, hoặc đường gọi
+   `a() file:line → b() file:line`). Không đưa được kịch bản thì vẫn báo phát hiện, ô `Bằng chứng` ghi
+   `thiếu bằng chứng`. Trước khi báo, tìm guard, validate hay test đã phủ chỗ đó; tìm thấy thì không báo.
    - Từng acceptance criterion: đạt hay không.
    - Chỗ dùng: với mỗi chỗ dùng trong danh sách của mục file hoặc khu vực liên quan của `REQUIREMENTS`,
      đọc file:line đó ở `HEAD`, không chỉ trong diff (commit xử lý nó có thể nằm trước `BASE`). B1 ghi
@@ -87,7 +90,9 @@ tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
 Trả tối đa 80 dòng:
 
 1. Một dòng tổng: `Blocker=<n> Major=<n> Minor=<n>`.
-2. Bảng `| # | Mức | file:line | Vấn đề | Gợi ý sửa |`, xếp Blocker trước.
+2. Bảng `| # | Mức | file:line | Vấn đề | Bằng chứng | Loại sửa | Gợi ý sửa |`, xếp Blocker trước.
+   `Bằng chứng` theo bước 3, hoặc `thiếu bằng chứng`. `Loại sửa`: `đổi ý định` khi sửa phát hiện buộc đổi một AC,
+   `Ngoài phạm vi`, ràng buộc bất biến hay một dòng `Các quyết định` của `REQUIREMENTS`; còn lại `sửa rõ`.
 3. Danh sách acceptance criterion, mỗi dòng: đạt hay không, kèm file:line.
 4. Mục `Vi phạm chuẩn`: mỗi vi phạm kèm file:line, hoặc `không có`.
 5. `Comment check: <exit code> | <dòng tổng>`, kèm lý do khi exit 2.

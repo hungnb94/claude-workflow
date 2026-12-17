@@ -15,7 +15,6 @@ chính ghi vào `DIR`.
 | B4 kiểm diff, B6 kiểm diff sau sửa, `Vòng sửa` kiểm diff | `fw-5-review-check` `LOẠI: diff-check` | không (text `ổn` hoặc vấn đề) | session chính |
 | B5 build và test, B6 verify sau sửa | `fw-6-verify` | không (text exit code, dòng lỗi) | session chính ghi `05-verify.md` hoặc `## Verify sau sửa` của `06-review.md` |
 | B6 review | `fw-5-review` | không (text phát hiện) | session chính ghi `06-review.md` |
-| B6 kiểm phát hiện | `fw-5-review-check` | không (verdict) | session chính |
 | B7 bằng chứng | `fw-7-evidence` | `07-evidence.md` và `evidence/` | agent |
 | Blocker (`hỏng test có sẵn cần đổi kỳ vọng`, `hỏng không đưa được vào harness`, phát hiện `đổi ý định`) | `fw-0-blocker` | `blocker-<n>.md` | agent |
 
@@ -27,7 +26,8 @@ Mọi agent `fw-*` mở đầu báo cáo bằng khung này (mục `## Trả về
 - `Dữ kiện: <≤5 dòng, file:line nếu có>`
 - `File: <đường dẫn tuyệt đối trong DIR, hoặc không>`
 
-`fw-4-implement` giữ các dòng `<#> xong <hash>` và `<#> hỏng <lý do>` dưới `Dữ kiện`,
+`fw-4-implement` giữ các dòng `<#> xong <hash>`, `<#> hỏng <lý do>` và `<#> không sửa <lý do>; bằng chứng: <file:line>`
+dưới `Dữ kiện`,
 và giữ thêm khối `Cải thiện` dưới `Dữ kiện`.
 Session chính chỉ đọc khung và file trong `DIR`, không đọc lại output dài của agent.
 

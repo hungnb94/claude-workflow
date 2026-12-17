@@ -94,12 +94,11 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
    It also runs `comment-check.sh` once per run; its hits go to `05-verify.md` and the final report
    but never turn B5 red.
 6. **B6 Review + fix**: a blind `fw-5-review` checks the diff, taking the added comment lines from `comment-check.sh`;
-   only when the reviewer has at least one finding, a fresh `fw-5-review-check` tries to disprove each finding
-   and gives it confirm, unclear, or reject with checkable evidence (a verdict without evidence counts as unclear);
-   a confirmed finding is labeled `sửa rõ` (fixed automatically) or `đổi ý định` (changes the requirements, so the
-   user chooses through the blocker flow);
-   one fresh `fw-4-implement` fixes the findings.
-   Rejected findings never reach `fw-4-implement`; they are listed with their evidence in the final report.
+   each finding carries checkable evidence (file:line and the input or scenario that fails, or `thiếu bằng chứng`)
+   and is labeled `sửa rõ` (fixed automatically) or `đổi ý định` (changes the requirements, so the user chooses
+   through the blocker flow). There is no separate finding check: one fresh `fw-4-implement` fixes the findings,
+   and may reject a wrong one with `không sửa` and file:line evidence instead of fixing it.
+   Rejected findings and findings without evidence are listed in the final report.
    Fix commits are not reviewed again: a fresh `fw-5-review-check` (`LOẠI: diff-check`) checks their diff,
    then a fresh `fw-6-verify` runs again; its runs go to `## Verify sau sửa` of `06-review.md`.
 7. **B7 Evidence**: only on a green latest verify (B5, or the verify after the B6 fixes) at the current
@@ -211,8 +210,8 @@ then `export` in the shell that starts Claude Code.
 | [`fw-3-plan`](agents/fw-3-plan.md) | B3 | Opus | Read, Grep, Glob, Write | Picks the option by the maintainability rule, writes `03-plan.md` with the step table, and applies the Blocker and Major findings of the plan review |
 | [`fw-3-plan-review`](agents/fw-3-plan-review.md) | B3 | Opus | Read, Grep, Glob | Tries to break the plan without the author's reasoning; reports Blocker/Major/Minor with evidence per finding |
 | [`fw-4-implement`](agents/fw-4-implement.md) | B4, B5, B6 | Inherit | Read, Edit, Write, Bash, Grep, Glob | Codes a numbered list of items (step rows, review findings, or failed checks) test first and commits each without running tests; for a failed check it reruns only the red test files |
-| [`fw-5-review`](agents/fw-5-review.md) | B6 | Opus | Read, Grep, Glob, Bash | Reviews the diff against requirements and standards without the plan; reports Blocker/Major/Minor |
-| [`fw-5-review-check`](agents/fw-5-review-check.md) | B6 | Opus | Read, Grep, Glob, Bash | Tries to disprove each review finding without the plan; returns confirm (labeled `sửa rõ` or `đổi ý định`), unclear, or reject with file:line, call path, or input → output evidence |
+| [`fw-5-review`](agents/fw-5-review.md) | B6 | Opus | Read, Grep, Glob, Bash | Reviews the diff against requirements and standards without the plan; reports Blocker/Major/Minor, each with file:line, the failing scenario, and `sửa rõ` or `đổi ý định` |
+| [`fw-5-review-check`](agents/fw-5-review-check.md) | B4, B6 | Opus | Read, Grep, Glob, Bash | Checks the diff of a code or fix round (`LOẠI: diff-check`) for deleted, skipped or loosened tests, files outside the requirements, and items with new behavior but no test; returns `ổn` or each problem with file:line |
 | [`fw-6-verify`](agents/fw-6-verify.md) | B5, B6 | Sonnet | Read, Bash | Runs every build and test command and `comment-check.sh` once without writing files |
 | [`fw-7-evidence`](agents/fw-7-evidence.md) | B7 | Inherit | Read, Bash, Grep, Glob, Write | Records a video or screenshots of the changed UI into the ticket folder's `evidence/`; builds the app variants it records in parallel worktrees; runs no tests |
 | [`sb-1-generator`](agents/sb-1-generator.md) | Brainstorm | Sonnet | Read, Grep, Glob, WebSearch, WebFetch | Proposes options through one or more knowledge lenses; only when `/solution-brainstorm` runs on its own (caller mode writes them inline) |

@@ -208,11 +208,11 @@ chạy mới nhất không có lệnh đỏ. Lần chạy mới có lệnh đỏ
 
 Làm theo [`b6-review.md`](b6-review.md) (`${CLAUDE_SKILL_DIR}/b6-review.md`) khi vào bước này.
 
-**Ra:** `06-review.md` gồm: các phát hiện của reviewer, verdict và bằng chứng của mỗi phát hiện trong
-mục `## Verdict` theo khung `## Verdict` và `## Minor` trong `b6-review.md`, mục `## Phát hiện bị bác`, và với
-mỗi phát hiện không bị bác: đã sửa (commit nào), `hỏng` (lý do) hay không sửa (lý do); Minor ghi trong mục
-`## Minor` theo khung, cột `#` giữ đúng số
-`#` reviewer đặt (cũng là số trong `STEP`); dòng `Mốc sửa: <hash>` và dòng `Kiểm diff: <ổn hoặc vấn đề>` khi có commit
+**Ra:** `06-review.md` gồm: mục `## Phát hiện` theo khung trong `b6-review.md`, mỗi phát hiện của reviewer
+một dòng với bằng chứng (hoặc `thiếu bằng chứng`), `Loại sửa` và trạng thái: đã sửa (commit nào), `hỏng` (lý do)
+hay không sửa (lý do), cột `#` giữ đúng số
+`#` reviewer đặt (cũng là số trong `STEP`); mục `## Phát hiện bị bác` (các dòng `không sửa` của agent sửa);
+dòng `Mốc sửa: <hash>` và dòng `Kiểm diff: <ổn hoặc vấn đề>` khi có commit
 sửa; `## Cải thiện`; `## Việc phát sinh`; `## Verify sau sửa` (các lần chạy và các lần sửa). Ghi `Trạng thái: xong` khi
 không có commit sửa (`HEAD` bằng `Mốc sửa`, hoặc không có `Mốc sửa`),
 hoặc lần chạy mới nhất trong `## Verify sau sửa` không có lệnh đỏ.
@@ -238,9 +238,10 @@ của lần verify mới nhất (`## Verify sau sửa` của `06-review.md` nế
 kết quả comment check của lần verify mới nhất (exit code, số hit, các
 dòng hit), trạng thái B7 của lần chạy B7 mới nhất (từ `07-evidence.md`) kèm đường dẫn tuyệt đối tới từng file video
 hoặc ảnh để người dùng tự xem, các commit sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và của B6 (từ `Mốc sửa` tới
-`HEAD`), Blocker hoặc Major còn lại (không tính phát hiện bị bác), Minor đã bỏ qua (các dòng `hỏng` và `không sửa` trong
-mục `## Minor` của `06-review.md`), "Phát hiện bị bác" (các dòng trong mục
-`## Phát hiện bị bác` của `06-review.md`, kèm bằng chứng bác, để người dùng tự xem lại), `Việc phát sinh`,
+`HEAD`), Blocker hoặc Major còn lại (không tính phát hiện bị bác), Minor đã bỏ qua (các Minor `hỏng` và `không sửa` trong
+mục `## Phát hiện` của `06-review.md`, trừ `không sửa: bị bác`), "Phát hiện bị bác" (các dòng trong mục
+`## Phát hiện bị bác` của `06-review.md`, kèm bằng chứng bác, để người dùng tự xem lại), "Phát hiện thiếu bằng
+chứng" (các dòng `thiếu bằng chứng` trong `## Phát hiện`, kèm trạng thái, để người dùng tự xem lại), `Việc phát sinh`,
 `Cải thiện` (các dòng `## Cải thiện` của `04-implementation.md`, `06-review.md` và các lần sửa của
 `05-verify.md`, mỗi cải thiện một dòng),
 các dòng `đổi ý định: <phương án> (người dùng chọn)`, đường dẫn `DIR`, và lệnh `git push -u origin <nhánh>` để họ
