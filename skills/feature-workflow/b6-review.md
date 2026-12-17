@@ -50,7 +50,9 @@
    không có dòng nào cho các phát hiện: dừng và báo người dùng như bước 6 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`).
    Bước này không chạy B5 hay B7, và
    không thêm dòng vào `Bảng bước` của `04-implementation.md` đã xong.
-4. Có commit sửa (`HEAD` khác `Mốc sửa`, kể cả khi agent ở bước 3 không trả dòng `xong` nào, ví dụ commit `refactor` rồi `hỏng`): giao kiểm diff cho một `fw-5-review-check` mới với
+4. Có commit sửa (`HEAD` khác `Mốc sửa`, kể cả khi agent ở bước 3 không trả dòng `xong` nào,
+   ví dụ commit `refactor` rồi `hỏng`): giao kiểm diff cho một
+   `fw-5-review-check` mới với
    `LOẠI: diff-check`, `BASE` là `Mốc sửa`, `REQUIREMENTS`, `COMMENT_POLICY`, `STANDARDS` và `ITEMS` (các phát hiện
    đã sửa). Agent kiểm diff của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng, trừ ngoại lệ
    ở `## Đường cũ bị thay` của `legacy-refactoring`, kể cả luật thay đổi tự quyết ở bước 7 của B4

@@ -93,7 +93,9 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    `Báo cáo cuối`.
    Sau các luật trên, đọc `06-review.md` theo thứ tự này, dừng ở dấu hiệu đầu tiên khớp (không spawn `fw-5-review`
    lần nữa):
-   - Có `Mốc sửa` và `HEAD` khác `Mốc sửa` (có commit sửa, kể cả khi không có dòng `xong` nào), chưa có dòng `Kiểm diff`: chạy kiểm diff như bước 4 của B6 với `BASE` là
+   - Có `Mốc sửa` và `HEAD` khác `Mốc sửa` (có commit sửa, kể cả khi không có dòng `xong` nào),
+     chưa có dòng `Kiểm diff`: chạy kiểm diff như bước 4 của B6
+     với `BASE` là
      `Mốc sửa` (`${CLAUDE_SKILL_DIR}/b6-review.md`).
    - `Kiểm diff: <vấn đề>`: dừng, báo người dùng, không verify.
    - `Kiểm diff: ổn`, chưa có lần chạy trong `## Verify sau sửa`: một `fw-6-verify` mới.
