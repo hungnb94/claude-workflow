@@ -260,8 +260,8 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, steps)
         self.assertNotIn("tối đa 3 lô", steps)
 
-    def test_blocker_agent_can_skill_and_write_but_stays_off_the_edit_tool_and_degrades_without_spawn(self):
-        """Verify fw-0-blocker has the Skill and Write tools but not Edit, matches the fw agent name pattern, calls solution-brainstorm in caller mode, falls back to inline brainstorm when it cannot spawn, fails on a Skill error, and returns the auto-decide verdict."""
+    def test_blocker_agent_can_skill_and_write_but_stays_off_the_edit_tool(self):
+        """Verify fw-0-blocker has the Skill and Write tools but not Edit, matches the fw agent name pattern, calls solution-brainstorm in caller mode, fails on a Skill error, and returns the auto-decide verdict."""
         agent = read("agents", f"{AGENTS['blocker']}.md")
         frontmatter = vi.parse_frontmatter(agent)
         self.assertEqual(frontmatter["name"], AGENTS['blocker'])
@@ -271,7 +271,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         self.assertEqual(set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE)), {"BLOCKER", "REQUIREMENTS", "OUT", "SUBJECT"})
         steps = flat(agent.split("<steps>", 1)[1].split("</steps>", 1)[0])
-        for token in ("git log -S", "git log -L", "workflow:solution-brainstorm", "`CALLER: feature-workflow`", "`brainstorm: inline`", "Skill tool lỗi", "Auto-decide margin", "dòng `Top 2:`"):
+        for token in ("git log -S", "git log -L", "workflow:solution-brainstorm", "`CALLER: feature-workflow`", "Skill tool lỗi", "Auto-decide margin", "dòng `Top 2:`"):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
         self.assertIn("auto-decide: đạt", flat(agent.split("<output>", 1)[1]))
@@ -407,7 +407,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(plan_review=token):
                 self.assertIn(token, plan_review)
         blocker = flat(read("skills", "feature-workflow", "blocker-decision.md"))
-        for token in (f"`{AGENTS['blocker']}`", "`OUT`", "`SUBJECT`", "`brainstorm: inline`", "`auto-decide: đạt`"):
+        for token in (f"`{AGENTS['blocker']}`", "`OUT`", "`SUBJECT`", "`auto-decide: đạt`"):
             with self.subTest(blocker=token):
                 self.assertIn(token, blocker)
         self.assertIn(f"`{AGENTS['blocker']}`", flat(read("skills", "feature-workflow", "test-expectation-change.md")))
@@ -1402,7 +1402,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, choose)
         rows = flat(section(size, "## Rút gọn"))
-        for token in ("thêm một dòng", "profile `nhỏ`", "dòng `SIZE:`", "bỏ bước 1-2",
+        for token in ("thêm một dòng", "profile `nhỏ`", "dòng `SIZE:`", "mode `inline`", "bỏ bước 1-2",
                       f"`{AGENTS['review_check']}`", "Blocker/Major", "Minor", 
                       "`Lệnh build và test`", "`git diff --name-only BASE..HEAD`", "không chắc thì chạy hết",
                       f"B3 review kế hoạch | `nhỏ` | Không spawn `{AGENTS['plan_review']}`",
@@ -1432,7 +1432,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"`{TICKET['review']}`", skip)
         self.assertNotIn("`05-review-<n>.md`", skip)
         count = flat(section(size, "## Số subagent"))
-        for token in ("Trước", "Sau", f"`{AGENTS['plan_review']}`", f"`{AGENTS['implement']}`", f"`{AGENTS['review']}`", f"`{AGENTS['verify']}`", "0 (profile `nhỏ`", "tối đa 5"):
+        for token in ("Trước", "Sau", f"`{AGENTS['plan_review']}`", f"`{AGENTS['implement']}`", f"`{AGENTS['review']}`", f"`{AGENTS['verify']}`", "0 (mode `inline`", "tối đa 5"):
             with self.subTest(token=token):
                 self.assertIn(token, count)
         self.assertNotIn("judge", count)
@@ -1786,6 +1786,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in (
             "**Lenses**",
             "### Profiles",
+            "### Execution",
             "`sb-1-generator`",
         ):
             self.assertIn(token, skill)
@@ -1962,40 +1963,63 @@ class TestVerifyIntegrity(unittest.TestCase):
         for body in (skill, templates.split("## Criteria", 1)[1]):
             self.assertNotRegex(body, r"\b1 points? (?:apart|or less)")
 
-    def test_every_profile_uses_at_most_one_subagent(self):
-        """Verify every row of ### Profiles in templates.md spawns at most one subagent."""
-        templates = (ROOT_DIR / "skills" / "solution-brainstorm" / "templates.md").read_text(encoding="utf-8")
-        profiles = templates.split("### Profiles", 1)[1].split("\n\n", 2)[1]
-        rows = [line for line in profiles.splitlines() if line.startswith("|")][2:]
-        self.assertGreaterEqual(len(rows), 1)
-        self.assertIn("default", [r.strip("|").split("|")[0].strip() for r in rows])
+    def _brainstorm_table(self, heading):
+        """Return the rows of a table under a ### heading in templates.md as dicts keyed by header."""
+        templates = read("skills", "solution-brainstorm", "templates.md")
+        block = templates.split(f"\n{heading}\n\n", 1)[1].split("\n\n", 1)[0]
+        lines = [line for line in block.splitlines() if line.startswith("|")]
+        header = [c.strip() for c in lines[0].strip("|").split("|")]
+        return [dict(zip(header, (c.strip() for c in line.strip("|").split("|")))) for line in lines[2:]]
+
+    def test_profiles_set_breadth_and_execution_sets_subagents(self):
+        """Verify ### Profiles holds only lenses, web and survey per size, and ### Execution decides 0 or 1 subagent."""
+        templates = read("skills", "solution-brainstorm", "templates.md")
         counts = templates.split("## Counts", 1)[1].split("## Criteria", 1)[0]
         options = int(re.search(r"^- Options: (\d+)$", counts, flags=re.MULTILINE).group(1))
-        for row in rows:
-            cells = [c.strip() for c in row.strip("|").split("|")]
-            with self.subTest(profile=cells[0]):
-                self.assertLessEqual(int(re.match(r"\d+", cells[2]).group(0)), 1)
-                lenses = int(re.match(r"\d+", cells[3]).group(0))
+        profiles = {row["Profile"]: row for row in self._brainstorm_table("### Profiles")}
+        self.assertEqual(set(profiles), {"default", "nhỏ"})
+        for name, row in profiles.items():
+            with self.subTest(profile=name):
+                self.assertNotIn("Subagents", row)
+                lenses = int(re.match(r"\d+", row["Lenses"]).group(0))
                 self.assertEqual(options % lenses, 0)
-                if cells[0] == "default":
-                    self.assertGreaterEqual(lenses, 2)
+        self.assertGreaterEqual(int(re.match(r"\d+", profiles["default"]["Lenses"]).group(0)), 2)
+        self.assertIn("**Industry web calls**", profiles["default"]["Web"])
+        self.assertTrue(profiles["nhỏ"]["Lenses"].startswith("1"))
+        self.assertIn("`conventions`", profiles["nhỏ"]["Lenses"])
+        self.assertEqual(profiles["nhỏ"]["Web"], "không")
 
-    def test_small_profile_is_lighter_and_survey_uses_requirements_file(self):
-        """Verify the nhỏ profile has 0 subagents and 1 lens, and Step 0/1 read SIZE and the requirements file."""
-        base = ROOT_DIR / "skills" / "solution-brainstorm"
-        templates = (base / "templates.md").read_text(encoding="utf-8")
-        skill = (base / "SKILL.md").read_text(encoding="utf-8")
-        profiles = templates.split("### Profiles", 1)[1].split("\n\n", 2)[1]
-        small = next(line for line in profiles.splitlines() if line.startswith("| nhỏ"))
-        cells = [c.strip() for c in small.strip("|").split("|")]
-        self.assertTrue(cells[2].startswith("0"))
-        self.assertTrue(cells[3].startswith("1"))
-        step0 = skill.split("### Step 0.", 1)[1].split("### Step 1.", 1)[0]
-        self.assertIn("`SIZE:`", step0)
+        execution = {row["Mode"]: row for row in self._brainstorm_table("### Execution")}
+        self.assertEqual(list(execution), ["inline", "generator"])
+        self.assertIn("`CALLER: feature-workflow`", execution["inline"]["Chọn khi"])
+        self.assertIn("`nhỏ`", execution["inline"]["Chọn khi"])
+        self.assertTrue(execution["inline"]["Subagents"].startswith("0"))
+        self.assertEqual(execution["generator"]["Chọn khi"], "còn lại")
+        self.assertTrue(execution["generator"]["Subagents"].startswith("1 `sb-1-generator`"))
+        self.assertIn("mode `inline` or fallback", templates.split("## Option card", 1)[1])
+
+    def test_small_profile_survey_uses_requirements_file(self):
+        """Verify Step 0 picks the profile from SIZE and the mode from ### Execution, and Step 1 reads the requirements file."""
+        skill = read("skills", "solution-brainstorm", "SKILL.md")
+        step0 = flat(skill.split("### Step 0.", 1)[1].split("### Step 1.", 1)[0])
+        for token in ("`SIZE:`", "### Execution"):
+            self.assertIn(token, step0)
         step1 = flat(skill.split("### Step 1.", 1)[1].split("### Step 2.", 1)[0])
         for token in ("File hoặc khu vực liên quan", "Impact và rủi ro bug", "Các quyết định", "chưa kiểm"):
             self.assertIn(token, step1)
         self.assertIn("never the number of rows", skill)
+        diverge = flat(skill.split("### Step 4.", 1)[1].split("### Step 5.", 1)[0])
+        for token in ("Mode `inline`", "Mode `generator`", "**Web**"):
+            self.assertIn(token, diverge)
+        self.assertNotIn("Profile `nhỏ` (0 subagents)", diverge)
+
+    def test_inline_brainstorm_fallback_is_gone(self):
+        """Verify no file keeps the old cannot-spawn fallback or the brainstorm: inline marker."""
+        for path in (*ROOT_DIR.glob("agents/*.md"), *ROOT_DIR.glob("skills/**/*.md"), ROOT_DIR / "README.md"):
+            text = path.read_text(encoding="utf-8")
+            for old in ("brainstorm: inline", "Không spawn được `sb-1-generator`", "không spawn được `sb-1-generator`"):
+                with self.subTest(path=str(path.relative_to(ROOT_DIR)), old=old):
+                    self.assertNotIn(old, text)
 
     def test_brainstorm_subagents_are_read_only_and_blind(self):
         """Verify the brainstorm generator cannot write files, no judge agent is left, and Step 5 scores alone."""
