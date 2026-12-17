@@ -1332,6 +1332,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("(skills/feature-workflow/b1-questions.md)", readme)
         self.assertNotIn("3-4 choices", readme)
         self.assertNotIn("along one axis", readme)
+        b1_readme = flat(readme).split("**B1 Requirements**", 1)[1].split("**B2 Solution**", 1)[0]
+        for token in ("in plain words", "keeps asking until no decision is open"):
+            with self.subTest(readme=token):
+                self.assertIn(token, b1_readme)
 
     def test_deliverable_routing_file(self):
         """Verify deliverable-routing.md classifies by intent, routes all 5 types, asks a choice question, and stops on mid-run contradiction."""
