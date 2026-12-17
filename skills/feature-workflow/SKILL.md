@@ -103,9 +103,8 @@ verify sau sửa của B6 gọi với `06-review.md`).
 
 ## Đổi kỳ vọng của test có sẵn
 
-Có đề xuất đổi assertion, expected value hay hành vi mà một test có sẵn kiểm: đọc
-[`test-expectation-change.md`](test-expectation-change.md)
-(`${CLAUDE_SKILL_DIR}/test-expectation-change.md`) rồi làm theo.
+Có đề xuất đổi assertion, expected value hay hành vi mà một test có sẵn kiểm: đọc và làm theo
+[`test-expectation-change.md`](test-expectation-change.md) (`${CLAUDE_SKILL_DIR}/test-expectation-change.md`).
 
 ## Quyết định khi bị chặn
 
