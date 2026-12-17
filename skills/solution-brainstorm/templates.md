@@ -16,12 +16,19 @@ Change a count, a criterion, or a weight here, not in `SKILL.md`.
 
 ### Profiles
 
-| Profile | Chọn khi | Subagents | Lenses | Survey (Step 1) |
+| Profile | Chọn khi | Lenses | Web | Survey (Step 1) |
 |---|---|---|---|---|
-| default | không có dòng `SIZE:`, hoặc `SIZE:` khác `nhỏ` | 1 `sb-1-generator` | 2 | như Step 1 |
-| nhỏ | `SIZE: nhỏ` | 0 (Step 4 viết inline, không web) | 1 (`conventions`) | chỉ file yêu cầu khi có caller |
+| default | không có dòng `SIZE:`, hoặc `SIZE:` khác `nhỏ` | 2 | chỉ lens `industry`, tối đa **Industry web calls** | như Step 1 |
+| nhỏ | `SIZE: nhỏ` | 1 (`conventions`) | không | chỉ file yêu cầu khi có caller |
 
 Each picked lens fills an equal share of **Options**.
+
+### Execution
+
+| Mode | Chọn khi | Subagents |
+|---|---|---|
+| inline | args có dòng `CALLER: feature-workflow`, hoặc profile `nhỏ` | 0 (Step 4 viết card inline) |
+| generator | còn lại | 1 `sb-1-generator` |
 
 **Auto-decide margin** is read by `## Quyết định khi bị chặn` of `feature-workflow/blocker-decision.md`:
 it decides without the user only when the top option beats the second option by at least this many points of Total.
@@ -68,7 +75,7 @@ Score each option 1-5 per criterion. 5 is always the best end.
 
 ## Option card
 
-The generator, or Step 4 for rows it writes inline (profile `nhỏ` or fallback), writes each option in this shape
+The generator, or Step 4 for rows it writes inline (mode `inline` or fallback), writes each option in this shape
 and Step 5 scores it.
 Each field is one line; How it works is at most 3 sentences.
 Equal-length cards keep a long card from winning on length alone.

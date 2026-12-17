@@ -11,8 +11,8 @@ Produce many options, keep the best few (counts in `templates.md`), recommend on
 The output follows the user's language. Keep technical terms in English.
 
 Read-only: do not edit files, and do not write implementation code.
-Use subagents only in Step 4, and never `subagent_type: "fork"`: a fork carries your whole context
-into the generator, which then writes long cards that differ in length.
+Use a subagent only in Step 4 when the mode is `generator`, and never `subagent_type: "fork"`: a fork carries your
+whole context into the generator, which then writes long cards that differ in length.
 Do not start any other workflow; only suggest one in the last message.
 
 ## Source priority
@@ -36,6 +36,7 @@ Do not guess a task.
 
 Pick the profile from `### Profiles` in `templates.md` Counts: read the `SIZE:` line of the argument
 and take the row whose **Chọn khi** matches; with no `SIZE:` line, the profile is `default`.
+Then pick the mode from `### Execution` next to it: the first row whose **Chọn khi** matches the argument and the profile.
 
 When the argument contains the line `CALLER: feature-workflow`,
 the calling workflow has already agreed the requirements with the user and picks the option itself.
@@ -98,8 +99,10 @@ If the user says to just go, write an **Assumptions** list (including the migrat
 
 Read `templates.md` and `lenses.md` (both next to this file).
 Pick as many lenses as **Lenses** of the profile, in the pick order of `lenses.md`.
-Profile `nhỏ` (0 subagents): write the cards yourself, inline, through its one lens and without web calls.
-Otherwise spawn one `sb-1-generator` with every picked lens.
+Mode `inline` (0 subagents): write the cards yourself through every picked lens,
+with web calls only as the profile's **Web** cell allows,
+and write the `file:line` you read for each claim about the codebase, as the generator does.
+Mode `generator`: spawn one `sb-1-generator` with every picked lens.
 Pass only `BRIEF` (the task, your Context notes, and the Step 3 answers or Assumptions), `LENSES` (the picked lenses),
 the absolute paths `LENS_CATALOG` and `TEMPLATES`, and `OPTION_COUNT` (**Options** in Counts).
 If the generator fails or returns too few cards,

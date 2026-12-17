@@ -77,8 +77,9 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
    ([`questions.md`](skills/requirements-interview/questions.md)), looks up the code itself, and keeps asking
    until no decision is open and the acceptance criteria are measurable. It also records whether the story has UI
    and whether you asked for a video or screenshots (default: none).
-2. **B2 Solution**: runs Solution Brainstorm in caller mode and passes the story size,
-   so a small story runs the lighter `nhỏ` profile. Then it stops, shows the options and the recommendation, and
+2. **B2 Solution**: runs Solution Brainstorm in caller mode and passes the story size. In caller mode it writes the
+   options itself at every size, with no generator subagent, and a small story runs the lighter `nhỏ` profile
+   (one lens, no web). Then it stops, shows the options and the recommendation, and
    waits for your pick (recorded as `Người dùng chọn: ...` in `02-solution.md`); with auto pilot it does not stop.
 3. **B3 Plan**: a fresh `fw-3-plan` picks the option and writes the step table in `03-plan.md`, then a blind `fw-3-plan-review`
    tries to break the plan once (no checker); Blockers and Majors are fixed in the plan before any code.
@@ -212,7 +213,7 @@ then `export` in the shell that starts Claude Code.
 | [`fw-5-review-check`](agents/fw-5-review-check.md) | B6 | Opus | Read, Grep, Glob, Bash | Tries to disprove each review finding without the plan; returns confirm (labeled `sửa rõ` or `đổi ý định`), unclear, or reject with file:line, call path, or input → output evidence |
 | [`fw-6-verify`](agents/fw-6-verify.md) | B5, B6 | Sonnet | Read, Bash | Runs every build and test command and `comment-check.sh` once without writing files |
 | [`fw-7-evidence`](agents/fw-7-evidence.md) | B7 | Inherit | Read, Bash, Grep, Glob, Write | Records a video or screenshots of the changed UI into the ticket folder's `evidence/`; builds the app variants it records in parallel worktrees; runs no tests |
-| [`sb-1-generator`](agents/sb-1-generator.md) | Brainstorm | Sonnet | Read, Grep, Glob, WebSearch, WebFetch | Proposes options through one or more knowledge lenses |
+| [`sb-1-generator`](agents/sb-1-generator.md) | Brainstorm | Sonnet | Read, Grep, Glob, WebSearch, WebFetch | Proposes options through one or more knowledge lenses; only when `/solution-brainstorm` runs on its own (caller mode writes them inline) |
 
 ## Project layout
 
