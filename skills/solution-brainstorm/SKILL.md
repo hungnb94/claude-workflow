@@ -41,7 +41,7 @@ When the argument contains the line `CALLER: feature-workflow`,
 the calling workflow has already agreed the requirements with the user and picks the option itself.
 Then Read the requirements file the argument names, skip Step 3 and the question at the end of Step 6,
 and write an **Assumptions** list (including the migration choice from Step 2, if any).
-The requirements file and the Assumptions take the place of the Step 3 answers in `BRIEF`.
+The requirements file and the Assumptions take the place of the Step 3 answers.
 
 ### Step 1. Survey and detect
 
@@ -60,7 +60,7 @@ Otherwise:
   When a caller is set (Step 0) and the requirements file already records the platform and standards,
   use those standards instead of looking them up again,
   but still read that platform's section in `platforms.md` for Step 2's **Outdated signals**.
-  Write the platform and the absolute paths of its standards in your Context notes, so they reach `BRIEF`.
+  Write the platform and the absolute paths of its standards in your Context notes, so Steps 4 and 5 can use them.
   Use only the architecture, pattern, and migration rules of the standards;
   ignore rules about how another workflow runs (slices, delegation, commits).
 - Mark the target as untested legacy when no test covers it or it cannot be instantiated in a test.
@@ -142,7 +142,7 @@ Score the kept options yourself, in one pass in label order (A first):
    When a caller is set (Step 0), do not Read or Grep source: rely on the `file:line` in the card,
    or on the requirements file for a card you wrote; a claim without evidence earns no points in criterion 1.
    Without a caller, check the claim with Read or Grep; a false claim lowers criterion 1 and says so in the Reason.
-4. Apply the cap in `## Weights` to an option that copies a pattern the standards in `BRIEF` name as an anti-pattern
+4. Apply the cap in `## Weights` to an option that copies a pattern the standards in your Context notes name as an anti-pattern
    or outdated, and say so in the Reason.
    Apply the copy-to-mirror cap in **Maintainability** of `## Judge rubric` to an option that copies existing code
    to follow a pattern, unless the card says why duplication is better here, and say so in the Reason.
