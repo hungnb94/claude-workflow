@@ -67,8 +67,9 @@ For a code change, B1 also sets a story size
 a `Các bước` line you confirm: a small story runs fewer subagents, while code (B4), review (B5) and build/test (B6)
 always run when code changes. A resumed run treats a step recorded as `bỏ qua: <reason>` as done.
 
-The workflow asks you questions in B1 and waits for you to confirm the requirements, and, after B2, which solution to plan. B3-B7 then run on their own.
-Turn on auto pilot with `auto pilot` (or the token `auto`) in the `/feature-workflow` args to skip the B2 question; B3 then picks the option by rule:
+The workflow asks you questions in B1 and waits for you to confirm the requirements, and, after B2, which
+solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pilot` (or the token `auto`) in the
+`/feature-workflow` args to skip the B2 question; B3 then picks the option by rule:
 
 1. **B1 Requirements**: interviews you with question cards
    ([`b1-questions.md`](skills/feature-workflow/b1-questions.md)) until the acceptance criteria are measurable,
