@@ -41,9 +41,10 @@ code, nên viết bằng lời thường.
 ```markdown
 ❓ **Q1** - **<tiêu đề>**
 
-- Quyết định cần chốt: <một câu>; nếu chọn sai: <hậu quả>
-- Bối cảnh: phần nào của hệ thống, hiện đang chạy ra sao (dẫn file:line hoặc màn hình), giải thích
-  thuật ngữ bằng lời thường.
+- Quyết định cần chốt: <một câu>
+- Vì sao quan trọng: chọn sai thì người dùng thấy hỏng gì
+- Bối cảnh: <1-2 câu lời thường tả cái người dùng thấy hôm nay>; phần nào của hệ thống, hiện đang chạy ra
+  sao (dẫn file:line hoặc màn hình).
 
 | Lựa chọn | Mức | Người dùng thấy gì | Impact lên code và rủi ro bug | Khi nào chọn |
 |---|---|---|---|---|
@@ -59,6 +60,10 @@ code, nên viết bằng lời thường.
 
 ⭐ đặt ở hàng được đề xuất, hàng nào cũng được; khung đặt nó ở (c) chỉ làm ví dụ. Số hàng ở mỗi Mức tuỳ
 câu, không cần đều.
+
+Luật lời thường: `Bối cảnh` mở bằng 1-2 câu lời thường tả cái người dùng thấy hôm nay. Mỗi thuật ngữ dự án
+(class, module, flag, tên màn hình) giải thích ở lần đầu xuất hiện hoặc thay bằng cái người dùng thấy. Trong bảng,
+cột `Người dùng thấy gì` bắt buộc có ví dụ cụ thể (màn hình, giá trị hoặc kịch bản).
 
 Câu chỉ có 2 lựa chọn thì bảng có 2 hàng (a), (b), và dòng `Quyết định cần chốt` nói vì sao chỉ có 2.
 

@@ -1263,9 +1263,12 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, rules)
 
         question = section(card, "## Question card")
-        decision = "- Quyết định cần chốt: <một câu>; nếu chọn sai: <hậu quả>"
+        decision = "- Quyết định cần chốt: <một câu>"
         self.assertIn(decision, question)
-        self.assertLess(question.index(decision), question.index("- Bối cảnh:"))
+        self.assertNotIn("nếu chọn sai", question)
+        self.assertLess(question.index(decision), question.index("- Vì sao quan trọng:"))
+        self.assertLess(question.index("- Vì sao quan trọng:"), question.index("- Bối cảnh:"))
+        self.assertIn("- Vì sao quan trọng: chọn sai thì người dùng thấy hỏng gì", question)
         self.assertIn("| Lựa chọn | Mức | Người dùng thấy gì | Impact lên code và rủi ro bug | Khi nào chọn |", question)
         rows = re.findall(r"^\| \(([a-f])\)", question, flags=re.MULTILINE)
         self.assertEqual(rows, ["a", "b", "c", "d", "e", "f"])
@@ -1275,6 +1278,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("⭐ đặt ở hàng được đề xuất, hàng nào cũng được", question_flat)
         self.assertIn("Số hàng ở mỗi Mức tuỳ câu, không cần đều", question_flat)
         self.assertIn("➡️ Đề xuất: <lựa chọn>, vì <lý do>.", question)
+        for token in (
+            "`Bối cảnh` mở bằng 1-2 câu lời thường tả cái người dùng thấy hôm nay",
+            "Mỗi thuật ngữ dự án (class, module, flag, tên màn hình) giải thích ở lần đầu xuất hiện hoặc thay bằng cái người dùng thấy",
+            "cột `Người dùng thấy gì` bắt buộc có ví dụ cụ thể (màn hình, giá trị hoặc kịch bản)",
+        ):
+            with self.subTest(plain=token):
+                self.assertIn(token, question_flat)
 
         answer = flat(section(card, "## Trả lời"))
         self.assertIn("một lần mỗi vòng", answer)
