@@ -26,6 +26,9 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
 3. Đã có `04-implementation.md`: nhánh ghi trong file đó (mặc định `feature/<SLUG>`) phải còn và chứa
    `BASE` (`git merge-base --is-ancestor <BASE> <nhánh>`); switch sang nhánh đó. Không thoả thì dừng và
    hỏi người dùng.
+3b. Đang ở B2 (có `02-solution.md` mà thiếu dòng `Người dùng chọn:`): `01-requirements.md` có dòng `auto pilot`
+   thì sang B3 không hỏi; không có thì trình lại các phương án của `02-solution.md` và hỏi lại người dùng chọn
+   (luật của B2 trong `SKILL.md`), không chọn thay.
 4. Đang ở B3 (thiếu `03-plan.md`, hoặc chưa có `Trạng thái: xong`): làm tiếp từ việc còn thiếu. Kế hoạch chưa
    đủ (phương án, `Số lô`, `Bảng bước`) thì làm tiếp bước 1-3 của B3 rồi bước 4; chưa có kết quả review
    trong `## Review kế hoạch` (và chưa có dòng `bỏ qua:`) thì chạy mục `Spawn reviewer` của

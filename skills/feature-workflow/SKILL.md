@@ -14,6 +14,8 @@ Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 7 bước."
 ## Khởi tạo
 
 - `STORY` = `$ARGUMENTS`. Rỗng thì hỏi người dùng muốn làm gì, không đoán.
+- Auto pilot: chỉ bật khi người dùng viết rõ `auto pilot` hoặc token `auto` riêng trong `$ARGUMENTS` hay một
+  câu trả lời B1, không tự đoán. Bật thì B1 ghi dòng `auto pilot` vào `01-requirements.md`, bỏ cụm đó khỏi `STORY`.
 - Story là bug đã xảy ra, hoặc chỉ cần sửa 1-2 dòng: nói ra và hỏi có muốn làm trực tiếp, bỏ quy trình không.
 - Có Jira key (kể cả nằm trong URL): dùng skill `jira-lookup` lấy title và description làm `STORY`.
 - Phân loại kết quả bàn giao theo ý định, không theo từ khoá, bằng [`deliverable-routing.md`](deliverable-routing.md)
@@ -194,15 +196,24 @@ Gọi Skill `solution-brainstorm` (trong plugin: `workflow:solution-brainstorm`)
 `CALLER: feature-workflow`; tiếp theo là dòng `SIZE: <nhỏ|vừa|lớn>` (chỉ mức của dòng `Quy mô` trong
 `01-requirements.md`, phần trước ` - `, không kèm lý do), rồi tóm tắt yêu cầu và đường dẫn tuyệt đối tới
 `01-requirements.md`.
-Không dừng hỏi người dùng sau bước này. Rút gọn theo `Quy mô`: `story-size.md`.
+Rút gọn theo `Quy mô`: `story-size.md`.
+
+Sau khi ghi `02-solution.md`: `01-requirements.md` có dòng `auto pilot` thì sang B3 không dừng (B3 bước 1 chọn
+theo luật). Không có thì dừng, trình các phương án giữ lại (tên, Total, đánh đổi chính, `Recommendation`) và
+hỏi người dùng chọn một. Trả lời không phải một phương án thì hỏi lại; không trả lời thì dừng và báo cáo, không
+dùng luật của B3 bước 1 thay. Khi chọn, ghi `Người dùng chọn: <phương án>` vào `02-solution.md`; chưa có dòng đó
+thì chưa sang B3.
 
 **Ra:** `02-solution.md` gồm: bảng các phương án giữ lại kèm Total, bảng điểm theo tiêu chí, các phương án
-chi tiết, và khuyến nghị, chép từ output của brainstorm.
+chi tiết, và khuyến nghị, chép từ output của brainstorm; cộng dòng `Người dùng chọn: <phương án>` khi không
+có `auto pilot`.
 
 ## B3. Lập kế hoạch
 
 **Vào:** `02-solution.md`, và `01-requirements.md` để lấy acceptance criteria, `Chuẩn áp dụng` và `Quy mô`.
 
+0. `02-solution.md` có dòng `Người dùng chọn: <phương án>`: dùng phương án đó, bỏ bước 1, dù nó khác
+   `Recommendation`. Không có dòng đó và không `auto pilot`: quay lại B2, không chọn thay người dùng.
 1. Trong các phương án có tiêu chí #4 (Extensibility) và #7 (Maintainability) đều ≥ 4, chọn phương án có
    #4+#7 cao nhất; hoà thì Total cao hơn thắng, vẫn hoà thì theo luật hoà ở `## Weights` của
    `<Base directory của skill này>/../solution-brainstorm/templates.md`. Không phương án nào đạt thì
