@@ -155,12 +155,14 @@ build flag, ...). Ghi câu trả lời vào mục `Môi trường chạy` của 
 dùng cung cấp lúc chạy" hoặc tên env var. Story không cần gì trong số đó thì ghi `Môi trường chạy: không cần`.
 
 Còn quyết định mở thì hỏi thêm vòng; câu trả lời mơ hồ cũng tính là quyết định còn mở: hỏi tiếp đúng câu đó, không
-đoán. Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận. Bản tóm tắt có dòng nền tảng và
-chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn tuyệt đối của nó theo bước 2 của
-`standards-lookup.md`. Bản tóm tắt có dòng `UI` và dòng `Bằng chứng UI` để người dùng xác nhận cùng. Bản tóm tắt có dòng
-`Kết quả bàn giao: <loại>: <output cụ thể>`, dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` và dòng `Các bước` (theo
-`story-size.md`) để người dùng xác nhận cùng. Bản tóm tắt có danh sách chỗ dùng ở trên để người dùng thấy chỗ nào đổi,
-chỗ nào không. Chưa xác nhận thì không sang B2.
+đoán. Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận.
+Bản tóm tắt có dòng nền tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn
+tuyệt đối của nó theo bước 2 của `standards-lookup.md`.
+Bản tóm tắt có dòng `UI` và dòng `Bằng chứng UI` để người dùng xác nhận cùng.
+Bản tóm tắt có dòng `Kết quả bàn giao: <loại>: <output cụ thể>`, dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` và dòng `Các bước`
+(theo `story-size.md`) để người dùng xác nhận cùng.
+Bản tóm tắt có danh sách chỗ dùng ở trên để người dùng thấy chỗ nào đổi, chỗ nào không.
+Chưa xác nhận thì không sang B2.
 
 **Ra:** `01-requirements.md` gồm: mục tiêu; dòng `Kết quả bàn giao: <loại>: <output cụ thể>`; trường `Quy mô:
 <nhỏ|vừa|lớn> - <lý do>`; dòng `Các bước`; bảng AC theo khung dưới; trường `UI`; trường `Bằng chứng UI`; mục `Môi trường
