@@ -6,7 +6,7 @@ Build và test chỉ chạy ở bước này, sau B4: một lần, cộng các l
 bước 1-3 của B6 và agent code không chạy chúng; verify sau sửa của B6 dùng lại bước 1-2.
 Hit của comment check không làm B5 đỏ và không mở `Vòng sửa`.
 
-1. Spawn một agent `fw-6-verify` mới (trong plugin: `workflow:fw-6-verify`), không dùng
+1. Spawn một agent `fw-5-verify` mới (trong plugin: `workflow:fw-5-verify`), không dùng
    `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `CHECKS` (các
    lệnh trong `Lệnh build và test`, hoặc `không có`), `BASE` và `COMMENT_CHECK`
    (`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`). Session chính không tự chạy lệnh

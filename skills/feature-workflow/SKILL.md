@@ -81,8 +81,8 @@ verify sau sửa của B6 gọi với `06-review.md`).
 - Ghi lần sửa và các dòng agent trả (`<#> xong <hash>`, `<#> hỏng <lý do>`, chép nguyên `<hash>` kể cả dạng
   `<refactor-hash>+<hash>`) vào file của bước, cùng khối `Cải thiện` của agent (mục `## Cải thiện` trong lần sửa của
   file của bước) và từng dòng `Việc phát sinh` của agent, chép nguyên (giữ tag `[lỗi thời]`, mục `## Việc phát sinh`
-  trong lần sửa của file của bước), rồi chạy lại verify của bước gọi bằng một `fw-6-verify` mới. Không kiểm diff
-  giữa hai bước đó; session chính không đọc diff. Commit sửa của B5 được `fw-5-review` review ở B6; commit sửa
+  trong lần sửa của file của bước), rồi chạy lại verify của bước gọi bằng một `fw-5-verify` mới. Không kiểm diff
+  giữa hai bước đó; session chính không đọc diff. Commit sửa của B5 được `fw-6-review` review ở B6; commit sửa
   sau review B6 chỉ qua verify và được liệt kê ở dòng `chưa review` của `Báo cáo cuối`.
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
 - Tối đa 2 lần sửa, đếm trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm output.
@@ -96,7 +96,7 @@ verify sau sửa của B6 gọi với `06-review.md`).
   vẫn lỗi thì dừng và báo người dùng.
 - Không viết "should pass", "looks correct" khi không kèm output. Lint sạch không thay build hay test.
   B4 và sửa phát hiện ở B6 không chạy test nào; ở `LOẠI: verify` agent code chỉ chạy riêng file test đỏ, và lần
-  chạy đó không thay lần chạy lại của verify; `fw-5-review` review tĩnh, không chạy lệnh
+  chạy đó không thay lần chạy lại của verify; `fw-6-review` review tĩnh, không chạy lệnh
   build hay test nào.
 
 ## Đổi kỳ vọng của test có sẵn

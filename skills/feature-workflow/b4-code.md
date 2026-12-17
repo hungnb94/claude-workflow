@@ -47,6 +47,6 @@
    `Các quyết định` của `01-requirements.md`, rồi giao lại như bước 3 của `## Quyết định khi bị chặn` của
    `blocker-decision.md`; không chọn thì dừng.
 7. Mọi dòng đã `xong`: ghi `Trạng thái: xong`. B4 không kiểm diff và không spawn agent kiểm nào: test bị xoá,
-   skip hay nới lỏng và file nằm ngoài yêu cầu do `fw-5-review` bắt ở B6, vì nó review cả `BASE..HEAD`. B4 không chạy
+   skip hay nới lỏng và file nằm ngoài yêu cầu do `fw-6-review` bắt ở B6, vì nó review cả `BASE..HEAD`. B4 không chạy
    B5 hay B7: B5 chạy một lần sau B4. Không tự sửa code trong session chính. Test đã được viết nhưng chưa chạy
    lần nào: agent code không chạy test, build hay lint; chúng chạy lần đầu ở B5.

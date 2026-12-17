@@ -61,8 +61,8 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    hoặc `hỏng test có sẵn cần đổi kỳ vọng` thì xử lý theo bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`
    (vẫn là lần sửa đó) trước, rồi:
    - Lần sửa bị ngắt (còn mục chưa `xong` hay `hỏng`): các mục đó giao cho một `fw-4-implement` mới,
-     vẫn là lần sửa đó, rồi chạy lại B5 bằng một `fw-6-verify` mới.
-   - Lần sửa đã xong mà chưa chạy lại: chạy lại B5 bằng một `fw-6-verify` mới.
+     vẫn là lần sửa đó, rồi chạy lại B5 bằng một `fw-5-verify` mới.
+   - Lần sửa đã xong mà chưa chạy lại: chạy lại B5 bằng một `fw-5-verify` mới.
    - Lần chạy mới nhất trong `05-verify.md` có lệnh đỏ, mà `HEAD` của lần chạy đó bằng `HEAD` hiện tại
      và chưa có lần sửa: sửa theo `Vòng sửa` nếu chưa hết giới hạn, hết thì dừng và báo người dùng.
 6. Đang ở B6: `05-verify.md` xong mà chưa có `06-review.md` thì chạy B6. Đã có `06-review.md`: đọc nó và
@@ -89,12 +89,12 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    mà chưa có dòng trong file đó thì ghi `<#> không có cải thiện: xem body <hash>`; không đọc body hay diff. File
    không có dòng `Mốc sửa: <hash>` (run cũ) thì không khôi phục `## Cải thiện`, không quay về `BASE`, và báo trong
    `Báo cáo cuối`.
-   Sau các luật trên, đọc `06-review.md` theo thứ tự này, dừng ở dấu hiệu đầu tiên khớp (không spawn `fw-5-review`
+   Sau các luật trên, đọc `06-review.md` theo thứ tự này, dừng ở dấu hiệu đầu tiên khớp (không spawn `fw-6-review`
    lần nữa):
    - Có dòng `Kiểm diff: <vấn đề>` (run cũ): theo `## Run có lô sửa diff hoặc dòng Kiểm diff` của file làm tiếp
      run bố cục cũ (`## Làm tiếp` của `SKILL.md` chỉ tới).
    - Có `Mốc sửa` và `HEAD` khác `Mốc sửa` (có commit sửa, kể cả khi không có dòng `xong` nào), chưa có lần chạy
-     trong `## Verify sau sửa`: một `fw-6-verify` mới như bước 4 của B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`).
+     trong `## Verify sau sửa`: một `fw-5-verify` mới như bước 4 của B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`).
    - Lần chạy mới nhất trong `## Verify sau sửa` đỏ: `Vòng sửa` với file của bước là `06-review.md`; lần sửa đã ghi
      tính vào giới hạn, lần sửa bị ngắt hay đã xong chưa chạy lại xử lý như bước 5.
 7. Đang ở B7: đọc `05-verify.md`, `06-review.md` và `07-evidence.md` (nếu có). Commit trên nhánh chưa file nào ghi

@@ -12,8 +12,8 @@ chính ghi vào `DIR`.
 | B3 viết `03-plan.md`, áp fix của review | `fw-3-plan` | `03-plan.md` | agent |
 | B3 review kế hoạch | `fw-3-plan-review` | `03-plan.md` mục `## Review kế hoạch` | session chính, từ text agent trả |
 | B4 code từng lô, `Vòng sửa` | `fw-4-implement` | không (commit; dòng `<#> xong <hash>`) | session chính ghi vào `04-implementation.md` |
-| B5 build và test, B6 verify sau sửa | `fw-6-verify` | không (text exit code, dòng lỗi) | session chính ghi `05-verify.md` hoặc `## Verify sau sửa` của `06-review.md` |
-| B6 review | `fw-5-review` | không (text phát hiện) | session chính ghi `06-review.md` |
+| B5 build và test, B6 verify sau sửa | `fw-5-verify` | không (text exit code, dòng lỗi) | session chính ghi `05-verify.md` hoặc `## Verify sau sửa` của `06-review.md` |
+| B6 review | `fw-6-review` | không (text phát hiện) | session chính ghi `06-review.md` |
 | B7 bằng chứng | `fw-7-evidence` | `07-evidence.md` và `evidence/` | agent |
 | Blocker (`hỏng test có sẵn cần đổi kỳ vọng`, `hỏng không đưa được vào harness`, phát hiện `đổi ý định`) | `fw-0-blocker` | `blocker-<n>.md` | agent |
 

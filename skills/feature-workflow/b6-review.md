@@ -2,7 +2,7 @@
 
 ## B6. Review và sửa
 
-1. Spawn agent `fw-5-review` (trong plugin: `workflow:fw-5-review`). Chỉ truyền `REQUIREMENTS` (đường dẫn tuyệt
+1. Spawn agent `fw-6-review` (trong plugin: `workflow:fw-6-review`). Chỉ truyền `REQUIREMENTS` (đường dẫn tuyệt
    đối tới `01-requirements.md`), `BASE`, `COMMENT_POLICY` (đường dẫn tuyệt đối), `COMMENT_CHECK`
    (`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`), và `STANDARDS` (các đường dẫn
    trong `Chuẩn áp dụng`, hoặc `không có`). Không truyền `02-solution.md` hay `04-implementation.md`,
@@ -42,11 +42,11 @@
    Bước này không chạy B5 hay B7, và
    không thêm dòng vào `Bảng bước` của `04-implementation.md` đã xong.
 4. Có commit sửa (`HEAD` khác `Mốc sửa`, kể cả khi agent ở bước 3 không trả dòng `xong` nào,
-   ví dụ commit `refactor` rồi `hỏng`): spawn ngay một `fw-6-verify` mới như bước 1 của B5
+   ví dụ commit `refactor` rồi `hỏng`): spawn ngay một `fw-5-verify` mới như bước 1 của B5
    (`${CLAUDE_SKILL_DIR}/b5-verify.md`), không kiểm diff trước, và ghi lần chạy vào mục `## Verify sau sửa` của
    `06-review.md` như bước 2 của B5. Có lệnh đỏ: sửa theo `Vòng sửa` với file của
    bước là `06-review.md`, dòng đầu `LOẠI: verify`; các lần sửa và lần chạy lại ghi tiếp vào `## Verify sau sửa`.
-   Không spawn `fw-5-review` lần nữa: commit sửa chỉ qua verify, không review lại; `Báo cáo cuối` liệt kê dải
+   Không spawn `fw-6-review` lần nữa: commit sửa chỉ qua verify, không review lại; `Báo cáo cuối` liệt kê dải
    `Mốc sửa..HEAD` ở dòng `chưa review`.
 
 **Ra:** khung của `06-review.md`:
@@ -62,7 +62,7 @@
 
    ## Verify sau sửa
 
-   <các lần chạy của `fw-6-verify` và các lần sửa của `Vòng sửa`>
+   <các lần chạy của `fw-5-verify` và các lần sửa của `Vòng sửa`>
    ```
 
 Trạng thái: trống (chưa sửa), `xong <commit>`, `hỏng <lý do>`, `không sửa: <lý do>` (kể cả `không sửa: bị bác`,
