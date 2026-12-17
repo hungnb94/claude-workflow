@@ -2610,7 +2610,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("mục `## Cải thiện` của `05-review-<n>.md`", b5)
         fix_loop = flat(skill.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0])
         self.assertIn("khối `Cải thiện` của agent", fix_loop)
-        self.assertIn("mục `## Cải thiện` trong lần sửa của `06-verify.md`", fix_loop)
+        self.assertIn("mục `## Cải thiện` trong lần sửa của file của bước", fix_loop)
         coordinator = flat(read("skills", "feature-workflow", "coordinator.md"))
         self.assertIn("giữ thêm khối `Cải thiện` dưới `Dữ kiện`", coordinator)
         for step, name in (("code", "04-implementation.md"), ("review", "05-review-<n>.md"), ("verify", "06-verify.md")):
@@ -2630,7 +2630,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for name, part, target in (
             ("B4", b4, "mục cùng tên của `04-implementation.md`"),
             ("B5", b5, "mục `## Việc phát sinh` của `05-review-<n>.md`"),
-            ("B6", fix_loop, "mục `## Việc phát sinh` trong lần sửa của `06-verify.md`"),
+            ("B6", fix_loop, "mục `## Việc phát sinh` trong lần sửa của file của bước"),
         ):
             with self.subTest(step=name):
                 self.assertIn("Việc phát sinh", part)
@@ -3307,7 +3307,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             f"{STEPS['code']}, {STEPS['review']} và agent code không chạy chúng",
             f"Ghi lần chạy vào `{TICKET['verify']}` ngay khi agent trả về",
             f"Có lệnh đỏ: không sang {STEPS['evidence']}, không báo xong",
-            "Sửa theo `Vòng sửa` với dòng đầu `LOẠI: verify`, `STEP` là các lệnh đỏ",
+            "Sửa theo `Vòng sửa` với file của bước là `06-verify.md`, dòng đầu `LOẠI: verify`, `STEP` là các lệnh đỏ",
             "Ghi `Trạng thái: xong` khi lần chạy mới nhất không có lệnh đỏ",
             "Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi",
         ):
@@ -3328,9 +3328,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         fix_loop = body.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0]
         flat_fix = " ".join(fix_loop.split())
         for token in (
-            f"Luật sửa lệnh đỏ của {STEPS['verify']}; {STEPS['evidence']} không có vòng sửa",
+            f"Luật sửa lệnh đỏ của bước verify; {STEPS['evidence']} không có vòng sửa",
+            f"File của bước là file của bước gọi `Vòng sửa` ({STEPS['verify']} gọi với `{TICKET['verify']}`)",
             f"Spawn một `{AGENTS['implement']}` mới, truyền như bước 5 của {STEPS['code']} với `STEP` là các mục đỏ của bước",
-            f"Diff ổn thì chạy lại {STEPS['verify']} bằng một `{AGENTS['verify']}` mới.",
+            f"Diff ổn thì chạy lại verify của bước gọi bằng một `{AGENTS['verify']}` mới.",
             "Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn",
             "Tối đa 2 lần sửa, đếm trong file của bước",
             "Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng",
@@ -3359,7 +3360,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, fix)
         self.assertLess(fix.index("làm mốc"), fix.index("Ghi lần sửa"))
         self.assertLess(fix.index("`git diff <mốc>..HEAD`"), fix.index("Diff có vấn đề"))
-        self.assertLess(fix.index("Diff có vấn đề"), fix.index(f"Diff ổn thì chạy lại {STEPS['verify']}"))
+        self.assertLess(fix.index("Diff có vấn đề"), fix.index("Diff ổn thì chạy lại verify của bước gọi"))
 
     def test_feature_workflow_fixer_error_without_items_stops(self):
         """Verify a B6 or B7 fixer that returns an error with no item lines stops the loop like B4 step 6."""

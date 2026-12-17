@@ -13,5 +13,5 @@ sửa của B6. B4, B5 và agent code không chạy chúng. Hit của comment ch
 2. Ghi lần chạy vào `06-verify.md` ngay khi agent trả về: `HEAD` lúc chạy, từng lệnh, exit code, dòng tóm tắt chép
    từ output, dòng lỗi của lệnh đỏ, và kết quả comment check (exit code, số hit, các dòng hit). Agent ghi
    `không có lệnh kiểm` thì nói rõ trong báo cáo cuối là chưa có lần chạy nào.
-3. Có lệnh đỏ: không sang B7, không báo xong. Sửa theo `Vòng sửa` với dòng đầu `LOẠI: verify`, `STEP`
-   là các lệnh đỏ (mỗi mục kèm exit code và dòng lỗi). Agent trả `lỗi`: xử lý theo `Vòng sửa`.
+3. Có lệnh đỏ: không sang B7, không báo xong. Sửa theo `Vòng sửa` với file của bước là `06-verify.md`, dòng đầu `LOẠI: verify`,
+   `STEP` là các lệnh đỏ (mỗi mục kèm exit code và dòng lỗi). Agent trả `lỗi`: xử lý theo `Vòng sửa`.

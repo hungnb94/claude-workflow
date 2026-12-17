@@ -67,23 +67,23 @@ Người dùng chọn làm tiếp một run cũ (session mới chạy `/feature-
 
 ## Vòng sửa
 
-Luật sửa lệnh đỏ của B6; B7 không có vòng sửa. "Xong", "xanh", "đã sửa" chỉ đúng khi vừa chạy lại; kết
-quả cũ hay lời tự đánh giá không tính. File của bước là `06-verify.md`.
+Luật sửa lệnh đỏ của bước verify; B7 không có vòng sửa. "Xong", "xanh", "đã sửa" chỉ đúng khi vừa chạy lại; kết
+quả cũ hay lời tự đánh giá không tính. File của bước là file của bước gọi `Vòng sửa` (B6 gọi với `06-verify.md`).
 
 - Trước khi spawn, ghi `HEAD` lúc đó vào file của bước làm mốc của lần sửa. Spawn một `fw-4-implement`
   mới, truyền như bước 5 của B4 với `STEP` là các mục đỏ của bước (mỗi mục kèm exit code và dòng lỗi),
   dòng đầu `LOẠI: verify` (`${CLAUDE_SKILL_DIR}/b4-code.md`).
 - Ghi lần sửa và các dòng agent trả (`<#> xong <hash>`, `<#> hỏng <lý do>`, chép nguyên `<hash>` kể cả
   dạng `<refactor-hash>+<hash>`) vào file của bước, cùng khối `Cải thiện` của agent (mục `## Cải thiện`
-  trong lần sửa của `06-verify.md`) và từng dòng `Việc phát sinh` của agent, chép nguyên (giữ tag `[lỗi thời]`,
-  mục `## Việc phát sinh` trong lần sửa của `06-verify.md`), rồi giao kiểm diff của lần sửa cho một `fw-5-review-check`
+  trong lần sửa của file của bước) và từng dòng `Việc phát sinh` của agent, chép nguyên (giữ tag `[lỗi thời]`,
+  mục `## Việc phát sinh` trong lần sửa của file của bước), rồi giao kiểm diff của lần sửa cho một `fw-5-review-check`
   mới (trong plugin: `workflow:fw-5-review-check`) với `LOẠI: diff-check`, `BASE` là mốc, `REQUIREMENTS`,
   `COMMENT_POLICY`, `STANDARDS` và `ITEMS` (các mục đã sửa). Agent chạy `git diff <mốc>..HEAD` và kiểm như bước 7
   của B4 (không test hay assertion nào bị xoá, skip hay nới lỏng, trừ ngoại lệ ở `## Đường cũ bị thay` của
   `legacy-refactoring`, không file nào nằm ngoài yêu cầu, kể cả luật
   thay đổi tự quyết ở bước 7 của B4) (`${CLAUDE_SKILL_DIR}/b4-code.md`); session chính không đọc diff. Agent trả
   vấn đề: ghi vào file của bước. Diff có vấn đề: ghi vào file của bước, không chạy lại, dừng và báo người dùng,
-  không báo xong. Agent trả `ổn` là diff ổn. Diff ổn thì chạy lại B6 bằng một `fw-6-verify` mới.
+  không báo xong. Agent trả `ổn` là diff ổn. Diff ổn thì chạy lại verify của bước gọi bằng một `fw-6-verify` mới.
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
 - Tối đa 2 lần sửa, đếm trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm output.
 - Mục `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, xử lý
