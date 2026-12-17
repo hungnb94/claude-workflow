@@ -24,8 +24,8 @@ Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 7 bước."
 - `SLUG`: Jira key nếu có; `STORY` trùng tên một thư mục trong `<ROOT><PROJECT>/` hoặc `<repo root>/.workflows/`
   thì dùng tên đó; còn lại kebab-case tối đa 4 từ. `DIR` không có file thì theo mục `Chuyển ticket cũ` của
   `ticket-dir.md` trước. `DIR` đã có file, hoặc nhánh `feature/<SLUG>` đã tồn tại: hỏi muốn làm tiếp (theo mục
-  `Làm tiếp` của `resume.md`), đặt slug mới, hay chạy lại từ đầu (ghi đè file; nhánh cũ do người dùng tự xoá/đổi tên trước).
-  Chạy lại mà `04-implementation.md` cũ có `BASE` và `BASE..HEAD` còn commit trên nhánh hiện tại: liệt kê
+  `Làm tiếp` của `resume.md`), đặt slug mới, hay chạy lại từ đầu (ghi đè file; nhánh cũ do người dùng tự xoá/đổi tên
+  trước). Chạy lại mà `04-implementation.md` cũ có `BASE` và `BASE..HEAD` còn commit trên nhánh hiện tại: liệt kê
   các commit đó và hỏi người dùng giữ hay bỏ trước khi ghi đè. Không ghi đè im lặng.
 - `git status --porcelain` có thay đổi chưa commit: liệt kê, hỏi người dùng commit hoặc stash trước, không
   commit lẫn chúng. Người dùng chọn làm tiếp thì theo bước 2 của `resume.md` thay cho dòng này.
@@ -104,7 +104,8 @@ verify sau sửa của B6 gọi với `06-review.md`).
 ## Đổi kỳ vọng của test có sẵn
 
 Có đề xuất đổi assertion, expected value hay hành vi mà một test có sẵn kiểm: đọc
-[`test-expectation-change.md`](test-expectation-change.md) (`${CLAUDE_SKILL_DIR}/test-expectation-change.md`) rồi làm theo.
+[`test-expectation-change.md`](test-expectation-change.md)
+(`${CLAUDE_SKILL_DIR}/test-expectation-change.md`) rồi làm theo.
 
 ## Quyết định khi bị chặn
 
@@ -142,7 +143,8 @@ Trước khi trình bản tóm tắt, AC có từ như "giống", "đúng", "đ�
 thì viết lại thành điều kiện đo được (con số, mốc so, kịch bản kiểm).
 
 Story có UI khi nó đổi thứ người dùng thấy được: màn hình app, trang web, kể cả CLI và TUI. Tự điền
-trường `UI` khi code và story đã rõ nền tảng, màn hình hay luồng đổi và cách mở tới đó; thiếu điều nào thì hỏi người dùng.
+trường `UI` khi code và story đã rõ nền tảng, màn hình hay luồng đổi và cách mở tới đó; thiếu điều nào thì hỏi người
+dùng.
 
 Trường `Bằng chứng UI` là `Bằng chứng UI: <không | video | ảnh>`, mặc định `không`: chỉ đặt `video` hay `ảnh`
 khi người dùng yêu cầu rõ quay video hay chụp ảnh trong `STORY` hoặc một câu trả lời; không có câu hỏi riêng
@@ -159,8 +161,8 @@ Còn quyết định mở thì hỏi thêm vòng; câu trả lời mơ hồ cũn
 Bản tóm tắt có dòng nền tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn
 tuyệt đối của nó theo bước 2 của `standards-lookup.md`.
 Bản tóm tắt có dòng `UI` và dòng `Bằng chứng UI` để người dùng xác nhận cùng.
-Bản tóm tắt có dòng `Kết quả bàn giao: <loại>: <output cụ thể>`, dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` và dòng `Các bước`
-(theo `story-size.md`) để người dùng xác nhận cùng.
+Bản tóm tắt có dòng `Kết quả bàn giao: <loại>: <output cụ thể>`, dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` và dòng
+`Các bước` (theo `story-size.md`) để người dùng xác nhận cùng.
 Bản tóm tắt có danh sách chỗ dùng ở trên để người dùng thấy chỗ nào đổi, chỗ nào không.
 Chưa xác nhận thì không sang B2.
 
@@ -240,8 +242,8 @@ Làm theo [`b4-code.md`](b4-code.md) (`${CLAUDE_SKILL_DIR}/b4-code.md`) khi vào
 Làm theo [`b5-verify.md`](b5-verify.md) (`${CLAUDE_SKILL_DIR}/b5-verify.md`) khi vào bước này.
 
 **Ra:** `05-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi, comment check) và các
-lần sửa (mốc, dòng agent trả, kết quả kiểm diff, `## Cải thiện`, `## Việc phát sinh`). Ghi `Trạng thái: xong` khi lần chạy
-mới nhất không có lệnh đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
+lần sửa (mốc, dòng agent trả, kết quả kiểm diff, `## Cải thiện`, `## Việc phát sinh`). Ghi `Trạng thái: xong` khi lần
+chạy mới nhất không có lệnh đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
 
 ## B6. Review và sửa
 
@@ -278,8 +280,8 @@ Chạy sau B7, kể cả khi B6 không sửa gì, rồi báo người dùng: nh�
 của lần verify mới nhất (`## Verify sau sửa` của `06-review.md` nếu có, không thì `05-verify.md`),
 kết quả comment check của lần verify mới nhất (exit code, số hit, các
 dòng hit), trạng thái B7 của lần chạy B7 mới nhất (từ `07-evidence.md`) kèm đường dẫn tuyệt đối tới từng file video
-hoặc ảnh để người dùng tự xem, các commit sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và của B6 (từ `Mốc sửa` tới `HEAD`),
-Blocker hoặc Major còn lại (không tính phát hiện bị bác), Minor đã bỏ qua (các dòng `hỏng` và `không sửa` trong
+hoặc ảnh để người dùng tự xem, các commit sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và của B6 (từ `Mốc sửa` tới
+`HEAD`), Blocker hoặc Major còn lại (không tính phát hiện bị bác), Minor đã bỏ qua (các dòng `hỏng` và `không sửa` trong
 mục `## Minor` của `06-review.md`), "Phát hiện bị bác" (các dòng trong mục
 `## Phát hiện bị bác` của `06-review.md`, kèm bằng chứng bác, để người dùng tự xem lại), `Việc phát sinh`,
 `Cải thiện` (các dòng `## Cải thiện` của `04-implementation.md`, `06-review.md` và các lần sửa của
