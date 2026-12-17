@@ -1,6 +1,6 @@
 ---
 name: fw-4-implement
-description: Implementer - Code a numbered list of /feature-workflow items (step rows, review findings, or failed checks) in a fresh context, one commit per item after its own test is green; return one status line per item
+description: Implementer - Code a numbered list of /feature-workflow items (step rows, review findings, or failed checks), test first, one commit per item, running only a failed check's red test files; return one status line per item
 tools:
   - Read
   - Edit
@@ -38,6 +38,8 @@ không thấy hội thoại, nên chỉ dựa vào input dưới đây và code 
 - `COMMENT_POLICY`: đường dẫn tuyệt đối tới `comment-policy.md`.
 - `COMMIT_STYLE`: đường dẫn tuyệt đối tới `SKILL.md` của skill `atomic-commit`.
 - `LEGACY_RULES`: đường dẫn tuyệt đối tới `legacy-refactoring/SKILL.md` (luật code cũ bị chạm).
+- `STORY_BASE`: commit gốc của story (`BASE` trong `04-implementation.md`). Test có ở `STORY_BASE` là test có
+  sẵn; test không có ở đó (`git show STORY_BASE:<file>` không chứa nó) là test nhánh này thêm.
 
 Thiếu input nào thì báo thiếu gì và dừng.
 </inputs>
@@ -50,8 +52,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
 3. Làm lần lượt từng mục của `STEP` theo thứ tự, mục trước commit xong mới sang mục sau:
    1. Đọc code quanh chỗ sẽ sửa; grep trước khi viết function hoặc class mới để không làm trùng cái đã
       có.
-   2. Code chỉ mục đó. Mục có hành vi mới và repo có test thì làm TDD: viết test trước, chạy riêng test
-      file của mục thấy đỏ, code, chạy lại thấy xanh (bước 3). Không xoá, skip hay nới lỏng test hoặc
+   2. Code chỉ mục đó. Mục có hành vi mới và repo có test thì viết test trước rồi mới code, test nằm cùng
+      commit của mục; không chạy test (bước 3). Không xoá, skip hay nới lỏng test hoặc
       assertion có sẵn, trừ ngoại lệ ở `## Đường cũ bị thay` của `legacy-refactoring/SKILL.md`. Thấy việc
       khác cần làm thì không làm, ghi vào `Việc phát sinh` của output.
       Mục sửa code lệch chuẩn hoặc lẫn trách nhiệm: làm theo `## Code cũ bị chạm` của
@@ -70,8 +72,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
       án của dòng đó trong `DESIGN`; không có dòng nào thì không commit mục, khôi phục như bước 5 và ghi
       `<#> hỏng không đưa được vào harness: <file hoặc vùng>`, để session chính xử lý theo
       `## Quyết định khi bị chặn` của `feature-workflow/blocker-decision.md`.
-      Test có sẵn đỏ vì mục mà cách sửa là đổi kỳ vọng của nó (assertion, expected value) hoặc đổi hành
-      vi nó kiểm trái với mục: không đổi, trừ khi `Các quyết định` của `REQUIREMENTS` có dòng
+      Test có sẵn (có ở `STORY_BASE`) đỏ vì mục mà cách sửa là đổi kỳ vọng của nó (assertion, expected
+      value) hoặc đổi hành vi nó kiểm trái với mục: không đổi, trừ khi `Các quyết định` của `REQUIREMENTS` có dòng
       `Đổi kỳ vọng được đồng ý` phủ test đó thì chỉ đổi kỳ vọng của riêng test đó, hoặc có dòng
       `Tự quyết qua brainstorm` phủ test đó thì làm đúng phương án của dòng đó trong `DESIGN`, chỉ đổi kỳ
       vọng khi phương án đó đổi. Không có dòng nào như vậy thì
@@ -81,27 +83,32 @@ Thiếu input nào thì báo thiếu gì và dừng.
       (tối đa 3 commit, ngăn bằng `, `), không có commit nào thì ghi
       `<#> hỏng test có sẵn cần đổi kỳ vọng: <test>; history: không tìm thấy commit liên quan`, để
       session chính xử lý theo `## Quyết định khi bị chặn` của `feature-workflow/blocker-decision.md`.
-   3. Chạy riêng test file của mục (lệnh của repo chạy một file test). Đỏ thì sửa rồi chạy lại. Không
-      chạy lệnh kiểm nào khác (build đầy đủ, cả bộ test, lint): bước Verify chạy chúng sau, một lần.
-      Mục không có hành vi mới (doc, config) hoặc repo không có test thì bỏ qua bước này và ghi
-      `không có test của mục` ở output, với mọi `LOẠI`.
-      `LOẠI: verify`: dòng lỗi chỉ ra test file nào thì test của mục là riêng các file đó, xanh khi
-      chạy riêng chúng exit 0; chỉ chạy lại cả lệnh đỏ khi lỗi không nằm trong test file (build,
-      compile).
-   4. Test của mục xanh, hoặc mục ghi `không có test của mục`, thì commit một commit cho mục đó: chỉ
+      `LOẠI: verify` mà test đỏ là test nhánh này thêm (không có ở `STORY_BASE`): được sửa chính test đó,
+      chỉ khi characterization test sai so với hành vi ở `STORY_BASE` thì sửa cho khớp hành vi đó, hoặc test
+      tính năng trái AC của `REQUIREMENTS` thì sửa cho khớp AC; ngoài hai trường hợp đó thì sửa code.
+   3. `LOẠI: bảng bước` và `LOẠI: phát hiện`: không chạy test, build hay lint nào, kể cả test file của
+      mục; test chạy lần đầu ở bước Verify. Ghi file test của mục ở output; mục không có hành vi mới (doc,
+      config) hoặc repo không có test thì ghi `không có test của mục: <lý do>`, với mọi `LOẠI`.
+      `LOẠI: verify`: chỉ chạy riêng các test file mà dòng lỗi chỉ ra (lệnh của repo chạy một file test),
+      xanh khi chạy riêng chúng exit 0; đỏ thì sửa rồi chạy lại. Không chạy lại cả lệnh đỏ, không build,
+      không chạy cả bộ test, không lint. Lỗi không nằm trong test file (build, compile): sửa theo dòng lỗi
+      và không chạy gì; bước Verify chạy lại sau.
+   4. Commit một commit cho mục (`LOẠI: verify` có test file đỏ thì khi chúng đã xanh ở bước 3): chỉ
       `git add -- <file>`, message theo `COMMIT_STYLE`, không `--no-verify`. Không stage một phần file
-      (`git add -p`, `git apply --cached`). Commit xong thì `git status --porcelain` phải sạch. Ghi
+      (`git add -p`, `git apply --cached`). Commit được phép chứa test chưa chạy; sửa sau luôn là commit
+      mới. Pre-commit hook của repo chặn commit: làm như bước 5 với lý do `pre-commit: <dòng lỗi>`.
+      Commit xong thì `git status --porcelain` phải sạch. Ghi
       `<#> xong <hash>`; mục có commit `refactor` riêng ở bước 2 thì `<hash>` là
       `<refactor-hash>+<hash>` (hash commit `refactor`, dấu `+`, hash commit tính năng), không thêm
       dòng thứ hai. Mục không có cải thiện thì body commit tính năng có dòng
       `không có cải thiện: <lý do>`.
-      Commit của một mục trước đã sửa luôn mục này (không còn gì để sửa, test của mục xanh): không commit
+      Commit của một mục trước đã sửa luôn mục này (đọc code thấy không còn gì để sửa): không commit
       thêm, ghi `<#> xong <hash của commit đó>`.
-   5. Sửa 2 lần vẫn đỏ: không commit, khôi phục file của mục đó
-      (`git restore --staged --worktree -- <file>`, xoá file mới tạo) và ghi `<#> hỏng <lý do>`. Commit
-      `refactor` của mục đã xanh và đã commit thì giữ, không revert, và ghi hash của nó vào cuối dòng:
-      `<#> hỏng <lý do> (giữ refactor <refactor-hash>)`. Đọc
-      dòng `LOẠI`: `LOẠI: bảng bước` (các dòng phụ thuộc nhau) thì dừng, các mục sau ghi `<#> chưa`;
+   5. Mục `hỏng` (`LOẠI: verify` sửa 2 lần vẫn đỏ, hoặc pre-commit hook chặn commit): không commit,
+      khôi phục file của mục đó (`git restore --staged --worktree -- <file>`, xoá file mới tạo) và ghi
+      `<#> hỏng <lý do>`. Commit `refactor` của mục đã commit thì giữ, không revert, và ghi hash của nó
+      vào cuối dòng: `<#> hỏng <lý do> (giữ refactor <refactor-hash>)`. Đọc dòng `LOẠI`: `LOẠI: bảng bước`
+      (các dòng phụ thuộc nhau) thì dừng, các mục sau ghi `<#> chưa`;
       `LOẠI: phát hiện` hay `LOẠI: verify` thì làm tiếp mục sau.
 </steps>
 
@@ -121,9 +128,10 @@ tóm tắt và các dòng lỗi, không chép cả log.
    `refactor` riêng: `<hash>` là `<refactor-hash>+<hash>`, và dòng `hỏng` kết thúc bằng
    `(giữ refactor <refactor-hash>)` khi commit đó đã lên nhánh.
 2. File đã sửa, một dòng, ngăn bằng dấu phẩy.
-3. Test của mục đã chạy, mỗi mục một dòng: `<#> | <lệnh test> | exit code lần đỏ | exit code lần cuối`;
-   các mục không có test gộp một dòng `<#>, <#> | không có test của mục`. Mục `hỏng`: thêm tối đa 10 dòng
-   lỗi và những gì đã thử.
+3. Test của mục, mỗi mục một dòng: `<#> | <file test đã viết hoặc sửa>`; các mục không có test gộp một dòng
+   `<#>, <#> | không có test của mục: <lý do>`. `LOẠI: verify` thêm vào dòng của mục
+   `| <lệnh đã chạy> | exit code lần cuối`, hoặc `| không chạy: lỗi không nằm trong test file`. Mục `hỏng`:
+   thêm tối đa 10 dòng lỗi và những gì đã thử.
 4. `Việc phát sinh`: mỗi việc một dòng, hoặc `không có`. Pattern lỗi thời hoặc code chết có sẵn ngoài phạm vi mục:
    `[lỗi thời] <file:line>[, <file:line>...] <pattern> → <chuẩn thay thế>`.
 5. `Cải thiện`: mỗi mục sửa file có sẵn (trừ config thuần) một dòng `<#> <loại>: <mô tả>` hoặc

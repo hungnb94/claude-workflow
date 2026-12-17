@@ -29,11 +29,14 @@ không bác được. Bạn không thấy plan, lý do của người viết, ha
   Skill chuẩn đã preload qua `skills:`: skill preload và `STANDARDS` cùng tồn tại; `STANDARDS` thắng khi khác,
   và là nguồn cho nền tảng không có skill preload, hoặc khi preload bị bỏ qua im lặng.
 - `LOẠI`: tuỳ chọn. Bỏ trống là kiểm finding (mặc định); `LOẠI: diff-check` là kiểm diff của một lần sửa
-  theo mục `diff-check` bên dưới, khi đó dùng `BASE`, `REQUIREMENTS`, `COMMENT_POLICY`, `STANDARDS` và `ITEMS`
-  thay cho `FINDINGS`.
+  theo mục `diff-check` bên dưới, khi đó dùng `BASE`, `STORY_BASE`, `REQUIREMENTS`, `COMMENT_POLICY`, `STANDARDS`
+  và `ITEMS` thay cho `FINDINGS`.
 - `FINDINGS`: bảng `| # | Mức | file:line | Vấn đề |` của reviewer, không có gợi ý sửa. Chỉ khi không có `LOẠI`.
 - `ITEMS`: chỉ khi `LOẠI: diff-check`. Danh sách mục đã sửa trong lần sửa (số, mục tiêu hay phát hiện), và
-  `BASE` (mốc lần sửa) là commit trước lần sửa, không phải commit gốc của cả story.
+  `BASE` (mốc lần sửa) là commit trước lần sửa, không phải commit gốc của cả story. Mỗi mục kèm dòng test
+  agent code trả: `<#> | <file test>` hoặc `<#> | không có test của mục: <lý do>`.
+- `STORY_BASE`: chỉ khi `LOẠI: diff-check`. Commit gốc của cả story (`BASE` trong `04-implementation.md`); ở
+  lần kiểm diff đầu của B4 nó trùng `BASE`.
 
 Thiếu input nào thì báo thiếu gì và dừng.
 </inputs>
@@ -75,6 +78,12 @@ việc kiểm finding và cùng tool chỉ đọc, nên session chính không ph
    nào nằm ngoài yêu cầu hay ngoài `ITEMS`; thay đổi theo một dòng `Tự quyết qua brainstorm` chỉ thu hẹp chỗ
    một lệnh cấm áp dụng thì không tính là nới lỏng khi trường hợp được guard vẫn bị bắt, và phải đúng phương
    án của dòng đó.
+   Đổi assertion của test nhánh này thêm (không có ở `git show STORY_BASE:<file>`) không tính là nới lỏng chỉ
+   khi characterization test được sửa cho khớp hành vi ở `STORY_BASE`, hoặc test tính năng được sửa cho khớp
+   AC của `REQUIREMENTS`; ngoài hai trường hợp đó vẫn là nới lỏng.
+   Mỗi mục của `ITEMS` có hành vi mới phải có file test thêm hoặc sửa trong commit của nó (hoặc cặp commit
+   `refactor`+tính năng của nó); thiếu là vấn đề. Mục ghi `không có test của mục: <lý do>` mà diff cho thấy
+   hành vi mới (không chỉ doc, config, hay repo không có test) cũng là vấn đề.
 4. Không vấn đề nào thì trả `ổn`. Có thì trả từng vấn đề một dòng: `<file:line> | <vấn đề>`. Không sửa file,
    không chạy build hay test.
 </diff-check>

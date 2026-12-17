@@ -44,6 +44,8 @@ Mỗi dòng là một rút gọn; cột `Quy mô` ghi quy mô được dùng nó
 
 B2 không bao giờ bị bỏ hẳn, ở mọi quy mô. B4, B5 và B6 không bao giờ bị bỏ khi code đổi, ở mọi quy mô:
 rút gọn chỉ thu hẹp phạm vi của chúng (commit được review, lệnh được chạy), không bỏ cả bước.
+B4 không chạy test, build hay lint ở mọi quy mô: test viết ở B4 chạy lần đầu ở B5, nên B5 là lần kiểm đầu tiên
+của code, không phải rút gọn được bỏ.
 Không chắc một rút gọn có áp dụng không thì không rút gọn.
 
 ## Ghi bỏ qua

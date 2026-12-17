@@ -82,10 +82,12 @@ verify sau sửa của B6 gọi với `06-review.md`).
   `<refactor-hash>+<hash>`) vào file của bước, cùng khối `Cải thiện` của agent (mục `## Cải thiện` trong lần sửa của
   file của bước) và từng dòng `Việc phát sinh` của agent, chép nguyên (giữ tag `[lỗi thời]`, mục `## Việc phát sinh`
   trong lần sửa của file của bước), rồi giao kiểm diff của lần sửa cho một `fw-5-review-check` mới (trong plugin:
-  `workflow:fw-5-review-check`) với `LOẠI: diff-check`, `BASE` là mốc, `REQUIREMENTS`, `COMMENT_POLICY`, `STANDARDS` và
-  `ITEMS` (các mục đã sửa). Agent chạy `git diff <mốc>..HEAD` và kiểm như bước 7 của B4 (không test hay assertion nào bị
-  xoá, skip hay nới lỏng, trừ ngoại lệ ở `## Đường cũ bị thay` của `legacy-refactoring`, không file nào nằm ngoài yêu
-  cầu, kể cả luật thay đổi tự quyết ở bước 7 của B4) (`${CLAUDE_SKILL_DIR}/b4-code.md`); session chính không đọc diff.
+  `workflow:fw-5-review-check`) với `LOẠI: diff-check`, `BASE` là mốc, `STORY_BASE` (như bước 5 của B4),
+  `REQUIREMENTS`, `COMMENT_POLICY`, `STANDARDS` và `ITEMS` (các mục đã sửa, kèm dòng test agent trả). Agent chạy
+  `git diff <mốc>..HEAD` và kiểm như bước 7 của B4 (không test hay assertion nào bị xoá, skip hay nới lỏng, trừ ngoại
+  lệ ở `## Đường cũ bị thay` của `legacy-refactoring` và test nhánh thêm sau `STORY_BASE` được sửa theo luật của
+  diff-check, không file nào nằm ngoài yêu cầu, kể cả luật thay đổi tự quyết ở bước 7 của B4)
+  (`${CLAUDE_SKILL_DIR}/b4-code.md`); session chính không đọc diff.
   Agent trả vấn đề: ghi vào file của bước. Diff có vấn đề: ghi vào file của bước, không chạy lại, dừng và báo người
   dùng, không báo xong. Agent trả `ổn` là diff ổn. Diff ổn thì chạy lại verify của bước gọi bằng một `fw-6-verify` mới.
   Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
@@ -99,7 +101,8 @@ verify sau sửa của B6 gọi với `06-review.md`).
   nó; chỉ chạy lại bằng agent mới khi working tree đã sạch. Lỗi khác: chạy lại một lần bằng agent mới;
   vẫn lỗi thì dừng và báo người dùng.
 - Không viết "should pass", "looks correct" khi không kèm output. Lint sạch không thay build hay test.
-  Test của mục mà agent code chạy không thay lần chạy của B5; `fw-5-review` review tĩnh, không chạy lệnh
+  B4 và sửa phát hiện ở B6 không chạy test nào; ở `LOẠI: verify` agent code chỉ chạy riêng file test đỏ, và lần
+  chạy đó không thay lần chạy lại của verify; `fw-5-review` review tĩnh, không chạy lệnh
   build hay test nào.
 
 ## Đổi kỳ vọng của test có sẵn
@@ -186,7 +189,8 @@ mục `Lệnh build và test`.
 Làm theo [`b4-code.md`](b4-code.md) (`${CLAUDE_SKILL_DIR}/b4-code.md`) khi vào bước này.
 
 **Ra:** `04-implementation.md` gồm: phương án đã chọn; nhánh; `BASE`; dòng `Số lô`; `Bảng bước` với mọi dòng
-`xong`; `Việc phát sinh`; `## Cải thiện`; danh sách commit (`git log --oneline BASE..HEAD`).
+`xong`; `Việc phát sinh`; `## Test của mục`; `## Cải thiện`; danh sách commit (`git log --oneline BASE..HEAD`).
+Test đã viết ở B4 chưa chạy lần nào; chúng chạy lần đầu ở B5.
 
 ## B5. Verify
 

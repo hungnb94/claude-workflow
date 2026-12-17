@@ -37,8 +37,8 @@
    Trong các phát hiện không bị bác, Minor có file ngoài
    danh sách đó ghi `không sửa: ngoài diff` vào mục `## Minor` của `06-review.md`.
    Trước khi spawn, ghi `HEAD` lúc đó vào `06-review.md` thành một dòng `Mốc sửa: <hash>`.
-   Agent sửa mỗi phát hiện bằng một commit mới, test của phát hiện xanh. Agent trả về thì
-   ghi ngay vào `06-review.md` từng phát hiện theo đúng dòng agent trả:
+   Agent sửa mỗi phát hiện bằng một commit mới, kèm test khi phát hiện thêm hành vi, không chạy test. Agent
+   trả về thì ghi ngay vào `06-review.md` từng phát hiện theo đúng dòng agent trả:
    `<#> xong <hash>` ghi `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, chép nguyên như bước 6
    của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`). Chép khối `Cải thiện` của agent vào mục `## Cải thiện` của
    `06-review.md`. Chép nguyên từng dòng `Việc phát sinh` của agent (giữ tag `[lỗi thời]`) vào mục
@@ -53,9 +53,10 @@
 4. Có commit sửa (`HEAD` khác `Mốc sửa`, kể cả khi agent ở bước 3 không trả dòng `xong` nào,
    ví dụ commit `refactor` rồi `hỏng`): giao kiểm diff cho một
    `fw-5-review-check` mới với
-   `LOẠI: diff-check`, `BASE` là `Mốc sửa`, `REQUIREMENTS`, `COMMENT_POLICY`, `STANDARDS` và `ITEMS` (các phát hiện
-   đã sửa). Agent kiểm diff của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng, trừ ngoại lệ
-   ở `## Đường cũ bị thay` của `legacy-refactoring`, kể cả luật thay đổi tự quyết ở bước 7 của B4
+   `LOẠI: diff-check`, `BASE` là `Mốc sửa`, `STORY_BASE` (`BASE` của `04-implementation.md`), `REQUIREMENTS`,
+   `COMMENT_POLICY`, `STANDARDS` và `ITEMS` (các phát hiện đã sửa, kèm dòng test agent trả). Agent kiểm diff
+   của các commit sửa (không test hay assertion nào bị xoá, skip hay nới lỏng, trừ ngoại lệ ở
+   `## Đường cũ bị thay` của `legacy-refactoring`, kể cả luật thay đổi tự quyết ở bước 7 của B4
    (`${CLAUDE_SKILL_DIR}/b4-code.md`)). Ghi kết quả vào `06-review.md` thành một dòng `Kiểm diff: ổn` hoặc
    `Kiểm diff: <vấn đề>`. Diff có vấn đề: dừng, báo người dùng, không verify, không báo xong.
    Diff ổn: spawn một `fw-6-verify` mới như bước 1 của B5 (`${CLAUDE_SKILL_DIR}/b5-verify.md`) và ghi lần chạy
