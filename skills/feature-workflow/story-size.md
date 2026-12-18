@@ -36,7 +36,6 @@ Mỗi dòng là một rút gọn; cột `Quy mô` ghi quy mô được dùng nó
 |---|---|---|---|
 | B2 tìm giải pháp | `nhỏ` | Chạy profile `nhỏ` của `### Profiles` trong `solution-brainstorm` (chỉ lens `conventions`, không web, survey chỉ file yêu cầu), truyền qua dòng `SIZE:` ở args. B2 ở mọi quy mô đã chạy mode `inline` (0 subagent) của `### Execution` nhờ dòng `CALLER:`, nên rút gọn này chỉ bớt lens và web. Vẫn chạy B2, không bỏ | `—` |
 | B3 bước 1-2 (chọn phương án) | `nhỏ` | Chỉ có một phương án thì bỏ bước 1-2, dùng phương án đó | `bỏ qua: nhỏ, chỉ một phương án` |
-| B3 review kế hoạch | `nhỏ` | Không spawn `fw-3-plan-review`; ghi dòng bỏ qua vào `03-plan.md` | `bỏ qua: nhỏ, review kế hoạch không cần` |
 | B5 lệnh build và test | mọi quy mô | Chạy tập con lệnh chỉ khi `Lệnh build và test` có mapping đường dẫn → lệnh rõ ràng và mọi file của `git diff --name-only BASE..HEAD` khớp mapping; không có mapping hoặc không chắc thì chạy hết | `bỏ qua: <lệnh> không khớp file đổi` |
 
 ## Không bao giờ bỏ
@@ -63,8 +62,8 @@ nên không tính. Số này dùng trong PR; wall time chưa đo.
 
 | | B1 | B2 | B3 | B4 | B5 | B6 | Tổng |
 |---|---|---|---|---|---|---|---|
-| Trước | 0 | 1 generator | 1 `fw-3-plan` + 1 `fw-3-plan-review` | 1 `fw-4-implement` | 1 `fw-5-verify` | 1 `fw-6-review` | 6 |
-| Sau | 0 | 0 (mode `inline`, viết inline) | 1 `fw-3-plan` (bỏ review kế hoạch) | 1 `fw-4-implement` | 1 `fw-5-verify` | 1 `fw-6-review` (+ 1 `fw-4-implement`, 1 `fw-5-verify` khi có sửa) | 4-6 |
+| Trước | 0 | 1 generator | 1 `fw-3-plan` + 1 reviewer kế hoạch | 1 `fw-4-implement` | 1 `fw-5-verify` | 1 `fw-6-review` | 6 |
+| Sau | 0 | 0 (mode `inline`, viết inline) | 1 `fw-3-plan` | 1 `fw-4-implement` | 1 `fw-5-verify` | 1 `fw-6-review` (+ 1 `fw-4-implement`, 1 `fw-5-verify` khi có sửa) | 4-6 |
 
 Không có sửa ở B6: 1 `fw-3-plan`, 1 `fw-4-implement`, 1 `fw-5-verify`, 1 `fw-6-review` (tối đa 4). Có sửa ở B6:
 thêm 1 `fw-4-implement` và 1 `fw-5-verify` (tối đa 6).

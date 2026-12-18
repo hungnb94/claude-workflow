@@ -170,13 +170,15 @@ khuyến nghị, chép từ output của brainstorm; cộng dòng `Người dùn
    thì thêm một câu nêu lý do lệch vào đánh giá này; luật chọn ở bước 1 không đổi.
 3. Phương án đã chọn chưa có phần chi tiết (layers/files, skeleton) trong `02-solution.md`: phần đó viết
    trước khi lập bảng bước.
-4. Giao `fw-3-plan` (trong plugin: `workflow:fw-3-plan`) viết `03-plan.md` cùng bước 1-3 và chia lô; review
-   kế hoạch theo `Quy mô` và xử lý phát hiện theo [`plan-review.md`](plan-review.md) (cùng thư mục,
-   `${CLAUDE_SKILL_DIR}/plan-review.md`). Ghi `Trạng thái: xong` chỉ khi `03-plan.md` không còn Blocker hay Major mở.
+4. Giao một `fw-3-plan` mới (trong plugin: `workflow:fw-3-plan`), không dùng `subagent_type: "fork"`, viết
+   `03-plan.md` cùng bước 1-3 và chia lô; truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`),
+   `SOLUTION` (`02-solution.md`), `PLAN` (`03-plan.md`) và `STANDARDS` (các đường dẫn trong `Chuẩn áp dụng`, hoặc
+   `không có`). Agent trả `Trạng thái: xong` thì ghi `Trạng thái: xong` vào dòng đầu của `03-plan.md`; agent trả
+   `hỏng` hoặc `lỗi` thì dừng và báo người dùng, không sang B4.
    Plan mode: xong bước này thì gọi `ExitPlanMode` và chờ duyệt theo `plan-mode.md` trước khi sang B4.
 
 **Ra:** `03-plan.md` gồm: phương án đã chọn và điểm; đánh giá maintain và mở rộng; thiết kế nếu phải tự viết; dòng `Số
-lô`; `Bảng bước`; `Việc phát sinh`; mục `## Review kế hoạch` (kết quả review hoặc dòng `bỏ qua:`).
+lô`; `Bảng bước`; `Việc phát sinh`.
 
 ## B4. Code
 

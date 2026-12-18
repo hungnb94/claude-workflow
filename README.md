@@ -85,9 +85,8 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
    options itself at every size, and a small story runs the lighter `nhỏ` profile
    (one lens, no web). Then it stops, shows the options and the recommendation, and
    waits for your pick (recorded as `Người dùng chọn: ...` in `02-solution.md`); with auto pilot it does not stop.
-3. **B3 Plan**: a fresh `fw-3-plan` picks the option and writes the step table in `03-plan.md`, then a blind `fw-3-plan-review`
-   tries to break the plan once (no checker); Blockers and Majors are fixed in the plan before any code.
-   A small story skips the plan review.
+3. **B3 Plan**: a fresh `fw-3-plan` picks the option and writes the step table in `03-plan.md`, and B3 ends there.
+   No agent reviews the plan: B6 reviews the diff against the acceptance criteria.
 4. **B4 Code**: one fresh `fw-4-implement` codes the step table test first,
    one commit per row (about 9 rows per batch by default, more batches only when a batch is too heavy on context,
    batches run one after another). It runs no test, build, or lint: the tests it writes first run in B5.
@@ -213,8 +212,7 @@ then `export` in the shell that starts Claude Code.
 | Subagent | Used by | Model | Tools | Job |
 |---|---|---|---|---|
 | [`fw-0-blocker`](agents/fw-0-blocker.md) | B3-B6 | Opus | Read, Grep, Glob, Bash, Write, Skill | Traces git history of a blocked item or an `đổi ý định` finding, runs Solution Brainstorm in caller mode, writes `blocker-<n>.md`, and returns the recommendation and whether it clears the auto-decide margin |
-| [`fw-3-plan`](agents/fw-3-plan.md) | B3 | Opus | Read, Grep, Glob, Write | Picks the option by the maintainability rule, writes `03-plan.md` with the step table, and applies the Blocker and Major findings of the plan review |
-| [`fw-3-plan-review`](agents/fw-3-plan-review.md) | B3 | Opus | Read, Grep, Glob | Tries to break the plan without the author's reasoning; reports Blocker/Major/Minor with evidence per finding |
+| [`fw-3-plan`](agents/fw-3-plan.md) | B3 | Opus | Read, Grep, Glob, Write | Picks the option by the maintainability rule and writes `03-plan.md` with the step table |
 | [`fw-4-implement`](agents/fw-4-implement.md) | B4, B5, B6 | Inherit | Read, Edit, Write, Bash, Grep, Glob | Codes a numbered list of items (step rows, review findings, or failed checks) test first and commits each without running tests; for a failed check it reruns only the red test files |
 | [`fw-5-verify`](agents/fw-5-verify.md) | B5, B6 | Sonnet | Read, Bash | Runs every build and test command and `comment-check.sh` once without writing files |
 | [`fw-6-review`](agents/fw-6-review.md) | B6 | Opus | Read, Grep, Glob, Bash | Reviews the diff against requirements and standards without the plan; reports Blocker/Major/Minor, each with file:line, the failing scenario, and `sửa rõ` or `đổi ý định` |

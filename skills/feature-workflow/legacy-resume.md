@@ -68,3 +68,14 @@ Run có mục `## Verdict` trong `06-review.md` (hoặc `05-review-<n>.md` của
 - Trạng thái sửa đọc từ `## Minor` và các dòng phát hiện của run đó; ghi trạng thái mới vào cùng chỗ, không chép
   sang `## Phát hiện`. `Báo cáo cuối` lấy "Minor đã bỏ qua" từ `## Minor` của run đó; run đó không có
   "Phát hiện thiếu bằng chứng".
+
+## Run có review kế hoạch cũ
+
+Run trước #170 có bước review kế hoạch ở B3, bước nay đã bỏ: `03-plan.md` của run đó có thể có mục
+`## Review kế hoạch` với bảng phát hiện. Bước 4 của `resume.md` áp mục này trước khi làm tiếp B3 hay B4:
+
+- Mục có dòng Blocker hoặc Major ở trạng thái `mở`: dừng, báo người dùng sửa tay `03-plan.md` hoặc dùng plugin bản
+  cũ, không sang B4.
+- Không có dòng nào như vậy: bỏ qua mục đó và làm tiếp như run mới.
+
+Không spawn reviewer và không giao `fw-3-plan` sửa theo phát hiện cũ.
