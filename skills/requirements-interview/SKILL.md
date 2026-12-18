@@ -1,6 +1,6 @@
 ---
 name: requirements-interview
-description: Phỏng vấn người dùng bằng question card để chốt yêu cầu và AC đo được của một story trước khi code. Dùng khi người dùng gõ /requirements-interview, "chốt yêu cầu", "lấy yêu cầu", hoặc khi /feature-workflow B1 gọi. Không dùng để tìm giải pháp (solution-brainstorm) hay viết ticket (issue-writing).
+description: Phỏng vấn người dùng bằng question card để chốt yêu cầu và AC đo được của một story trước khi code. Dùng khi người dùng gõ /requirements-interview, "chốt yêu cầu", "lấy yêu cầu", "grill", "grill me", "hỏi kỹ yêu cầu", muốn stress-test một ý tưởng hay kế hoạch, hoặc khi /feature-workflow B1 gọi. Không dùng để tìm giải pháp (solution-brainstorm) hay viết ticket (issue-writing).
 argument-hint: <story hoặc Jira key>
 ---
 
@@ -29,12 +29,16 @@ thư mục, `${CLAUDE_SKILL_DIR}/questions.md`). Tự nhận diện và đọc c
 
 ## Phỏng vấn
 
-Phỏng vấn người dùng theo cây quyết định, như skill grilling: mỗi vòng hỏi mọi câu đã đủ điều kiện để
-hỏi, chờ trả lời rồi mới tính vòng sau. Tự tra code (Grep, Glob, Read), không giới hạn lượng đọc, và ghi dữ kiện kèm
-file:line ngay khi tìm thấy, vì kết quả tra quyết định câu hỏi kế. Người trả lời có thể gần như không biết gì về code,
-nên:
+Phỏng vấn người dùng theo cây quyết định, như skill grilling: hỏi dồn tới khi hai bên hiểu story như nhau. Mỗi vòng
+hỏi mọi câu đã đủ điều kiện để hỏi, chờ trả lời rồi mới tính vòng sau. Câu cha hỏi trước câu con: mỗi câu trả lời mở
+ra câu con về hệ quả của nó (chọn "lưu nháp" thì nháp giữ bao lâu, đăng xuất thì nháp đi đâu), và hỏi tiếp tới khi
+không còn câu con. Đi qua mọi nhánh trong `## Nhánh bắt buộc` của `questions.md` và đóng từng nhánh theo một trong ba
+cách ở đó. Tự tra code (Grep, Glob, Read), không giới hạn lượng đọc, và ghi dữ kiện kèm file:line ngay khi tìm thấy,
+vì kết quả tra quyết định câu hỏi kế. Người trả lời có thể mới vào dự án và gần như không biết gì về code, nên:
 
-- Mọi sự thật có trong code do bạn tra và trả lời. Chỉ hỏi những gì người dùng phải quyết định.
+- Mọi sự thật có trong code do bạn tra và trả lời. Chỉ hỏi những gì người dùng phải quyết định. Điều bạn tự trả lời
+  vẫn hiện trong khối `Tự tra` của vòng (khung ở `## Question card`), để người dùng gạt đi khi bạn tra sai; người
+  dùng gạt dòng nào thì dòng đó thành câu hỏi ở vòng sau.
 - Story sửa code lệch chuẩn hoặc lẫn trách nhiệm (`## Code cũ bị chạm` của `<Base directory của skill
   này>/../legacy-refactoring/SKILL.md`): mặc định là characterization test rồi refactor phần chạm tới. Chỉ khi người
   dùng chọn sửa tại chỗ tối thiểu cho một vùng thì ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc
@@ -64,13 +68,17 @@ build flag, ...). Ghi câu trả lời vào mục `Môi trường chạy`. Khôn
 hoặc tên env var. Story không cần gì trong số đó thì ghi `Môi trường chạy: không cần`.
 
 Còn quyết định mở thì hỏi thêm vòng; câu trả lời mơ hồ cũng tính là quyết định còn mở: hỏi tiếp đúng câu đó, không
-đoán. Khi không còn quyết định nào mở, trình bản tóm tắt yêu cầu và chờ người dùng xác nhận.
+đoán. Khi không còn quyết định nào mở và mọi nhánh bắt buộc đã đóng, trình bản tóm tắt yêu cầu và chờ người dùng
+xác nhận.
 
 ## Bản tóm tắt
 
 Bản tóm tắt có dòng nền tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn tuyệt đối của
 nó theo bước 2 của `standards-lookup.md`. Bản tóm tắt có dòng `UI` và dòng `Bằng chứng UI` để người dùng xác nhận cùng.
-Bản tóm tắt có danh sách chỗ dùng ở trên để người dùng thấy chỗ nào đổi, chỗ nào không. Chưa xác nhận thì chưa xong.
+Bản tóm tắt có danh sách chỗ dùng ở trên để người dùng thấy chỗ nào đổi, chỗ nào không. Bản tóm tắt có bảng `Nhánh |
+Cách đóng` đủ 7 nhánh bắt buộc, mỗi ô ghi câu hỏi đã chốt nó, dòng `Tự tra` kèm file:line, hoặc `không áp dụng:
+<lý do>`. Chạy riêng thì bản tóm tắt kết thúc bằng khối `## Chuyển tiếp` của `questions.md`; chế độ caller không có
+khối đó vì caller tự chốt. Chưa xác nhận thì chưa xong.
 
 ## Output
 
@@ -91,16 +99,24 @@ thiếu trường `UI` thì chưa xong.
 
 Build và test không làm AC: chúng chạy riêng sau khi code xong. Bảng AC chỉ ghi hành vi thấy được.
 
-- Chạy riêng: trình bản tóm tắt, chờ xác nhận, rồi in bản yêu cầu đã xác nhận trong chat. Không ghi file.
+- Chạy riêng: trình bản tóm tắt, chờ xác nhận, rồi in bản yêu cầu đã xác nhận trong chat. Không ghi file. Câu trả
+  lời cho khối `## Chuyển tiếp` vừa là xác nhận vừa chọn bước kế, nên làm ngay trong lượt đó, không hỏi lại:
+  - `1` hoặc `2`: gọi Skill `solution-brainstorm` hoặc `feature-workflow` (trong plugin: `workflow:solution-brainstorm`,
+    `workflow:feature-workflow`). Args có dòng đầu `YÊU CẦU ĐÃ CHỐT: requirements-interview`, rồi nguyên bản yêu cầu
+    đã xác nhận.
+  - `3`: skill xong; session implement theo bản yêu cầu và `Chuẩn áp dụng`, không commit khi người dùng chưa bảo. Session
+    đang ở plan mode thì ghi kế hoạch vào plan file rồi gọi `ExitPlanMode`.
+  - `4` hoặc trả lời tự do: hỏi thêm vòng, rồi trình lại bản tóm tắt cùng khối `## Chuyển tiếp`.
 - Chế độ caller: khi không còn quyết định nào mở, ghi bản yêu cầu vào `<DIR>/01-requirements.md`, không ghi dòng
   `Trạng thái: xong` và không tự trình bản tóm tắt; trả quyền cho caller. Có `PLAN_FILE`: ghi vào mục của plan
   file theo `## Đầu vào`. Caller thêm trường của nó, trình bản tóm tắt và chờ người dùng xác nhận.
 
 ## Không làm
 
-Không sửa code, không tạo nhánh, không commit. Chạy riêng thì không ghi file.
+Không sửa code, không tạo nhánh, không commit. Chạy riêng thì không ghi file. Lựa chọn `3` của `## Chuyển tiếp` là
+việc của session sau khi skill này xong, không phải của skill.
 
 ## Báo cáo
 
-Chạy riêng: bản yêu cầu đã xác nhận và các quyết định còn để ngỏ (nếu có). Chế độ caller: một dòng đường dẫn
-`01-requirements.md` đã ghi.
+Chạy riêng: bản yêu cầu đã xác nhận, các quyết định còn để ngỏ (nếu có), và bước kế người dùng đã chọn. Chế độ
+caller: một dòng đường dẫn `01-requirements.md` đã ghi.

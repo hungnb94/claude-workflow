@@ -1222,7 +1222,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify the interview keeps its counts, choice rules, question card, and answer syntax in questions.md, each under its own heading, and SKILL.md only points to it."""
         card = read("skills", "requirements-interview", "questions.md")
         headings = re.findall(r"^## (.+)$", card, flags=re.MULTILINE)
-        self.assertEqual(headings, ["Counts", "Luật lựa chọn", "Question card", "Trả lời"])
+        self.assertEqual(headings, ["Counts", "Nhánh bắt buộc", "Luật lựa chọn", "Question card", "Trả lời", "Chuyển tiếp"])
 
         counts = flat(section(card, "## Counts"))
         self.assertIn("6 lựa chọn mỗi câu", counts)
@@ -1277,7 +1277,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Số hàng ở mỗi Mức tuỳ câu, không cần đều", question_flat)
         self.assertIn("➡️ Đề xuất: <lựa chọn>, vì <lý do>.", question)
         for token in (
-            "- Bối cảnh: <1-2 câu lời thường tả cái người dùng thấy hôm nay>",
+            "<1-2 câu lời thường tả cái người dùng thấy hôm nay>",
             "mỗi thuật ngữ dự án (class, module, flag, tên màn hình) giải thích ở lần đầu xuất hiện hoặc thay bằng cái người dùng thấy",
             "cột `Người dùng thấy gì` bắt buộc có ví dụ cụ thể (màn hình, giá trị hoặc kịch bản)",
         ):
@@ -2413,7 +2413,7 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_b1_lists_every_usage_of_changed_symbols(self):
         """Verify the interview greps every usage of each changed constant, flag, config key, or rule and shows the list."""
         intake, out = (flat(part) for part in interview_parts())
-        bullets = intake.split("Người trả lời có thể gần như không biết gì về code, nên:", 1)[1]
+        bullets = intake.split("Người trả lời có thể mới vào dự án và gần như không biết gì về code, nên:", 1)[1]
         bullets = bullets.split("Trước khi trình bản tóm tắt", 1)[0]
         for token in (
             "constant, flag, config key hay rule",
@@ -2435,9 +2435,9 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, intake)
         self.assertEqual(
             intake.index(ask_more) + len(ask_more) + 1,
-            intake.index("Khi không còn quyết định nào mở, trình bản tóm tắt"),
+            intake.index("Khi không còn quyết định nào mở và mọi nhánh bắt buộc đã đóng, trình bản tóm tắt"),
         )
-        summary = intake.split("Khi không còn quyết định nào mở, trình bản tóm tắt", 1)[1]
+        summary = intake.split("Khi không còn quyết định nào mở và mọi nhánh bắt buộc đã đóng, trình bản tóm tắt", 1)[1]
         self.assertIn("Bản tóm tắt có danh sách chỗ dùng", summary)
         self.assertLess(summary.index("Bản tóm tắt có danh sách chỗ dùng"), summary.index("Chưa xác nhận thì chưa xong"))
         self.assertIn("file hoặc khu vực liên quan (kèm danh sách chỗ dùng", out)
@@ -2451,6 +2451,101 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(out.index("| # | AC |"), out.index("Build và test không làm AC"))
         b1 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B1. Chốt yêu cầu"))
         self.assertIn("Build và test không làm AC: chúng thuộc mục `Lệnh build và test`", b1)
+
+    def test_requirements_interview_closes_required_branches(self):
+        """Verify the interview follows each answer down the tree, closes all 7 required branches, and only then summarizes."""
+        card = read("skills", "requirements-interview", "questions.md")
+        branches = section(card, "## Nhánh bắt buộc")
+        names = re.findall(r"^\d\. ([^:]+):", branches, flags=re.MULTILINE)
+        self.assertEqual(names, [
+            "Luồng chính", "Trường hợp biên", "Lỗi và trạng thái rỗng", "Quyền hoặc người dùng khác",
+            "Dữ liệu cũ và tương thích", "Ngoài phạm vi", "Cách đo thành công",
+        ])
+        flat_branches = flat(branches)
+        for way in ("khối `Tự tra`", "`## Question card`", "`không áp dụng: <lý do>`"):
+            with self.subTest(way=way):
+                self.assertIn(way, flat_branches)
+        intake = flat(interview_parts()[0])
+        for token in (
+            "Câu cha hỏi trước câu con",
+            "mỗi câu trả lời mở ra câu con về hệ quả của nó",
+            "hỏi tiếp tới khi không còn câu con",
+            "`## Nhánh bắt buộc` của `questions.md`",
+            "Khi không còn quyết định nào mở và mọi nhánh bắt buộc đã đóng, trình bản tóm tắt",
+            "bảng `Nhánh | Cách đóng` đủ 7 nhánh bắt buộc",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, intake)
+
+    def test_requirements_interview_shows_self_lookups_and_writes_for_newcomers(self):
+        """Verify each round shows a `Tự tra` block the user can overrule and every card is written for someone new to the project."""
+        question = flat(section(read("skills", "requirements-interview", "questions.md"), "## Question card"))
+        for token in (
+            "Mỗi vòng mở đầu bằng khối `Tự tra`, một lần, trước câu đầu tiên",
+            "- T1: <điều tra được, bằng lời thường> (<file:line>)",
+            "người dùng gạt đi nếu sai",
+            "- Bối cảnh: <1-2 câu cho người mới vào dự án: story hay tính năng này là gì, ai dùng, vì sao đổi>",
+            "Mỗi ô trong bảng chỉ nói một ý, ngắn",
+            "người mới vào dự án đọc card mà không trả lời được",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, question)
+        intake = flat(interview_parts()[0])
+        self.assertIn("người dùng gạt dòng nào thì dòng đó thành câu hỏi ở vòng sau", intake)
+
+    def test_requirements_interview_hands_off_after_the_summary(self):
+        """Verify a standalone run ends with a 4-way handoff with one recommendation, and acts on the pick in the same turn."""
+        handoff = section(read("skills", "requirements-interview", "questions.md"), "## Chuyển tiếp")
+        choices = re.findall(r"^- `(\d)`: ", handoff, flags=re.MULTILINE)
+        self.assertEqual(choices, ["1", "2", "3", "4"])
+        flat_handoff = flat(handoff)
+        for token in ("Chỉ dùng khi chạy riêng", "`solution-brainstorm`", "`feature-workflow`", "implement trực tiếp",
+                      "sửa yêu cầu hoặc grill thêm", "Đúng 1 lựa chọn trong `1`, `2`, `3` có ⭐"):
+            with self.subTest(token=token):
+                self.assertIn(token, flat_handoff)
+        intake, out = (flat(part) for part in interview_parts())
+        self.assertIn("Chạy riêng thì bản tóm tắt kết thúc bằng khối `## Chuyển tiếp` của `questions.md`; chế độ caller không có khối đó", intake)
+        for token in (
+            "vừa là xác nhận vừa chọn bước kế, nên làm ngay trong lượt đó, không hỏi lại",
+            "`workflow:solution-brainstorm`",
+            "`workflow:feature-workflow`",
+            "Args có dòng đầu `YÊU CẦU ĐÃ CHỐT: requirements-interview`",
+            "không commit khi người dùng chưa bảo",
+            "gọi `ExitPlanMode`",
+            "`4` hoặc trả lời tự do: hỏi thêm vòng",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, out)
+
+    def test_feature_workflow_takes_agreed_requirements(self):
+        """Verify feature-workflow skips the interview for agreed requirements through one route file, with the same marker as the interview."""
+        marker = "`YÊU CẦU ĐÃ CHỐT: requirements-interview`"
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("agreed-requirements.md"),
+                         "skills/feature-workflow/agreed-requirements.md")
+        skill = read("skills", "feature-workflow", "SKILL.md")
+        init = flat(section(skill, "## Khởi tạo"))
+        self.assertIn(marker, init)
+        self.assertIn("[`agreed-requirements.md`](agreed-requirements.md)", init)
+        self.assertIn("`${CLAUDE_SKILL_DIR}/agreed-requirements.md`", init)
+        self.assertIn("không gọi skill, ghi yêu cầu đã chốt theo `agreed-requirements.md`",
+                      flat(section(skill, "## B1. Chốt yêu cầu")))
+        self.assertIn("Yêu cầu đã chốt (`agreed-requirements.md`): không gọi skill",
+                      flat(read("skills", "feature-workflow", "plan-mode.md")))
+        route = flat(read("skills", "feature-workflow", "agreed-requirements.md"))
+        for token in (
+            marker,
+            "Đây là nguồn duy nhất của đường vào này",
+            "thiếu trường `UI`: bỏ dòng đánh dấu",
+            "`STORY` = mục tiêu của bản yêu cầu",
+            "Bỏ bước 1 của B1: không gọi `requirements-interview`",
+            "mục `## 01-requirements.md` của `PLAN_FILE`",
+            "Làm bước 2 của B1 như thường",
+            "bản tóm tắt chỉ gồm các dòng của bước 2",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, route)
+        self.assertIn(marker, flat(interview_text()))
+        self.assertIn("(skills/feature-workflow/agreed-requirements.md)", section(read("README.md"), "## Feature Workflow"))
 
     def test_requirements_interview_runs_alone_or_for_a_caller(self):
         """Verify the interview prints the summary when run alone and, for feature-workflow, writes 01-requirements.md without the done line."""

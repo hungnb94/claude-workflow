@@ -14,6 +14,8 @@ Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 7 bước."
 ## Khởi tạo
 
 - `STORY` = `$ARGUMENTS`. Rỗng thì hỏi người dùng muốn làm gì, không đoán.
+- Dòng đầu của args là `YÊU CẦU ĐÃ CHỐT: requirements-interview`: yêu cầu đã được người dùng xác nhận; lấy `STORY`
+  và làm B1 theo [`agreed-requirements.md`](agreed-requirements.md) (`${CLAUDE_SKILL_DIR}/agreed-requirements.md`).
 - Auto pilot: chỉ bật khi người dùng viết rõ `auto pilot` hoặc token `auto` riêng trong `$ARGUMENTS` hay một
   câu trả lời B1, không tự đoán. Bật thì B1 ghi dòng `auto pilot` vào `01-requirements.md`, bỏ cụm đó khỏi `STORY`.
 - Story là bug đã xảy ra, hoặc chỉ cần sửa 1-2 dòng: nói ra và hỏi có muốn làm trực tiếp, bỏ quy trình không.
@@ -118,7 +120,8 @@ Dòng `hỏng test có sẵn cần đổi kỳ vọng`, `hỏng không đưa đ�
 1. Gọi Skill `requirements-interview` (trong plugin: `workflow:requirements-interview`). Dòng đầu của args là
    `CALLER: feature-workflow`; tiếp theo là dòng `DIR: <DIR>` rồi `STORY`. Skill phỏng vấn người dùng theo
    `questions.md` của nó, tự tra code theo ngoại lệ ở `## Session chính là coordinator`, và ghi phần yêu cầu của nó vào
-   `01-requirements.md` (chưa có `Trạng thái: xong`).
+   `01-requirements.md` (chưa có `Trạng thái: xong`). Args có dòng đầu `YÊU CẦU ĐÃ CHỐT: requirements-interview`:
+   không gọi skill, ghi yêu cầu đã chốt theo `agreed-requirements.md`.
 2. Skill trả quyền: session chính, vẫn theo ngoại lệ đó, ghi thêm vào `01-requirements.md` dòng `Kết quả bàn giao:
    <loại>: <output cụ thể>` (theo `deliverable-routing.md`), dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` và dòng `Các bước`
    (theo `story-size.md`), mục `Lệnh build và test` (mọi lệnh build, test và check của repo), và dòng `auto pilot` khi
