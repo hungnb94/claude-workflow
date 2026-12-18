@@ -28,7 +28,8 @@ Nội dung mỗi mục y như file thật, kể cả dòng `Trạng thái: xong`
 
 - B1: gọi `requirements-interview` như B1 bước 1, thêm dòng `PLAN_FILE: <PLAN_FILE>` ngay sau dòng `DIR:`. Skill ghi
   vào mục `## 01-requirements.md`; session chính ghi thêm các dòng của B1 bước 2 vào cùng mục. Câu hỏi và bước xác
-  nhận của B1 giữ nguyên.
+  nhận của B1 giữ nguyên. Yêu cầu đã chốt (`agreed-requirements.md`): không gọi skill, session chính ghi nguyên bản
+  yêu cầu vào mục đó.
 - B2: session chính ghi output brainstorm vào mục `## 02-solution.md`. Người dùng vẫn chọn phương án như B2; `auto
   pilot` giữ luật cũ.
 - B3: bước 0-3 như cũ. Bước 4 như B3 của `SKILL.md`, với `REQUIREMENTS`, `SOLUTION`, `PLAN` là `PLAN_FILE` kèm
