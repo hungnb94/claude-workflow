@@ -31,9 +31,9 @@ Nội dung mỗi mục y như file thật, kể cả dòng `Trạng thái: xong`
   nhận của B1 giữ nguyên.
 - B2: session chính ghi output brainstorm vào mục `## 02-solution.md`. Người dùng vẫn chọn phương án như B2; `auto
   pilot` giữ luật cũ.
-- B3: bước 0-3 như cũ. Bước 4 theo `plan-review.md`, với `REQUIREMENTS`, `SOLUTION`, `PLAN` là `PLAN_FILE` kèm
+- B3: bước 0-3 như cũ. Bước 4 như B3 của `SKILL.md`, với `REQUIREMENTS`, `SOLUTION`, `PLAN` là `PLAN_FILE` kèm
   heading của mục, và `fw-3-plan` nhận thêm `TRẢ: text`: agent trả toàn văn kế hoạch, session chính ghi vào mục
-  `## 03-plan.md`. `fw-3-plan-review` chỉ đọc nên nhận cùng đường dẫn kèm heading.
+  `## 03-plan.md`.
 
 ## Cổng duyệt
 

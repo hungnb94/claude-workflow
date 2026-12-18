@@ -471,7 +471,6 @@ SHARED_REFERENCE_FILES = {
     "blocker-decision.md": "skills/feature-workflow/blocker-decision.md",
     "story-size.md": "skills/feature-workflow/story-size.md",
     "coordinator.md": "skills/feature-workflow/coordinator.md",
-    "plan-review.md": "skills/feature-workflow/plan-review.md",
     "b4-code.md": "skills/feature-workflow/b4-code.md",
     "b5-verify.md": "skills/feature-workflow/b5-verify.md",
     "b6-review.md": "skills/feature-workflow/b6-review.md",
@@ -519,7 +518,6 @@ def check_catalog_references(repo_root: Path) -> bool:
 STANDARD_SKILLS = ["android-standards", "kmp-standards", "legacy-refactoring"]
 ROLE_SKILLS = {
     "fw-3-plan": STANDARD_SKILLS,
-    "fw-3-plan-review": STANDARD_SKILLS,
     "fw-4-implement": STANDARD_SKILLS + ["atomic-commit"],
     "fw-6-review": STANDARD_SKILLS,
 }

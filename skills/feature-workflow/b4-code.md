@@ -2,8 +2,8 @@
 
 ## B4. Code
 
-1. Đọc `03-plan.md`. Thiếu dòng `Trạng thái: xong`, hoặc còn Blocker hay Major mở trong
-   `## Review kế hoạch`: quay lại B3, không code. B4 không tự chọn phương án và không dựng `Bảng bước`.
+1. Đọc `03-plan.md`. Thiếu dòng `Trạng thái: xong`: quay lại B3, không code. B4 không tự chọn phương án và không
+   dựng `Bảng bước`.
 2. `Bảng bước`, `Số lô` và `Việc phát sinh` lấy từ `03-plan.md`. Kế hoạch sai với code thật thì dừng và
    báo người dùng, không tự sửa bảng.
 3. `DESIGN` = `03-plan.md` kèm heading `## Thiết kế`.

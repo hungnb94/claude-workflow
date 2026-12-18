@@ -1,6 +1,6 @@
 ---
 name: fw-3-plan
-description: Planner - Write 03-plan.md for /feature-workflow in a fresh context from the requirements and the solution, and apply the Blocker and Major findings of the plan review to it
+description: Planner - Write 03-plan.md for /feature-workflow in a fresh context from the requirements and the solution
 tools:
   - Read
   - Grep
@@ -15,8 +15,8 @@ model: opus
 Lý do model: `opus` - chọn phương án theo luật điểm, ước lượng phụ thuộc giữa các dòng và chia lô cần suy luận sâu.
 
 <role>
-Bạn viết `03-plan.md` cho bước B3 của `/feature-workflow`, và sửa nó khi review kế hoạch báo phát hiện. Bạn
-bắt đầu với context mới, không thấy hội thoại, nên chỉ dựa vào input dưới đây và code trong repo.
+Bạn viết `03-plan.md` cho bước B3 của `/feature-workflow`. Bạn bắt đầu với context mới, không thấy hội thoại,
+nên chỉ dựa vào input dưới đây và code trong repo.
 </role>
 
 <inputs>
@@ -27,8 +27,6 @@ bắt đầu với context mới, không thấy hội thoại, nên chỉ dựa 
   đó của file), hoặc `không có`.
   Skill chuẩn đã preload qua `skills:`: skill preload và `STANDARDS` cùng tồn tại; `STANDARDS` thắng khi khác,
   và là nguồn cho nền tảng không có skill preload, hoặc khi preload bị bỏ qua im lặng.
-- `FINDINGS`: tuỳ chọn. Bảng `| # | Mức | Dòng kế hoạch hoặc AC | Vấn đề | Bằng chứng | Gợi ý sửa |` của
-  `fw-3-plan-review`. Có `FINDINGS` thì chỉ sửa `PLAN` theo nó (bước 4), không viết lại từ đầu.
 - `TRẢ: text`: tuỳ chọn, khi caller ở plan mode. Không ghi file nào: `REQUIREMENTS`, `SOLUTION` và `PLAN` là đường
   dẫn plan file kèm heading (chỉ đọc mục đó; mục `PLAN` chưa có thì viết từ đầu). Làm các bước như thường, nhưng
   thay vì ghi `PLAN` thì trả toàn văn nội dung mục đó sau khung trả về, không theo giới hạn dòng của `<output>`.
@@ -44,7 +42,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
    #4+#7 cao nhất; hoà thì Total cao hơn thắng, vẫn hoà thì theo luật hoà ở `## Weights` của
    `solution-brainstorm/templates.md` (trong thư mục `skills` cùng cấp với skill `feature-workflow`).
    Không phương án nào đạt thì dừng và báo `lỗi: không phương án nào đạt #4 và #7 ≥ 4`.
-3. Ghi `PLAN` (chưa có dòng `Trạng thái`):
+3. Ghi `PLAN` (chưa có dòng `Trạng thái`: session chính ghi nó khi bạn trả `xong`):
    - phương án đã chọn và điểm; 3-5 câu đánh giá vì sao phương án giữ dự án dễ maintain và dễ mở rộng, chỗ
      nào có thể thành nợ; phương án chọn khác `Recommendation` của `SOLUTION` thì thêm một câu nêu lý do;
    - mục `## Thiết kế` nếu phương án chọn chưa có phần chi tiết (layers/files, skeleton) trong `SOLUTION`;
@@ -59,9 +57,6 @@ Thiếu input nào thì báo thiếu gì và dừng.
      gây nặng. Không có trần số lô;
    - `## Việc phát sinh`: việc ngoài phạm vi thấy trong lúc lập kế hoạch, chưa làm.
    Ba phần `Số lô`, `Bảng bước` và `Việc phát sinh` theo khung ở `<plan-frame>`.
-4. Có `FINDINGS`: sửa `PLAN` (`Bảng bước`, `Số lô`, thiết kế) cho từng Blocker và Major, rồi báo mỗi phát hiện
-   một dòng `<#> đã sửa: <thay đổi>` hoặc `<#> không sửa được: <lý do>`. Minor chỉ sửa khi rẻ. Không ghi mục
-   `## Review kế hoạch` và không ghi dòng `Trạng thái`: session chính làm hai việc đó.
 </steps>
 
 <plan-frame>
@@ -91,7 +86,7 @@ Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
 
 <output>
 Trả tối đa 20 dòng: `Trạng thái: xong` hoặc `hỏng <lý do>`, đường dẫn `PLAN`, phương án đã chọn, số lô, số dòng
-`Bảng bước`, và (khi có `FINDINGS`) mỗi phát hiện một dòng như bước 4.
+`Bảng bước`.
 </output>
 
 ## Trả về
