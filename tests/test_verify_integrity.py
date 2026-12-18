@@ -252,9 +252,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("#4+#7", "`Số lô: <n> - <lý do>`", "| # | Mục tiêu | File dự kiến | Lô | Trạng thái |", "Blocker và Major", "Không ghi mục `## Review kế hoạch`", "và không ghi dòng `Trạng thái`"):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
-        for token in ("số dòng / 9", "tối thiểu 1", "chỉ tăng", "không có trần", "`plan-review.md`"):
+        for token in ("số dòng / 9", "tối thiểu 1", "Chỉ được tăng số lô", "Không có trần số lô"):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
+        self.assertNotIn("`plan-review.md`", steps)
         self.assertNotIn("tối đa 3 lô", steps)
 
     def test_blocker_agent_can_skill_and_write_but_stays_off_the_edit_tool(self):
@@ -2681,7 +2682,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         body = workflow_text().split("---", 2)[2]
         self.assertNotIn("Mỗi dòng một agent", body)
         plan = body.split(f"## {STEPS['plan']}.", 1)[1].split(f"## {STEPS['code']}.", 1)[0]
-        table = read("skills", "feature-workflow", "plan-review.md").split("## Ghi 03-plan.md", 1)[1].split("## Spawn reviewer", 1)[0]
+        agent = read("agents", f"{AGENTS['plan']}.md")
+        table = agent.split("<steps>", 1)[1].split("</steps>", 1)[0] + agent.split("<plan-frame>", 1)[1].split("</plan-frame>", 1)[0]
         for token in ("Số lô: <n> - <lý do>", "| # | Mục tiêu | File dự kiến | Lô | Trạng thái |", "| 1 | <một thay đổi, một commit> | <file> | 1 | chưa |", "dòng `Số lô`", "số lô = số dòng / 9 làm tròn tới số nguyên gần nhất, tối thiểu 1", "14 dòng ra 2 lô mỗi lô 7", "không tách hay gộp dòng để đủ 9", "Chia đều các dòng giữa các lô", "cùng file nằm cùng lô hoặc ở lô trước", "Chỉ được tăng số lô, không giảm", "nêu nguồn context gây nặng", "Không có trần số lô"):
             with self.subTest(token=token):
                 self.assertIn(token, flat(table))
