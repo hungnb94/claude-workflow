@@ -1246,6 +1246,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             "không có hai hàng cùng nội dung ở cột Người dùng thấy gì",
             "Câu mà các lựa chọn chỉ khác nhau ở cách code thì không hỏi ở đây",
             "Hàng xếp theo Mức từ Low tới High, kể cả hàng ngoài khung",
+            "Lựa chọn của mọi câu chỉ hiện dưới dạng bảng 5 cột `Lựa chọn | Mức | Người dùng thấy gì | Impact lên code và rủi ro bug | Khi nào chọn`",
+            "kể cả câu 2 lựa chọn và câu viết lại sau `<số câu>?`; không viết lựa chọn thành bullet hay văn xuôi",
         ):
             with self.subTest(rule=token):
                 self.assertIn(token, rules)
@@ -1269,6 +1271,11 @@ class TestVerifyIntegrity(unittest.TestCase):
             "card còn thuật ngữ dự án chưa giải thích",
             "người mới không phân biệt được các lựa chọn",
             "thì viết lại câu đó",
+            "hoặc lựa chọn không hiện dưới dạng bảng",
+            "Mỗi vòng có ít nhất 1 câu thì có bảng tổng quan, một lần, sau khối `Tự tra` (nếu có) và trước Q1",
+            "cột `Level` là Mức của lựa chọn được đề xuất",
+            "| # | Question | Decision to make | ⭐ Recommendation | Level |",
+            "| Q1 | <tiêu đề> | <một câu> | (c) <lựa chọn> | <Low/Mid/High> |",
         ):
             with self.subTest(self_check=token):
                 self.assertIn(token, question_flat)
@@ -1292,6 +1299,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`<số câu>?`",
             "chưa hiểu, giải thích thêm",
             "viết lại đơn giản hơn, không lặp nguyên",
+            "lựa chọn vẫn là bảng 5 cột",
             "trả lời tự do",
         ):
             with self.subTest(answer=token):

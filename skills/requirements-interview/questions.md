@@ -44,6 +44,9 @@ Mỗi nhánh đóng bằng đúng một cách:
 - Mỗi hàng tự đứng được: không ô nào mô tả bằng tham chiếu tới hàng khác ("Như (x)", "giống (x)").
 - Lựa chọn nói về yêu cầu (người dùng thấy gì, làm tới đâu), không về cách code: việc đó của
   `solution-brainstorm`. Câu mà các lựa chọn chỉ khác nhau ở cách code thì không hỏi ở đây.
+- Lựa chọn của mọi câu chỉ hiện dưới dạng bảng 5 cột `Lựa chọn | Mức | Người dùng thấy gì | Impact lên code và rủi ro
+  bug | Khi nào chọn`, kể cả câu 2 lựa chọn và câu viết lại sau `<số câu>?`; không viết lựa chọn thành bullet hay văn
+  xuôi.
 - Hàng xếp theo Mức từ Low tới High, kể cả hàng ngoài khung. Mức là phạm vi và công sức của lựa chọn:
   Low, Mid hoặc High.
 - Đúng 1 hàng có ⭐, là lựa chọn trong dòng `➡️ Đề xuất`.
@@ -60,6 +63,15 @@ người dùng gạt đi nếu sai. Vòng không tự trả lời được gì t
 🔎 **Tự tra** (sai thì nói, ví dụ `T2 sai: ...`)
 
 - T1: <điều tra được, bằng lời thường> (<file:line>)
+```
+
+Mỗi vòng có ít nhất 1 câu thì có bảng tổng quan, một lần, sau khối `Tự tra` (nếu có) và trước Q1: một hàng mỗi câu,
+cột `Level` là Mức của lựa chọn được đề xuất.
+
+```markdown
+| # | Question | Decision to make | ⭐ Recommendation | Level |
+|---|---|---|---|---|
+| Q1 | <tiêu đề> | <một câu> | (c) <lựa chọn> | <Low/Mid/High> |
 ```
 
 ```markdown
@@ -93,7 +105,7 @@ Câu chỉ có 2 lựa chọn thì bảng có 2 hàng (a), (b), và dòng `Quy�
 
 Trước khi gửi vòng, soát từng câu theo các luật ở `## Luật lựa chọn` và khung card trên, rồi soát thêm: card còn
 thuật ngữ dự án chưa giải thích, người mới vào dự án đọc card mà không trả lời được, hoặc người mới không phân biệt
-được các lựa chọn, thì viết lại câu đó.
+được các lựa chọn, hoặc lựa chọn không hiện dưới dạng bảng, thì viết lại câu đó.
 
 ## Trả lời
 
@@ -104,7 +116,7 @@ Trả lời: `yes` (nhận mọi đề xuất), `<số câu><chữ>` như `1c 2a
 (chưa hiểu, giải thích thêm), hoặc trả lời tự do.
 ```
 
-Câu có `<số câu>?` được viết lại đơn giản hơn, không lặp nguyên văn, rồi hỏi lại ở vòng sau.
+Câu có `<số câu>?` được viết lại đơn giản hơn, không lặp nguyên văn, lựa chọn vẫn là bảng 5 cột, rồi hỏi lại ở vòng sau.
 
 ## Chuyển tiếp
 
