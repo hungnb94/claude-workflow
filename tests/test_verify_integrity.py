@@ -1737,7 +1737,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("Read the requirements file", "**Assumptions**", "take the place of the Step 3 answers"):
             self.assertIn(token, caller)
         templates = (ROOT_DIR / "skills" / "solution-brainstorm" / "templates.md").read_text(encoding="utf-8")
-        self.assertIn("Leave out the closing question when a caller is set", templates)
+        self.assertIn("Leave out section 7 when a caller is set", templates)
         self.assertIn("or a caller is set", templates.split("### 2. Assumptions", 1)[1].split("### 3.", 1)[0])
 
     def test_solution_brainstorm_ends_with_a_four_step_handoff_block(self):
@@ -1776,7 +1776,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         part6 = templates.split("### 6. Recommendation", 1)[1].split("### 7.", 1)[0]
         self.assertIn("end with section 7 below", part6)
         self.assertNotIn("Which option do you choose?", templates)
-        self.assertIn("Leave out the closing question when a caller is set", part6)
+        self.assertIn("Leave out section 7 when a caller is set", part6)
 
     def test_solution_brainstorm_auto_decide_margin_is_single_source(self):
         """Verify the auto-decide margin lives only in Counts and caller mode reports the top two Totals."""

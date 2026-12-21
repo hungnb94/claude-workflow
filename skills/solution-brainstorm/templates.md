@@ -218,7 +218,7 @@ Short block, for every other kept option:
 <only if no caller is set: end with section 7 below, which asks for the option and the next step in one message>
 ```
 
-Leave out the closing question when a caller is set (`SKILL.md` Step 0).
+Leave out section 7 when a caller is set (`SKILL.md` Step 0).
 
 ### 7. Chuyển tiếp
 

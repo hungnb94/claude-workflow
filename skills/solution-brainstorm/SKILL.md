@@ -39,7 +39,7 @@ and take the row whose **Chọn khi** matches; with no `SIZE:` line, the profile
 
 When the argument contains the line `CALLER: feature-workflow`,
 the calling workflow has already agreed the requirements with the user and picks the option itself.
-Then Read the requirements file the argument names, skip Step 3 and the question at the end of Step 6,
+Then Read the requirements file the argument names, skip Step 3 and section 7 at the end of Step 6,
 and write an **Assumptions** list (including the migration choice from Step 2, if any).
 The requirements file and the Assumptions take the place of the Step 3 answers.
 
@@ -176,7 +176,7 @@ it names its `nợ SRP` in its Reason cell and scores lower on criterion 7.
 Owner scope check fired: drop any option that reaches its owner through a wider object.
 A wider-owner option writes `Lý do scope rộng hơn` in its Reason cell.
 
-### Step 6. Write and stop
+### Step 6. Write, stop, and act on the answer
 
 Read `comment-policy.md` (next to this file).
 Fill in the `templates.md` output.
