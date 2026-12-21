@@ -10,9 +10,9 @@ Produce many options, keep the best few (counts in `templates.md`), recommend on
 
 The output follows the user's language. Keep technical terms in English.
 
-Read-only: do not edit files, and do not write implementation code.
+Read-only until the user picks a next step in Step 6: do not edit files, and do not write implementation code.
 Write every card yourself in this session; do not hand the cards to another agent.
-Do not start any other workflow; only suggest one in the last message.
+Do not start any other workflow on your own; start one only when the user's answer to the last message chooses it.
 
 ## Source priority
 
@@ -183,11 +183,20 @@ Fill in the `templates.md` output.
 Use the project language for skeletons.
 Keep each skeleton short and follow the comment policy: no comments except `// pseudo` when you are unsure of an API.
 
-End with the recommendation and ask the user which option to choose.
-Then stop.
-Offer to implement it or to hand it to `/feature-workflow`, but do neither on your own.
+End with the recommendation and section 7 of `templates.md`, so the user picks the option and the next step in one message.
+Then stop, and do nothing until the user answers.
 
-When a caller is set (Step 0), leave out the closing question and the offer,
-and hand control back to the caller after the recommendation.
+When a caller is set (Step 0), leave out section 7 and hand control back to the caller after the recommendation.
 
-If the user later asks you to implement the chosen option in this session, write the code by `comment-policy.md`.
+Act on a valid answer in the same turn, without asking again:
+
+- `yes`: the recommended option plus the step marked ⭐.
+- `<nhãn> 1`: implement that option by `direct-implement.md` (next to this file), writing the code by `comment-policy.md`.
+- `<nhãn> 2`: call `workflow:feature-workflow`.
+  The first line of the args is `PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`.
+  Then parts 4-6 of this output, the line `Người dùng chọn: <nhãn>`,
+  and the agreed requirements if there are any, keeping their `YÊU CẦU ĐÃ CHỐT: requirements-interview` line.
+- `<nhãn> 3`: call `workflow:requirements-interview` with the task and that option as context.
+- `4` or a free answer: ask what to change, then run again from Step 3.
+- A label that is not among the kept options, or step `3` while it is hidden (Step 0): ask again and run nothing.
+- The next skill fails: report the error and stop.

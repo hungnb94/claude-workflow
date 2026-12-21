@@ -2599,6 +2599,35 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, step0)
         self.assertIn("`YÊU CẦU ĐÃ CHỐT: requirements-interview`", flat(interview_text()))
 
+    def test_solution_brainstorm_step_six_acts_on_the_handoff_answer(self):
+        """Verify Step 6 ends with section 7, acts on each valid answer in the same turn, and sends the marker the route reads."""
+        skill = read("skills", "solution-brainstorm", "SKILL.md")
+        head = flat(skill.split("## Source priority", 1)[0])
+        self.assertIn("Read-only until the user picks a next step in Step 6", head)
+        self.assertIn("start one only when the user's answer to the last message chooses it", head)
+        self.assertNotIn("do neither on your own", skill)
+        step6 = flat(skill.split("### Step 6.", 1)[1])
+        for token in (
+            "End with the recommendation and section 7 of `templates.md`",
+            "When a caller is set (Step 0), leave out section 7",
+            "Act on a valid answer in the same turn, without asking again",
+            "`yes`: the recommended option plus the step marked ⭐",
+            "`<nhãn> 1`: implement that option by `direct-implement.md`",
+            "`comment-policy.md`",
+            "`<nhãn> 2`: call `workflow:feature-workflow`",
+            "The first line of the args is `PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`",
+            "parts 4-6 of this output, the line `Người dùng chọn: <nhãn>`",
+            "keeping their `YÊU CẦU ĐÃ CHỐT: requirements-interview` line",
+            "`<nhãn> 3`: call `workflow:requirements-interview` with the task and that option as context",
+            "`4` or a free answer: ask what to change, then run again from Step 3",
+            "A label that is not among the kept options, or step `3` while it is hidden (Step 0): ask again and run nothing",
+            "The next skill fails: report the error and stop",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, step6)
+        self.assertIn("`PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`",
+                      flat(read("skills", "feature-workflow", "chosen-solution.md")))
+
     def test_feature_workflow_takes_agreed_requirements(self):
         """Verify feature-workflow skips the interview for agreed requirements through one route file, with the same marker as the interview."""
         marker = "`YÊU CẦU ĐÃ CHỐT: requirements-interview`"
