@@ -29,6 +29,7 @@ giữ nguyên dòng đó). Người dùng vừa chọn phương án, nên B2 kh�
 ## B2
 
 - Giữ phương án (hoặc không hỏi): không gọi `solution-brainstorm`. Ghi phần 4-6 nhận được cùng dòng
-  `Người dùng chọn: <nhãn>` vào `02-solution.md` (plan mode: mục `## 02-solution.md` của `PLAN_FILE`), rồi sang B3; B3 dùng phương án đó qua bước 0 có sẵn.
+  `Người dùng chọn: <nhãn>` vào `02-solution.md` (plan mode: mục `## 02-solution.md` của `PLAN_FILE`), rồi sang B3;
+  B3 dùng phương án đó qua bước 0 có sẵn.
 - Chọn so lại: B2 chạy như thường (gọi `solution-brainstorm` ở chế độ caller); bỏ phần nhận được và dòng
   `Người dùng chọn` cũ.
