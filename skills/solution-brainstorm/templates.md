@@ -238,8 +238,10 @@ Hoặc trả lời tự do.
 
 - Hide step `3` when the task has the marker `YÊU CẦU ĐÃ CHỐT: requirements-interview` (`SKILL.md` Step 0).
   The other steps keep their numbers.
-- Exactly one of `1`, `2`, `3` has ⭐ right after the number, with a one-sentence reason on the same line:
-  - `3` when the requirements are not agreed and open decisions remain.
+- Exactly one of `1`, `2`, `3` has ⭐ right after the number, with a one-sentence reason on the same line.
+  The first matching rule wins, in this order:
+  - `3` when the requirements are not agreed and open decisions remain
+    (the output has Assumptions or a **Close call**).
   - `1` when the recommended option has `Effort: S`.
   - `2` when it has `Effort: M` or `L`.
 - Answer syntax: `<nhãn> <số>` (a label from the kept options plus a step), `yes`, or a free answer.

@@ -1765,6 +1765,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Hide step `3` when the task has the marker `YÊU CẦU ĐÃ CHỐT: requirements-interview`",
             "The other steps keep their numbers",
             "Exactly one of `1`, `2`, `3` has ⭐",
+            "The first matching rule wins, in this order",
             "`3` when the requirements are not agreed and open decisions remain",
             "`1` when the recommended option has `Effort: S`",
             "`2` when it has `Effort: M` or `L`",
