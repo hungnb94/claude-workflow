@@ -2662,6 +2662,18 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("agreed-requirements.md](", read("skills", "feature-workflow", "chosen-solution.md"))
         self.assertLess(len(skill.splitlines()), 500)
 
+    def test_plan_mode_covers_the_chosen_solution_route(self):
+        """Verify plan mode writes the received option into the 02-solution.md section without calling brainstorm."""
+        plan_mode = flat(read("skills", "feature-workflow", "plan-mode.md"))
+        self.assertIn(
+            "Phương án đã chọn (`chosen-solution.md`): không gọi brainstorm, session chính ghi phần nhận được "
+            "và dòng `Người dùng chọn` vào mục `## 02-solution.md`",
+            plan_mode,
+        )
+        self.assertIn("Yêu cầu đã chốt (`agreed-requirements.md`): không gọi skill", plan_mode)
+        route = flat(read("skills", "feature-workflow", "chosen-solution.md"))
+        self.assertIn("(plan mode: mục `## 02-solution.md` của `PLAN_FILE`)", route)
+
     def test_requirements_interview_runs_alone_or_for_a_caller(self):
         """Verify the interview prints the summary when run alone and, for feature-workflow, writes 01-requirements.md without the done line."""
         skill = read("skills", "requirements-interview", "SKILL.md")
