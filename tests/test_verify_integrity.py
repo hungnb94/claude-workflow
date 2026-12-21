@@ -2518,12 +2518,35 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`workflow:solution-brainstorm`",
             "`workflow:feature-workflow`",
             "Args có dòng đầu `YÊU CẦU ĐÃ CHỐT: requirements-interview`",
-            "không commit khi người dùng chưa bảo",
-            "gọi `ExitPlanMode`",
+            "làm theo `direct-implement.md`",
+            "`<Base directory của skill này>/../solution-brainstorm/direct-implement.md`",
             "`4` hoặc trả lời tự do: hỏi thêm vòng",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, out)
+        self.assertNotIn("không commit khi người dùng chưa bảo", out)
+        self.assertNotIn("ExitPlanMode", out)
+
+    def test_direct_implement_is_one_shared_rule_for_both_skills(self):
+        """Verify the direct-implement rules live in one registered file that the interview points to."""
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("direct-implement.md"),
+                         "skills/solution-brainstorm/direct-implement.md")
+        rule = flat(read("skills", "solution-brainstorm", "direct-implement.md"))
+        for token in (
+            "Nguồn duy nhất của luật",
+            "ghi kế hoạch vào plan file rồi gọi `ExitPlanMode` trước khi sửa file",
+            "tạo nhánh `feature/<slug>` trước khi code",
+            "Nhánh trùng tên đã có thì hỏi người dùng",
+            "`comment-policy.md`",
+            "Viết test trước rồi mới code",
+            "characterization test",
+            "Commit bằng skill `atomic-commit` (người dùng duyệt kế hoạch commit)",
+            "chạy build và test của repo",
+            "commit bản sửa bằng `atomic-commit` dưới dạng commit mới, không amend",
+            "Sửa 2 lần vẫn đỏ: dừng và báo lỗi kèm output",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, rule)
 
     def test_feature_workflow_takes_agreed_requirements(self):
         """Verify feature-workflow skips the interview for agreed requirements through one route file, with the same marker as the interview."""

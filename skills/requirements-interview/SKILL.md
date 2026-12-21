@@ -104,8 +104,9 @@ Build và test không làm AC: chúng chạy riêng sau khi code xong. Bảng AC
   - `1` hoặc `2`: gọi Skill `solution-brainstorm` hoặc `feature-workflow` (trong plugin: `workflow:solution-brainstorm`,
     `workflow:feature-workflow`). Args có dòng đầu `YÊU CẦU ĐÃ CHỐT: requirements-interview`, rồi nguyên bản yêu cầu
     đã xác nhận.
-  - `3`: skill xong; session implement theo bản yêu cầu và `Chuẩn áp dụng`, không commit khi người dùng chưa bảo. Session
-    đang ở plan mode thì ghi kế hoạch vào plan file rồi gọi `ExitPlanMode`.
+  - `3`: skill xong; session implement theo bản yêu cầu và `Chuẩn áp dụng`, làm theo `direct-implement.md` (đường dẫn:
+    `<Base directory của skill này>/../solution-brainstorm/direct-implement.md`; không có thì Glob
+    `**/solution-brainstorm/direct-implement.md`): plan mode, nhánh, test trước, `atomic-commit`, rồi build và test.
   - `4` hoặc trả lời tự do: hỏi thêm vòng, rồi trình lại bản tóm tắt cùng khối `## Chuyển tiếp`.
 - Chế độ caller: khi không còn quyết định nào mở, ghi bản yêu cầu vào `<DIR>/01-requirements.md`, không ghi dòng
   `Trạng thái: xong` và không tự trình bản tóm tắt; trả quyền cho caller. Có `PLAN_FILE`: ghi vào mục của plan
