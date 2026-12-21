@@ -2703,6 +2703,19 @@ class TestVerifyIntegrity(unittest.TestCase):
         route = flat(read("skills", "feature-workflow", "chosen-solution.md"))
         self.assertIn("(plan mode: mục `## 02-solution.md` của `PLAN_FILE`)", route)
 
+    def test_readme_describes_the_brainstorm_handoff(self):
+        """Verify the README says a standalone brainstorm ends with a next-step choice and links the chosen-solution route."""
+        readme = read("README.md")
+        row = next(line for line in readme.splitlines() if line.startswith("| [`/solution-brainstorm`]"))
+        for token in ("ends with one choice of option and next step", "implement directly", "`/feature-workflow`",
+                      "`/requirements-interview`", "brainstorm again", "edits nothing until you pick"):
+            with self.subTest(token=token):
+                self.assertIn(token, row)
+        self.assertNotIn("Never edits files", row)
+        interview = next(line for line in readme.splitlines() if line.startswith("| [`/requirements-interview`]"))
+        self.assertIn("commits with `atomic-commit`", interview)
+        self.assertIn("(skills/feature-workflow/chosen-solution.md)", section(readme, "## Feature Workflow"))
+
     def test_requirements_interview_runs_alone_or_for_a_caller(self):
         """Verify the interview prints the summary when run alone and, for feature-workflow, writes 01-requirements.md without the done line."""
         skill = read("skills", "requirements-interview", "SKILL.md")
