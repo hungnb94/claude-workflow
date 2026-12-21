@@ -38,8 +38,8 @@ the others can also be loaded by the model when the request fits.
 | Skill | What it does |
 |---|---|
 | [`/feature-workflow`](skills/feature-workflow/SKILL.md) | Takes one story from requirements to reviewed, verified local commits in seven steps (see below). |
-| [`/requirements-interview`](skills/requirements-interview/SKILL.md) | Grills you with plain question cards, following each answer down the decision tree and closing seven required branches (edge cases, errors, permissions, old data, ...), until the requirements and measurable acceptance criteria are agreed. Looks up the code itself and shows what it found so you can correct it. Run alone, the summary ends with a choice to go on to `/solution-brainstorm`, `/feature-workflow`, direct implementation, or more questions; `/feature-workflow` B1 runs it in caller mode. Never edits code. |
-| [`/solution-brainstorm`](skills/solution-brainstorm/SKILL.md) | Reads the codebase, lists 18 options itself, working through two knowledge lenses, narrows them to 9, scores them on a fixed rubric, details the top 5, and asks you to choose. Never edits files. |
+| [`/requirements-interview`](skills/requirements-interview/SKILL.md) | Grills you with plain question cards, following each answer down the decision tree and closing seven required branches (edge cases, errors, permissions, old data, ...), until the requirements and measurable acceptance criteria are agreed. Looks up the code itself and shows what it found so you can correct it. Run alone, the summary ends with a choice to go on to `/solution-brainstorm`, `/feature-workflow`, direct implementation, or more questions; direct implementation commits with `atomic-commit` and then runs the build and tests; `/feature-workflow` B1 runs it in caller mode. Never edits code itself. |
+| [`/solution-brainstorm`](skills/solution-brainstorm/SKILL.md) | Reads the codebase, lists 18 options itself, working through two knowledge lenses, narrows them to 9, scores them on a fixed rubric, details the top 5, and asks you to choose. Run alone, it ends with one choice of option and next step (implement directly, `/feature-workflow`, `/requirements-interview`, or brainstorm again); it edits nothing until you pick. |
 | [`/android-standards`](skills/android-standards/SKILL.md) | Android and Kotlin standards (coroutines, Flow, Clean Architecture, MVVM, Hilt, Compose, testing, Java to Kotlin migration). Loaded on its own when an Android project is detected. |
 | [`/kmp-standards`](skills/kmp-standards/SKILL.md) | Kotlin Multiplatform standards (source sets, expect/actual, Gradle, cross-target coroutines, performance). Loaded on its own when a KMP project is detected. |
 | [`/legacy-refactoring`](skills/legacy-refactoring/SKILL.md) | Rules for changing untested or legacy code (characterization tests, Boy Scout rule, Sprout/Wrap, seams, cost ladder, SRP and owner scope checks, Mikado). Loaded on its own when a task touches legacy code; `/solution-brainstorm` and `/feature-workflow` read it. |
@@ -84,6 +84,8 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
    already agreed in a standalone `/requirements-interview` run skip the interview
    ([`agreed-requirements.md`](skills/feature-workflow/agreed-requirements.md)): B1 only adds and confirms its own
    fields.
+   A solution already chosen in a standalone `/solution-brainstorm` run
+   ([`chosen-solution.md`](skills/feature-workflow/chosen-solution.md)) keeps B1 and skips the brainstorm in B2.
 2. **B2 Solution**: runs Solution Brainstorm in caller mode and passes the story size. In caller mode it writes the
    options itself at every size, and a small story runs the lighter `nhỏ` profile
    (one lens, no web). Then it stops, shows the options and the recommendation, and

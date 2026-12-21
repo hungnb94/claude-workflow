@@ -1737,8 +1737,46 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("Read the requirements file", "**Assumptions**", "take the place of the Step 3 answers"):
             self.assertIn(token, caller)
         templates = (ROOT_DIR / "skills" / "solution-brainstorm" / "templates.md").read_text(encoding="utf-8")
-        self.assertIn("Leave out the closing question when a caller is set", templates)
+        self.assertIn("Leave out section 7 when a caller is set", templates)
         self.assertIn("or a caller is set", templates.split("### 2. Assumptions", 1)[1].split("### 3.", 1)[0])
+
+    def test_solution_brainstorm_ends_with_a_four_step_handoff_block(self):
+        """Verify a standalone run ends with section 7: four steps, step 3 hidden when agreed, one starred step, caller mode without it."""
+        templates = read("skills", "solution-brainstorm", "templates.md")
+        part7 = templates.split("\n### 7. Chuyển tiếp\n", 1)[1]
+        self.assertLess(templates.index("### 6. Recommendation"), templates.index("### 7. Chuyển tiếp"))
+        block = re.search(r"```markdown\n(.*?)```", part7, flags=re.DOTALL).group(1)
+        self.assertEqual(re.findall(r"^- `(\d)`: ", block, flags=re.MULTILINE), ["1", "2", "3", "4"])
+        flat_block = flat(block)
+        for token in (
+            "Chọn để đi tiếp (trả lời `<nhãn> <số>`, như `C 2`, hoặc `yes`)",
+            "`1`: implement trực tiếp",
+            "`2`: chạy `feature-workflow`",
+            "`3`: chốt yêu cầu bằng `requirements-interview`",
+            "`4`: đổi phạm vi rồi brainstorm lại",
+            "Hoặc trả lời tự do.",
+        ):
+            with self.subTest(block=token):
+                self.assertIn(token, flat_block)
+        rules = flat(part7)
+        for token in (
+            "Only when run alone (no caller set",
+            "Leave it out when a caller is set",
+            "Hide step `3` when the task has the marker `YÊU CẦU ĐÃ CHỐT: requirements-interview`",
+            "The other steps keep their numbers",
+            "Exactly one of `1`, `2`, `3` has ⭐",
+            "The first matching rule wins, in this order",
+            "`3` when the requirements are not agreed and open decisions remain",
+            "`1` when the recommended option has `Effort: S`",
+            "`2` when it has `Effort: M` or `L`",
+            "`yes` means the recommended option plus the step with ⭐",
+        ):
+            with self.subTest(rule=token):
+                self.assertIn(token, rules)
+        part6 = templates.split("### 6. Recommendation", 1)[1].split("### 7.", 1)[0]
+        self.assertIn("end with section 7 below", part6)
+        self.assertNotIn("Which option do you choose?", templates)
+        self.assertIn("Leave out section 7 when a caller is set", part6)
 
     def test_solution_brainstorm_auto_decide_margin_is_single_source(self):
         """Verify the auto-decide margin lives only in Counts and caller mode reports the top two Totals."""
@@ -2518,12 +2556,78 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`workflow:solution-brainstorm`",
             "`workflow:feature-workflow`",
             "Args có dòng đầu `YÊU CẦU ĐÃ CHỐT: requirements-interview`",
-            "không commit khi người dùng chưa bảo",
-            "gọi `ExitPlanMode`",
+            "làm theo `direct-implement.md`",
+            "`<Base directory của skill này>/../solution-brainstorm/direct-implement.md`",
             "`4` hoặc trả lời tự do: hỏi thêm vòng",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, out)
+        self.assertNotIn("không commit khi người dùng chưa bảo", out)
+        self.assertNotIn("ExitPlanMode", out)
+
+    def test_direct_implement_is_one_shared_rule_for_both_skills(self):
+        """Verify the direct-implement rules live in one registered file that the interview points to."""
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("direct-implement.md"),
+                         "skills/solution-brainstorm/direct-implement.md")
+        rule = flat(read("skills", "solution-brainstorm", "direct-implement.md"))
+        for token in (
+            "Nguồn duy nhất của luật",
+            "ghi kế hoạch vào plan file rồi gọi `ExitPlanMode` trước khi sửa file",
+            "tạo nhánh `feature/<slug>` trước khi code",
+            "Nhánh trùng tên đã có thì hỏi người dùng",
+            "`comment-policy.md`",
+            "Viết test trước rồi mới code",
+            "characterization test",
+            "Commit bằng skill `atomic-commit` (người dùng duyệt kế hoạch commit)",
+            "chạy build và test của repo",
+            "commit bản sửa bằng `atomic-commit` dưới dạng commit mới, không amend",
+            "Sửa 2 lần vẫn đỏ: dừng và báo lỗi kèm output",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, rule)
+
+    def test_solution_brainstorm_step_zero_takes_agreed_requirements(self):
+        """Verify Step 0 reads the agreed-requirements marker the interview sends and keeps it out of caller mode."""
+        step0 = flat(section(read("skills", "solution-brainstorm", "SKILL.md"), "## Workflow").split("### Step 1.")[0])
+        for token in (
+            "When the first line of the argument is `YÊU CẦU ĐÃ CHỐT: requirements-interview`",
+            "Drop that line, use the rest (the confirmed requirements) as the task",
+            "remember the requirements are agreed",
+            "hides the `requirements-interview` choice",
+            "This does not set the caller mode.",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, step0)
+        self.assertIn("`YÊU CẦU ĐÃ CHỐT: requirements-interview`", flat(interview_text()))
+
+    def test_solution_brainstorm_step_six_acts_on_the_handoff_answer(self):
+        """Verify Step 6 ends with section 7, acts on each valid answer in the same turn, and sends the marker the route reads."""
+        skill = read("skills", "solution-brainstorm", "SKILL.md")
+        head = flat(skill.split("## Source priority", 1)[0])
+        self.assertIn("Read-only until the user picks a next step in Step 6", head)
+        self.assertIn("start one only when the user's answer to the last message chooses it", head)
+        self.assertNotIn("do neither on your own", skill)
+        step6 = flat(skill.split("### Step 6.", 1)[1])
+        for token in (
+            "End with the recommendation and section 7 of `templates.md`",
+            "When a caller is set (Step 0), leave out section 7",
+            "Act on a valid answer in the same turn, without asking again",
+            "`yes`: the recommended option plus the step marked ⭐",
+            "`<nhãn> 1`: implement that option by `direct-implement.md`",
+            "`comment-policy.md`",
+            "`<nhãn> 2`: call `workflow:feature-workflow`",
+            "The first line of the args is `PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`",
+            "parts 4-6 of this output, the line `Người dùng chọn: <nhãn>`",
+            "starting again with the line `YÊU CẦU ĐÃ CHỐT: requirements-interview`",
+            "`<nhãn> 3`: call `workflow:requirements-interview` with the task and that option as context",
+            "`4` or a free answer: ask what to change, then run again from Step 3",
+            "A label that is not among the kept options, or step `3` while it is hidden (Step 0): ask again and run nothing",
+            "The next skill fails: report the error and stop",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, step6)
+        self.assertIn("`PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`",
+                      flat(read("skills", "feature-workflow", "chosen-solution.md")))
 
     def test_feature_workflow_takes_agreed_requirements(self):
         """Verify feature-workflow skips the interview for agreed requirements through one route file, with the same marker as the interview."""
@@ -2554,6 +2658,64 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, route)
         self.assertIn(marker, flat(interview_text()))
         self.assertIn("(skills/feature-workflow/agreed-requirements.md)", section(read("README.md"), "## Feature Workflow"))
+
+    def test_feature_workflow_takes_chosen_solution(self):
+        """Verify feature-workflow skips the brainstorm for a chosen option through one route file, with the same marker the brainstorm sends."""
+        marker = "`PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`"
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("chosen-solution.md"),
+                         "skills/feature-workflow/chosen-solution.md")
+        skill = read("skills", "feature-workflow", "SKILL.md")
+        init = flat(section(skill, "## Khởi tạo"))
+        self.assertIn(marker, init)
+        self.assertIn("[`chosen-solution.md`](chosen-solution.md)", init)
+        self.assertIn("`${CLAUDE_SKILL_DIR}/chosen-solution.md`", init)
+        self.assertIn("không gọi skill, làm B2 theo `chosen-solution.md`",
+                      flat(section(skill, "## B2. Tìm giải pháp")))
+        route = flat(read("skills", "feature-workflow", "chosen-solution.md"))
+        for token in (
+            marker,
+            "Đây là nguồn duy nhất của đường vào này",
+            "phần 4-6 của output brainstorm",
+            "dòng `Người dùng chọn: <nhãn>`",
+            "bản yêu cầu đã chốt nếu có",
+            "giữ nguyên dòng đó",
+            "B1 chỉ xác nhận, theo `agreed-requirements.md`",
+            "B1 phỏng vấn đầy đủ như thường",
+            "hỏi đúng một câu \"giữ phương án `<nhãn>` (`1`) hay so lại ở B2 (`2`)\"",
+            "Người dùng không sửa thì không hỏi",
+            "không gọi `solution-brainstorm`. Ghi phần 4-6 nhận được cùng dòng `Người dùng chọn: <nhãn>` vào `02-solution.md`",
+            "B3 dùng phương án đó qua bước 0 có sẵn",
+            "Chọn so lại: B2 chạy như thường",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, route)
+        self.assertNotIn("agreed-requirements.md](", read("skills", "feature-workflow", "chosen-solution.md"))
+        self.assertLess(len(skill.splitlines()), 500)
+
+    def test_plan_mode_covers_the_chosen_solution_route(self):
+        """Verify plan mode writes the received option into the 02-solution.md section without calling brainstorm."""
+        plan_mode = flat(read("skills", "feature-workflow", "plan-mode.md"))
+        self.assertIn(
+            "Phương án đã chọn (`chosen-solution.md`): không gọi brainstorm, session chính ghi phần nhận được "
+            "và dòng `Người dùng chọn` vào mục `## 02-solution.md`",
+            plan_mode,
+        )
+        self.assertIn("Yêu cầu đã chốt (`agreed-requirements.md`): không gọi skill", plan_mode)
+        route = flat(read("skills", "feature-workflow", "chosen-solution.md"))
+        self.assertIn("(plan mode: mục `## 02-solution.md` của `PLAN_FILE`)", route)
+
+    def test_readme_describes_the_brainstorm_handoff(self):
+        """Verify the README says a standalone brainstorm ends with a next-step choice and links the chosen-solution route."""
+        readme = read("README.md")
+        row = next(line for line in readme.splitlines() if line.startswith("| [`/solution-brainstorm`]"))
+        for token in ("ends with one choice of option and next step", "implement directly", "`/feature-workflow`",
+                      "`/requirements-interview`", "brainstorm again", "edits nothing until you pick"):
+            with self.subTest(token=token):
+                self.assertIn(token, row)
+        self.assertNotIn("Never edits files", row)
+        interview = next(line for line in readme.splitlines() if line.startswith("| [`/requirements-interview`]"))
+        self.assertIn("commits with `atomic-commit`", interview)
+        self.assertIn("(skills/feature-workflow/chosen-solution.md)", section(readme, "## Feature Workflow"))
 
     def test_requirements_interview_runs_alone_or_for_a_caller(self):
         """Verify the interview prints the summary when run alone and, for feature-workflow, writes 01-requirements.md without the done line."""
