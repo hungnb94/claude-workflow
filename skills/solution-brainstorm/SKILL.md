@@ -43,6 +43,13 @@ Then Read the requirements file the argument names, skip Step 3 and the question
 and write an **Assumptions** list (including the migration choice from Step 2, if any).
 The requirements file and the Assumptions take the place of the Step 3 answers.
 
+When the first line of the argument is `YÊU CẦU ĐÃ CHỐT: requirements-interview`,
+the user has already confirmed the requirements in `requirements-interview`.
+Drop that line, use the rest (the confirmed requirements) as the task,
+and remember the requirements are agreed: Step 6 hides the `requirements-interview` choice
+and passes the requirements on with the chosen option.
+This does not set the caller mode.
+
 ### Step 1. Survey and detect
 
 Profile `nhỏ` with a caller set (Step 0): survey only the requirements file and do not Read source.

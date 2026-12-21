@@ -2548,6 +2548,20 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, rule)
 
+    def test_solution_brainstorm_step_zero_takes_agreed_requirements(self):
+        """Verify Step 0 reads the agreed-requirements marker the interview sends and keeps it out of caller mode."""
+        step0 = flat(section(read("skills", "solution-brainstorm", "SKILL.md"), "## Workflow").split("### Step 1.")[0])
+        for token in (
+            "When the first line of the argument is `YÊU CẦU ĐÃ CHỐT: requirements-interview`",
+            "Drop that line, use the rest (the confirmed requirements) as the task",
+            "remember the requirements are agreed",
+            "hides the `requirements-interview` choice",
+            "This does not set the caller mode.",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, step0)
+        self.assertIn("`YÊU CẦU ĐÃ CHỐT: requirements-interview`", flat(interview_text()))
+
     def test_feature_workflow_takes_agreed_requirements(self):
         """Verify feature-workflow skips the interview for agreed requirements through one route file, with the same marker as the interview."""
         marker = "`YÊU CẦU ĐÃ CHỐT: requirements-interview`"
