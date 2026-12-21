@@ -195,7 +195,7 @@ Act on a valid answer in the same turn, without asking again:
 - `<nhãn> 2`: call `workflow:feature-workflow`.
   The first line of the args is `PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`.
   Then parts 4-6 of this output, the line `Người dùng chọn: <nhãn>`,
-  and the agreed requirements if there are any, keeping their `YÊU CẦU ĐÃ CHỐT: requirements-interview` line.
+  and the agreed requirements if there are any, starting again with the line `YÊU CẦU ĐÃ CHỐT: requirements-interview`.
 - `<nhãn> 3`: call `workflow:requirements-interview` with the task and that option as context.
 - `4` or a free answer: ask what to change, then run again from Step 3.
 - A label that is not among the kept options, or step `3` while it is hidden (Step 0): ask again and run nothing.
