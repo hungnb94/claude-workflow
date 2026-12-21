@@ -166,7 +166,8 @@ rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì
 - Ưu tiên fake hơn mock - fake nhẹ, không cần framework mock, dễ đọc;
   mock chỉ dùng khi cần verify tương tác (gọi bao nhiêu lần, tham số gì) mà fake không diễn đạt được. [6]
 - Test coroutine/Flow bằng `runTest`,
-  inject `TestDispatcher` (`StandardTestDispatcher`/`UnconfinedTestDispatcher`) thay vì dispatcher thật. [1,6]
+  inject `TestDispatcher` (`StandardTestDispatcher`/`UnconfinedTestDispatcher`) thay vì dispatcher thật;
+  mọi `TestDispatcher` trong một test dùng chung một `TestCoroutineScheduler` (truyền `testScheduler` của `runTest`). [1,6,29,30]
 - Test ViewModel qua `uiState` quan sát được, test Repository qua fake data source. [6]
 - Đường `snapshotFlow`: unit test không có Compose runtime nên `snapshotFlow` không emit sau khi sửa `TextFieldState`;
   gọi `Snapshot.sendApplyNotifications()` (rồi `runCurrent()`) sau mỗi edit,
