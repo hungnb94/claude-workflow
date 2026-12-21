@@ -106,8 +106,9 @@ Build và test không làm AC: chúng chạy riêng sau khi code xong. Bảng AC
     đã xác nhận.
   - `3`: skill xong; session implement theo bản yêu cầu và `Chuẩn áp dụng`, làm theo `direct-implement.md` (đường dẫn:
     `<Base directory của skill này>/../solution-brainstorm/direct-implement.md`; không có thì Glob
-    `**/solution-brainstorm/direct-implement.md`): plan mode, nhánh, test trước, `atomic-commit`, rồi build và test. Viết code theo `comment-policy.md`
-    (đường dẫn: `<Base directory của skill này>/../solution-brainstorm/comment-policy.md`; không có thì Glob
+    `**/solution-brainstorm/direct-implement.md`): plan mode, nhánh, test trước, `atomic-commit`, rồi build và test.
+    Viết code theo `comment-policy.md` (đường dẫn:
+    `<Base directory của skill này>/../solution-brainstorm/comment-policy.md`; không có thì Glob
     `**/solution-brainstorm/comment-policy.md`).
   - `4` hoặc trả lời tự do: hỏi thêm vòng, rồi trình lại bản tóm tắt cùng khối `## Chuyển tiếp`.
 - Chế độ caller: khi không còn quyết định nào mở, ghi bản yêu cầu vào `<DIR>/01-requirements.md`, không ghi dòng
