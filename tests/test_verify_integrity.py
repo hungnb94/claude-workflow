@@ -2629,6 +2629,39 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(marker, flat(interview_text()))
         self.assertIn("(skills/feature-workflow/agreed-requirements.md)", section(read("README.md"), "## Feature Workflow"))
 
+    def test_feature_workflow_takes_chosen_solution(self):
+        """Verify feature-workflow skips the brainstorm for a chosen option through one route file, with the same marker the brainstorm sends."""
+        marker = "`PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`"
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("chosen-solution.md"),
+                         "skills/feature-workflow/chosen-solution.md")
+        skill = read("skills", "feature-workflow", "SKILL.md")
+        init = flat(section(skill, "## Khởi tạo"))
+        self.assertIn(marker, init)
+        self.assertIn("[`chosen-solution.md`](chosen-solution.md)", init)
+        self.assertIn("`${CLAUDE_SKILL_DIR}/chosen-solution.md`", init)
+        self.assertIn("không gọi skill, làm B2 theo `chosen-solution.md`",
+                      flat(section(skill, "## B2. Tìm giải pháp")))
+        route = flat(read("skills", "feature-workflow", "chosen-solution.md"))
+        for token in (
+            marker,
+            "Đây là nguồn duy nhất của đường vào này",
+            "phần 4-6 của output brainstorm",
+            "dòng `Người dùng chọn: <nhãn>`",
+            "bản yêu cầu đã chốt nếu có",
+            "giữ nguyên dòng đó",
+            "B1 chỉ xác nhận, theo `agreed-requirements.md`",
+            "B1 phỏng vấn đầy đủ như thường",
+            "hỏi đúng một câu \"giữ phương án `<nhãn>` (`1`) hay so lại ở B2 (`2`)\"",
+            "Người dùng không sửa thì không hỏi",
+            "không gọi `solution-brainstorm`. Ghi phần 4-6 nhận được cùng dòng `Người dùng chọn: <nhãn>` vào `02-solution.md`",
+            "B3 dùng phương án đó qua bước 0 có sẵn",
+            "Chọn so lại: B2 chạy như thường",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, route)
+        self.assertNotIn("agreed-requirements.md](", read("skills", "feature-workflow", "chosen-solution.md"))
+        self.assertLess(len(skill.splitlines()), 500)
+
     def test_requirements_interview_runs_alone_or_for_a_caller(self):
         """Verify the interview prints the summary when run alone and, for feature-workflow, writes 01-requirements.md without the done line."""
         skill = read("skills", "requirements-interview", "SKILL.md")

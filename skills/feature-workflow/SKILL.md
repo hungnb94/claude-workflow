@@ -16,6 +16,8 @@ Câu mở đầu: "Tôi đang dùng skill feature-workflow, gồm 7 bước."
 - `STORY` = `$ARGUMENTS`. Rỗng thì hỏi người dùng muốn làm gì, không đoán.
 - Dòng đầu của args là `YÊU CẦU ĐÃ CHỐT: requirements-interview`: yêu cầu đã được người dùng xác nhận; lấy `STORY`
   và làm B1 theo [`agreed-requirements.md`](agreed-requirements.md) (`${CLAUDE_SKILL_DIR}/agreed-requirements.md`).
+- Dòng đầu của args là `PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`: người dùng đã chọn phương án; làm theo
+  [`chosen-solution.md`](chosen-solution.md) (`${CLAUDE_SKILL_DIR}/chosen-solution.md`).
 - Auto pilot: chỉ bật khi người dùng viết rõ `auto pilot` hoặc token `auto` riêng trong `$ARGUMENTS` hay một
   câu trả lời B1, không tự đoán. Bật thì B1 ghi dòng `auto pilot` vào `01-requirements.md`, bỏ cụm đó khỏi `STORY`.
 - Story là bug đã xảy ra, hoặc chỉ cần sửa 1-2 dòng: nói ra và hỏi có muốn làm trực tiếp, bỏ quy trình không.
@@ -144,6 +146,8 @@ test`, chạy riêng một lần sau khi code xong.
 ## B2. Tìm giải pháp
 
 **Vào:** `01-requirements.md`.
+
+Args có dòng đầu `PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`: không gọi skill, làm B2 theo `chosen-solution.md`.
 
 Gọi Skill `solution-brainstorm` (trong plugin: `workflow:solution-brainstorm`). Dòng đầu của args là
 `CALLER: feature-workflow`; tiếp theo là dòng `SIZE: <nhỏ|vừa|lớn>` (chỉ mức của dòng `Quy mô` trong
