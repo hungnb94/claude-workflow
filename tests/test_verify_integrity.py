@@ -1740,6 +1740,43 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Leave out the closing question when a caller is set", templates)
         self.assertIn("or a caller is set", templates.split("### 2. Assumptions", 1)[1].split("### 3.", 1)[0])
 
+    def test_solution_brainstorm_ends_with_a_four_step_handoff_block(self):
+        """Verify a standalone run ends with section 7: four steps, step 3 hidden when agreed, one starred step, caller mode without it."""
+        templates = read("skills", "solution-brainstorm", "templates.md")
+        part7 = templates.split("\n### 7. Chuyển tiếp\n", 1)[1]
+        self.assertLess(templates.index("### 6. Recommendation"), templates.index("### 7. Chuyển tiếp"))
+        block = re.search(r"```markdown\n(.*?)```", part7, flags=re.DOTALL).group(1)
+        self.assertEqual(re.findall(r"^- `(\d)`: ", block, flags=re.MULTILINE), ["1", "2", "3", "4"])
+        flat_block = flat(block)
+        for token in (
+            "Chọn để đi tiếp (trả lời `<nhãn> <số>`, như `C 2`, hoặc `yes`)",
+            "`1`: implement trực tiếp",
+            "`2`: chạy `feature-workflow`",
+            "`3`: chốt yêu cầu bằng `requirements-interview`",
+            "`4`: đổi phạm vi rồi brainstorm lại",
+            "Hoặc trả lời tự do.",
+        ):
+            with self.subTest(block=token):
+                self.assertIn(token, flat_block)
+        rules = flat(part7)
+        for token in (
+            "Only when run alone (no caller set",
+            "Leave it out when a caller is set",
+            "Hide step `3` when the task has the marker `YÊU CẦU ĐÃ CHỐT: requirements-interview`",
+            "The other steps keep their numbers",
+            "Exactly one of `1`, `2`, `3` has ⭐",
+            "`3` when the requirements are not agreed and open decisions remain",
+            "`1` when the recommended option has `Effort: S`",
+            "`2` when it has `Effort: M` or `L`",
+            "`yes` means the recommended option plus the step with ⭐",
+        ):
+            with self.subTest(rule=token):
+                self.assertIn(token, rules)
+        part6 = templates.split("### 6. Recommendation", 1)[1].split("### 7.", 1)[0]
+        self.assertIn("end with section 7 below", part6)
+        self.assertNotIn("Which option do you choose?", templates)
+        self.assertIn("Leave out the closing question when a caller is set", part6)
+
     def test_solution_brainstorm_auto_decide_margin_is_single_source(self):
         """Verify the auto-decide margin lives only in Counts and caller mode reports the top two Totals."""
         templates = read("skills", "solution-brainstorm", "templates.md")

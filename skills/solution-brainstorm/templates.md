@@ -215,7 +215,32 @@ Short block, for every other kept option:
 
 <only if the SRP check fired: Follow-up refactors, one line per responsibility left in the target (file:line, technique); they can become tickets with `/issue-writing`>
 
-Which option do you choose? After that I can implement it, or you can hand it to `/feature-workflow`.
+<only if no caller is set: end with section 7 below, which asks for the option and the next step in one message>
 ```
 
 Leave out the closing question when a caller is set (`SKILL.md` Step 0).
+
+### 7. Chuyển tiếp
+
+Only when run alone (no caller set, `SKILL.md` Step 0). Leave it out when a caller is set.
+The output ends with this block, so the user picks the option and the next step in one answer:
+
+```markdown
+Chọn để đi tiếp (trả lời `<nhãn> <số>`, như `C 2`, hoặc `yes`):
+
+- `1`: implement trực tiếp phương án đã chọn trong session này
+- `2`: chạy `feature-workflow` với phương án đã chọn
+- `3`: chốt yêu cầu bằng `requirements-interview`
+- `4`: đổi phạm vi rồi brainstorm lại
+
+Hoặc trả lời tự do.
+```
+
+- Hide step `3` when the task has the marker `YÊU CẦU ĐÃ CHỐT: requirements-interview` (`SKILL.md` Step 0).
+  The other steps keep their numbers.
+- Exactly one of `1`, `2`, `3` has ⭐ right after the number, with a one-sentence reason on the same line:
+  - `3` when the requirements are not agreed and open decisions remain.
+  - `1` when the recommended option has `Effort: S`.
+  - `2` when it has `Effort: M` or `L`.
+- Answer syntax: `<nhãn> <số>` (a label from the kept options plus a step), `yes`, or a free answer.
+  `yes` means the recommended option plus the step with ⭐.
