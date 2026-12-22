@@ -34,7 +34,7 @@ If `$ARGUMENTS` is empty or only spaces, ask the user what to solve.
 Do not guess a task.
 
 Pick the profile from `### Profiles` in `templates.md` Counts: read the `SIZE:` line of the argument
-and take the row whose **Chọn khi** matches; with no `SIZE:` line, the profile is `default`.
+and take the row whose **Choose when** matches; with no `SIZE:` line, the profile is `default`.
 `### Execution` next to it says the mode is always `inline`: you write the cards yourself at every profile.
 
 When the argument contains the line `CALLER: feature-workflow`,
@@ -43,7 +43,7 @@ Then Read the requirements file the argument names, skip Step 3 and section 7 at
 and write an **Assumptions** list (including the migration choice from Step 2, if any).
 The requirements file and the Assumptions take the place of the Step 3 answers.
 
-When the first line of the argument is `YÊU CẦU ĐÃ CHỐT: requirements-interview`,
+When the first line of the argument is `AGREED REQUIREMENTS: requirements-interview`,
 the user has already confirmed the requirements in `requirements-interview`.
 Drop that line, use the rest (the confirmed requirements) as the task,
 and remember the requirements are agreed: Step 6 hides the `requirements-interview` choice
@@ -56,7 +56,7 @@ Profile `small` with a caller set (Step 0): survey only the requirements file an
 Take the code around the target from `Related files or areas` and `Impact and bug risk`,
 and the untested legacy mark, the SRP check, the owner scope check, and the outdated signals (Step 2)
 from `Impact and bug risk` and `Decisions`.
-When the file says nothing about a check, write the Assumption `chưa kiểm <check>: file yêu cầu không ghi`
+When the file says nothing about a check, write the Assumption `not checked <check>: the requirements file does not say`
 instead of reading code or dropping the check silently.
 
 Otherwise:
@@ -75,8 +75,8 @@ Otherwise:
   if missing, Glob `**/legacy-refactoring/SKILL.md`.
   Read `techniques.md` next to it (`legacy-refactoring/techniques.md`) for a technique's steps.
   If it cannot be read, say so and continue.
-  Use `Mũ: feature` techniques only when the task adds behavior;
-  for a pure refactor use only `Mũ: chung` techniques (Two Hats).
+  Use `Hat: feature` techniques only when the task adds behavior;
+  for a pure refactor use only `Hat: any` techniques (Two Hats).
 - Apply the SRP check (`## SRP check` in the `legacy-refactoring` rules) to every class
   and function the task changes, tested or not.
   Note each hit (file:line, test net or not) in Context.
@@ -141,7 +141,7 @@ Score the kept options yourself, in one pass in label order (A first):
 1. Read each option from its card in the `## Option card` shape of `templates.md`
    (the one you wrote in Step 4),
    without its Knowledge line (a source pointer, not part of the mechanism).
-   Put any Trade-off, `nợ SRP`, or `Lý do scope rộng hơn` from its Reason cell into Breaks written rule.
+   Put any Trade-off, `SRP debt`, or `Wider scope reason` from its Reason cell into Breaks written rule.
 2. Read `## Criteria`, `## Weights`, and `## Judge rubric` in `templates.md`.
    Score one criterion at a time across all kept options, in criterion order, 1-5, where 5 is always the best end.
    Judge the mechanism, not the writing: a longer or more confident card earns nothing for its length.
@@ -162,7 +162,7 @@ Score the kept options yourself, in one pass in label order (A first):
    for the `Top 2:` line of the Recommendation.
 
 Untested legacy: A uses the cheapest sufficient rung of the catalog's cost ladder.
-Any later option that climbs a rung states why the cheaper rung is not enough (`Lý do bậc rẻ hơn không đủ`).
+Any later option that climbs a rung states why the cheaper rung is not enough (`Why the cheaper rung is not enough`).
 Every option that changes untested code writes characterization tests for the touched part first
 and refactors that part in its own `refactor` commit
 before the feature commit (`## Touched legacy code` in the `legacy-refactoring` rules).
@@ -171,10 +171,10 @@ SRP check fired: drop any option that puts a new responsibility into the target.
 A follows the check's cheapest reaction that still refactors the touched part.
 Keep an in-place option without that refactor only when the user agreed to it (`/feature-workflow` B1, or Step 3 here),
 which the requirements file records as an `In-place fix agreed` line;
-it names its `nợ SRP` in its Reason cell and scores lower on criterion 7.
+it names its `SRP debt` in its Reason cell and scores lower on criterion 7.
 
 Owner scope check fired: drop any option that reaches its owner through a wider object.
-A wider-owner option writes `Lý do scope rộng hơn` in its Reason cell.
+A wider-owner option writes `Wider scope reason` in its Reason cell.
 
 ### Step 6. Write, stop, and act on the answer
 
@@ -193,12 +193,14 @@ When a caller is set (Step 0), leave out section 7 and hand control back to the 
 Act on a valid answer in the same turn, without asking again:
 
 - `yes`: the recommended option plus the step marked ⭐.
-- `<nhãn> 1`: implement that option by `direct-implement.md` (next to this file), writing the code by `comment-policy.md`.
-- `<nhãn> 2`: call `workflow:feature-workflow`.
-  The first line of the args is `PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`.
+- `<label> 1`: implement that option by `direct-implement.md` (next to this file), writing the code by
+  `comment-policy.md`.
+- `<label> 2`: call `workflow:feature-workflow`.
+  The first line of the args is `CHOSEN SOLUTION: solution-brainstorm`.
   Then parts 4-6 of this output, the line `User's pick: <label>`,
-  and the agreed requirements if there are any, starting again with the line `YÊU CẦU ĐÃ CHỐT: requirements-interview`.
-- `<nhãn> 3`: call `workflow:requirements-interview` with the task and that option as context.
+  and the agreed requirements if there are any, starting again with the line
+  `AGREED REQUIREMENTS: requirements-interview`.
+- `<label> 3`: call `workflow:requirements-interview` with the task and that option as context.
 - `4` or a free answer: ask what to change, then run again from Step 3.
 - A label that is not among the kept options, or step `3` while it is hidden (Step 0): ask again and run nothing.
 - The next skill fails: report the error and stop.

@@ -1,7 +1,7 @@
 # Agreed requirements
 
 Phần của skill `feature-workflow`. Đọc ở `## Setup` của `SKILL.md` khi dòng đầu của args là
-`YÊU CẦU ĐÃ CHỐT: requirements-interview`. Đây là nguồn duy nhất của đường vào này; B1 tới B7 là các mục của
+`AGREED REQUIREMENTS: requirements-interview`. Đây là nguồn duy nhất của đường vào này; B1 tới B7 là các mục của
 `SKILL.md` cùng thư mục.
 
 ## Detection

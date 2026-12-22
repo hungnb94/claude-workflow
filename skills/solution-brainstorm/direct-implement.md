@@ -1,7 +1,7 @@
 # Direct implementation
 
 Nguồn duy nhất của luật "implement trực tiếp trong session này". Đọc bởi `solution-brainstorm` (lựa chọn `1` của
-phần 7) và `requirements-interview` (lựa chọn `3` của `## Chuyển tiếp`). Sửa luật ở đây, không chép lại vào skill.
+phần 7) và `requirements-interview` (lựa chọn `3` của `## Handoff`). Sửa luật ở đây, không chép lại vào skill.
 
 Nguồn để code là phương án đã chọn (brainstorm) hoặc bản yêu cầu đã xác nhận cùng `Applied standards` (interview).
 

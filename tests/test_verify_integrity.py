@@ -911,7 +911,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Strangler Fig",
             "Mikado Method",
         )
-        required_fields = ("Bậc:", "Mũ:", "Khi dùng:", "Khi leo bậc:", "Các bước:", "Test bắt buộc:", "Nợ còn lại:")
+        required_fields = ("Rung:", "Hat:", "Use when:", "Climb when:", "Steps:", "Required tests:", "Remaining debt:")
         for name in required_techniques:
             with self.subTest(technique=name):
                 self.assertIn(name, entries)
@@ -919,11 +919,11 @@ class TestVerifyIntegrity(unittest.TestCase):
                     self.assertIn(f"- {field}", entries[name])
 
         gate = text.split("## SRP check", 1)[1].split("## Owner scope check", 1)[0]
-        for token in ("YAGNI", "trách nhiệm MỚI", "Extract Method/Class", "nợ SRP", "Đề xuất refactor tiếp"):
+        for token in ("YAGNI", "trách nhiệm MỚI", "Extract Method/Class", "SRP debt", "Follow-up refactors"):
             self.assertIn(token, gate)
 
         owner_gate = text.split("## Owner scope check", 1)[1].split("## Cost ladder", 1)[0]
-        for token in ("từ hẹp tới rộng", "caller truyền vào", "không phải hòa", "Lý do scope rộng hơn", "dừng đúng lúc"):
+        for token in ("từ hẹp tới rộng", "caller truyền vào", "không phải hòa", "Wider scope reason", "dừng đúng lúc"):
             self.assertIn(token, owner_gate)
         self.assertIn("cùng phạm vi owner", text.split("## Shared conventions", 1)[1])
 
@@ -933,10 +933,10 @@ class TestVerifyIntegrity(unittest.TestCase):
             "happy",
             "edge",
             "error",
-            "Lý do bậc rẻ hơn không đủ",
+            "Why the cheaper rung is not enough",
             "≥2 consumer",
-            "Mũ: feature",
-            "Mũ: chung",
+            "Hat: feature",
+            "Hat: any",
         ):
             self.assertIn(token, text)
         self.assertNotIn("http://", text)
@@ -953,13 +953,13 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Config thuần",
             "không cần ghi lý do",
             "chỉ hàm hoặc class",
-            "đổi tên cho rõ",
-            "tách hàm",
-            "bỏ lặp",
-            "thay magic number bằng hằng có tên",
-            "xoá code chết hoặc comment cũ",
-            "đơn giản điều kiện",
-            "thêm test thiếu cho hành vi bị chạm",
+            "`rename` (đổi tên cho rõ)",
+            "`extract function`",
+            "`remove duplication`",
+            "`named constant` (thay magic number)",
+            "`delete dead code` (gồm comment cũ)",
+            "`simplify condition`",
+            "`add missing test` (cho hành vi bị chạm)",
             "đổi hành vi",
             "thêm abstraction mới",
             "đổi chỉ format",
@@ -999,7 +999,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "grep ở `HEAD` không còn tham chiếu",
             "Code chết có sẵn",
             "chỉ xoá trong phạm vi Boy Scout",
-            "`Đề xuất refactor tiếp`",
+            "`Follow-up refactors`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, section)
@@ -1033,7 +1033,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "refactor phần chạm tới về chuẩn thành commit `refactor` riêng, trước commit tính năng",
             "Sửa tại chỗ tối thiểu (không refactor) chỉ khi người dùng đồng ý ở B1",
             "ghi nợ như cũ",
-            "Đề xuất refactor tiếp",
+            "Follow-up refactors",
             "<2 implementation",
         ):
             with self.subTest(token=token):
@@ -1068,8 +1068,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, flat_touched)
         self.assertNotIn("session chính hỏi người dùng", flat_touched)
-        self.assertNotIn("ghi `nợ chưa test: <symbol>` và hỏi người dùng.", touched)
-        self.assertIn(f"ghi vào `Đề xuất refactor tiếp` (trong `/feature-workflow`: `{AGENTS['implement']}` ghi vào `Follow-up work` kèm danh sách file, không ghi hai nơi)", flat_touched)
+        self.assertNotIn("ghi `untested debt: <symbol>` và hỏi người dùng.", touched)
+        self.assertIn(f"ghi vào `Follow-up refactors` (trong `/feature-workflow`: `{AGENTS['implement']}` ghi vào `Follow-up work` kèm danh sách file, không ghi hai nơi)", flat_touched)
         self.assertIn("dòng `In-place fix agreed` như mục Touched legacy code", srp)
 
         workflow = workflow_text()
@@ -1222,52 +1222,52 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify the interview keeps its counts, choice rules, question card, and answer syntax in questions.md, each under its own heading, and SKILL.md only points to it."""
         card = read("skills", "requirements-interview", "questions.md")
         headings = re.findall(r"^## (.+)$", card, flags=re.MULTILINE)
-        self.assertEqual(headings, ["Counts", "Nhánh bắt buộc", "Luật lựa chọn", "Question card", "Trả lời", "Chuyển tiếp"])
+        self.assertEqual(headings, ["Counts", "Required branches", "Choice rules", "Question card", "Answer", "Handoff"])
 
         counts = flat(section(card, "## Counts"))
         self.assertIn("6 lựa chọn mỗi câu", counts)
         self.assertIn("Chỉ được 2 lựa chọn khi câu thật sự chỉ có 2 lựa chọn, và phải nói vì sao", counts)
         self.assertIn("Tối đa 5 câu mỗi vòng", counts)
 
-        rules = flat(section(card, "## Luật lựa chọn"))
+        rules = flat(section(card, "## Choice rules"))
         for token in (
             "Các lựa chọn khác nhau về hướng, không chỉ về mức",
             "ít nhất 1 lựa chọn theo chuẩn đã đọc",
             "ít nhất 1 lựa chọn ngoài khung: đặt lại vấn đề, tách story, không làm, hoặc hướng khác",
             "Không có hai lựa chọn chỉ khác nhau ở chi tiết",
             "không về cách code: việc đó của `solution-brainstorm`",
-            "Hàng xếp theo Mức từ Low tới High",
+            "Hàng xếp theo Level từ Low tới High",
             "Hai luật \"ít nhất 1\" trên áp dụng cho câu 6 lựa chọn",
             "Câu chỉ có 2 lựa chọn thì một trong hai là lựa chọn theo chuẩn, và câu đó nói vì sao không có hướng ngoài khung",
             "Lựa chọn ngoài khung trả lời khác câu hỏi đang đặt, không phải thêm một biến thể của cùng câu trả lời",
             "Hàng đó ghi rõ nó theo chuẩn hay convention nào (tên chuẩn hoặc file:line)",
             "Hai hàng chỉ khác nhau ở một chi tiết người dùng thấy (một dòng in, một nhãn, một tên cột) là cùng một hướng: gộp lại",
             "Mỗi hàng tự đứng được: không ô nào mô tả bằng tham chiếu tới hàng khác (\"Như (x)\", \"giống (x)\")",
-            "không có hai hàng cùng nội dung ở cột Người dùng thấy gì",
+            "không có hai hàng cùng nội dung ở cột What the user sees",
             "Câu mà các lựa chọn chỉ khác nhau ở cách code thì không hỏi ở đây",
-            "Hàng xếp theo Mức từ Low tới High, kể cả hàng ngoài khung",
-            "Lựa chọn của mọi câu chỉ hiện dưới dạng bảng 5 cột `Lựa chọn | Mức | Người dùng thấy gì | Impact lên code và rủi ro bug | Khi nào chọn`",
-            "kể cả câu 2 lựa chọn và câu viết lại sau `<số câu>?`; không viết lựa chọn thành bullet hay văn xuôi",
+            "Hàng xếp theo Level từ Low tới High, kể cả hàng ngoài khung",
+            "Lựa chọn của mọi câu chỉ hiện dưới dạng bảng 5 cột `Choice | Level | What the user sees | Impact on code and bug risk | When to choose`",
+            "kể cả câu 2 lựa chọn và câu viết lại sau `<question>?`; không viết lựa chọn thành bullet hay văn xuôi",
         ):
             with self.subTest(rule=token):
                 self.assertIn(token, rules)
         self.assertNotIn("Trước khi gửi vòng", rules)
 
         question = section(card, "## Question card")
-        decision = "- Quyết định cần chốt: <một câu>"
+        decision = "- Decision to settle: <một câu>"
         self.assertIn(decision, question)
         self.assertNotIn("nếu chọn sai", question)
-        self.assertLess(question.index(decision), question.index("- Vì sao quan trọng:"))
-        self.assertLess(question.index("- Vì sao quan trọng:"), question.index("- Bối cảnh:"))
-        self.assertIn("- Vì sao quan trọng: chọn sai thì người dùng thấy hỏng gì", question)
-        self.assertIn("| Lựa chọn | Mức | Người dùng thấy gì | Impact lên code và rủi ro bug | Khi nào chọn |", question)
+        self.assertLess(question.index(decision), question.index("- Why it matters:"))
+        self.assertLess(question.index("- Why it matters:"), question.index("- Context:"))
+        self.assertIn("- Why it matters: chọn sai thì người dùng thấy hỏng gì", question)
+        self.assertIn("| Choice | Level | What the user sees | Impact on code and bug risk | When to choose |", question)
         rows = re.findall(r"^\| \(([a-f])\)", question, flags=re.MULTILINE)
         self.assertEqual(rows, ["a", "b", "c", "d", "e", "f"])
         self.assertEqual(len(re.findall(r"^\| \([a-f]\) ⭐", question, flags=re.MULTILINE)), 1)
         self.assertEqual(re.findall(r"^\| \([a-f]\)[^|]*\| ([^|]*) \|", question, flags=re.MULTILINE), ["<Low/Mid/High>"] * 6)
         question_flat = flat(question)
         for token in (
-            "Trước khi gửi vòng, soát từng câu theo các luật ở `## Luật lựa chọn` và khung card trên",
+            "Trước khi gửi vòng, soát từng câu theo các luật ở `## Choice rules` và khung card trên",
             "card còn thuật ngữ dự án chưa giải thích",
             "người mới không phân biệt được các lựa chọn",
             "thì viết lại câu đó",
@@ -1276,27 +1276,27 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(self_check=token):
                 self.assertIn(token, question_flat)
         self.assertEqual(question_flat.count("Trước khi gửi vòng"), 1)
-        self.assertIn("Sau khối `Tự tra` (nếu có) là Q1 ngay, không có bảng tóm tắt các câu", question_flat)
+        self.assertIn("Sau khối `Looked up` (nếu có) là Q1 ngay, không có bảng tóm tắt các câu", question_flat)
         for gone in ("bảng tổng quan", "Decision to make", "| Q1 |"):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, card)
         self.assertIn("⭐ đặt ở hàng được đề xuất, hàng nào cũng được", question_flat)
-        self.assertIn("Số hàng ở mỗi Mức tuỳ câu, không cần đều", question_flat)
-        self.assertIn("➡️ Đề xuất: <lựa chọn>, vì <lý do>.", question)
+        self.assertIn("Số hàng ở mỗi Level tuỳ câu, không cần đều", question_flat)
+        self.assertIn("➡️ Suggestion: <choice>, because <reason>.", question)
         for token in (
             "<1-2 câu lời thường tả cái người dùng thấy hôm nay>",
             "mỗi thuật ngữ dự án (class, module, flag, tên màn hình) giải thích ở lần đầu xuất hiện hoặc thay bằng cái người dùng thấy",
-            "cột `Người dùng thấy gì` bắt buộc có ví dụ cụ thể (màn hình, giá trị hoặc kịch bản)",
+            "cột `What the user sees` bắt buộc có ví dụ cụ thể (màn hình, giá trị hoặc kịch bản)",
         ):
             with self.subTest(plain=token):
                 self.assertIn(token, question_flat)
 
-        answer = flat(section(card, "## Trả lời"))
+        answer = flat(section(card, "## Answer"))
         self.assertIn("một lần mỗi vòng", answer)
         for token in (
-            "`yes` (nhận mọi đề xuất)",
-            "`<số câu><chữ>` như `1c 2a` (chọn theo câu)",
-            "`<số câu>?`",
+            "`yes` (take every suggestion)",
+            "`<question><letter>` như `1c 2a` (chọn theo câu)",
+            "`<question>?`",
             "chưa hiểu, giải thích thêm",
             "viết lại đơn giản hơn, không lặp nguyên",
             "lựa chọn vẫn là bảng 5 cột",
@@ -1534,7 +1534,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(needle=needle):
                 self.assertIn(needle, plan_mode)
         self.assertLess(plan_mode.index("`ExitPlanMode`"), plan_mode.index("sang B4"))
-        self.assertIn("`PLAN_FILE: <đường dẫn>`", flat(read("skills", "requirements-interview", "SKILL.md")))
+        self.assertIn("`PLAN_FILE: <path>`", flat(read("skills", "requirements-interview", "SKILL.md")))
         self.assertIn("`RETURN: text`", flat(read("agents", "fw-3-plan.md")))
         self.assertIn("plan mode", flat(section(read("skills", "feature-workflow", "resume.md"), "## Resume")))
 
@@ -1684,10 +1684,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("### Mikado graph", catalog)
 
         # Two Hats: solution-brainstorm filters techniques by hat for pure refactors
-        self.assertIn("- Mũ: feature", catalog)
-        self.assertIn("- Mũ: chung", catalog)
+        self.assertIn("- Hat: feature", catalog)
+        self.assertIn("- Hat: any", catalog)
         brainstorm = read("skills", "solution-brainstorm", "SKILL.md")
-        for token in ("`Mũ: feature`", "`Mũ: chung`", "Two Hats", "Lý do bậc rẻ hơn không đủ"):
+        for token in ("`Hat: feature`", "`Hat: any`", "Two Hats", "Why the cheaper rung is not enough"):
             self.assertIn(token, brainstorm)
 
         self.assertIn("cost ladder", read("README.md"))
@@ -1709,7 +1709,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("**Kept** in its Counts", skill)
         self.assertIn("Add up each option's scores into the Total row", skill)
         self.assertNotIn("Do not add", skill)
-        self.assertIn("Lý do bậc rẻ hơn không đủ", skill)
+        self.assertIn("Why the cheaper rung is not enough", skill)
         self.assertIn("`## SRP check`", skill)
         self.assertIn("`## Owner scope check`", skill)
         self.assertIn("/issue-writing", templates)
@@ -1743,18 +1743,18 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_solution_brainstorm_ends_with_a_four_step_handoff_block(self):
         """Verify a standalone run ends with section 7: four steps, step 3 hidden when agreed, one starred step, caller mode without it."""
         templates = read("skills", "solution-brainstorm", "templates.md")
-        part7 = templates.split("\n### 7. Chuyển tiếp\n", 1)[1]
-        self.assertLess(templates.index("### 6. Recommendation"), templates.index("### 7. Chuyển tiếp"))
+        part7 = templates.split("\n### 7. Handoff\n", 1)[1]
+        self.assertLess(templates.index("### 6. Recommendation"), templates.index("### 7. Handoff"))
         block = re.search(r"```markdown\n(.*?)```", part7, flags=re.DOTALL).group(1)
         self.assertEqual(re.findall(r"^- `(\d)`: ", block, flags=re.MULTILINE), ["1", "2", "3", "4"])
         flat_block = flat(block)
         for token in (
-            "Chọn để đi tiếp (trả lời `<nhãn> <số>`, như `C 2`, hoặc `yes`)",
+            "Pick one to go on (trả lời `<label> <step>`, như `C 2`, hoặc `yes`)",
             "`1`: implement trực tiếp",
             "`2`: chạy `feature-workflow`",
             "`3`: chốt yêu cầu bằng `requirements-interview`",
             "`4`: đổi phạm vi rồi brainstorm lại",
-            "Hoặc trả lời tự do.",
+            "Or answer freely.",
         ):
             with self.subTest(block=token):
                 self.assertIn(token, flat_block)
@@ -1762,7 +1762,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in (
             "Only when run alone (no caller set",
             "Leave it out when a caller is set",
-            "Hide step `3` when the task has the marker `YÊU CẦU ĐÃ CHỐT: requirements-interview`",
+            "Hide step `3` when the task has the marker `AGREED REQUIREMENTS: requirements-interview`",
             "The other steps keep their numbers",
             "Exactly one of `1`, `2`, `3` has ⭐",
             "The first matching rule wins, in this order",
@@ -2036,7 +2036,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         execution = {row["Mode"]: row for row in self._brainstorm_table("### Execution")}
         self.assertEqual(list(execution), ["inline"])
-        self.assertTrue(execution["inline"]["Chọn khi"].startswith("mọi profile"))
+        self.assertTrue(execution["inline"]["Choose when"].startswith("every profile"))
         self.assertNotIn("Subagents", execution["inline"])
         self.assertNotIn("fallback", templates.split("## Option card", 1)[1].split("### 1.", 1)[0])
 
@@ -2090,8 +2090,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in (
             "Score the kept options yourself",
             "without its Knowledge line",
-            "`nợ SRP`",
-            "`Lý do scope rộng hơn`",
+            "`SRP debt`",
+            "`Wider scope reason`",
             "Breaks written rule",
             "in label order",
             "Judge the mechanism, not the writing",
@@ -2501,14 +2501,14 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_requirements_interview_closes_required_branches(self):
         """Verify the interview follows each answer down the tree, closes all 7 required branches, and only then summarizes."""
         card = read("skills", "requirements-interview", "questions.md")
-        branches = section(card, "## Nhánh bắt buộc")
+        branches = section(card, "## Required branches")
         names = re.findall(r"^\d\. ([^:]+):", branches, flags=re.MULTILINE)
         self.assertEqual(names, [
             "Luồng chính", "Trường hợp biên", "Lỗi và trạng thái rỗng", "Quyền hoặc người dùng khác",
             "Dữ liệu cũ và tương thích", "Out of scope", "Cách đo thành công",
         ])
         flat_branches = flat(branches)
-        for way in ("khối `Tự tra`", "`## Question card`", "`không áp dụng: <lý do>`"):
+        for way in ("khối `Looked up`", "`## Question card`", "`not applicable: <reason>`"):
             with self.subTest(way=way):
                 self.assertIn(way, flat_branches)
         intake = flat(interview_parts()[0])
@@ -2516,21 +2516,21 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Câu cha hỏi trước câu con",
             "mỗi câu trả lời mở ra câu con về hệ quả của nó",
             "hỏi tiếp tới khi không còn câu con",
-            "`## Nhánh bắt buộc` của `questions.md`",
+            "`## Required branches` của `questions.md`",
             "Khi không còn quyết định nào mở và mọi nhánh bắt buộc đã đóng, trình bản tóm tắt",
-            "bảng `Nhánh | Cách đóng` đủ 7 nhánh bắt buộc",
+            "bảng `Branch | How it closed` đủ 7 nhánh bắt buộc",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, intake)
 
     def test_requirements_interview_shows_self_lookups_and_writes_for_newcomers(self):
-        """Verify each round shows a `Tự tra` block the user can overrule and every card is written for someone new to the project."""
+        """Verify each round shows a `Looked up` block the user can overrule and every card is written for someone new to the project."""
         question = flat(section(read("skills", "requirements-interview", "questions.md"), "## Question card"))
         for token in (
-            "Mỗi vòng mở đầu bằng khối `Tự tra`, một lần, trước câu đầu tiên",
+            "Mỗi vòng mở đầu bằng khối `Looked up`, một lần, trước câu đầu tiên",
             "- T1: <điều tra được, bằng lời thường> (<file:line>)",
             "người dùng gạt đi nếu sai",
-            "- Bối cảnh: <1-2 câu cho người mới vào dự án: story hay tính năng này là gì, ai dùng, vì sao đổi>",
+            "- Context: <1-2 câu cho người mới vào dự án: story hay tính năng này là gì, ai dùng, vì sao đổi>",
             "Mỗi ô trong bảng chỉ nói một ý, ngắn",
             "người mới vào dự án đọc card mà không trả lời được",
         ):
@@ -2541,7 +2541,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_requirements_interview_hands_off_after_the_summary(self):
         """Verify a standalone run ends with a 4-way handoff with one recommendation, and acts on the pick in the same turn."""
-        handoff = section(read("skills", "requirements-interview", "questions.md"), "## Chuyển tiếp")
+        handoff = section(read("skills", "requirements-interview", "questions.md"), "## Handoff")
         choices = re.findall(r"^- `(\d)`: ", handoff, flags=re.MULTILINE)
         self.assertEqual(choices, ["1", "2", "3", "4"])
         flat_handoff = flat(handoff)
@@ -2550,12 +2550,12 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, flat_handoff)
         intake, out = (flat(part) for part in interview_parts())
-        self.assertIn("Chạy riêng thì bản tóm tắt kết thúc bằng khối `## Chuyển tiếp` của `questions.md`; chế độ caller không có khối đó", intake)
+        self.assertIn("Chạy riêng thì bản tóm tắt kết thúc bằng khối `## Handoff` của `questions.md`; chế độ caller không có khối đó", intake)
         for token in (
             "vừa là xác nhận vừa chọn bước kế, nên làm ngay trong lượt đó, không hỏi lại",
             "`workflow:solution-brainstorm`",
             "`workflow:feature-workflow`",
-            "Args có dòng đầu `YÊU CẦU ĐÃ CHỐT: requirements-interview`",
+            "Args có dòng đầu `AGREED REQUIREMENTS: requirements-interview`",
             "làm theo `direct-implement.md`",
             "`<Base directory of this skill>/../solution-brainstorm/direct-implement.md`",
             "`4` hoặc trả lời tự do: hỏi thêm vòng",
@@ -2578,10 +2578,10 @@ class TestVerifyIntegrity(unittest.TestCase):
             "gọi `AskUserQuestion` với một câu hỏi",
             "đủ 4 bước `1` tới `4`",
             "các bước cho phương án được đề xuất",
-            "gõ `<nhãn> <số>`, như `B 2`, vào ô trả lời tự do",
+            "gõ `<label> <step>`, như `B 2`, vào ô trả lời tự do",
             "Bước `3` bị ẩn thì menu cũng không có",
             "Không có `AskUserQuestion`",
-            "in khối `Chuyển tiếp` dạng chữ rồi dừng chờ trả lời",
+            "in khối `Handoff` dạng chữ rồi dừng chờ trả lời",
             "Người dùng đóng menu mà không chọn: dừng",
             "không tự chọn bước kế",
             "làm bước đã chọn ngay trong lượt đó",
@@ -2620,7 +2620,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify Step 0 reads the agreed-requirements marker the interview sends and keeps it out of caller mode."""
         step0 = flat(section(read("skills", "solution-brainstorm", "SKILL.md"), "## Workflow").split("### Step 1.")[0])
         for token in (
-            "When the first line of the argument is `YÊU CẦU ĐÃ CHỐT: requirements-interview`",
+            "When the first line of the argument is `AGREED REQUIREMENTS: requirements-interview`",
             "Drop that line, use the rest (the confirmed requirements) as the task",
             "remember the requirements are agreed",
             "hides the `requirements-interview` choice",
@@ -2628,7 +2628,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, step0)
-        self.assertIn("`YÊU CẦU ĐÃ CHỐT: requirements-interview`", flat(interview_text()))
+        self.assertIn("`AGREED REQUIREMENTS: requirements-interview`", flat(interview_text()))
 
     def test_solution_brainstorm_step_six_acts_on_the_handoff_answer(self):
         """Verify Step 6 ends with section 7, acts on each valid answer in the same turn, and sends the marker the route reads."""
@@ -2643,25 +2643,25 @@ class TestVerifyIntegrity(unittest.TestCase):
             "When a caller is set (Step 0), leave out section 7",
             "Act on a valid answer in the same turn, without asking again",
             "`yes`: the recommended option plus the step marked ⭐",
-            "`<nhãn> 1`: implement that option by `direct-implement.md`",
+            "`<label> 1`: implement that option by `direct-implement.md`",
             "`comment-policy.md`",
-            "`<nhãn> 2`: call `workflow:feature-workflow`",
-            "The first line of the args is `PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`",
+            "`<label> 2`: call `workflow:feature-workflow`",
+            "The first line of the args is `CHOSEN SOLUTION: solution-brainstorm`",
             "parts 4-6 of this output, the line `User's pick: <label>`",
-            "starting again with the line `YÊU CẦU ĐÃ CHỐT: requirements-interview`",
-            "`<nhãn> 3`: call `workflow:requirements-interview` with the task and that option as context",
+            "starting again with the line `AGREED REQUIREMENTS: requirements-interview`",
+            "`<label> 3`: call `workflow:requirements-interview` with the task and that option as context",
             "`4` or a free answer: ask what to change, then run again from Step 3",
             "A label that is not among the kept options, or step `3` while it is hidden (Step 0): ask again and run nothing",
             "The next skill fails: report the error and stop",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, step6)
-        self.assertIn("`PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`",
+        self.assertIn("`CHOSEN SOLUTION: solution-brainstorm`",
                       flat(read("skills", "feature-workflow", "chosen-solution.md")))
 
     def test_feature_workflow_takes_agreed_requirements(self):
         """Verify feature-workflow skips the interview for agreed requirements through one route file, with the same marker as the interview."""
-        marker = "`YÊU CẦU ĐÃ CHỐT: requirements-interview`"
+        marker = "`AGREED REQUIREMENTS: requirements-interview`"
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("agreed-requirements.md"),
                          "skills/feature-workflow/agreed-requirements.md")
         skill = read("skills", "feature-workflow", "SKILL.md")
@@ -2691,7 +2691,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_takes_chosen_solution(self):
         """Verify feature-workflow skips the brainstorm for a chosen option through one route file, with the same marker the brainstorm sends."""
-        marker = "`PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`"
+        marker = "`CHOSEN SOLUTION: solution-brainstorm`"
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("chosen-solution.md"),
                          "skills/feature-workflow/chosen-solution.md")
         skill = read("skills", "feature-workflow", "SKILL.md")
@@ -2711,7 +2711,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "giữ nguyên dòng đó",
             "B1 chỉ xác nhận, theo `agreed-requirements.md`",
             "B1 phỏng vấn đầy đủ như thường",
-            "hỏi đúng một câu \"giữ phương án `<nhãn>` (`1`) hay so lại ở B2 (`2`)\"",
+            "hỏi đúng một câu \"giữ phương án `<label>` (`1`) hay so lại ở B2 (`2`)\"",
             "Người dùng không sửa thì không hỏi",
             "không gọi `solution-brainstorm`. Ghi phần 4-6 nhận được cùng dòng `User's pick: <label>` vào `02-solution.md`",
             "B3 dùng phương án đó qua bước 0 có sẵn",
@@ -2752,8 +2752,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         skill = read("skills", "requirements-interview", "SKILL.md")
         self.assertIn("\nname: requirements-interview\n", skill)
         self.assertIn("\nargument-hint: <story hoặc Jira key>\n", skill)
-        inputs = flat(section(skill, "## Đầu vào"))
-        for token in ("Rỗng thì hỏi người dùng", "`jira-lookup`", "`CALLER: feature-workflow`", "`DIR: <đường dẫn>`"):
+        inputs = flat(section(skill, "## Input"))
+        for token in ("Rỗng thì hỏi người dùng", "`jira-lookup`", "`CALLER: feature-workflow`", "`DIR: <path>`"):
             with self.subTest(inputs=token):
                 self.assertIn(token, inputs)
         out = flat(section(skill, "## Output"))

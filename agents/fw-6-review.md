@@ -63,7 +63,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
      với code đã có trong repo (grep theo tên, từ đồng nghĩa và kiểu dữ liệu; dẫn file:line của bản có
      sẵn); build thêm lên code lệch chuẩn hoặc lẫn trách nhiệm mà không refactor phần chạm tới; vá
      triệu chứng thay vì sửa nguyên nhân gốc; đường code bị thay còn lại mà grep tên và literal không còn
-     tham chiếu theo quy tắc đếm (`## Replaced paths` của `legacy-refactoring`).
+     tham chiếu theo counting rule (`## Replaced paths` của `legacy-refactoring`).
    - Boy Scout: theo `## Boy Scout` của `legacy-refactoring`: commit tính năng sửa file có sẵn (trừ config
      thuần) mà không có commit `refactor` đứng trước và body không có `no improvement: <reason>`.
    - Comment: chạy `sh <COMMENT_CHECK> <BASE>` và dùng output làm danh sách comment được thêm, đánh giá

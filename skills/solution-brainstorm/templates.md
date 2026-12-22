@@ -16,18 +16,18 @@ Change a count, a criterion, or a weight here, not in `SKILL.md`.
 
 ### Profiles
 
-| Profile | Chọn khi | Lenses | Web | Survey (Step 1) |
+| Profile | Choose when | Lenses | Web | Survey (Step 1) |
 |---|---|---|---|---|
-| default | không có dòng `SIZE:`, hoặc `SIZE:` khác `small` | 2 | chỉ lens `industry`, tối đa **Industry web calls** | như Step 1 |
-| small | `SIZE: small` | 1 (`conventions`) | không | chỉ file yêu cầu khi có caller |
+| default | no `SIZE:` line, or `SIZE:` is not `small` | 2 | only the `industry` lens, at most **Industry web calls** | as in Step 1 |
+| small | `SIZE: small` | 1 (`conventions`) | không | only the requirements file when a caller is set |
 
 Each picked lens fills an equal share of **Options**.
 
 ### Execution
 
-| Mode | Chọn khi |
+| Mode | Choose when |
 |---|---|
-| inline | mọi profile (Step 4 viết card trong session chính) |
+| inline | every profile (Step 4 writes the cards in the main session) |
 
 **Auto-decide margin** is read by `## Blocker decisions` of `feature-workflow/blocker-decision.md`:
 it decides without the user only when the top option beats the second option by at least this many points of Total.
@@ -183,7 +183,7 @@ Full block, for a top option:
 - Pros:
 - Cons:
 - When to choose:
-- Legacy technique & tests (only when Step 1 found an untested legacy target or the SRP check fired): technique and rung from the `legacy-refactoring` skill; new-code tests written first (TDD) covering happy/edge/error; call-site characterization test, or the untested debt; why a cheaper rung is not enough (`Lý do bậc rẻ hơn không đủ`) if it climbs.
+- Legacy technique & tests (only when Step 1 found an untested legacy target or the SRP check fired): technique and rung from the `legacy-refactoring` skill; new-code tests written first (TDD) covering happy/edge/error; call-site characterization test, or the untested debt; why a cheaper rung is not enough (`Why the cheaper rung is not enough`) if it climbs.
 - Effort: S | M | L
 ```
 
@@ -198,7 +198,7 @@ Short block, for every other kept option:
 - Pros: one line.
 - Cons: one line.
 - When to choose: one phrase.
-- Legacy technique (only when the full block would have a Legacy technique & tests line): technique and rung, plus `Lý do bậc rẻ hơn không đủ` if it climbs.
+- Legacy technique (only when the full block would have a Legacy technique & tests line): technique and rung, plus `Why the cheaper rung is not enough` if it climbs.
 - Effort: S | M | L
 ```
 
@@ -220,23 +220,23 @@ Short block, for every other kept option:
 
 Leave out section 7 when a caller is set (`SKILL.md` Step 0).
 
-### 7. Chuyển tiếp
+### 7. Handoff
 
 Only when run alone (no caller set, `SKILL.md` Step 0). Leave it out when a caller is set.
 The output ends with this block, so the user picks the option and the next step in one answer:
 
 ```markdown
-Chọn để đi tiếp (trả lời `<nhãn> <số>`, như `C 2`, hoặc `yes`):
+Pick one to go on (trả lời `<label> <step>`, như `C 2`, hoặc `yes`):
 
 - `1`: implement trực tiếp phương án đã chọn trong session này
 - `2`: chạy `feature-workflow` với phương án đã chọn
 - `3`: chốt yêu cầu bằng `requirements-interview`
 - `4`: đổi phạm vi rồi brainstorm lại
 
-Hoặc trả lời tự do.
+Or answer freely.
 ```
 
-- Hide step `3` when the task has the marker `YÊU CẦU ĐÃ CHỐT: requirements-interview` (`SKILL.md` Step 0).
+- Hide step `3` when the task has the marker `AGREED REQUIREMENTS: requirements-interview` (`SKILL.md` Step 0).
   The other steps keep their numbers.
 - Exactly one of `1`, `2`, `3` has ⭐ right after the number, with a one-sentence reason on the same line.
   The first matching rule wins, in this order:
@@ -244,5 +244,5 @@ Hoặc trả lời tự do.
     (the output has Assumptions or a **Close call**).
   - `1` when the recommended option has `Effort: S`.
   - `2` when it has `Effort: M` or `L`.
-- Answer syntax: `<nhãn> <số>` (a label from the kept options plus a step), `yes`, or a free answer.
+- Answer syntax: `<label> <step>` (a label from the kept options plus a step), `yes`, or a free answer.
   `yes` means the recommended option plus the step with ⭐.

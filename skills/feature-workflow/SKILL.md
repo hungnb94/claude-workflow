@@ -14,9 +14,9 @@ Câu mở đầu: "I am using the feature-workflow skill, 7 steps."
 ## Setup
 
 - `STORY` = `$ARGUMENTS`. Rỗng thì hỏi người dùng muốn làm gì, không đoán.
-- Dòng đầu của args là `YÊU CẦU ĐÃ CHỐT: requirements-interview`: yêu cầu đã được người dùng xác nhận; lấy `STORY`
+- Dòng đầu của args là `AGREED REQUIREMENTS: requirements-interview`: yêu cầu đã được người dùng xác nhận; lấy `STORY`
   và làm B1 theo [`agreed-requirements.md`](agreed-requirements.md) (`${CLAUDE_SKILL_DIR}/agreed-requirements.md`).
-- Dòng đầu của args là `PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`: người dùng đã chọn phương án; làm theo
+- Dòng đầu của args là `CHOSEN SOLUTION: solution-brainstorm`: người dùng đã chọn phương án; làm theo
   [`chosen-solution.md`](chosen-solution.md) (`${CLAUDE_SKILL_DIR}/chosen-solution.md`).
 - Auto pilot: chỉ bật khi người dùng viết rõ `auto pilot` hoặc token `auto` riêng trong `$ARGUMENTS` hay một
   câu trả lời B1, không tự đoán. Bật thì B1 ghi dòng `auto pilot` vào `01-requirements.md`, bỏ cụm đó khỏi `STORY`.
@@ -126,7 +126,7 @@ Dòng `failed existing test needs a new expectation`, `failed cannot enter the t
    `CALLER: feature-workflow`; tiếp theo là dòng `DIR: <DIR>` rồi `STORY`. Skill phỏng vấn người dùng theo
    `questions.md` của nó, tự tra code theo ngoại lệ ở `## The main session is the coordinator`,
    và ghi phần yêu cầu của nó vào
-   `01-requirements.md` (chưa có `Status: done`). Args có dòng đầu `YÊU CẦU ĐÃ CHỐT: requirements-interview`:
+   `01-requirements.md` (chưa có `Status: done`). Args có dòng đầu `AGREED REQUIREMENTS: requirements-interview`:
    không gọi skill, ghi yêu cầu đã chốt theo `agreed-requirements.md`.
 2. Skill trả quyền: session chính, vẫn theo ngoại lệ đó, ghi thêm vào `01-requirements.md` dòng
    `Deliverable: <type>: <concrete
@@ -134,7 +134,7 @@ Dòng `failed existing test needs a new expectation`, `failed cannot enter the t
    (theo `story-size.md`), mục `Build and test commands` (mọi lệnh build, test và check của repo), và dòng `auto pilot`
    khi
    một câu trả lời bật nó (`## Setup`).
-3. Trình một bản tóm tắt gồm phần của skill (theo `## Bản tóm tắt` của skill) và các dòng ở bước 2, rồi chờ người dùng
+3. Trình một bản tóm tắt gồm phần của skill (theo `## Summary` của skill) và các dòng ở bước 2, rồi chờ người dùng
    xác nhận. Bản tóm tắt có dòng `Deliverable: <type>: <concrete output>`, dòng
    `Story size: <small|medium|large> - <reason>` và
    dòng `Planned steps` (theo `story-size.md`) để người dùng xác nhận cùng. Người dùng sửa thì cập nhật file; câu trả
@@ -157,7 +157,7 @@ commands`, chạy riêng một lần sau khi code xong.
 
 **In:** `01-requirements.md`.
 
-Args có dòng đầu `PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`: không gọi skill, làm B2 theo `chosen-solution.md`.
+Args có dòng đầu `CHOSEN SOLUTION: solution-brainstorm`: không gọi skill, làm B2 theo `chosen-solution.md`.
 
 Gọi Skill `solution-brainstorm` (trong plugin: `workflow:solution-brainstorm`). Dòng đầu của args là
 `CALLER: feature-workflow`; tiếp theo là dòng `SIZE: <small|medium|large>` (chỉ mức của dòng `Story size` trong
