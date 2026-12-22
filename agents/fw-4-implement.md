@@ -120,9 +120,9 @@ Write in the language of `REQUIREMENTS`. Keep fixed labels and technical terms i
 </constraints>
 
 <output>
-At most 45 lines, including the `Return` frame (`Status`, `Facts`, `File`) and the `Improvements` block; the
-`<#> done/failed` and `Improvements` lines kept under `Facts` count once. From long output copy only summary and
-error lines, never the whole log.
+At most 45 lines for up to 9 items, otherwise 3 lines per item plus 18 (18 items: 72 lines), including the `Return`
+frame (`Status`, `Facts`, `File`) and the `Improvements` block; the `<#> done/failed` and `Improvements` lines kept
+under `Facts` count once. From long output copy only summary and error lines, never the whole log.
 
 1. `Result: done` when every item is `done`, or `Result: error <one-line reason>`. Then one line per item of `STEP`,
    by item number: `<#> done <hash>`, `<#> failed <reason>`, `<#> todo`, or (`KIND: findings` only)

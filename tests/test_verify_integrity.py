@@ -53,6 +53,17 @@ STEP_POINTER = re.compile(
 )
 
 
+BATCH_ROW = re.compile(r"\| (small, medium|large) \| (any|\d+-\d+|\d+ or more) \| (\d+) \|")
+
+
+def covers_rows(span, rows):
+    """Return whether a `Step rows` cell of the batch table covers this row count."""
+    if span == "any":
+        return True
+    low, _, high = span.replace(" or more", "-").partition("-")
+    return int(low) <= rows <= (int(high) if high else rows)
+
+
 def interview_text():
     """Return the body of the requirements-interview SKILL.md, without its frontmatter."""
     return read("skills", "requirements-interview", "SKILL.md").split("---", 2)[2]
@@ -239,13 +250,29 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("#4+#7", "`Batches: <n> - <reason>`", "| # | Goal | Expected files | Batch | Status |", "Write `PLAN` (without a `Status` line: the main session writes it once you return `done`)"):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
-        for token in ("rows / 9", "at least 1", "Only raise the batch count", "No cap on batch count"):
-            with self.subTest(token=token):
-                self.assertIn(token, steps)
+        for gone in ("rows / 9", "raise the batch count", "too heavy on context", "No cap on batch count"):
+            with self.subTest(gone=gone):
+                self.assertNotIn(gone, flat(agent))
         self.assertNotIn("`plan-review.md`", steps)
         self.assertNotIn("FINDINGS", agent)
         self.assertNotIn("plan review", agent.lower())
-        self.assertNotIn("at most 3 batches", steps)
+
+    def test_plan_agent_batch_table_gives_the_agreed_count(self):
+        """Verify exactly one row of the fw-3-plan batch table covers each story size and row count, with the agreed batch count."""
+        table = BATCH_ROW.findall(section_of_tag(read("agents", f"{AGENTS['plan']}.md"), "batch-count"))
+        cases = (
+            ("small", 1, 1), ("small", 60, 1), ("medium", 1, 1), ("medium", 60, 1),
+            ("large", 1, 1), ("large", 18, 1), ("large", 19, 2), ("large", 36, 2), ("large", 37, 3), ("large", 60, 3),
+        )
+        for size, rows, expected in cases:
+            with self.subTest(size=size, rows=rows):
+                counts = [int(count) for sizes, span, count in table if size in sizes.split(", ") and covers_rows(span, rows)]
+                self.assertEqual(counts, [expected])
+
+    def test_implementer_report_limit_grows_with_the_item_count(self):
+        """Verify the fw-4-implement report limit stays 45 lines up to 9 items and grows by 3 lines per item above that."""
+        output = flat(section_of_tag(read("agents", f"{AGENTS['implement']}.md"), "output"))
+        self.assertIn("At most 45 lines for up to 9 items, otherwise 3 lines per item plus 18 (18 items: 72 lines)", output)
 
     def test_blocker_agent_can_skill_and_write_but_stays_off_the_edit_tool(self):
         """Verify fw-0-blocker has the Skill and Write tools but not Edit, matches the fw agent name pattern, calls solution-brainstorm in caller mode, fails on a Skill error, and returns the auto-decide verdict."""
@@ -3021,16 +3048,15 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Run the 7 steps", read("skills", "feature-workflow", "deliverable-routing.md"))
 
     def test_feature_workflow_b3_splits_rows_into_batches(self):
-        """Verify B4 splits step rows into about rows/9 sequential batches by default (minimum 1), with no cap, and records each row as returned."""
+        """Verify B4 splits step rows into sequential batches by the batch table, without splitting or merging rows, and records each row as returned."""
         body = workflow_text().split("---", 2)[2]
         self.assertNotIn("One agent per row", body)
         plan = body.split(f"## {STEPS['plan']}.", 1)[1].split(f"## {STEPS['code']}.", 1)[0]
         agent = read("agents", f"{AGENTS['plan']}.md")
         table = agent.split("<steps>", 1)[1].split("</steps>", 1)[0] + agent.split("<plan-frame>", 1)[1].split("</plan-frame>", 1)[0]
-        for token in ("Batches: <n> - <reason>", "| # | Goal | Expected files | Batch | Status |", "| 1 | <one change, one commit> | <file> | 1 | todo |", "the `Batches` line", "Default batch count = rows / 9 rounded to the nearest integer, at least 1", "14 rows give 2 batches of 7", "do not split or merge rows to reach 9", "Spread rows evenly across batches", "share a file go in the same or an earlier batch", "Only raise the batch count, never lower it", "names the source of that weight", "No cap on batch count"):
+        for token in ("Batches: <n> - <reason>", "| # | Goal | Expected files | Batch | Status |", "| 1 | <one change, one commit> | <file> | 1 | todo |", "the `Batches` line", "Take the batch count from `<batch-count>`", "Do not split or merge rows to change it: each row stays one change per commit", "Spread rows evenly across batches", "share a file go in the same or an earlier batch"):
             with self.subTest(token=token):
                 self.assertIn(token, flat(table))
-        self.assertNotIn("At most 3 batches", flat(table))
         b3 = body.split(f"## {STEPS['code']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0]
         spawn = b3.split("\n5. ", 1)[1].split("\n6. ", 1)[0]
         for token in ("One agent per batch", "The next batch starts only after the previous one returns", "`STEP`: the batch's `todo` rows", "commits the row itself"):
@@ -4502,10 +4528,12 @@ class TestVerifyIntegrity(unittest.TestCase):
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         self.assertNotIn(f"fixed together by one `{AGENTS['implement']}` after the last round", readme)
         feature = flat(readme.split("\n## Feature Workflow\n", 1)[1].split("\n## ", 1)[0])
-        for token in ("about 9 rows per batch by default", "batches run one after another", f"one fresh `{AGENTS['implement']}` fixes the findings", f"a fresh `{AGENTS['verify']}` runs every build and test command once", f"only on a green latest verify ({STEPS['verify']}, or the verify after the {STEPS['review']} fixes) at the current `HEAD`, only when you asked for a video or screenshots and the story has UI", "`no UI`", "`no evidence requested` and no emulator is booted early", "whether you asked for a video or screenshots (default: none)", "It grades no acceptance criterion", f"B3-{STEPS['evidence']} then run on their own"):
+        for token in ("1 batch for a small or medium story; for a large one, 1 batch per 18 rows, rounded up, at most 3", "batches run one after another", f"one fresh `{AGENTS['implement']}` fixes the findings", f"a fresh `{AGENTS['verify']}` runs every build and test command once", f"only on a green latest verify ({STEPS['verify']}, or the verify after the {STEPS['review']} fixes) at the current `HEAD`, only when you asked for a video or screenshots and the story has UI", "`no UI`", "`no evidence requested` and no emulator is booted early", "whether you asked for a video or screenshots (default: none)", "It grades no acceptance criterion", f"B3-{STEPS['evidence']} then run on their own"):
             with self.subTest(token=token):
                 self.assertIn(token, feature)
-        self.assertNotIn("max 3 batches", feature)
+        for gone in ("about 9 rows per batch", "too heavy on context"):
+            with self.subTest(gone=gone):
+                self.assertNotIn(gone, feature)
         for gone in ("checks each AC", "sign-off", "grade the machine", "who grades it", "waiting for checks on N ACs", "a failed AC", "one per step", "reruns every build and test command", "Footprint"):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, readme)
