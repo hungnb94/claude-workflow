@@ -106,8 +106,8 @@ If an input is missing, say what is missing and stop.
    5. Item `failed` (`KIND: verify` still red after 2 fixes, or a pre-commit hook blocks the commit): do not commit,
       restore that item's files (`git restore --staged --worktree -- <file>`, delete new files) and record
       `<#> failed <reason>`. Keep the item's committed `refactor` commit, do not revert it, and end the line with its
-      hash: `<#> failed <reason> (kept refactor <refactor-hash>)`. Then read the `KIND` line: `KIND: step table` (rows are
-      dependent): stop, mark the later items `<#> todo`;
+      hash: `<#> failed <reason> (kept refactor <refactor-hash>)`. Then read the `KIND` line: `KIND: step table`
+      (rows are dependent): stop, mark the later items `<#> todo`;
       `KIND: findings` or `KIND: verify`: go on to the next item.
 </steps>
 
