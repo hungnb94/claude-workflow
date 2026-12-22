@@ -2978,6 +2978,14 @@ class TestVerifyIntegrity(unittest.TestCase):
                     flat(section_of_tag(agent.read_text(encoding="utf-8"), "constraints")),
                 )
 
+    def test_old_ticket_of_an_older_plugin_is_not_offered_for_moving(self):
+        """Verify ticket-dir.md stops on a run made by an older plugin before asking to move it, so no old file moves."""
+        move_old = flat(section(read("skills", "feature-workflow", "ticket-dir.md"), "## Moving an old ticket"))
+        self.assertIn(
+            "Before asking: if the old location has step files but its `01-requirements.md` is missing or has no `## Applied standards` heading line, do not ask or move; stop as in step 1 of `## Resume` of [`resume.md`](resume.md)",
+            move_old,
+        )
+
     def test_applied_standards_heading_is_always_written(self):
         """Verify both writers of 01-requirements.md always add the Applied standards heading that the old-run check looks for."""
         output = flat(interview_parts()[1])
