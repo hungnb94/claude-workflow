@@ -51,7 +51,9 @@ return frame: [`coordinator.md`](coordinator.md) (`${CLAUDE_SKILL_DIR}/coordinat
 - Exception for B1 only (while the `requirements-interview` skill runs, and step 2 of B1): the main session searches
   itself (Grep, Glob, Read on source, `platforms.md`, standards), with no reading limit, and writes each fact with
   file:line into `01-requirements.md` as soon as it finds it, because each result decides the next question; a
-  subagent would lose detail and cost a round. B2-B7 keep the `Forbidden` line.
+  subagent would lose detail and cost a round. B2-B7 keep the `Forbidden` line. The first write to
+  `01-requirements.md` (in plan mode, its section of `PLAN_FILE`) creates the `## Applied standards` heading, before
+  any fact, so that a cut run still resumes.
 
 ## Step transitions
 

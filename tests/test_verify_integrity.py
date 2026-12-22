@@ -2984,6 +2984,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("The section is always present, always headed `## Applied standards`, even when the value is `none`", output)
         agreed = flat(read("skills", "feature-workflow", "agreed-requirements.md"))
         self.assertIn("The file always has a `## Applied standards` heading, even when the value is `none`", agreed)
+        coordinator = flat(section(read("skills", "feature-workflow", "SKILL.md"), vi.COORDINATOR_HEADING))
+        self.assertIn("The first write to `01-requirements.md` (in plan mode, its section of `PLAN_FILE`) creates the `## Applied standards` heading, before any fact", coordinator)
         workflow = flat(section(read("README.md"), "## Feature Workflow"))
         self.assertIn("its `01-requirements.md` has no `## Applied standards` heading) is not resumed", workflow)
 
