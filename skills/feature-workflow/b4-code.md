@@ -47,6 +47,7 @@ Read by `/feature-workflow` when entering B4.
    `Decisions` of `01-requirements.md`, then hand back as in step 3 of `## Blocker decisions` of
    `blocker-decision.md`; if not picked, stop.
 7. Every row `done`: write `Status: done`. B4 checks no diff and spawns no checking agent: deleted, skipped or loosened
-   tests and files outside the requirements are for the review of `BASE..HEAD`; `fw-6-review` catches them in B6. B4 does not run
+   tests and files outside the requirements are for the review of `BASE..HEAD`; `fw-6-review` catches them in B6.
+   B4 does not run
    B5 or B7: B5 runs once after B4. The main session edits no code. Tests are written but not yet run: the code agent
    runs no test, build or lint; they first run in B5.

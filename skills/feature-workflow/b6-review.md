@@ -1,56 +1,57 @@
-Đọc bởi B6 của `/feature-workflow` khi vào bước này.
+Read by `/feature-workflow` when entering B6.
 
 ## B6. Review and fix
 
-1. Spawn agent `fw-6-review` (trong plugin: `workflow:fw-6-review`). Chỉ truyền `REQUIREMENTS` (đường dẫn tuyệt
-   đối tới `01-requirements.md`), `BASE`, `COMMENT_POLICY` (đường dẫn tuyệt đối), `COMMENT_CHECK`
-   (`<Base directory of this skill>/../solution-brainstorm/comment-check.sh`), và `STANDARDS` (các đường dẫn
-   trong `Applied standards`, hoặc `none`). Không truyền `02-solution.md` hay `04-implementation.md`,
-   không dùng `subagent_type: "fork"`: reviewer phải đánh giá code mà không biết ý định của người viết.
-2. Ghi mọi phát hiện của reviewer vào mục `## Findings` của `06-review.md` theo khung ở **Out**
-   ngay khi reviewer trả về, trước khi sửa, giữ nguyên số `#`, `Evidence` và `Fix type` reviewer ghi. Không có
-   bước kiểm phát hiện: không spawn agent nào để bác phát hiện. Ô `Evidence` không có file:line, hoặc không có
-   input, kịch bản hay đường gọi làm sai, thì ghi `missing evidence` (giữ phần reviewer đã ghi); phát hiện đó
-   vẫn vào danh sách sửa. Ô `Fix type` trống thì là `clear fix`. Có Blocker thì nâng `Story size` theo `story-size.md`.
-3. Phát hiện `intent change` không vào `STEP`: xử lý theo `## Blocker decisions` của
-   `blocker-decision.md` với `SUBJECT` `intent`, luôn hỏi người dùng, không tự quyết. Người dùng chọn một
-   phương án thì phát hiện đó giao lại cho `fw-4-implement` như một phát hiện `clear fix` của cùng lần sửa
-   (cùng `Fix base`, cùng agent nếu chưa spawn), ghi trạng thái `intent change: <option> (user's pick)`;
-   không chọn thì ghi `not fixed: no option picked`, tính là Blocker hoặc Major còn lại ở `Final report`.
-   Spawn đúng một `fw-4-implement` mới cho mọi Blocker, Major và mọi Minor có file nằm trong
-   `git diff --name-only BASE..HEAD` (file story đã chạm), chỉ khi danh sách đó
-   không rỗng (rỗng thì không spawn), truyền như step 5 of B4 với `STEP` là danh sách các phát hiện đó
-   (mỗi mục kèm số `#` reviewer đặt, file:line, vấn đề, bằng chứng, gợi ý sửa), dòng đầu `KIND: findings`
-   (`${CLAUDE_SKILL_DIR}/b4-code.md`); không đánh số lại.
-   Minor có file ngoài danh sách đó ghi `not fixed: outside the diff` vào cột `Status` của `## Findings`.
-   Trước khi spawn, ghi `HEAD` lúc đó vào `06-review.md` thành một dòng `Fix base: <hash>`.
-   Agent sửa mỗi phát hiện bằng một commit mới, kèm test khi phát hiện thêm hành vi, không chạy test. Agent
-   trả về thì ghi ngay vào `06-review.md` (cột `Status` của `## Findings`) từng phát hiện theo đúng dòng agent trả:
-   `<#> done <hash>` ghi `done <commit>`, `<#> failed <reason>` ghi `failed <reason>`, chép nguyên như step 6
-   of B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`). `<#> not fixed <reason>; evidence: <file:line>` (agent thấy
-   phát hiện sai): ghi `not fixed: rejected` vào `Status`, chép phát hiện vào mục `## Rejected findings` theo
-   khung `| # | Severity | file:line | Problem | Evidence against |` (lý do và bằng chứng agent trả), và chạy tiếp,
-   không hỏi người dùng; phát hiện bị bác không tính là Blocker hay Major còn lại.
-   Chép khối `Improvements` của agent vào mục `## Improvements` của
-   `06-review.md`. Chép nguyên từng dòng `Follow-up work` của agent (giữ tag `[outdated]`) vào mục
-   `## Follow-up work` của `06-review.md`. Blocker hoặc Major
-   `failed`: dừng và hỏi người dùng làm lại hay dừng, trừ lý do `failed cannot enter the test harness` hay
-   `failed existing test needs a new expectation`: không hỏi câu đó mà xử lý theo `## Blocker decisions` của
+1. Spawn agent `fw-6-review` (in the plugin: `workflow:fw-6-review`). Pass only `REQUIREMENTS` (absolute path to
+   `01-requirements.md`), `BASE`, `COMMENT_POLICY` (absolute path), `COMMENT_CHECK`
+   (`<Base directory of this skill>/../solution-brainstorm/comment-check.sh`) and `STANDARDS` (the paths in
+   `Applied standards`, or `none`). Pass no `02-solution.md` or `04-implementation.md`, and do not use
+   `subagent_type: "fork"`: the reviewer judges the code without the writer's intent.
+2. Record every reviewer finding in `## Findings` of `06-review.md`, in the frame under **Out**,
+   as soon as the reviewer returns, before any fix, with the reviewer's `#`, `Evidence` and `Fix type` kept. There is
+   no finding check: spawn no agent to refute one. An `Evidence` cell without file:line, or without a failing
+   input, scenario or call path: write `missing evidence` (keep what the reviewer wrote); the finding still goes to the
+   fix list. An empty `Fix type` cell means `clear fix`. A Blocker raises `Story size` per `story-size.md`.
+3. An `intent change` finding does not go into `STEP`: handle it per `## Blocker decisions` of
+   `blocker-decision.md` with `SUBJECT` `intent`, always ask the user, never auto-decide. A picked option hands the
+   finding to `fw-4-implement` like a `clear fix` finding of the same fix round (same `Fix base`, same agent if not yet
+   spawned), status `intent change: <option> (user's pick)`; with no pick, write `not fixed: no option picked`, which
+   counts as a remaining Blocker or Major in `Final report`.
+   Spawn exactly one new `fw-4-implement` for every Blocker, Major and every Minor whose file is in
+   `git diff --name-only BASE..HEAD` (files the story touched), only when that list
+   is not empty (empty: spawn nothing). Pass inputs as in step 5 of B4, with
+   `STEP` = the list of those findings (each with the reviewer's `#`, file:line, problem, evidence, suggested fix),
+   first line `KIND: findings` (`${CLAUDE_SKILL_DIR}/b4-code.md`); do not renumber.
+   A Minor whose file is not in that list gets `not fixed: outside the diff` in the `Status` column of `## Findings`.
+   Before spawning, write the current `HEAD` into `06-review.md` as a line `Fix base: <hash>`.
+   The agent fixes each finding with a new commit, with a test when the finding adds behavior, and runs no test. When
+   it returns, write at once into `06-review.md` (column `Status` of `## Findings`) each finding from the line the agent
+   returned: `<#> done <hash>` becomes `done <commit>`, `<#> failed <reason>` becomes `failed <reason>`,
+   copied as is, as in step 6 of B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`).
+   `<#> not fixed <reason>; evidence: <file:line>` (the agent found the finding wrong): write `not fixed: rejected` into
+   `Status`, copy the finding into section `## Rejected findings` in the frame
+   `| # | Severity | file:line | Problem | Evidence against |` (the agent's reason and evidence), and go on
+   without asking the user; a rejected finding does not count as a remaining Blocker or Major.
+   Copy the agent's `Improvements` block into section `## Improvements` of `06-review.md`, and each of its
+   `Follow-up work` lines (keep the `[outdated]` tag) into section `## Follow-up work` of `06-review.md`.
+   A Blocker or Major
+   `failed`: stop and ask the user to redo or stop, except for reason `failed cannot enter the test harness` or
+   `failed existing test needs a new expectation`: do not ask that, follow `## Blocker decisions` of
    `blocker-decision.md`.
-   Minor `failed` chỉ ghi, không dừng. Riêng dòng `failed existing test needs a new expectation: <test>`: xử lý theo
-   `## Blocker decisions` của `blocker-decision.md`, ở mọi mức kể cả Minor. Agent trả `error` mà
-   không có dòng nào cho các phát hiện: dừng và báo người dùng như step 6 of B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`).
-   Bước này không chạy B5 hay B7, và
-   không thêm dòng vào `Step table` của `04-implementation.md` đã xong.
-4. Có commit sửa (`HEAD` khác `Fix base`, kể cả khi agent ở bước 3 không trả dòng `done` nào,
-   ví dụ commit `refactor` rồi `failed`): spawn ngay một `fw-5-verify` mới như step 1 of B5
-   (`${CLAUDE_SKILL_DIR}/b5-verify.md`), không kiểm diff trước, và ghi lần chạy vào mục `## Verify after fixes` của
-   `06-review.md` như step 2 of B5. Có lệnh đỏ: sửa theo `Fix loop` với file của
-   bước là `06-review.md`, dòng đầu `KIND: verify`; các lần sửa và lần chạy lại ghi tiếp vào `## Verify after fixes`.
-   Không spawn `fw-6-review` lần nữa: commit sửa chỉ qua verify, không review lại; `Final report` liệt kê dải
-   `Fix base..HEAD` ở dòng `not reviewed`.
+   A `failed` Minor is only recorded, not a stop. A
+   `failed existing test needs a new expectation: <test>` line: follow `## Blocker decisions` of `blocker-decision.md`,
+   at every severity, Minor included. An agent `error` with no line for the findings: stop and report as in step 6 of B4
+   (`${CLAUDE_SKILL_DIR}/b4-code.md`).
+   This step does not run B5 or B7, and adds no row to `Step table` of the finished `04-implementation.md`.
+4. With fix commits (`HEAD` differs from `Fix base`, even if the step 3 agent returned no `done` line, for example a
+   `refactor` commit then `failed`): spawn a new `fw-5-verify` at once as in step 1 of B5
+   (`${CLAUDE_SKILL_DIR}/b5-verify.md`), with no diff check first, and record the run in section
+   `## Verify after fixes` of `06-review.md` as in step 2 of B5. A red command: fix per `Fix loop` with step file
+   `06-review.md`, first line `KIND: verify`; later fixes and reruns also go into `## Verify after fixes`.
+   Do not spawn `fw-6-review` again: fix commits only pass verify, with no second review; `Final report` lists
+   the range `Fix base..HEAD` on the `not reviewed` line.
 
-**Out:** khung của `06-review.md`:
+**Out:** frame of `06-review.md`:
 
    ```markdown
    Fix base: <HEAD hash before spawning fw-4-implement>
@@ -59,16 +60,12 @@
 
    | # | Severity | file:line | Problem | Evidence | Fix type | Status |
    |---|---|---|---|---|---|---|
-   | <# của reviewer> | <Blocker, Major hoặc Minor> | <file:line> | <problem> | <input → output, đường gọi, hoặc missing evidence> | <clear fix hoặc intent change> | done <commit> |
+   | <reviewer's #> | <Blocker, Major or Minor> | <file:line> | <problem> | <input → output, call path, or missing evidence> | <clear fix or intent change> | done <commit> |
 
    ## Verify after fixes
 
-   <các lần chạy của `fw-5-verify` và các lần sửa của `Fix loop`>
+   <the `fw-5-verify` runs and `Fix loop` fixes>
    ```
 
-Status: trống (chưa sửa), `done <commit>`, `failed <reason>`, `not fixed: <reason>` (kể cả `not fixed: rejected`,
-`not fixed: outside the diff`), `intent change: <option> (user's pick)`.
-
-`06-review.md` còn có `## Rejected findings`, `## Improvements` và `## Follow-up work` như các mục ở bước 2-3. Dòng
-`Fix base` chỉ có khi có commit sửa. `Status: done` khi không có commit sửa (`HEAD` bằng
-`Fix base`, hoặc không có `Fix base`), hoặc lần chạy mới nhất trong `## Verify after fixes` không có lệnh đỏ.
+Status: empty (not fixed yet), `done <commit>`, `failed <reason>`, `not fixed: <reason>`
+(including `not fixed: rejected`, `not fixed: outside the diff`), `intent change: <option> (user's pick)`.
