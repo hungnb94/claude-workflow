@@ -1,28 +1,28 @@
 # Handoff in plan mode
 
-Nguồn duy nhất của luật "chọn bước kế khi session ở plan mode". Đọc bởi `requirements-interview` và
-`solution-brainstorm` khi chạy riêng, trước khi trình khối `Handoff`. Sửa luật ở đây, không chép lại vào skill.
+Single source of the "choose the next step in plan mode" rule. Read by `requirements-interview` and
+`solution-brainstorm` when run alone, before showing the `Handoff` block. Change it here; do not copy it into a skill.
 
-Chế độ caller hoặc ngoài plan mode: bỏ qua file này.
+Caller mode or outside plan mode: skip this file.
 
-Plan mode đòi mỗi lượt kết thúc bằng `AskUserQuestion` hoặc `ExitPlanMode`. Bản yêu cầu hay danh sách phương án chưa
-phải là kế hoạch để duyệt: người dùng còn phải chọn bước kế. Vì vậy, trước khi người dùng chọn, không gọi
-`ExitPlanMode` và không ghi plan file.
+Plan mode requires every turn to end with `AskUserQuestion` or `ExitPlanMode`. A requirements summary or option list is
+not yet a plan: the user still picks the next step. Until then, do not call
+`ExitPlanMode` and do not write the plan file.
 
 ## Ask for the next step
 
-1. In đủ bản tóm tắt hoặc output brainstorm trong chat trước, trừ khối `Handoff`.
-2. Trong cùng lượt, gọi `AskUserQuestion` với một câu hỏi, chọn một. Mỗi bước của khối `Handoff` là một lựa chọn,
-   giữ nguyên số, thứ tự và ⭐; lý do của ⭐ nằm trong mô tả của lựa chọn đó.
-   - `requirements-interview`: đủ 4 bước `1` tới `4`.
-   - `solution-brainstorm`: các bước cho phương án được đề xuất, và câu hỏi nêu nhãn của phương án đó. Câu hỏi nói
-     thêm: muốn phương án khác thì gõ `<label> <step>`, như `B 2`, vào ô trả lời tự do. Bước `3` bị ẩn thì menu cũng
-     không có.
-3. Không có `AskUserQuestion` trong session: in khối `Handoff` dạng chữ rồi dừng chờ trả lời, vẫn không gọi
+1. First print the full summary or brainstorm output in chat, without the `Handoff` block.
+2. In the same turn, call `AskUserQuestion` with one single-choice question. Each step of the `Handoff` block is one
+   option, keeping number, order and ⭐; the ⭐ reason goes in that option's description.
+   - `requirements-interview`: all 4 steps `1` to `4`.
+   - `solution-brainstorm`: the steps for the recommended option, with its label in the question. The question
+     adds: for another option, type `<label> <step>`, like `B 2`, in the free answer box. A hidden step `3` is
+     absent from the menu too.
+3. No `AskUserQuestion` in the session: print the `Handoff` block as text, then stop and wait, still without
    `ExitPlanMode`.
 
 ## After the answer
 
-- Người dùng chọn: làm bước đã chọn ngay trong lượt đó, theo luật của skill cho bước đó. Trả lời tự do cũng theo luật
-  của skill. Bước kế tự lo plan file và `ExitPlanMode` của nó.
-- Người dùng đóng menu mà không chọn: dừng, không tự chọn bước kế, không gọi `ExitPlanMode`.
+- The user picks: do that step in the same turn, by the skill's rule for it. Free answers also follow the skill's
+  rule. The next step handles the plan file and its own `ExitPlanMode`.
+- The user closes the menu without picking: stop; do not pick the next step, do not call `ExitPlanMode`.

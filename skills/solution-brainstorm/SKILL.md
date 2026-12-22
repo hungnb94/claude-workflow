@@ -5,18 +5,18 @@ description: Brainstorms solution options for a coding task, compares their trad
 
 # Solution Brainstorm
 
-Think through a coding task before any code is written.
+Think a coding task through before any code.
 Produce many options, keep the best few (counts in `templates.md`), recommend one, and stop to ask the user.
 
 The output follows the user's language. Keep technical terms in English. Fixed labels stay in English.
 
 Read-only until the user picks a next step in Step 6: do not edit files, and do not write implementation code.
-Write every card yourself in this session; do not hand the cards to another agent.
+Write every card yourself in this session, never through another agent.
 Do not start any other workflow on your own; start one only when the user's answer to the last message chooses it.
 
 ## Source priority
 
-When sources disagree, follow the priority in step 4 of `standards-lookup.md`; that list is the only one.
+When sources disagree, follow the priority in step 4 of `standards-lookup.md`, the only list.
 A pattern found only in the existing code is not a project convention,
 so an option that copies one the standards name as an anti-pattern
 or outdated gets the cap in `## Weights` of `templates.md`.
@@ -29,13 +29,13 @@ Label it **Trade-off** and name the rule it breaks.
 ### Step 0. Get the task
 
 The task is `$ARGUMENTS`.
-A caller that invokes this skill on its own, the model or another skill, passes a one-line task summary as the argument.
+A caller (the model or another skill) passes a one-line task summary as the argument.
 If `$ARGUMENTS` is empty or only spaces, ask the user what to solve.
 Do not guess a task.
 
 Pick the profile from `### Profiles` in `templates.md` Counts: read the `SIZE:` line of the argument
 and take the row whose **Choose when** matches; with no `SIZE:` line, the profile is `default`.
-`### Execution` next to it says the mode is always `inline`: you write the cards yourself at every profile.
+`### Execution` sets mode `inline` for every profile: you write the cards yourself.
 
 When the argument contains the line `CALLER: feature-workflow`,
 the calling workflow has already agreed the requirements with the user and picks the option itself.
@@ -125,15 +125,14 @@ Do not score, rank, or recommend yet: that is Step 5.
 
 Merge the cards into part 3 in lens order.
 Always write as many options as **Options** in its Counts.
-No shortcut for easy tasks: a profile cuts work, never the number of rows.
-A row that shares the main pattern of an earlier row #n stays as its own row,
-marked `Merged into #n`; the row count never changes.
+Easy tasks get no shortcut: a profile cuts work, never the number of rows.
+A row sharing the main pattern of earlier row #n stays, marked `Merged into #n`; the row count never changes.
 
 ### Step 5. Converge
 
 Judge every option against the criteria in `templates.md` and give each a verdict.
 Keep as many as **Kept** in its Counts.
-The kept options differ in main pattern, follow the investment rule in Counts,
+Kept options differ in main pattern, follow the investment rule in Counts,
 and include at least one option that follows the platform standards.
 
 Score the kept options yourself, in one pass in label order (A first):
@@ -183,7 +182,8 @@ Fill in the `templates.md` output.
 Use the project language for skeletons.
 Keep each skeleton short and follow the comment policy: no comments except `// pseudo` when you are unsure of an API.
 
-End with the recommendation and section 7 of `templates.md`, so the user picks the option and the next step in one message.
+End with the recommendation and section 7 of `templates.md`, so one message picks option
+and next step.
 When the session is in plan mode and no caller is set, read `plan-mode-handoff.md` (next to this file)
 and ask for the next step the way it says, before any plan approval.
 Then stop, and do nothing until the user answers.

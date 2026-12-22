@@ -1754,11 +1754,11 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(re.findall(r"^- `(\d)`: ", block, flags=re.MULTILINE), ["1", "2", "3", "4"])
         flat_block = flat(block)
         for token in (
-            "Pick one to go on (trả lời `<label> <step>`, như `C 2`, hoặc `yes`)",
-            "`1`: implement trực tiếp",
-            "`2`: chạy `feature-workflow`",
-            "`3`: chốt yêu cầu bằng `requirements-interview`",
-            "`4`: đổi phạm vi rồi brainstorm lại",
+            "Pick one to go on (answer `<label> <step>`, like `C 2`, or `yes`)",
+            "`1`: implement the chosen option in this session",
+            "`2`: run `feature-workflow`",
+            "`3`: agree the requirements with `requirements-interview`",
+            "`4`: change the scope, then brainstorm again",
             "Or answer freely.",
         ):
             with self.subTest(block=token):
@@ -2037,7 +2037,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("**Industry web calls**", profiles["default"]["Web"])
         self.assertTrue(profiles["small"]["Lenses"].startswith("1"))
         self.assertIn("`conventions`", profiles["small"]["Lenses"])
-        self.assertEqual(profiles["small"]["Web"], "không")
+        self.assertEqual(profiles["small"]["Web"], "none")
 
         execution = {row["Mode"]: row for row in self._brainstorm_table("### Execution")}
         self.assertEqual(list(execution), ["inline"])
@@ -2052,7 +2052,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("`SIZE:`", "### Execution"):
             self.assertIn(token, step0)
         step1 = flat(skill.split("### Step 1.", 1)[1].split("### Step 2.", 1)[0])
-        for token in ("Related files or areas", "Impact and bug risk", "Decisions", "chưa kiểm"):
+        for token in ("Related files or areas", "Impact and bug risk", "Decisions", "not checked"):
             self.assertIn(token, step1)
         self.assertIn("never the number of rows", skill)
         diverge = flat(skill.split("### Step 4.", 1)[1].split("### Step 5.", 1)[0])
@@ -2576,20 +2576,20 @@ class TestVerifyIntegrity(unittest.TestCase):
                          "skills/solution-brainstorm/plan-mode-handoff.md")
         rule = flat(read("skills", "solution-brainstorm", "plan-mode-handoff.md"))
         for token in (
-            "Nguồn duy nhất của luật",
-            "Chế độ caller hoặc ngoài plan mode: bỏ qua file này",
-            "không gọi `ExitPlanMode` và không ghi plan file",
-            "In đủ bản tóm tắt hoặc output brainstorm trong chat trước",
-            "gọi `AskUserQuestion` với một câu hỏi",
-            "đủ 4 bước `1` tới `4`",
-            "các bước cho phương án được đề xuất",
-            "gõ `<label> <step>`, như `B 2`, vào ô trả lời tự do",
-            "Bước `3` bị ẩn thì menu cũng không có",
-            "Không có `AskUserQuestion`",
-            "in khối `Handoff` dạng chữ rồi dừng chờ trả lời",
-            "Người dùng đóng menu mà không chọn: dừng",
-            "không tự chọn bước kế",
-            "làm bước đã chọn ngay trong lượt đó",
+            "Single source of the",
+            "Caller mode or outside plan mode: skip this file",
+            "do not call `ExitPlanMode` and do not write the plan file",
+            "First print the full summary or brainstorm output in chat",
+            "call `AskUserQuestion` with one single-choice question",
+            "all 4 steps `1` to `4`",
+            "the steps for the recommended option",
+            "type `<label> <step>`, like `B 2`, in the free answer box",
+            "A hidden step `3` is absent from the menu too",
+            "No `AskUserQuestion`",
+            "print the `Handoff` block as text, then stop and wait",
+            "The user closes the menu without picking: stop",
+            "do not pick the next step",
+            "do that step in the same turn",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, rule)
@@ -2606,17 +2606,17 @@ class TestVerifyIntegrity(unittest.TestCase):
                          "skills/solution-brainstorm/direct-implement.md")
         rule = flat(read("skills", "solution-brainstorm", "direct-implement.md"))
         for token in (
-            "Nguồn duy nhất của luật",
-            "ghi kế hoạch vào plan file rồi gọi `ExitPlanMode` trước khi sửa file",
-            "tạo nhánh `feature/<slug>` trước khi code",
-            "Nhánh trùng tên đã có thì hỏi người dùng",
+            "Single source of the",
+            "write the plan to the plan file, then call `ExitPlanMode` before editing files",
+            "create branch `feature/<slug>` before coding",
+            "If that branch exists, ask the user",
             "`comment-policy.md`",
-            "Viết test trước rồi mới code",
+            "Write tests before code",
             "characterization test",
-            "Commit bằng skill `atomic-commit` (người dùng duyệt kế hoạch commit)",
-            "chạy build và test của repo",
-            "commit bản sửa bằng `atomic-commit` dưới dạng commit mới, không amend",
-            "Sửa 2 lần vẫn đỏ: dừng và báo lỗi kèm output",
+            "Commit with the `atomic-commit` skill (the user approves the commit plan)",
+            "run the repo's build and tests",
+            "commit the fix with `atomic-commit` as a new commit, no amend",
+            "Still red after 2 fixes: stop and report the error with the failing command's output",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, rule)
@@ -4566,7 +4566,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         replace = sections["## Replace a WHY comment"]
         steps = re.findall(r"(?m)^(\d+)\. (.*)$", replace)
         self.assertEqual([number for number, _ in steps], ["1", "2", "3"])
-        for (_, text), token in zip(steps, ("tên", "test fail", "commit message")):
+        for (_, text), token in zip(steps, ("name", "test that fails", "commit message")):
             with self.subTest(token=token):
                 self.assertIn(token, text)
 
@@ -4574,26 +4574,26 @@ class TestVerifyIntegrity(unittest.TestCase):
         items = re.findall(r"(?m)^- ", kept)
         self.assertEqual(len(items), 6)
         for token in (
-            "Giới hạn ẩn của API/thiết bị",
-            "link issue",
-            "điều kiện gỡ",
+            "Hidden API or device limits",
+            "issue link",
+            "removal condition",
             "License header",
-            "Doc API công khai",
-            "`TODO` kèm issue",
+            "Public API docs",
+            "`TODO` with an issue",
             "`// pseudo`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, kept)
-        for token in ("thứ tự gọi bắt buộc", "yêu cầu thread", "spec, RFC"):
+        for token in ("required call order", "thread requirement", "spec, RFC"):
             with self.subTest(token=token):
                 self.assertNotIn(token, kept)
 
         scope = flat(sections["## Scope"])
-        self.assertIn("comment có sẵn trong mọi function/block mà diff đổi", scope)
-        self.assertIn("không còn đúng", scope)
+        self.assertIn("existing comments in every function or block the diff changes", scope)
+        self.assertIn("no longer true", scope)
 
         severity = sections["## Review severity"]
-        self.assertRegex(severity, r"(?m)^\| Major \| .*stale.*code bị đổi")
+        self.assertRegex(severity, r"(?m)^\| Major \| .*stale.*changed code")
 
         machine = flat(sections["## Machine check"])
         self.assertIn("`comment-check.sh`", machine)
