@@ -113,8 +113,7 @@ A proposed change to an assertion, expected value or behavior that an existing t
 ## Blocker decisions
 
 A `failed existing test needs a new expectation` or `failed cannot enter the test harness` line, or an `intent change`
-finding: before asking the user, read
-[`blocker-decision.md`](blocker-decision.md) (`${CLAUDE_SKILL_DIR}/blocker-decision.md`).
+finding: before asking the user, read [`blocker-decision.md`](blocker-decision.md) (`${CLAUDE_SKILL_DIR}/blocker-decision.md`).
 
 ## B1. Requirements
 
