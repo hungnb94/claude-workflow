@@ -18,7 +18,7 @@ Hat rule (Two Hats): `Hat: feature` is only for feature tasks; a pure refactor
 ## Touched legacy code
 
 - Scope: code the task changes (not only reads or calls) that breaks standards or mixes responsibilities.
-  Fixing a poor base later costs more than now.
+  Fixing a poor base later costs more.
 - No tests: first write characterization tests pinning the touched part's behavior.
 - Then refactor the touched part to standard as its own `refactor` commit, before the feature commit;
   the feature commit only adds behavior on top.
@@ -51,7 +51,7 @@ Hat rule (Two Hats): `Hat: feature` is only for feature tasks; a pure refactor
   changes outside the touched scope.
 - Separate `refactor` commit, tests green, before the item's feature commit.
   A `refactor` commit from `## Touched legacy code` counts as the improvement; no second commit.
-- Nothing worth fixing: record `no improvement: <reason>`; no changes just to meet the rule.
+- Nothing worth fixing: record `no improvement: <reason>`; no change just to meet the rule.
 
 ## Replaced paths
 
@@ -79,10 +79,10 @@ Hat rule (Two Hats): `Hat: feature` is only for feature tasks; a pure refactor
   it goes in a new class (Sprout Class/Wrap Class, not Sprout/Wrap Method).
 - Changing logic in a mixed area: without a test net, write characterization tests first (Touched legacy code);
   then Extract Method/Class (Fowler) on the touched part in its own `refactor` commit before the feature commit,
-  unit-test it happy/edge/error, then change the new code.
+  unit-test it happy/edge/error, then make the task's change in the extracted code.
 - Minimal in-place fix only if the user agreed at B1 (an `In-place fix agreed` line, as in Touched legacy code;
-  e.g. the split exceeds the story budget): record `SRP debt: <target> - <reason it is not split>`.
-  No hand-made Extract Class on code without characterization tests.
+  e.g. the split exceeds story budget): record `SRP debt: <target> - <reason it is not split>`.
+  No hand-made Extract Class without characterization tests.
 - Split only responsibilities the task touches; record the rest in `Follow-up refactors`
   (responsibility, file:line, technique).
 
