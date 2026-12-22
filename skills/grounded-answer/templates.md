@@ -1,88 +1,89 @@
-# Grounded Answer - Nhãn và khung trả lời
+# Grounded Answer - Labels and answer template
 
-Đọc bởi `grounded-answer` ở Bước 4. Đổi nhãn, câu cố định hay khung thì sửa ở đây.
+Read by `grounded-answer` in Step 4. Change labels, fixed sentences, or the template here.
 
-## Ba nhãn
+## Three labels
 
-Mỗi ý có đúng một nhãn. Tên nhãn dịch sang ngôn ngữ người hỏi, biểu tượng giữ nguyên.
+Each point gets exactly one label. Translate label names into the asker's language; keep the symbols.
 
-| Nhãn | Khi nào | Bắt buộc có |
+| Label | When | Required |
 |---|---|---|
-| ✅ Trả lời | Tài liệu nói thẳng điều được hỏi, không cần suy ra | Trích nguyên văn trong ngoặc kép, kèm `file:dòng` hoặc vị trí trong connector (tên trang, mục) |
-| ⚠️ Không chắc chắn | Phải suy ra; câu trong tài liệu mơ hồ; hoặc các nguồn mâu thuẫn | Lý do một câu, và đoạn trích liên quan kèm vị trí. Mâu thuẫn thì trích cả hai bên và không chọn bên nào |
-| ❌ Không biết | Các nguồn đã đọc không đề cập | Câu cố định: "Không thấy trong các nguồn đã đọc." (tiếng Anh: "Not found in the sources read.") |
+| ✅ Answered | The documents state it directly, no inference needed | A verbatim quote in quotation marks, with `file:line` or the connector location (page name, section) |
+| ⚠️ Uncertain | Inference is needed; the text is vague; or sources conflict | A one-sentence reason and the relevant quote with location. On conflict, quote both and pick neither |
+| ❌ Unknown | The sources read do not cover it | The fixed sentence "Not found in the sources read.", in the asker's language |
 
-- ❌ nói về các nguồn đã đọc, không khẳng định là thông tin không tồn tại ở đâu cả.
-- Câu trả lời của ✅ chỉ nhắc lại điều đoạn trích nói. Thêm bất kỳ điều gì đoạn trích không nói thì ý đó là ⚠️.
+- ❌ speaks about the sources read; it does not claim the information exists nowhere.
+- A ✅ answer only restates what the quote says. Adding anything the quote does not say makes the point ⚠️.
 
-## Dòng "Ngoài tài liệu (chưa kiểm)"
+## The "Outside the documents (unverified)" line
 
-- Chỉ đặt dưới ý ❌ hoặc ⚠️, và chỉ khi bạn thật sự biết điều hữu ích cho người hỏi.
-- Không bao giờ đặt dưới ý ✅.
-- Bắt đầu bằng đúng nhãn `Ngoài tài liệu (chưa kiểm):` (tiếng Anh: `Outside the documents (unverified):`).
-- Không dùng nó để chọn bên khi nguồn mâu thuẫn.
+- Only under a ❌ or ⚠️ point, and only when you really know something useful to the asker.
+- Never under a ✅ point.
+- Start it with exactly the label `Outside the documents (unverified):`, in the asker's language.
+- Do not use it to pick a side when sources conflict.
 
-## Khung trả lời
-
-```markdown
-**1. <ý thứ nhất>** - ✅ Trả lời
-
-<câu trả lời ngắn>
-> "<trích nguyên văn>" - `<file>:<dòng>`
-
-**2. <ý thứ hai>** - ⚠️ Không chắc chắn
-
-Lý do: <suy ra | mơ hồ | mâu thuẫn>, <giải thích một câu>.
-> "<trích nguyên văn>" - `<file>:<dòng>`
-
-Ngoài tài liệu (chưa kiểm): <chỉ khi thật sự hữu ích>
-
-**3. <ý thứ ba>** - ❌ Không biết
-
-Không thấy trong các nguồn đã đọc.
-
-Ngoài tài liệu (chưa kiểm): <chỉ khi thật sự hữu ích>
-
----
-Nguồn đã đọc: `<file>`, `<file>`
-Chưa kiểm: <nguồn hoặc phần bỏ qua, hoặc "không có">
-```
-
-## Ví dụ
-
-Câu hỏi: "Mỗi năm được nghỉ phép bao nhiêu ngày, có được làm từ xa không,
-công ty có hỗ trợ gửi xe không, và thử việc kéo dài bao lâu?"
-Nguồn: `handbook.md`, `onboarding.md`.
+## Answer template
 
 ```markdown
-**1. Số ngày nghỉ phép** - ✅ Trả lời
+**1. <first point>** - ✅ Answered
 
-Mỗi năm được 12 ngày nghỉ phép có lương.
-> "Nhân viên chính thức được 12 ngày nghỉ phép có lương mỗi năm" - `handbook.md:15`
+<short answer>
+> "<verbatim quote>" - `<file>:<line>`
 
-**2. Làm từ xa** - ⚠️ Không chắc chắn
+**2. <second point>** - ⚠️ Uncertain
 
-Lý do: mơ hồ, tài liệu không nói ai được duyệt và bao nhiêu ngày.
-> "Làm việc từ xa được xem xét tùy theo tính chất công việc" - `handbook.md:22`
+Reason: <inferred | vague | conflicting>, <one sentence>.
+> "<verbatim quote>" - `<file>:<line>`
 
-**3. Hỗ trợ gửi xe** - ❌ Không biết
+Outside the documents (unverified): <only when truly useful>
 
-Không thấy trong các nguồn đã đọc.
+**3. <third point>** - ❌ Unknown
 
-Ngoài tài liệu (chưa kiểm): nhiều công ty ghi chính sách gửi xe trong thông báo của bộ phận hành chính, nên có thể hỏi bộ phận này.
+Not found in the sources read.
 
-**4. Thời gian thử việc** - ⚠️ Không chắc chắn
-
-Lý do: mâu thuẫn, hai file ghi hai thời hạn khác nhau.
-> "Thời gian thử việc là 2 tháng" - `handbook.md:8`
-
-> "Thời gian thử việc kéo dài 60 ngày làm việc" - `onboarding.md:5`
+Outside the documents (unverified): <only when truly useful>
 
 ---
-Nguồn đã đọc: `handbook.md`, `onboarding.md`
-Chưa kiểm: không có
+Sources read: `<file>`, `<file>`
+Not covered: <sources or parts skipped, or "none">
 ```
 
-Ý 4 không chọn 2 tháng hay 60 ngày làm việc.
-Ý 3 có dòng "Ngoài tài liệu" vì có một gợi ý thật sự hữu ích, và dòng đó nằm dưới nhãn ❌,
-tách khỏi câu "Không thấy trong các nguồn đã đọc."
+## Example
+
+Question: "How many days of annual leave do we get, can we work remotely, does the company pay for parking, and
+how long is probation?"
+Sources: `handbook.md`, `onboarding.md`.
+
+```markdown
+**1. Annual leave** - ✅ Answered
+
+12 days of paid leave per year.
+> "Official employees get 12 days of paid annual leave each year" - `handbook.md:15`
+
+**2. Remote work** - ⚠️ Uncertain
+
+Reason: vague, the documents do not say who approves it or for how many days.
+> "Remote work is considered depending on the nature of the job" - `handbook.md:22`
+
+**3. Parking support** - ❌ Unknown
+
+Not found in the sources read.
+
+Outside the documents (unverified): many companies state parking policy in admin department notices, so you could
+ask that department.
+
+**4. Probation length** - ⚠️ Uncertain
+
+Reason: conflicting, the two files give different periods.
+> "The probation period is 2 months" - `handbook.md:8`
+
+> "The probation period lasts 60 working days" - `onboarding.md:5`
+
+---
+Sources read: `handbook.md`, `onboarding.md`
+Not covered: none
+```
+
+Point 4 picks neither 2 months nor 60 working days.
+Point 3 has an "Outside the documents" line because there is a truly useful hint, placed under the ❌ label and
+kept apart from "Not found in the sources read."

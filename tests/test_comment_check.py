@@ -29,7 +29,7 @@ def run_sh(script, stdin="", *args, cwd=None, env=None):
 
 HINT_GENERAL = (
     "  hint: Try in order: rename or extract so the code says it; a test that fails when the constraint "
-    'breaks; the commit message. Keep only if comment-policy.md "Được giữ" allows it.'
+    'breaks; the commit message. Keep only if comment-policy.md "Kept" allows it.'
 )
 HINT_CODE = "  hint: Commented-out code: delete it; git keeps the history."
 HINT_TODO = "  hint: TODO without an issue: open an issue and write TODO(#<n>), or delete it."

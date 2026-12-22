@@ -1,8 +1,7 @@
 # Templates
 
 Read at Steps 4-6.
-The counts, criteria, and weights below are the only ones.
-Change a count, a criterion, or a weight here, not in `SKILL.md`.
+These are the only counts, criteria, and weights; change them here, not in `SKILL.md`.
 
 ## Counts
 
@@ -16,23 +15,23 @@ Change a count, a criterion, or a weight here, not in `SKILL.md`.
 
 ### Profiles
 
-| Profile | Chọn khi | Lenses | Web | Survey (Step 1) |
+| Profile | Choose when | Lenses | Web | Survey (Step 1) |
 |---|---|---|---|---|
-| default | không có dòng `SIZE:`, hoặc `SIZE:` khác `nhỏ` | 2 | chỉ lens `industry`, tối đa **Industry web calls** | như Step 1 |
-| nhỏ | `SIZE: nhỏ` | 1 (`conventions`) | không | chỉ file yêu cầu khi có caller |
+| default | no `SIZE:` line, or `SIZE:` is not `small` | 2 | only the `industry` lens, at most **Industry web calls** | as in Step 1 |
+| small | `SIZE: small` | 1 (`conventions`) | none | only the requirements file when a caller is set |
 
 Each picked lens fills an equal share of **Options**.
 
 ### Execution
 
-| Mode | Chọn khi |
+| Mode | Choose when |
 |---|---|
-| inline | mọi profile (Step 4 viết card trong session chính) |
+| inline | every profile (Step 4 writes the cards in the main session) |
 
-**Auto-decide margin** is read by `## Quyết định khi bị chặn` of `feature-workflow/blocker-decision.md`:
+**Auto-decide margin** is read by `## Blocker decisions` of `feature-workflow/blocker-decision.md`:
 it decides without the user only when the top option beats the second option by at least this many points of Total.
 
-Sort the kept options by investment and label them A, B, C and so on.
+Sort kept options by investment and label them A, B, C and so on.
 A is the cheapest Low option and the last one is the most durable High option.
 Keep at least **Min per level** options at each of Low, Mid and High.
 If a level has fewer fitting options than **Min per level**,
@@ -43,7 +42,7 @@ Rank the kept options by Total, highest first; on a tie, use the tie rule in `##
 The first **Detailed** of them are the top options, marked `⭐ top 1`, `⭐ top 2` and so on in rank order.
 The recommended option is always a top option: if the rank leaves it out, it takes the last top place and its marker.
 Top options get the full block in part 5; every other kept option gets the short block.
-The marker never changes the label order of parts 4 and 5.
+The marker never changes label order in parts 4 and 5.
 
 ## Criteria
 
@@ -76,7 +75,7 @@ Score each option 1-5 per criterion. 5 is always the best end.
 
 Step 4 writes each option in this shape and Step 5 scores it.
 Each field is one line; How it works is at most 3 sentences.
-Equal-length cards keep a long card from winning on length alone.
+Equal lengths stop a long card winning on length.
 
 ```markdown
 #### <n>. <Name> (<main pattern>)
@@ -89,7 +88,7 @@ Equal-length cards keep a long card from winning on length alone.
 
 ## Judge rubric
 
-What 5 and 1 mean for each criterion. Score in between by how close the card is to each end.
+What 5 and 1 mean; score in between by closeness to each end.
 
 - **Fit**: 5 = follows every written project rule (CLAUDE.md, AGENTS.md, docs/adr)
   and the platform standards in the brief; 1 = breaks a written project rule without a stated reason.
@@ -122,7 +121,7 @@ Then one bullet per SRP hit and per owner scope dependency from Step 1, if any.
 
 ### 2. Assumptions
 
-Only if the user said to just go, or a caller is set. One bullet per assumption.
+Only if the user said to just go, or a caller is set. One bullet each.
 
 ### 3. All options
 
@@ -141,7 +140,7 @@ Use `Merged into #n` only when a row shares the main pattern of an earlier row #
 
 ### 4. Kept options
 
-Only the kept options, one row each in label order.
+Kept options only, one row each in label order.
 Put each top option's marker from Counts after its label, like `C ⭐ top 1`.
 One sentence per How it works cell and one phrase per When to choose cell.
 Total is the option's Total from the score table below.
@@ -166,7 +165,7 @@ Total is the weighted sum of the option's scores by `## Weights`, out of 45.
 ### 5. Kept options in detail
 
 One block per kept option, in label order.
-Every heading ends with the option's Total in parentheses, so the reader never scrolls back to the scores.
+Every heading ends with the option's Total in parentheses, so nobody scrolls back to the scores.
 A top option (Counts) uses the full block, with its marker after the label;
 every other kept option uses the short block.
 
@@ -183,7 +182,7 @@ Full block, for a top option:
 - Pros:
 - Cons:
 - When to choose:
-- Legacy technique & tests (only when Step 1 found an untested legacy target or the SRP check fired): technique and rung from the `legacy-refactoring` skill; new-code tests written first (TDD) covering happy/edge/error; call-site characterization test, or the untested debt; why a cheaper rung is not enough (`Lý do bậc rẻ hơn không đủ`) if it climbs.
+- Legacy technique & tests (only when Step 1 found an untested legacy target or the SRP check fired): technique and rung from the `legacy-refactoring` skill; new-code tests written first (TDD) covering happy/edge/error; call-site characterization test, or the untested debt; why a cheaper rung is not enough (`Why the cheaper rung is not enough`) if it climbs.
 - Effort: S | M | L
 ```
 
@@ -198,7 +197,7 @@ Short block, for every other kept option:
 - Pros: one line.
 - Cons: one line.
 - When to choose: one phrase.
-- Legacy technique (only when the full block would have a Legacy technique & tests line): technique and rung, plus `Lý do bậc rẻ hơn không đủ` if it climbs.
+- Legacy technique (only when the full block would have a Legacy technique & tests line): technique and rung, plus `Why the cheaper rung is not enough` if it climbs.
 - Effort: S | M | L
 ```
 
@@ -220,23 +219,27 @@ Short block, for every other kept option:
 
 Leave out section 7 when a caller is set (`SKILL.md` Step 0).
 
-### 7. Chuyển tiếp
+### 7. Handoff
 
 Only when run alone (no caller set, `SKILL.md` Step 0). Leave it out when a caller is set.
+
+Write this block in the user's language. Keep `Q1`, `T1`, `(a)`,
+`Low`/`Mid`/`High`, `yes`, the symbols, and skill names.
+
 The output ends with this block, so the user picks the option and the next step in one answer:
 
 ```markdown
-Chọn để đi tiếp (trả lời `<nhãn> <số>`, như `C 2`, hoặc `yes`):
+Pick one to go on (answer `<label> <step>`, like `C 2`, or `yes`):
 
-- `1`: implement trực tiếp phương án đã chọn trong session này
-- `2`: chạy `feature-workflow` với phương án đã chọn
-- `3`: chốt yêu cầu bằng `requirements-interview`
-- `4`: đổi phạm vi rồi brainstorm lại
+- `1`: implement the chosen option in this session
+- `2`: run `feature-workflow` with the chosen option
+- `3`: agree the requirements with `requirements-interview`
+- `4`: change the scope, then brainstorm again
 
-Hoặc trả lời tự do.
+Or answer freely.
 ```
 
-- Hide step `3` when the task has the marker `YÊU CẦU ĐÃ CHỐT: requirements-interview` (`SKILL.md` Step 0).
+- Hide step `3` when the task has the marker `AGREED REQUIREMENTS: requirements-interview` (`SKILL.md` Step 0).
   The other steps keep their numbers.
 - Exactly one of `1`, `2`, `3` has ⭐ right after the number, with a one-sentence reason on the same line.
   The first matching rule wins, in this order:
@@ -244,5 +247,5 @@ Hoặc trả lời tự do.
     (the output has Assumptions or a **Close call**).
   - `1` when the recommended option has `Effort: S`.
   - `2` when it has `Effort: M` or `L`.
-- Answer syntax: `<nhãn> <số>` (a label from the kept options plus a step), `yes`, or a free answer.
+- Answer syntax: `<label> <step>` (a label from the kept options plus a step), `yes`, or a free answer.
   `yes` means the recommended option plus the step with ⭐.

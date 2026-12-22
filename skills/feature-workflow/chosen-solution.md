@@ -1,35 +1,34 @@
-# Phương án đã chọn
+# Chosen solution
 
-Phần của skill `feature-workflow`. Đọc ở `## Khởi tạo` của `SKILL.md` khi dòng đầu của args là
-`PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`. Đây là nguồn duy nhất của đường vào này; B1 tới B7 là các mục của
-`SKILL.md` cùng thư mục.
+Read from `## Setup` of `SKILL.md` when the first args line is `CHOSEN SOLUTION: solution-brainstorm`.
+Only source for this entry path; B1-B7 are in `SKILL.md`.
 
-## Nhận diện
+## Detection
 
-Skill `solution-brainstorm` chạy riêng gửi dòng đó khi người dùng chọn `<nhãn> 2` ở phần `Chuyển tiếp`. Phần sau
-dòng đó gồm phần 4-6 của output brainstorm (các phương án giữ lại, chi tiết, `Recommendation`), dòng
-`Người dùng chọn: <nhãn>`, rồi bản yêu cầu đã chốt nếu có (bắt đầu bằng dòng `YÊU CẦU ĐÃ CHỐT: requirements-interview`,
-giữ nguyên dòng đó). Người dùng vừa chọn phương án, nên B2 không brainstorm lại.
+A standalone `solution-brainstorm` sends that line when the user picks `<label> 2` in `Handoff`. After it come
+parts 4-6 of the brainstorm output (kept options, details, `Recommendation`), a `User's pick: <label>` line, then the
+agreed requirements if any (starting with the line `AGREED REQUIREMENTS: requirements-interview`; keep that line).
+B2 does not brainstorm again.
 
-## Khởi tạo
+## Setup
 
-- Có bản yêu cầu đã chốt: `STORY` và `01-requirements.md` lấy theo `agreed-requirements.md` như khi dòng đầu args là
-  dòng `YÊU CẦU ĐÃ CHỐT`.
-- Không có: `STORY` là task người dùng đã nêu cho brainstorm; không xác định được thì hỏi, không đoán.
-- Mọi việc khác của `## Khởi tạo` vẫn chạy: phân loại bàn giao theo `deliverable-routing.md`, `SLUG`, `DIR`, kiểm nhánh
-  và thay đổi chưa commit, plan mode.
+- With agreed requirements: take `STORY` and `01-requirements.md` per `agreed-requirements.md`, as if the first args
+  line were `AGREED REQUIREMENTS`.
+- Without: `STORY` is the task the user gave the brainstorm; if it cannot be identified, ask, do not guess.
+- The rest of `## Setup` still runs, including `deliverable-routing.md`, `SLUG`, `DIR`, branch and uncommitted-change
+  checks and plan mode.
 
 ## B1
 
-- Có bản yêu cầu đã chốt: B1 chỉ xác nhận, theo `agreed-requirements.md`.
-- Không có: B1 phỏng vấn đầy đủ như thường.
-- Ở bước xác nhận mà người dùng sửa yêu cầu: hỏi đúng một câu "giữ phương án `<nhãn>` (`1`) hay so lại ở B2 (`2`)".
-  Người dùng không sửa thì không hỏi.
+- With agreed requirements: B1 only confirms, per `agreed-requirements.md`.
+- Without: B1 runs the full interview as usual.
+- If the user corrects the requirements at confirmation: ask exactly one question, "keep option `<label>` (`1`) or
+  compare again in B2 (`2`)". Without corrections, do not ask.
 
 ## B2
 
-- Giữ phương án (hoặc không hỏi): không gọi `solution-brainstorm`. Ghi phần 4-6 nhận được cùng dòng
-  `Người dùng chọn: <nhãn>` vào `02-solution.md` (plan mode: mục `## 02-solution.md` của `PLAN_FILE`), rồi sang B3;
-  B3 dùng phương án đó qua bước 0 có sẵn.
-- Chọn so lại: B2 chạy như thường (gọi `solution-brainstorm` ở chế độ caller); bỏ phần nhận được và dòng
-  `Người dùng chọn` cũ.
+- Keep the option (or not asked): do not call `solution-brainstorm`. Write the received parts 4-6 and the
+  `User's pick: <label>` line into `02-solution.md` (plan mode: the `## 02-solution.md` section of `PLAN_FILE`), then
+  go to B3, which uses that option through its step 0.
+- Compare again: B2 runs as usual (calls `solution-brainstorm` in caller mode); drop the received parts and the old
+  `User's pick` line.

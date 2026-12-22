@@ -1,81 +1,79 @@
 # Comment policy
 
-Nguồn duy nhất cho quy tắc comment trong code do workflow viết hoặc sửa.
-Đọc bởi `/solution-brainstorm` (skeleton và bước implement ngay sau brainstorm), `/feature-workflow` (B4),
-agent `fw-4-implement` và agent `fw-6-review`.
-Sửa quy tắc ở đây, không chép lại vào skill hay agent.
+Single source of comment rules for code a workflow writes or edits.
+Read by `/solution-brainstorm` (skeletons and the implement step right after), `/feature-workflow` (B4),
+agent `fw-4-implement` and agent `fw-6-review`.
+Change rules here; do not copy them into a skill or agent.
 
-## Mặc định
+## Default
 
-Không comment. Trước khi định viết comment: đổi tên biến/hàm, tách hàm, đơn giản hoá logic để code tự
-giải thích. Chỉ khi vẫn còn điều code không thể hiện được thì mới comment.
+No comment. First rename, extract a function or simplify so the code explains itself. Comment only what the code
+still cannot express.
 
-## Thay comment WHY
+## Replace a WHY comment
 
-Trước khi giữ một comment WHY, thử lần lượt từng cách dưới đây; cách đầu tiên chứa được điều cần nói thì
-dùng nó và bỏ comment:
+Before keeping a WHY comment, try in order; the first that can hold the point replaces it:
 
-1. Đặt tên: đổi tên hoặc tách hàm, hằng, biến để tên nói ra ràng buộc.
-2. Viết test fail khi ràng buộc bị vỡ, đặt tên test theo ràng buộc đó.
-3. Ghi lý do vào commit message của thay đổi.
+1. Naming: rename or extract a function, constant or variable so the name states the constraint.
+2. Write a test that fails when the constraint breaks, named after the constraint.
+3. Put the reason in the change's commit message.
 
-Chỉ khi cả ba không chứa được thì mới giữ comment, và comment phải thuộc mục "Được giữ".
+Keep it only when none can hold it, and it falls under "Kept".
 
-## Được giữ (chỉ WHY)
+## Kept (WHY only)
 
-- Giới hạn ẩn của API/thiết bị mà tên và test không thể hiện được.
-- Workaround: kèm link issue và điều kiện gỡ bỏ.
+- Hidden API or device limits that names and tests cannot express.
+- Workaround: with an issue link and the removal condition.
 - License header.
-- Doc API công khai khi convention của dự án đích yêu cầu.
-- `TODO` kèm issue (`TODO(#123)`, mã issue hoặc URL).
-- Marker `// pseudo` trong skeleton của `/solution-brainstorm` khi không chắc API.
+- Public API docs when the target project's convention requires them.
+- `TODO` with an issue (`TODO(#123)`, issue key or URL).
+- The `// pseudo` marker in `/solution-brainstorm` skeletons when unsure of an API.
 
-## Không viết
+## Do not write
 
-- Comment lặp lại code (`// increment i`, `// return result`, `// constructor`).
-- Nhãn, banner, phân đoạn (`// ===== Helpers =====`, `// region`).
-- Changelog trong code (`// fixed ...`, `// sửa lỗi ...`, `// added for ...`) - lịch sử đã có ở git.
-- Tên tác giả, ngày tháng.
+- Comments repeating the code (`// increment i`, `// return result`, `// constructor`).
+- Labels, banners, sections (`// ===== Helpers =====`, `// region`).
+- Changelogs in code (`// fixed ...`, `// bugfix ...`, `// added for ...`): git has the history.
+- Author names, dates.
 - Commented-out code.
-- TODO không có issue đi kèm.
-- Doc comment chỉ nhắc lại tên hàm và tham số trên code nội bộ.
+- TODO without an issue.
+- Doc comments only restating the function name and parameters on internal code.
 
-## Ví dụ
+## Examples
 
 ```kotlin
-// Xấu: lặp code
+// Bad: repeats the code
 // Check if user is adult
 if (user.age >= 18) { ... }
 
-// Tốt: tên tự giải thích, không cần comment
+// Good: the name explains itself
 if (user.isAdult) { ... }
 
-// Tốt: WHY mà code không thể hiện
+// Good: a WHY the code cannot express
 // Firmware v2 drops packets under 20 ms apart (issue #312)
 delay(MIN_PACKET_GAP)
 ```
 
-## Phạm vi
+## Scope
 
-Áp dụng cho code bạn viết hoặc sửa, gồm cả comment có sẵn trong mọi function/block mà diff đổi: đọc lại
-chúng, xoá hoặc sửa comment không còn đúng với code sau thay đổi. Không xoá comment có sẵn ngoài các
-function/block đó. Không áp dụng cho báo cáo markdown trong `.workflows/`.
+Covers code you write or edit, including existing comments in every function or block the diff changes: reread
+them; delete or fix comments no longer true after the change. Do not delete existing comments outside those
+functions or blocks. Not for markdown reports in `.workflows/`.
 
-## Mức độ khi review
+## Review severity
 
-| Mức | Khi nào |
+| Severity | When |
 |---|---|
-| Major | Commented-out code, hoặc comment thừa lặp lại có hệ thống (từ 3 chỗ trong diff) |
-| Major | Comment sai sự thật (stale) trong code bị đổi |
-| Minor | Comment thừa lẻ tẻ |
+| Major | Commented-out code, or redundant comments repeated systematically (3 or more places in the diff) |
+| Major | A false (stale) comment in changed code |
+| Minor | Occasional redundant comments |
 
-Comment WHY đúng mục "Được giữ" thì không phải finding.
+A WHY comment allowed by "Kept" is not a finding.
 
-## Kiểm máy
+## Machine check
 
-`comment-check.sh` (cùng thư mục với file này) liệt kê mọi dòng comment được thêm trong `BASE..HEAD`:
-chạy `sh <đường dẫn tuyệt đối tới comment-check.sh> <BASE>` trong repo đích. Mỗi hit là một dòng
-`<file>:<line>: <comment>` kèm gợi ý; exit 0 khi không có hit, 1 khi có hit, 2 khi sai cách gọi.
-Script bỏ qua các dòng nó nhận ra chắc chắn là được giữ (license, `TODO` kèm issue, `pseudo`, directive
-của tool, shebang); các hit còn lại vẫn được đánh giá theo file này. Script không thấy comment stale:
-phần đó vẫn kiểm bằng cách đọc theo mục "Phạm vi".
+`comment-check.sh` (next to this file) lists every comment line added in `BASE..HEAD`:
+run `sh <absolute path to comment-check.sh> <BASE>` in the target repo. Each hit is one line
+`<file>:<line>: <comment>` with a hint; exit 0 with no hits, 1 with hits, 2 on wrong usage.
+It skips lines it surely recognizes as kept (license, `TODO` with an issue, `pseudo`, tool directives, shebang);
+other hits are still judged by this file. It does not see stale comments: check those by reading, per "Scope".

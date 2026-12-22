@@ -1,32 +1,29 @@
-# Yêu cầu đã chốt
+# Agreed requirements
 
-Phần của skill `feature-workflow`. Đọc ở `## Khởi tạo` của `SKILL.md` khi dòng đầu của args là
-`YÊU CẦU ĐÃ CHỐT: requirements-interview`. Đây là nguồn duy nhất của đường vào này; B1 tới B7 là các mục của
-`SKILL.md` cùng thư mục.
+Read from `## Setup` of `SKILL.md` when the first args line is `AGREED REQUIREMENTS: requirements-interview`.
+Only source for this entry path; B1-B7 are in `SKILL.md`.
 
-## Nhận diện
+## Detection
 
-Skill `requirements-interview` chạy riêng gửi dòng đó khi người dùng chọn chuyển sang `feature-workflow` ở bước chốt.
-Phần sau dòng đó là bản yêu cầu người dùng đã xác nhận, theo `## Output` của skill đó. Người dùng vừa xác nhận nó,
-nên B1 không phỏng vấn lại.
+A standalone `requirements-interview` sends that line when the user chooses `feature-workflow` at confirmation.
+After it come the requirements the user just confirmed, per the skill's `## Output`, so B1
+does not interview again.
 
-Bản yêu cầu thiếu bảng AC, bảng AC còn ô trống, hoặc thiếu trường `UI`: bỏ dòng đánh dấu, dùng cả phần còn lại làm
-`STORY` và chạy B1 như thường.
+No AC table, an empty cell in it, or no `UI` field: drop the marker line, use the rest as `STORY` and run B1 normally.
 
-## Khởi tạo
+## Setup
 
-`STORY` = mục tiêu của bản yêu cầu. Mọi việc khác của `## Khởi tạo` vẫn chạy với `STORY` đó: phân loại bàn giao theo
-`deliverable-routing.md`, `SLUG`, `DIR`, kiểm nhánh và thay đổi chưa commit, plan mode.
+`STORY` = the goal of the requirements. The rest of `## Setup` still runs on that `STORY`: deliverable classification
+per `deliverable-routing.md`, `SLUG`, `DIR`, branch and uncommitted-change checks, plan mode.
 
 ## B1
 
-1. Bỏ bước 1 của B1: không gọi `requirements-interview`. Ghi nguyên bản yêu cầu, bỏ dòng đánh dấu, vào
-   `01-requirements.md` (chưa có `Trạng thái: xong`). Ở plan mode thì ghi vào mục `## 01-requirements.md` của
-   `PLAN_FILE` theo `plan-mode.md`.
-2. Làm bước 2 của B1 như thường.
-3. Làm bước 3 của B1, nhưng bản tóm tắt chỉ gồm các dòng của bước 2 và đường dẫn tới `01-requirements.md` (hay tên
-   mục trong `PLAN_FILE`), vì phần của skill người dùng vừa xác nhận. Người dùng sửa yêu cầu thì cập nhật file; câu
-   trả lời mở thêm quyết định thì hỏi tiếp theo `questions.md` của skill `requirements-interview`.
+1. Skip step 1 of B1: do not call `requirements-interview`. Write the requirements verbatim, without the marker line,
+   into `01-requirements.md` (no `Status: done` yet); in plan mode, into the `## 01-requirements.md` section of
+   `PLAN_FILE` per `plan-mode.md`. The file always has a `## Applied standards` heading, even when the value is `none`.
+2. Do step 2 of B1 as usual.
+3. Do step 3 of B1, but the summary holds only the step 2 lines and the path to `01-requirements.md` (or the section
+   name in `PLAN_FILE`), since the user just confirmed the skill's part. Update the file on a correction; if an answer
+   opens a new decision, keep asking per `questions.md` of skill `requirements-interview`.
 
-Luật còn lại của B1 không đổi: bảng AC còn ô trống, hoặc thiếu trường `UI` thì chưa ghi `Trạng thái: xong` và chưa
-sang B2.
+The other B1 rules of `SKILL.md` still apply.

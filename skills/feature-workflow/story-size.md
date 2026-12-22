@@ -1,69 +1,68 @@
-# Quy mô story
+# Story size
 
-Đọc bởi `/feature-workflow` từ B1 (chọn quy mô) và ở mỗi bước có dòng trong `## Rút gọn`. Luật chọn quy
-mô và các rút gọn chỉ nằm ở đây; thêm một rút gọn mới là thêm một dòng vào `## Rút gọn`, không sửa luật
-trong `SKILL.md`.
+Read by `/feature-workflow` from B1 (picking the size) and at each step with a row in `## Reductions`. The size rules
+and reductions live only here.
 
-## Chọn quy mô
+## Pick the size
 
-B1 ghi `Quy mô: <nhỏ|vừa|lớn> - <lý do>` vào bản tóm tắt và `01-requirements.md`; người dùng xác nhận
-cùng bản tóm tắt.
+B1 writes `Story size: <small|medium|large> - <reason>` into the summary and `01-requirements.md`; the user confirms it
+with the summary.
 
-Ngay dưới dòng đó, B1 ghi dòng `Các bước: B1-B7; rút gọn: <tên các việc trong ## Rút gọn có cột Quy mô
-khớp quy mô đã chọn, hoặc không>; B7: <lấy bằng chứng UI | không yêu cầu bằng chứng | không có UI>` để người dùng
-thấy trước việc nào bị cắt bớt (`UI: không` thì `không có UI`; còn lại `Bằng chứng UI: không` thì
-`không yêu cầu bằng chứng`). Rút gọn của `mọi quy mô` tuỳ lúc chạy nên không liệt kê. Story loại `code` không bao giờ có
-dòng `Các bước` thiếu B4, B5 hay B6 (`## Không bao giờ bỏ`).
+Right below, B1 writes `Planned steps: B1-B7; reductions: <names of the work in ## Reductions whose Story size column
+matches the picked size, or none>; B7: <capture UI evidence | no evidence requested | no UI>` so the user sees up front
+what gets trimmed (`UI: none` gives `no UI`; else `UI evidence: none` gives `no evidence requested`). `every size`
+reductions depend on the run, so they are not listed. A `code` story never has a `Planned steps` line without B4, B5
+or B6 (`## Never skipped`).
 
-| Quy mô | Khi nào |
+| Story size | When |
 |---|---|
-| `nhỏ` | Chạm tối đa 3 file, không đổi public API hay data (schema, format lưu, migration), rủi ro thấp: sai thì dễ thấy và dễ revert |
-| `vừa` | Không phải `nhỏ` hay `lớn` |
-| `lớn` | Chạm nhiều module, đổi public API hay data, hoặc rủi ro cao (bảo mật, tiền, mất dữ liệu) |
+| `small` | Touches at most 3 files, changes no public API or data (schema, stored format, migration), low risk: a mistake is easy to see and revert |
+| `medium` | Neither `small` nor `large` |
+| `large` | Touches many modules, changes public API or data, or high risk (security, money, data loss) |
 
-Xét theo số file dự kiến chạm, có đổi public API hay data không, và rủi ro; một tiêu chí rơi vào mức cao
-hơn thì lấy mức cao hơn. Mặc định khi không rõ quy mô: `vừa` (giữ hành vi đầy đủ).
+Judge by the expected number of files, public API or data changes, and risk; if one criterion falls in a
+higher level, take the higher. Default when unclear: `medium` (full behavior).
 
-Một Blocker từ review (B6) nâng story lên `vừa` cho phần còn lại của run: ghi `Quy mô: vừa - nâng
-do Blocker <file:line>` vào file Ra của bước đó và không dùng các rút gọn chỉ dành cho `nhỏ` nữa. Một
-Blocker nâng story lên `vừa`, không hạ quy mô `lớn`.
+A review Blocker (B6) raises the story to `medium` for the rest of the run: write
+`Story size: medium - raised by Blocker <file:line>` into that step's Out file and stop using `small`-only reductions.
+A Blocker raises to `medium`; it never lowers `large`.
 
-## Rút gọn
+## Reductions
 
-Mỗi dòng là một rút gọn; cột `Quy mô` ghi quy mô được dùng nó. Thêm một rút gọn mới là thêm một dòng.
+Column `Story size` is the size that may use the reduction. Add one as a row, without changing rules in `SKILL.md`.
 
-| Bước/việc | Quy mô | Rút gọn | Lý do ghi `bỏ qua:` |
+| Step or work | Story size | Reduction | Reason after `skipped:` |
 |---|---|---|---|
-| B2 tìm giải pháp | `nhỏ` | Chạy profile `nhỏ` của `### Profiles` trong `solution-brainstorm` (chỉ lens `conventions`, không web, survey chỉ file yêu cầu), truyền qua dòng `SIZE:` ở args. B2 ở mọi quy mô đã chạy mode `inline` (0 subagent) của `### Execution` nhờ dòng `CALLER:`, nên rút gọn này chỉ bớt lens và web. Vẫn chạy B2, không bỏ | `—` |
-| B3 bước 1-2 (chọn phương án) | `nhỏ` | Chỉ có một phương án thì bỏ bước 1-2, dùng phương án đó | `bỏ qua: nhỏ, chỉ một phương án` |
-| B5 lệnh build và test | mọi quy mô | Chạy tập con lệnh chỉ khi `Lệnh build và test` có mapping đường dẫn → lệnh rõ ràng và mọi file của `git diff --name-only BASE..HEAD` khớp mapping; không có mapping hoặc không chắc thì chạy hết | `bỏ qua: <lệnh> không khớp file đổi` |
+| B2 solution | `small` | Run profile `small` of `### Profiles` in `solution-brainstorm` (lens `conventions` only, no web, survey only the requirements file), passed through the `SIZE:` line in args. B2 at every size already runs mode `inline` (0 subagents) of `### Execution` thanks to the `CALLER:` line, so this only drops lenses and web. B2 still runs | `—` |
+| B3 steps 1-2 (option pick) | `small` | With only one option, skip steps 1-2 and use it | `skipped: small, only one option` |
+| B5 build and test commands | every size | Run a command subset only when `Build and test commands` has an explicit path → command mapping and every file of `git diff --name-only BASE..HEAD` matches it; no mapping or unsure: run all | `skipped: <command> matches no changed file` |
 
-## Không bao giờ bỏ
+## Never skipped
 
-B2 không bao giờ bị bỏ hẳn, ở mọi quy mô. B4, B5 và B6 không bao giờ bị bỏ khi code đổi, ở mọi quy mô:
-rút gọn chỉ thu hẹp phạm vi của chúng (commit được review, lệnh được chạy), không bỏ cả bước.
-B4 không chạy test, build hay lint ở mọi quy mô: test viết ở B4 chạy lần đầu ở B5, nên B5 là lần kiểm đầu tiên
-của code, không phải rút gọn được bỏ.
-Không chắc một rút gọn có áp dụng không thì không rút gọn.
+B2 is never dropped, at any size. B4, B5 and B6 are never skipped when code changes, at any size: reductions
+only narrow their scope (commits reviewed, commands run), never drop a whole step.
+B4 runs no test, build or lint at any size: tests written in B4 first run in B5, so B5 is the first check of the code,
+not a reduction to drop.
+Unsure whether a reduction applies: do not apply it.
 
-## Ghi bỏ qua
+## Recording a skip
 
-Mỗi việc bị bỏ ghi một dòng `bỏ qua: <lý do>` vào file Ra của bước đó (ví dụ `03-plan.md` cho B3,
-`06-review.md` cho B6), kèm tên việc. `Làm tiếp` coi việc đó là xong: dòng `bỏ qua:` thay cho kết quả của
-việc, không chạy lại nó.
+Each dropped work gets a `skipped: <reason>` line with its name in that step's Out file (e.g. `03-plan.md` for
+B3, `06-review.md` for B6). `Resume` treats it as done: the `skipped:` line stands for the result and nothing is
+rerun.
 
-## Số subagent
+## Subagent count
 
-Số subagent tối đa cho một story `nhỏ`, giả định không UI và `fw-6-review` chạy đúng một lần (B6). B6 không có
-bước kiểm phát hiện: mọi phát hiện đi thẳng vào danh sách sửa. Không bước nào kiểm diff riêng: `fw-6-review` kiểm
-test bị xoá hay nới lỏng và file ngoài yêu cầu trong cùng lần review. B6 có sửa phát hiện thì thêm một
-`fw-4-implement` và một `fw-5-verify`. `fw-0-blocker` chỉ spawn khi có dòng bị chặn
-nên không tính. Số này dùng trong PR; wall time chưa đo.
+Maximum subagents for a `small` story, assuming no UI and `fw-6-review` run exactly once (B6). B6 has no
+finding-check step: every finding goes straight into the fix list. No step checks a diff separately: `fw-6-review`
+checks deleted or loosened tests and files outside the requirements in the same review. A B6 fix adds one
+`fw-4-implement` and one `fw-5-verify`. `fw-0-blocker` is spawned only for blocked lines, so it is not counted.
+PRs use this number; wall time is unmeasured.
 
-| | B1 | B2 | B3 | B4 | B5 | B6 | Tổng |
+| | B1 | B2 | B3 | B4 | B5 | B6 | Total |
 |---|---|---|---|---|---|---|---|
-| Trước | 0 | 1 generator | 1 `fw-3-plan` + 1 reviewer kế hoạch | 1 `fw-4-implement` | 1 `fw-5-verify` | 1 `fw-6-review` | 6 |
-| Sau | 0 | 0 (mode `inline`, viết inline) | 1 `fw-3-plan` | 1 `fw-4-implement` | 1 `fw-5-verify` | 1 `fw-6-review` (+ 1 `fw-4-implement`, 1 `fw-5-verify` khi có sửa) | 4-6 |
+| Before | 0 | 1 generator | 1 `fw-3-plan` + 1 plan reviewer | 1 `fw-4-implement` | 1 `fw-5-verify` | 1 `fw-6-review` | 6 |
+| After | 0 | 0 (mode `inline`, written inline) | 1 `fw-3-plan` | 1 `fw-4-implement` | 1 `fw-5-verify` | 1 `fw-6-review` (+ 1 `fw-4-implement`, 1 `fw-5-verify` if fixing) | 4-6 |
 
-Không có sửa ở B6: 1 `fw-3-plan`, 1 `fw-4-implement`, 1 `fw-5-verify`, 1 `fw-6-review` (tối đa 4). Có sửa ở B6:
-thêm 1 `fw-4-implement` và 1 `fw-5-verify` (tối đa 6).
+Without a B6 fix: 1 `fw-3-plan`, 1 `fw-4-implement`, 1 `fw-5-verify`, 1 `fw-6-review` (at most 4). With a B6 fix: one
+more `fw-4-implement` and `fw-5-verify` (at most 6).

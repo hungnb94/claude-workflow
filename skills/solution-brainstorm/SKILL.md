@@ -5,18 +5,18 @@ description: Brainstorms solution options for a coding task, compares their trad
 
 # Solution Brainstorm
 
-Think through a coding task before any code is written.
+Think a coding task through before any code.
 Produce many options, keep the best few (counts in `templates.md`), recommend one, and stop to ask the user.
 
-The output follows the user's language. Keep technical terms in English.
+The output follows the user's language. Keep technical terms in English. Fixed labels stay in English.
 
 Read-only until the user picks a next step in Step 6: do not edit files, and do not write implementation code.
-Write every card yourself in this session; do not hand the cards to another agent.
+Write every card yourself in this session, never through another agent.
 Do not start any other workflow on your own; start one only when the user's answer to the last message chooses it.
 
 ## Source priority
 
-When sources disagree, follow the priority in step 4 of `standards-lookup.md`; that list is the only one.
+When sources disagree, follow the priority in step 4 of `standards-lookup.md`, the only list.
 A pattern found only in the existing code is not a project convention,
 so an option that copies one the standards name as an anti-pattern
 or outdated gets the cap in `## Weights` of `templates.md`.
@@ -29,13 +29,13 @@ Label it **Trade-off** and name the rule it breaks.
 ### Step 0. Get the task
 
 The task is `$ARGUMENTS`.
-A caller that invokes this skill on its own, the model or another skill, passes a one-line task summary as the argument.
+A caller (the model or another skill) passes a one-line task summary as the argument.
 If `$ARGUMENTS` is empty or only spaces, ask the user what to solve.
 Do not guess a task.
 
 Pick the profile from `### Profiles` in `templates.md` Counts: read the `SIZE:` line of the argument
-and take the row whose **Chọn khi** matches; with no `SIZE:` line, the profile is `default`.
-`### Execution` next to it says the mode is always `inline`: you write the cards yourself at every profile.
+and take the row whose **Choose when** matches; with no `SIZE:` line, the profile is `default`.
+`### Execution` sets mode `inline` for every profile: you write the cards yourself.
 
 When the argument contains the line `CALLER: feature-workflow`,
 the calling workflow has already agreed the requirements with the user and picks the option itself.
@@ -43,7 +43,7 @@ Then Read the requirements file the argument names, skip Step 3 and section 7 at
 and write an **Assumptions** list (including the migration choice from Step 2, if any).
 The requirements file and the Assumptions take the place of the Step 3 answers.
 
-When the first line of the argument is `YÊU CẦU ĐÃ CHỐT: requirements-interview`,
+When the first line of the argument is `AGREED REQUIREMENTS: requirements-interview`,
 the user has already confirmed the requirements in `requirements-interview`.
 Drop that line, use the rest (the confirmed requirements) as the task,
 and remember the requirements are agreed: Step 6 hides the `requirements-interview` choice
@@ -52,11 +52,11 @@ This does not set the caller mode.
 
 ### Step 1. Survey and detect
 
-Profile `nhỏ` with a caller set (Step 0): survey only the requirements file and do not Read source.
-Take the code around the target from `File hoặc khu vực liên quan` and `Impact và rủi ro bug`,
+Profile `small` with a caller set (Step 0): survey only the requirements file and do not Read source.
+Take the code around the target from `Related files or areas` and `Impact and bug risk`,
 and the untested legacy mark, the SRP check, the owner scope check, and the outdated signals (Step 2)
-from `Impact và rủi ro bug` and `Các quyết định`.
-When the file says nothing about a check, write the Assumption `chưa kiểm <check>: file yêu cầu không ghi`
+from `Impact and bug risk` and `Decisions`.
+When the file says nothing about a check, write the Assumption `not checked <check>: the requirements file does not say`
 instead of reading code or dropping the check silently.
 
 Otherwise:
@@ -75,12 +75,12 @@ Otherwise:
   if missing, Glob `**/legacy-refactoring/SKILL.md`.
   Read `techniques.md` next to it (`legacy-refactoring/techniques.md`) for a technique's steps.
   If it cannot be read, say so and continue.
-  Use `Mũ: feature` techniques only when the task adds behavior;
-  for a pure refactor use only `Mũ: chung` techniques (Two Hats).
-- Apply the SRP check (`## Kiểm tra SRP` in the `legacy-refactoring` rules) to every class
+  Use `Hat: feature` techniques only when the task adds behavior;
+  for a pure refactor use only `Hat: any` techniques (Two Hats).
+- Apply the SRP check (`## SRP check` in the `legacy-refactoring` rules) to every class
   and function the task changes, tested or not.
   Note each hit (file:line, test net or not) in Context.
-- Apply the owner scope check (`## Kiểm tra phạm vi owner` in the `legacy-refactoring` rules)
+- Apply the owner scope check (`## Owner scope check` in the `legacy-refactoring` rules)
   to every lifecycle, listener, or scope dependency the task adds or rebinds.
   Note its owners (narrow to wide, with cause) in Context.
 
@@ -125,15 +125,14 @@ Do not score, rank, or recommend yet: that is Step 5.
 
 Merge the cards into part 3 in lens order.
 Always write as many options as **Options** in its Counts.
-No shortcut for easy tasks: a profile cuts work, never the number of rows.
-A row that shares the main pattern of an earlier row #n stays as its own row,
-marked `Merged into #n`; the row count never changes.
+Easy tasks get no shortcut: a profile cuts work, never the number of rows.
+A row sharing the main pattern of earlier row #n stays, marked `Merged into #n`; the row count never changes.
 
 ### Step 5. Converge
 
 Judge every option against the criteria in `templates.md` and give each a verdict.
 Keep as many as **Kept** in its Counts.
-The kept options differ in main pattern, follow the investment rule in Counts,
+Kept options differ in main pattern, follow the investment rule in Counts,
 and include at least one option that follows the platform standards.
 
 Score the kept options yourself, in one pass in label order (A first):
@@ -141,13 +140,13 @@ Score the kept options yourself, in one pass in label order (A first):
 1. Read each option from its card in the `## Option card` shape of `templates.md`
    (the one you wrote in Step 4),
    without its Knowledge line (a source pointer, not part of the mechanism).
-   Put any Trade-off, `nợ SRP`, or `Lý do scope rộng hơn` from its Reason cell into Breaks written rule.
+   Put any Trade-off, `SRP debt`, or `Wider scope reason` from its Reason cell into Breaks written rule.
 2. Read `## Criteria`, `## Weights`, and `## Judge rubric` in `templates.md`.
    Score one criterion at a time across all kept options, in criterion order, 1-5, where 5 is always the best end.
    Judge the mechanism, not the writing: a longer or more confident card earns nothing for its length.
 3. When a card makes a claim about the codebase that changes a score, check it.
    When a caller is set (Step 0), do not Read or Grep source: rely on the `file:line` in the card,
-   or on the requirements file when profile `nhỏ` does not Read source;
+   or on the requirements file when profile `small` does not Read source;
    a claim without evidence earns no points in criterion 1.
    Without a caller, check the claim with Read or Grep; a false claim lowers criterion 1 and says so in the Reason.
 4. Apply the cap in `## Weights` to an option that copies a pattern the standards in your Context notes name as an anti-pattern
@@ -162,19 +161,19 @@ Score the kept options yourself, in one pass in label order (A first):
    for the `Top 2:` line of the Recommendation.
 
 Untested legacy: A uses the cheapest sufficient rung of the catalog's cost ladder.
-Any later option that climbs a rung states why the cheaper rung is not enough (`Lý do bậc rẻ hơn không đủ`).
+Any later option that climbs a rung states why the cheaper rung is not enough (`Why the cheaper rung is not enough`).
 Every option that changes untested code writes characterization tests for the touched part first
 and refactors that part in its own `refactor` commit
-before the feature commit (`## Code cũ bị chạm` in the `legacy-refactoring` rules).
+before the feature commit (`## Touched legacy code` in the `legacy-refactoring` rules).
 
 SRP check fired: drop any option that puts a new responsibility into the target.
 A follows the check's cheapest reaction that still refactors the touched part.
 Keep an in-place option without that refactor only when the user agreed to it (`/feature-workflow` B1, or Step 3 here),
-which the requirements file records as a `Sửa tại chỗ được đồng ý` line;
-it names its `nợ SRP` in its Reason cell and scores lower on criterion 7.
+which the requirements file records as an `In-place fix agreed` line;
+it names its `SRP debt` in its Reason cell and scores lower on criterion 7.
 
 Owner scope check fired: drop any option that reaches its owner through a wider object.
-A wider-owner option writes `Lý do scope rộng hơn` in its Reason cell.
+A wider-owner option writes `Wider scope reason` in its Reason cell.
 
 ### Step 6. Write, stop, and act on the answer
 
@@ -183,7 +182,8 @@ Fill in the `templates.md` output.
 Use the project language for skeletons.
 Keep each skeleton short and follow the comment policy: no comments except `// pseudo` when you are unsure of an API.
 
-End with the recommendation and section 7 of `templates.md`, so the user picks the option and the next step in one message.
+End with the recommendation and section 7 of `templates.md`, so one message picks option
+and next step.
 When the session is in plan mode and no caller is set, read `plan-mode-handoff.md` (next to this file)
 and ask for the next step the way it says, before any plan approval.
 Then stop, and do nothing until the user answers.
@@ -193,12 +193,14 @@ When a caller is set (Step 0), leave out section 7 and hand control back to the 
 Act on a valid answer in the same turn, without asking again:
 
 - `yes`: the recommended option plus the step marked ⭐.
-- `<nhãn> 1`: implement that option by `direct-implement.md` (next to this file), writing the code by `comment-policy.md`.
-- `<nhãn> 2`: call `workflow:feature-workflow`.
-  The first line of the args is `PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`.
-  Then parts 4-6 of this output, the line `Người dùng chọn: <nhãn>`,
-  and the agreed requirements if there are any, starting again with the line `YÊU CẦU ĐÃ CHỐT: requirements-interview`.
-- `<nhãn> 3`: call `workflow:requirements-interview` with the task and that option as context.
+- `<label> 1`: implement that option by `direct-implement.md` (next to this file), writing the code by
+  `comment-policy.md`.
+- `<label> 2`: call `workflow:feature-workflow`.
+  The first line of the args is `CHOSEN SOLUTION: solution-brainstorm`.
+  Then parts 4-6 of this output, the line `User's pick: <label>`,
+  and the agreed requirements if there are any, starting again with the line
+  `AGREED REQUIREMENTS: requirements-interview`.
+- `<label> 3`: call `workflow:requirements-interview` with the task and that option as context.
 - `4` or a free answer: ask what to change, then run again from Step 3.
 - A label that is not among the kept options, or step `3` while it is hidden (Step 0): ask again and run nothing.
 - The next skill fails: report the error and stop.

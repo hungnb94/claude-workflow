@@ -1,15 +1,16 @@
-# Thư mục ticket
+# Ticket folder
 
-Ticket nằm ngoài repo, gom mọi project về một chỗ:
+Tickets live outside the repo, all projects in one place:
 
 - `ROOT` = `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.workflows/`.
-- `PROJECT` = `<owner>/<repo>` lấy từ `git remote get-url origin`, bỏ host và đuôi `.git`; hỗ trợ dạng
-  `git@host:owner/repo.git` và `https://host/owner/repo.git`. Không có `origin` thì
-  `local/<tên thư mục repo root>`.
-- `DIR` = `<ROOT><PROJECT>/<SLUG>/`, luôn dùng đường dẫn tuyệt đối.
+- `PROJECT` = `<owner>/<repo>` from `git remote get-url origin`, without host and `.git`; supports
+  `git@host:owner/repo.git` and `https://host/owner/repo.git`. Without `origin`: `local/<repo root folder name>`.
+- `DIR` = `<ROOT><PROJECT>/<SLUG>/`, always an absolute path.
 
-## Chuyển ticket cũ
+## Moving an old ticket
 
-`DIR` không có file mà `<repo root>/.workflows/<SLUG>/` (chỗ lưu cũ) có file: hỏi người dùng có chuyển
-sang `DIR` không. Không tự chuyển, không đọc song song hai chỗ; người dùng không chuyển thì đi tiếp như `DIR` trống
-(ticket mới ở `DIR`), không đọc chỗ cũ.
+`DIR` has no files but `<repo root>/.workflows/<SLUG>/` (the old location) does: ask the user whether to move them to
+`DIR`. Before asking: if the old location has step files but its `01-requirements.md` is missing or has no
+`## Applied standards` heading line, do not ask or move; stop as in step 1 of `## Resume` of
+[`resume.md`](resume.md). Never move on your own and never read both places; if the user declines, go on with `DIR`
+empty (a new ticket in `DIR`) without reading the old location.

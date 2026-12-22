@@ -1,129 +1,133 @@
 ---
 name: requirements-interview
-description: Phỏng vấn người dùng bằng question card để chốt yêu cầu và AC đo được của một story trước khi code. Dùng khi người dùng gõ /requirements-interview, "chốt yêu cầu", "lấy yêu cầu", "grill", "grill me", "hỏi kỹ yêu cầu", muốn stress-test một ý tưởng hay kế hoạch, hoặc khi /feature-workflow B1 gọi. Không dùng để tìm giải pháp (solution-brainstorm) hay viết ticket (issue-writing).
-argument-hint: <story hoặc Jira key>
+description: Interviews the user with question cards to agree a story's requirements and measurable AC before coding. Use when the user types /requirements-interview, "grill", "grill me", asks to pin down requirements or stress-test an idea or plan, or when /feature-workflow B1 calls it. Do not use to find solutions (solution-brainstorm) or write tickets (issue-writing).
+argument-hint: <story or Jira key>
 ---
 
 # Requirements Interview
 
-Chốt yêu cầu của một story bằng cách phỏng vấn người dùng, tự tra code để trả lời những gì code đã có, và chỉ hỏi
-những gì người dùng phải quyết định. Kết quả là bản yêu cầu có AC đo được.
+Agree a story's requirements by interview: look up in code what it already answers, ask only what the user must
+decide. Result: a requirements document with measurable AC.
 
-## Đầu vào
+The output follows the user's language. Keep technical terms in English. Fixed labels stay in English.
 
-- `STORY` = `$ARGUMENTS`. Rỗng thì hỏi người dùng muốn làm gì, không đoán.
-- Có Jira key (kể cả nằm trong URL): dùng skill `jira-lookup` lấy title và description làm `STORY`.
-- Dòng đầu của args là `CALLER: feature-workflow`: chế độ caller. Các dòng kế là `DIR: <đường dẫn>` rồi `STORY`.
-  Không có dòng đó: chạy riêng.
-- Chế độ caller có thêm dòng `PLAN_FILE: <đường dẫn>` (caller đang ở plan mode): mọi chỗ ghi
-  `<DIR>/01-requirements.md` ghi vào mục `## 01-requirements.md` của plan file đó thay thế, không ghi gì vào `DIR`.
+## Input
 
-## Nhận diện chuẩn
+- `STORY` = `$ARGUMENTS`. Empty: ask what they want, do not guess.
+- A Jira key (even inside a URL): use the `jira-lookup` skill; its title and description become `STORY`.
+- First line of args is `CALLER: feature-workflow`: caller mode. Next lines are `DIR: <path>`, then `STORY`.
+  Without that line: run alone.
+- Caller mode plus a `PLAN_FILE: <path>` line (caller in plan mode): everything written to
+  `<DIR>/01-requirements.md` goes into that plan file's `## 01-requirements.md` section instead; nothing goes to `DIR`.
 
-Trước câu hỏi đầu tiên, nhận diện nền tảng qua `platforms.md` theo `standards-lookup.md` (đường dẫn: `<Base directory
-của skill này>/../solution-brainstorm/standards-lookup.md`; không có thì Glob
-`**/solution-brainstorm/standards-lookup.md`) và đọc chuẩn tìm được, rồi đọc [`questions.md`](questions.md) (cùng
-thư mục, `${CLAUDE_SKILL_DIR}/questions.md`). Tự nhận diện và đọc chuẩn, rồi ghi đường dẫn vào `Chuẩn áp dụng`. File
-`questions.md` giữ số câu mỗi vòng, số lựa chọn, luật lựa chọn, khung câu hỏi và cú pháp trả lời; mỗi câu hỏi viết theo
-`## Question card` của file đó.
+## Standards detection
 
-## Phỏng vấn
+Before the first question, detect the platform via `platforms.md` per `standards-lookup.md` (path: `<Base directory
+of this skill>/../solution-brainstorm/standards-lookup.md`; else Glob `**/solution-brainstorm/standards-lookup.md`)
+and read the standards found, then read [`questions.md`](questions.md) (same folder,
+`${CLAUDE_SKILL_DIR}/questions.md`). Detect and read the standards yourself, then record their paths in
+`Applied standards`. `questions.md` holds counts, choice rules, card frame and answer syntax; write every question per
+its `## Question card`.
 
-Phỏng vấn người dùng theo cây quyết định, như skill grilling: hỏi dồn tới khi hai bên hiểu story như nhau. Mỗi vòng
-hỏi mọi câu đã đủ điều kiện để hỏi, chờ trả lời rồi mới tính vòng sau. Câu cha hỏi trước câu con: mỗi câu trả lời mở
-ra câu con về hệ quả của nó (chọn "lưu nháp" thì nháp giữ bao lâu, đăng xuất thì nháp đi đâu), và hỏi tiếp tới khi
-không còn câu con. Đi qua mọi nhánh trong `## Nhánh bắt buộc` của `questions.md` và đóng từng nhánh theo một trong ba
-cách ở đó. Tự tra code (Grep, Glob, Read), không giới hạn lượng đọc, và ghi dữ kiện kèm file:line ngay khi tìm thấy,
-vì kết quả tra quyết định câu hỏi kế. Người trả lời có thể mới vào dự án và gần như không biết gì về code, nên:
+## Interview
 
-- Mọi sự thật có trong code do bạn tra và trả lời. Chỉ hỏi những gì người dùng phải quyết định. Điều bạn tự trả lời
-  vẫn hiện trong khối `Tự tra` của vòng (khung ở `## Question card`), để người dùng gạt đi khi bạn tra sai; người
-  dùng gạt dòng nào thì dòng đó thành câu hỏi ở vòng sau.
-- Story sửa code lệch chuẩn hoặc lẫn trách nhiệm (`## Code cũ bị chạm` của `<Base directory của skill
-  này>/../legacy-refactoring/SKILL.md`): mặc định là characterization test rồi refactor phần chạm tới. Chỉ khi người
-  dùng chọn sửa tại chỗ tối thiểu cho một vùng thì ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc
-  vùng>`; không có dòng đó nghĩa là không đồng ý.
-- Với mỗi constant, flag, config key hay rule story đổi hoặc đặt sau toggle, grep **mọi** tham chiếu
-  (production code, UI, service, test, config/JSON): tìm tên đầy đủ hoặc import trước, rồi literal value khi code
-  chép giá trị (ví dụ `5 * 60`, `300_000`). Ghi từng chỗ dùng kèm file:line vào mục file hoặc khu vực liên quan,
-  đánh dấu in scope hoặc out of scope kèm lý do.
-- Code nêu làm mẫu: đối chiếu mẫu với **Anti-patterns** và **Outdated signals** của nền tảng trong `platforms.md` và
-  chuẩn, và ghi file:line; mẫu lỗi thời ghi vào mục file hoặc khu vực liên quan với nhãn `không copy` kèm file:line.
+Walk the decision tree, like the grilling skill, until both sides understand the story alike.
+Each round, ask every ready question, then wait before planning the next. Ask parents before children: each
+answer opens children about its consequences (choosing "save drafts" raises how long, where drafts go on logout);
+ask until no child is left. Close every branch in `## Required branches` of `questions.md` one of its three ways. Look
+up code yourself (Grep, Glob, Read), no reading limit, noting facts with file:line
+as found: they decide the next question. The answerer may be new to project and code alike, so:
 
-Trước khi trình bản tóm tắt, AC có từ như "giống", "đúng", "đẹp", "không bị đè" mà không có cách đo
-thì viết lại thành điều kiện đo được (con số, mốc so, kịch bản kiểm).
+- Look up and answer every fact in the code. Ask only what the user must decide. Your answers still appear
+  in the round's `Looked up` block (frame in `## Question card`) so the user can overrule a wrong one; an overruled
+  line becomes a question next round.
+- Story changes off-standard or mixed-responsibility code (`## Touched legacy code` of `<Base directory of this
+  skill>/../legacy-refactoring/SKILL.md`): default is characterization tests, then refactor the touched part. Only if
+  the user picks a minimal in-place fix for an area, record in `Decisions` the line `In-place fix agreed: <file or
+  area>`; no line means no agreement.
+- For each constant, flag, config key or rule the story changes or puts behind a toggle, grep **every** reference
+  (production code, UI, service, test, config/JSON): first the full name or import, then the literal value where code
+  copies it (e.g. `5 * 60`, `300_000`). Record each use with file:line in `Related files or areas`, marked in scope or
+  out of scope with a reason.
+- Code named as a model: check it against the platform's **Anti-patterns** and **Outdated signals** in `platforms.md`
+  and the standards, note file:line; list an outdated model in `Related files or areas` as `do not copy` with file:line.
 
-Story có UI khi nó đổi thứ người dùng thấy được: màn hình app, trang web, kể cả CLI và TUI. Tự điền
-trường `UI` khi code và story đã rõ nền tảng, màn hình hay luồng đổi và cách mở tới đó; thiếu điều nào thì hỏi người
-dùng.
+Before showing the summary, rewrite AC with words like "same as", "correct", "nice", "not overlapped" lacking a
+measure into measurable conditions (a number, a baseline, a test scenario).
 
-Trường `Bằng chứng UI` là `Bằng chứng UI: <không | video | ảnh>`, mặc định `không`: chỉ đặt `video` hay `ảnh`
-khi người dùng yêu cầu rõ quay video hay chụp ảnh trong `STORY` hoặc một câu trả lời; không có câu hỏi riêng
-cho trường này. `UI: không` thì luôn `Bằng chứng UI: không`.
+A story has UI when it changes what users see: app, web, also CLI and TUI. Fill the `UI` field
+yourself when code and story make clear the platform, the changed screen or flow and how to open it; ask the user
+about anything missing.
 
-Khi `Bằng chứng UI` khác `không`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài hay người
-kiểm, hỏi trong cùng vòng (mỗi câu theo `## Question card` của `questions.md`): thiết bị hoặc emulator nào (hay có
-sẵn không); tài khoản test hay môi trường nào; cách đưa config hoặc feature flag cho app (JSON local, remote config,
-build flag, ...). Ghi câu trả lời vào mục `Môi trường chạy`. Không ghi secret: chỉ ghi "người dùng cung cấp lúc chạy"
-hoặc tên env var. Story không cần gì trong số đó thì ghi `Môi trường chạy: không cần`.
+The `UI evidence` field is `UI evidence: <none | video | screenshots>`, default `none`: set `video` or `screenshots`
+only when the user explicitly asks for video or screenshots in `STORY` or an answer; no separate
+question for this field. `UI: none` means always `UI evidence: none`.
 
-Còn quyết định mở thì hỏi thêm vòng; câu trả lời mơ hồ cũng tính là quyết định còn mở: hỏi tiếp đúng câu đó, không
-đoán. Khi không còn quyết định nào mở và mọi nhánh bắt buộc đã đóng, trình bản tóm tắt yêu cầu và chờ người dùng
-xác nhận.
+If `UI evidence` is not `none`, or an AC needs a device, emulator, browser, test account, external service or human
+checker, ask in the same round (each per `## Question card` of `questions.md`): which device or emulator (or is one
+available); which test account or environment; how config or feature flags reach the app (local JSON, remote config,
+build flag, ...). Record answers in `Run environment`. Never record secrets: only "user supplies at run time"
+or the env var name. None needed: `Run environment: not needed`.
 
-## Bản tóm tắt
+Open decisions mean another round; a vague answer also counts as open: ask it again, do not
+guess. When no decision is open and all required branches are closed, show the requirements summary and await
+confirmation.
 
-Bản tóm tắt có dòng nền tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn tuyệt đối của
-nó theo bước 2 của `standards-lookup.md`. Bản tóm tắt có dòng `UI` và dòng `Bằng chứng UI` để người dùng xác nhận cùng.
-Bản tóm tắt có danh sách chỗ dùng ở trên để người dùng thấy chỗ nào đổi, chỗ nào không. Bản tóm tắt có bảng `Nhánh |
-Cách đóng` đủ 7 nhánh bắt buộc, mỗi ô ghi câu hỏi đã chốt nó, dòng `Tự tra` kèm file:line, hoặc `không áp dụng:
-<lý do>`. Chạy riêng thì bản tóm tắt kết thúc bằng khối `## Chuyển tiếp` của `questions.md`; chế độ caller không có
-khối đó vì caller tự chốt. Chưa xác nhận thì chưa xong.
+## Summary
+
+The summary has a line with the detected platform and standards; a user's change wins: find its
+absolute path per step 2 of `standards-lookup.md`. The summary has the `UI` line and the `UI evidence` line for the
+user to confirm too. The summary has the reference list above so the user sees what changes and what does not. It
+has a `Branch | How it closed` table with all 7 required branches, each cell: the settling question, a `Looked up`
+line with file:line, or `not applicable: <reason>`. Run alone, the summary ends with the `## Handoff`
+block of `questions.md`; caller mode omits it (the caller confirms). Not done until confirmed.
 
 ## Output
 
-Bản yêu cầu gồm: mục tiêu; bảng AC theo khung dưới; trường `UI`; trường `Bằng chứng UI`; mục `Môi trường chạy`; ngoài
-phạm vi; các quyết định (câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi ro bug; file
-hoặc khu vực liên quan (kèm danh sách chỗ dùng ở trên và các mẫu `không copy`, nếu có); ràng buộc bất biến người dùng
-nêu, nếu có; mục `Chuẩn áp dụng` ghi những gì `standards-lookup.md` bảo ghi (nền tảng, đường dẫn tuyệt đối tới chuẩn
-hoặc `không có`, thứ tự ưu tiên).
+The document has: `Goal`; the AC table in the frame below; field `UI`; field `UI evidence`; section
+`Run environment`; `Out of scope`;
+`Decisions` (questions and answers, with the `In-place fix agreed` line if any); `Impact and bug risk`;
+`Related files or areas` (with the reference list above and `do not copy` models, if any); `Invariants` the user
+states, if any; `Applied standards` with what `standards-lookup.md` says to record (platform, absolute standards paths
+or `none`, priority order). The section is always present, always headed `## Applied standards`, even when
+the value is `none`.
 
 ```markdown
 | # | AC |
 |---|---|
-| 1 | <điều kiện đo được> |
+| 1 | <measurable condition> |
 ```
 
-Trường `UI` là `UI: không`, hoặc `UI: <nền tảng>: <màn hình/luồng đổi>, <cách mở tới đó>`. Bảng AC còn ô trống, hoặc
-thiếu trường `UI` thì chưa xong.
+`UI` is `UI: none`, or `UI: <platform>: <changed screen or flow>, <how to open it>`. Not done while the AC table
+has an empty cell or the `UI` field is missing.
 
-Build và test không làm AC: chúng chạy riêng sau khi code xong. Bảng AC chỉ ghi hành vi thấy được.
+Build and tests are not AC: they run after coding. The AC table records only visible behavior.
 
-- Chạy riêng: trình bản tóm tắt, chờ xác nhận, rồi in bản yêu cầu đã xác nhận trong chat. Không ghi file. Câu trả
-  lời cho khối `## Chuyển tiếp` vừa là xác nhận vừa chọn bước kế, nên làm ngay trong lượt đó, không hỏi lại:
-  - `1` hoặc `2`: gọi Skill `solution-brainstorm` hoặc `feature-workflow` (trong plugin: `workflow:solution-brainstorm`,
-    `workflow:feature-workflow`). Args có dòng đầu `YÊU CẦU ĐÃ CHỐT: requirements-interview`, rồi nguyên bản yêu cầu
-    đã xác nhận.
-  - `3`: skill xong; session implement theo bản yêu cầu và `Chuẩn áp dụng`, làm theo `direct-implement.md` (đường dẫn:
-    `<Base directory của skill này>/../solution-brainstorm/direct-implement.md`; không có thì Glob
-    `**/solution-brainstorm/direct-implement.md`): plan mode, nhánh, test trước, `atomic-commit`, rồi build và test.
-    Viết code theo `comment-policy.md` (đường dẫn:
-    `<Base directory của skill này>/../solution-brainstorm/comment-policy.md`; không có thì Glob
+- Run alone: show the summary, wait for confirmation, then print the confirmed requirements in chat; no file.
+  A `## Handoff` answer both confirms and picks the next step, so act in the same turn, no re-asking:
+  - `1` or `2`: call Skill `solution-brainstorm` or `feature-workflow` (in the plugin:
+    `workflow:solution-brainstorm`, `workflow:feature-workflow`). The first args line is
+    `AGREED REQUIREMENTS: requirements-interview`, then the confirmed requirements verbatim.
+  - `3`: skill done; the session implements the requirements and `Applied standards`, following
+    `direct-implement.md` (path: `<Base directory of this skill>/../solution-brainstorm/direct-implement.md`; else
+    Glob `**/solution-brainstorm/direct-implement.md`): plan mode, branch, tests first, `atomic-commit`, then build
+    and test. Write code per `comment-policy.md` (path:
+    `<Base directory of this skill>/../solution-brainstorm/comment-policy.md`; else Glob
     `**/solution-brainstorm/comment-policy.md`).
-  - `4` hoặc trả lời tự do: hỏi thêm vòng, rồi trình lại bản tóm tắt cùng khối `## Chuyển tiếp`.
-  - Session đang ở plan mode: trước khi trình bản tóm tắt, đọc `plan-mode-handoff.md` (đường dẫn:
-    `<Base directory của skill này>/../solution-brainstorm/plan-mode-handoff.md`; không có thì Glob
-    `**/solution-brainstorm/plan-mode-handoff.md`) và hỏi bước kế theo file đó, trước mọi màn duyệt kế hoạch.
-- Chế độ caller: khi không còn quyết định nào mở, ghi bản yêu cầu vào `<DIR>/01-requirements.md`, không ghi dòng
-  `Trạng thái: xong` và không tự trình bản tóm tắt; trả quyền cho caller. Có `PLAN_FILE`: ghi vào mục của plan
-  file theo `## Đầu vào`. Caller thêm trường của nó, trình bản tóm tắt và chờ người dùng xác nhận.
+  - `4` or a free answer: ask another round, then re-show summary and `## Handoff`.
+  - In plan mode: before showing the summary, read `plan-mode-handoff.md` (path:
+    `<Base directory of this skill>/../solution-brainstorm/plan-mode-handoff.md`; else Glob
+    `**/solution-brainstorm/plan-mode-handoff.md`) and ask for the next step its way, before any plan approval screen.
+- Caller mode: once no decision is open, write the requirements to `<DIR>/01-requirements.md`, without the
+  `Status: done` line and without showing the summary yourself; return control to the caller. With `PLAN_FILE`: write
+  into the plan file section per `## Input`. The caller adds its fields, shows the summary, awaits user confirmation.
 
-## Không làm
+## Do not
 
-Không sửa code, không tạo nhánh, không commit. Chạy riêng thì không ghi file. Lựa chọn `3` của `## Chuyển tiếp` là
-việc của session sau khi skill này xong, không phải của skill.
+No code edits, branches or commits. Run alone, no file writes. `## Handoff` choice `3` is the session's job after
+this skill, not the skill's.
 
-## Báo cáo
+## Report
 
-Chạy riêng: bản yêu cầu đã xác nhận, các quyết định còn để ngỏ (nếu có), và bước kế người dùng đã chọn. Chế độ
-caller: một dòng đường dẫn `01-requirements.md` đã ghi.
+Run alone: confirmed requirements, open decisions if any, the picked next step. Caller mode: one line with
+the path of the written `01-requirements.md`.

@@ -1,113 +1,100 @@
-Phần làm tiếp của skill `feature-workflow`. B1 tới B7, `Vòng sửa` và `Báo cáo cuối` là các mục của
-`SKILL.md` cùng thư mục.
+Resume part of skill `feature-workflow`. B1 to B7, `Fix loop` and `Final report` are sections of `SKILL.md` in the same
+folder.
 
-## Làm tiếp
+## Resume
 
-Context đầy hoặc session bị ngắt thì người dùng có thể mở session mới và chạy `/feature-workflow <SLUG>`.
-`DIR` không có file: theo mục `Chuyển ticket cũ` của [`ticket-dir.md`](ticket-dir.md). Run bị ngắt ở plan mode
-trước khi duyệt cũng không để lại file nào, nên chạy lại từ B1 (`## Bị ngắt ở plan mode` của
-[`plan-mode.md`](plan-mode.md)).
+After a full context or a cut session, the user can open a new session and run `/feature-workflow <SLUG>`.
+`DIR` has no files: per `Moving an old ticket` of [`ticket-dir.md`](ticket-dir.md). A run cut in plan mode before
+approval also leaves no file, so it reruns from B1 (`## Interrupted in plan mode` of [`plan-mode.md`](plan-mode.md)).
 
-Làm tiếp chỉ cần các file trong `DIR` và các lệnh git ngắn của `## Session chính là coordinator` trong
-`SKILL.md` (`git status --porcelain`, `git log --oneline`, `git diff --name-only`); không đọc diff hay source
-(trừ B1: xem ngoại lệ ở `## Session chính là coordinator`),
-việc cần đọc chúng giao agent theo bảng trong [`coordinator.md`](coordinator.md).
+Resume needs only the files in `DIR` and the short git commands of `## The main session is the coordinator` in
+`SKILL.md`; it reads no diff or source (except B1: see the exception there); work that needs them goes to an agent
+per the table in [`coordinator.md`](coordinator.md).
 
-Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` theo luật `Retry trên Opus` của
-`## Luật chuyển bước` trong `SKILL.md`):
+When the user chooses to resume (every `failed` item handed back follows the `Retry on Opus` rule of
+`## Step transitions` in `SKILL.md`):
 
-1. `DIR` có `03-implementation.md` mà không có `03-plan.md` (bố cục 6 bước cũ): dừng, báo người dùng chạy
-   lại bằng slug mới hoặc dùng plugin bản cũ, không đọc tiếp. Không thì đọc file Ra theo thứ tự `01` tới
-   `07`. Bước làm tiếp là bước đầu tiên có file Ra thiếu hoặc thiếu
-   `Trạng thái: xong`. Không dựa vào trí nhớ hay bản tóm tắt hội thoại cho bước đã xong. Làm tiếp từ B1
-   mà `$ARGUMENTS` chỉ là slug: hỏi lại người dùng nội dung story. Ở mọi bước, việc có dòng
-   `bỏ qua: <lý do>` trong file Ra coi là xong, không chạy lại (`## Ghi bỏ qua` của
-   `${CLAUDE_SKILL_DIR}/story-size.md`).
-2. Có thay đổi chưa commit: đó thường là việc dở của một `fw-4-implement` bị ngắt, chưa commit
-   xong mục. Đề nghị người dùng stash hoặc bỏ, không commit nó; bước đó làm lại bằng một agent mới. Làm bước
-   này trước khi switch nhánh.
-3. Đã có `04-implementation.md`: nhánh ghi trong file đó (mặc định `feature/<SLUG>`) phải còn và chứa
-   `BASE` (`git merge-base --is-ancestor <BASE> <nhánh>`); switch sang nhánh đó. Không thoả thì dừng và
-   hỏi người dùng.
-3b. Đang ở B2 (có `02-solution.md` mà thiếu dòng `Người dùng chọn:`): `01-requirements.md` có dòng `auto pilot`
-   thì sang B3 không hỏi; không có thì trình lại các phương án của `02-solution.md` và hỏi lại người dùng chọn
-   (luật của B2 trong `SKILL.md`), không chọn thay.
-4. Đang ở B3 (thiếu `03-plan.md`, hoặc chưa có `Trạng thái: xong`): làm tiếp từ việc còn thiếu. Kế hoạch chưa
-   đủ (phương án, `Số lô`, `Bảng bước`) thì làm tiếp bước 1-3 của B3 rồi bước 4; đủ mà chưa có
-   `Trạng thái: xong` thì ghi nó. `03-plan.md` của run trước #170 còn mục review kế hoạch cũ thì theo
-   `## Run có review kế hoạch cũ` của file làm tiếp run bố cục cũ (`## Làm tiếp` của `SKILL.md` chỉ tới) trước.
-   Đang ở B4: đọc `Số lô`, `Bảng bước` và `Việc phát sinh` của `04-implementation.md`, cùng
-   `git log --oneline BASE..HEAD`. Commit có trên nhánh mà bảng chưa ghi: ghi `xong <commit>` vào dòng
-   tương ứng trước. Commit `refactor` mà sau nó chưa có commit tính năng của cùng dòng thì chưa tính
-   `xong`: dòng đó giữ `chưa`. Dòng `hỏng` thì hỏi người dùng làm lại hay dừng; dòng
-   `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng` thì xử lý theo bước 5 của
-   `## Quyết định khi bị chặn` của `blocker-decision.md`. Các dòng `chưa` còn lại giao cho
-   `fw-4-implement` mới theo bước 5 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`), giữ lô đã ghi, mỗi lô một agent. Mọi dòng
-   đã `xong` thì chạy bước 7 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`). `Số lô` có lô `sửa diff` (run cũ): theo
-   `## Run có lô sửa diff hoặc dòng Kiểm diff` của file làm tiếp run bố cục cũ (`## Làm tiếp` của `SKILL.md` chỉ tới) trước.
-   Khôi phục `## Cải thiện` của `04-implementation.md` từ `git log --oneline BASE..HEAD`: commit có subject
-   `refactor` mà chưa có dòng thì ghi `<#> <subject>`; commit trong
-   `git log --oneline --grep='không có cải thiện:' BASE..HEAD` mà chưa có dòng thì ghi
-   `<#> không có cải thiện: xem body <hash>`; không đọc body hay diff.
-5. Đang ở B5: File Ra `01` tới `04` đều `xong` và chưa có `05-verify.md` thì chạy B5. Đã có `05-verify.md`: đọc nó và
-   `git log --oneline BASE..HEAD`.
-   Các lần sửa đã ghi trong `05-verify.md` được tính vào giới hạn lần sửa của B5. Commit trên nhánh mà
-   chưa file nào ghi thì ghi vào lần sửa tương ứng trước.
-   Khôi phục `## Cải thiện` trong lần sửa của `05-verify.md` từ `git log --oneline <mốc>..<giới hạn>`, `<mốc>` là
-   mốc của lần sửa đó (không phải `BASE`), `<giới hạn>` là mốc của lần sửa sau nếu đã có, không thì dải là `<mốc>..HEAD`:
-   commit có subject `refactor` mà chưa có dòng trong lần sửa đó thì ghi
-   `<#> <subject>`; commit trong `git log --oneline --grep='không có cải thiện:' <mốc>..<giới hạn>` mà chưa có dòng
-   trong lần sửa đó thì ghi `<#> không có cải thiện: xem body <hash>`; không đọc body hay diff.
-   Lần sửa có mục `hỏng không đưa được vào harness`
-   hoặc `hỏng test có sẵn cần đổi kỳ vọng` thì xử lý theo bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`
-   (vẫn là lần sửa đó) trước, rồi:
-   - Lần sửa bị ngắt (còn mục chưa `xong` hay `hỏng`): các mục đó giao cho một `fw-4-implement` mới,
-     vẫn là lần sửa đó, rồi chạy lại B5 bằng một `fw-5-verify` mới.
-   - Lần sửa đã xong mà chưa chạy lại: chạy lại B5 bằng một `fw-5-verify` mới.
-   - Lần chạy mới nhất trong `05-verify.md` có lệnh đỏ, mà `HEAD` của lần chạy đó bằng `HEAD` hiện tại
-     và chưa có lần sửa: sửa theo `Vòng sửa` nếu chưa hết giới hạn, hết thì dừng và báo người dùng.
-6. Đang ở B6: `05-verify.md` xong mà chưa có `06-review.md` thì chạy B6. Đã có `06-review.md`: đọc nó và
-   `git log --oneline BASE..HEAD`. Commit sửa chưa ghi vào
-   file đó: ghi `xong <commit>` vào phát hiện tương ứng trước, để không sửa một phát hiện hai lần.
-   Commit `refactor` mà sau nó chưa có commit sửa của cùng phát hiện thì chưa tính `xong`.
-   Sau đó, trước các luật dưới đây: `06-review.md` có mục `## Verdict` (run có bước kiểm phát hiện cũ) thì áp
-   mục `## Run có mục Verdict` của file làm tiếp run bố cục cũ (`## Làm tiếp` của `SKILL.md` chỉ tới) trước;
-   không spawn agent nào để kiểm phát hiện. Phát hiện `không sửa: bị bác` không bao giờ giao cho `fw-4-implement`;
-   dòng đó mà chưa có trong `## Phát hiện bị bác` (bị ngắt giữa hai lần ghi ở bước 3 của B6) thì chép sang theo
-   khung ở bước 3 của B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`). Phát hiện `đổi ý định` mà chưa có trạng thái thì
-   xử lý theo bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`.
-   Blocker hoặc Major ghi `hỏng` thì hỏi người dùng làm lại hay dừng, trừ lý do
-   `hỏng không đưa được vào harness`: không hỏi câu đó mà theo bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`;
-   Minor `hỏng` vào "Minor đã bỏ qua" của `Báo cáo cuối`, không hỏi. Phát hiện ghi
-   `hỏng test có sẵn cần đổi kỳ vọng` ở mọi mức, kể cả Minor, thì xử lý theo bước 5 của
-   `## Quyết định khi bị chặn` của `blocker-decision.md`. Các phát hiện còn lại chưa ghi gì và không bị bác (bị ngắt giữa
-   bước 2 và bước 3 của B6, hoặc lúc agent đang sửa) thì xử lý như bước 3 của B6: Minor có file ngoài
-   `git diff --name-only BASE..HEAD` ghi `không sửa: ngoài diff`, phần còn lại
-   giao cho một `fw-4-implement` mới.
-   Khôi phục `## Cải thiện` của `06-review.md` từ `git log --oneline <mốc>..HEAD`, `<mốc>` là hash trong dòng
-   `Mốc sửa: <hash>` của `06-review.md` (không phải `BASE`): commit có subject `refactor` mà chưa có dòng
-   trong file đó thì ghi `<#> <subject>`; commit trong `git log --oneline --grep='không có cải thiện:' <mốc>..HEAD`
-   mà chưa có dòng trong file đó thì ghi `<#> không có cải thiện: xem body <hash>`; không đọc body hay diff. File
-   không có dòng `Mốc sửa: <hash>` (run cũ) thì không khôi phục `## Cải thiện`, không quay về `BASE`, và báo trong
-   `Báo cáo cuối`.
-   Sau các luật trên, đọc `06-review.md` theo thứ tự này, dừng ở dấu hiệu đầu tiên khớp (không spawn `fw-6-review`
-   lần nữa):
-   - Có dòng `Kiểm diff: <vấn đề>` (run cũ): theo `## Run có lô sửa diff hoặc dòng Kiểm diff` của file làm tiếp
-     run bố cục cũ (`## Làm tiếp` của `SKILL.md` chỉ tới).
-   - Có `Mốc sửa` và `HEAD` khác `Mốc sửa` (có commit sửa, kể cả khi không có dòng `xong` nào), chưa có lần chạy
-     trong `## Verify sau sửa`: một `fw-5-verify` mới như bước 4 của B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`).
-   - Lần chạy mới nhất trong `## Verify sau sửa` đỏ: `Vòng sửa` với file của bước là `06-review.md`; lần sửa đã ghi
-     tính vào giới hạn, lần sửa bị ngắt hay đã xong chưa chạy lại xử lý như bước 5.
-7. Đang ở B7: đọc `05-verify.md`, `06-review.md` và `07-evidence.md` (nếu có). Commit trên nhánh chưa file nào ghi
-   thì ghi vào file của bước tương ứng trước.
-   - Lần chạy B7 mới nhất có trạng thái B7 (`không có UI`, `không yêu cầu bằng chứng`, `video: <file>`,
-     `chỉ có ảnh: <lý do>` hoặc `chưa kiểm: <lý do>`) và có `HEAD` bằng `HEAD` hiện tại: sang `Báo cáo cuối`, không chạy
-     lại. Ngoại lệ: trạng thái `không yêu cầu bằng chứng` mà người dùng giờ yêu cầu video hay ảnh thì chạy lại B7 từ
-     bước 2 (bước 2 ghi `Bằng chứng UI` vào `07-evidence.md`).
+1. Check before reading any other file: `DIR` has step files but `01-requirements.md` is missing or has no
+   `## Applied standards` heading line, or `DIR` has `03-implementation.md` but no `03-plan.md` (the old 6-step
+   layout): stop, tell the user to rerun with a new slug or use an older plugin version, read no further. The message
+   says an older plugin version made this run. Change and move no file. Otherwise read the Out files in order `01` to
+   `07`. The step to resume is the first whose Out file is missing or lacks `Status: done`. Do not rely on memory or a
+   conversation summary for finished steps. Resuming from B1 with `$ARGUMENTS` only the slug: ask the user for the story
+   again. At every step, work with a `skipped: <reason>` line in an Out file is done, not rerun
+   (`## Recording a skip` of `${CLAUDE_SKILL_DIR}/story-size.md`).
+2. Uncommitted changes are usually the half-done work of an interrupted `fw-4-implement`. Ask the user to
+   stash or drop it, do not commit it; a new agent redoes that step. Do this before switching branches.
+3. With `04-implementation.md`: the branch recorded in that file (default `feature/<SLUG>`) must still exist and hold
+   `BASE` (`git merge-base --is-ancestor <BASE> <branch>`); switch to it. Otherwise stop and ask the user.
+3b. At B2 (`02-solution.md` exists with no `User's pick:` line): if `01-requirements.md` has an `auto pilot` line, go to
+   B3 without asking; else show the options of `02-solution.md` again and ask the user to pick (B2 rules in
+   `SKILL.md`), never picking for them.
+4. At B3 (no `03-plan.md`, or no `Status: done` yet): continue from what is missing. An incomplete plan (option,
+   `Batches`, `Step table`): continue with steps 1-3 of B3, then step 4; complete but no `Status: done`: write it.
+   At B4: read `Batches`, `Step table` and `Follow-up work` of `04-implementation.md` and
+   `git log --oneline BASE..HEAD`. A commit on the branch but not in the table: write `done <commit>` into the matching
+   row first. A `refactor` commit with no feature commit of the same row after it does not count as `done`: that row
+   stays `todo`. A `failed` row: ask the user to redo or stop; a
+   `failed cannot enter the test harness` or `failed existing test needs a new expectation` row: follow step 5 of
+   `## Blocker decisions` of `blocker-decision.md`. Then the remaining `todo` rows go to a new
+   `fw-4-implement` per step 5 of B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`), keep the recorded batches, one agent per
+   batch. Every row `done`: run step 7 of B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`).
+   Restore `## Improvements` of `04-implementation.md` from `git log --oneline BASE..HEAD`: a `refactor` commit with no
+   line yet gets `<#> <subject>`; a commit in `git log --oneline --grep='no improvement:' BASE..HEAD` with no line yet
+   gets `<#> no improvement: see body <hash>`; read no body or diff.
+5. At B5: Out files `01` to `04` all `done` and no `05-verify.md` yet: run B5. With `05-verify.md`: read it and
+   `git log --oneline BASE..HEAD`. Fix rounds recorded in `05-verify.md` count toward the B5 fix limit. A commit on the
+   branch that no file records: write it into the matching fix round first.
+   Restore `## Improvements` in the fix round of `05-verify.md` from `git log --oneline <start>..<end>`, `<start>` being
+   that round's fix base (not `BASE`), `<end>` the next round's if any, else the range is `<start>..HEAD`: a `refactor`
+   commit with no line in that round gets `<#> <subject>`; a commit in
+   `git log --oneline --grep='no improvement:' <start>..<end>` with no line in that round gets
+   `<#> no improvement: see body <hash>`; read no body or diff.
+   A fix round with a `failed cannot enter the test harness` or `failed existing test needs a new expectation` item:
+   first follow step 5 of `## Blocker decisions` of `blocker-decision.md` (still that fix round), then:
+   - Interrupted fix round (items not yet `done` or `failed`): they go to a new `fw-4-implement`, still that fix round,
+     then rerun B5 with a new `fw-5-verify`.
+   - Finished fix round not yet rerun: rerun B5 with a new `fw-5-verify`.
+   - When the latest run in `05-verify.md` has a red command, and that run's `HEAD` equals the current `HEAD`, and no
+     fix round yet: fix per `Fix loop` if the limit is not used up, else stop and tell the user.
+6. At B6: `05-verify.md` done and no `06-review.md`: run B6. With `06-review.md`: read it and
+   `git log --oneline BASE..HEAD`. A fix commit not recorded in it:
+   write `done <commit>` into the matching finding first, so that you do not fix a finding twice.
+   A `refactor` commit with no fix commit of the same finding after it
+   does not count as `done`.
+   Then spawn no agent to check findings. A `not fixed: rejected` finding never goes to `fw-4-implement`; one not yet
+   in `## Rejected findings` (interrupted between the two writes in step 3 of B6): copy it over in the frame of step 3
+   of B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`). An `intent change` finding with no status: follow step 5 of
+   `## Blocker decisions` of `blocker-decision.md`.
+   A Blocker or Major `failed`: ask the user to redo or stop, except for reason `failed cannot enter the test harness`:
+   do not ask that, follow step 5 of `## Blocker decisions` of `blocker-decision.md`;
+   a `failed` Minor goes to "Skipped Minors" of `Final report`, do not ask. A finding marked
+   `failed existing test needs a new expectation`, at any severity, Minor included: follow step 5 of
+   `## Blocker decisions` of `blocker-decision.md`. Remaining findings with nothing recorded and not rejected (cut
+   between steps 2 and 3 of B6, or while the agent was fixing): handle as in step 3 of B6: a Minor whose file is outside
+   `git diff --name-only BASE..HEAD` gets `not fixed: outside the diff`, the rest go
+   to a new `fw-4-implement` (`${CLAUDE_SKILL_DIR}/b6-review.md`).
+   Restore `## Improvements` of `06-review.md` from `git log --oneline <start>..HEAD`, `<start>` being the hash of the
+   `Fix base: <hash>` line of `06-review.md` (not `BASE`): a `refactor` commit with no line in that file gets
+   `<#> <subject>`; a commit in
+   `git log --oneline --grep='no improvement:' <start>..HEAD` with no line in that file gets
+   `<#> no improvement: see body <hash>`; read no body or diff. A file without a `Fix base: <hash>` line (old run):
+   restore no `## Improvements`, do not fall back to `BASE`, and report it in `Final report`.
+   After the rules above, read `06-review.md` in this order, stopping at the first match (never spawn `fw-6-review`
+   again):
+   - With `Fix base` and `HEAD` other than `Fix base` (there are fix commits, even with no `done` line), and no run yet
+     in `## Verify after fixes`: a new `fw-5-verify` as in step 4 of B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`).
+   - Latest run in `## Verify after fixes` red: `Fix loop` with step file `06-review.md`; recorded rounds count toward
+     the limit, an interrupted or finished but not rerun round is handled as in step 5.
+7. At B7: read `05-verify.md`, `06-review.md` and `07-evidence.md` (if any). A commit on the branch that no file
+   records: write it into the matching step's file first.
+   - The latest B7 run has a B7 status (`no UI`, `no evidence requested`, `video: <file>`, `screenshots only: <reason>`
+     or `unchecked: <reason>`) and its `HEAD` equals the current `HEAD`: go to `Final report`, do not rerun. Exception:
+     status `no evidence requested` and the user now asks for video or screenshots: rerun B7 from step 2 (which writes
+     `UI evidence` into `07-evidence.md`).
 
-   Không rơi vào trường hợp nào ở trên thì chạy B7; bước 1 của B7 verify lại khi cần
-   (`${CLAUDE_SKILL_DIR}/b7-evidence.md`). Run cũ có
-   `07-evidence.md` theo khung cũ (bảng trạng thái AC, không có trạng thái B7) thì chạy lại B7 theo luật mới.
-8. Lần chạy B7 bị ngắt (thư mục trong `DIR/evidence/` mà chưa có `RUN_DIR` nào đã ghi trỏ tới):
-   bỏ qua thư mục dở đó, không xoá, vì chỉ `RUN_DIR` của lần chạy mới được tính; rồi chạy lại B7
-   bằng một `fw-7-evidence` mới.
+   No case above: run B7; step 1 of B7 verifies again when needed (`${CLAUDE_SKILL_DIR}/b7-evidence.md`). An old run
+   whose `07-evidence.md` has the old frame (AC status table, no B7 status) reruns B7 under the new rules.
+8. An interrupted B7 run (a folder in `DIR/evidence/` that no recorded `RUN_DIR` points to):
+   skip that half-done folder, do not delete it, as only the new run's `RUN_DIR` counts; then rerun B7
+   with a new `fw-7-evidence`.

@@ -1,52 +1,53 @@
-Đọc bởi B4 của `/feature-workflow` khi vào bước này.
+Read by `/feature-workflow` when entering B4.
 
 ## B4. Code
 
-1. Đọc `03-plan.md`. Thiếu dòng `Trạng thái: xong`: quay lại B3, không code. B4 không tự chọn phương án và không
-   dựng `Bảng bước`.
-2. `Bảng bước`, `Số lô` và `Việc phát sinh` lấy từ `03-plan.md`. Kế hoạch sai với code thật thì dừng và
-   báo người dùng, không tự sửa bảng.
-3. `DESIGN` = `03-plan.md` kèm heading `## Thiết kế`.
-4. Đang ở nhánh mặc định hoặc detached HEAD thì `git switch -c feature/<SLUG>`. Boot thiết bị chạy nền ngay lúc này
-   khi [`b4-device-boot.md`](b4-device-boot.md) (cùng thư mục, `${CLAUDE_SKILL_DIR}/b4-device-boot.md`) cho phép.
-   Trước commit đầu tiên, ghi ngay vào `04-implementation.md` (chưa có dòng trạng thái): phương án, nhánh,
-   `BASE` = `git rev-parse HEAD`, rồi chép nguyên `Số lô`, `Bảng bước` và `Việc phát sinh` từ `03-plan.md`.
-   Làm lại B4 mà `04-implementation.md` đã có `BASE` thì giữ `BASE` cũ, không ghi đè, để review vẫn thấy các commit
-   đã có.
-5. Lần lượt với từng lô còn dòng `chưa`, spawn một agent `fw-4-implement` mới (trong plugin:
-   `workflow:fw-4-implement`). Mỗi lô một agent. Lô sau chỉ bắt đầu khi lô trước trả về; không chạy hai
-   agent cùng lúc, không dùng `subagent_type: "fork"`: agent code trong context mới, chỉ biết những gì
-   được truyền. Truyền:
-   - `STEP`: các dòng `chưa` của lô, mỗi dòng giữ số `#`, mục tiêu và file dự kiến; dòng đầu
-     `LOẠI: bảng bước`.
-   - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
-   - `DESIGN`: đường dẫn tuyệt đối tới `03-plan.md` kèm heading `## Thiết kế`.
-   - `STANDARDS`: các đường dẫn trong `Chuẩn áp dụng`, hoặc `không có`.
-   - `COMMENT_POLICY`: `<Base directory của skill này>/../solution-brainstorm/comment-policy.md`.
-   - `COMMIT_STYLE`: `<Base directory của skill này>/../atomic-commit/SKILL.md`.
-   - `LEGACY_RULES`: `<Base directory của skill này>/../legacy-refactoring/SKILL.md`.
-   - `STORY_BASE`: `BASE` trong `04-implementation.md`.
+1. Read `03-plan.md`. Without `Status: done`, go back to B3, not to code. B4 picks no option and builds no
+   `Step table`.
+2. If the plan contradicts the real code, stop and tell the user; do not edit `Step table` yourself.
+3. `DESIGN` = `03-plan.md` with heading `## Design`.
+4. On the default branch or a detached HEAD, `git switch -c feature/<SLUG>`. Start the background device boot now if
+   [`b4-device-boot.md`](b4-device-boot.md) (same folder, `${CLAUDE_SKILL_DIR}/b4-device-boot.md`) allows it.
+   Before the first commit, write `04-implementation.md` (no status line yet): option, branch,
+   `BASE` = `git rev-parse HEAD`, and copy `Batches`, `Step table` and `Follow-up work` from `03-plan.md` as is.
+   Redoing B4 keeps an existing `BASE`, so the review still sees the earlier commits.
+5. For each batch that still has a `todo` row, spawn a new `fw-4-implement` (in the plugin: `workflow:fw-4-implement`).
+   One agent per batch. The next batch starts only after the previous one returns; never run two
+   agents at once, and do not use `subagent_type: "fork"`: the code agent has a fresh context and knows only what you
+   pass. Pass:
+   - `STEP`: the batch's `todo` rows, each with its `#`, goal and expected files; first line
+     `KIND: step table`.
+   - `REQUIREMENTS`: absolute path to `01-requirements.md`.
+   - `DESIGN`: absolute path to `03-plan.md` with heading `## Design`.
+   - `STANDARDS`: the paths in `Applied standards`, or `none`.
+   - `COMMENT_POLICY`: `<Base directory of this skill>/../solution-brainstorm/comment-policy.md`.
+   - `COMMIT_STYLE`: `<Base directory of this skill>/../atomic-commit/SKILL.md`.
+   - `LEGACY_RULES`: `<Base directory of this skill>/../legacy-refactoring/SKILL.md`.
+   - `STORY_BASE`: `BASE` in `04-implementation.md`.
 
-   Agent làm lần lượt từng dòng: viết test của dòng trước rồi code nếu repo có test, không chạy test,
-   build hay lint nào (test đã viết chạy lần đầu ở B5), tự commit dòng đó (chỉ `git add -- <file>`, không
-   `--no-verify`), rồi sang dòng sau. Commit có thể chứa test đỏ cho tới khi B5 và `Vòng sửa` sửa.
-6. Agent trả về thì ghi ngay từng dòng trong `Bảng bước` theo đúng dòng agent trả: `<#> xong <hash>` ghi
-   `xong <commit>`, `<#> hỏng <lý do>` ghi `hỏng <lý do>`, `<#> chưa` giữ `chưa`. `<commit>` chép
-   nguyên `<hash>`, kể cả dạng `<refactor-hash>+<hash>` của mục có commit `refactor` riêng; `<lý do>`
-   chép nguyên, kể cả `(giữ refactor <refactor-hash>)`. Chép nguyên từng dòng trong
-   `Việc phát sinh` của nó (giữ tag `[lỗi thời]`) vào mục cùng tên của `04-implementation.md`; không làm luôn
-   việc ngoài phạm vi.
-   Chép các dòng test của mục (`<#> | <file test>` hoặc `<#> | không có test của mục: <lý do>`) vào mục
-   `## Test của mục` của `04-implementation.md`.
-   Chép khối `Cải thiện` của nó (`<#> <loại>: <mô tả>` hoặc `<#> không có cải thiện: <lý do>`) vào mục
-   `## Cải thiện` của `04-implementation.md`.
-   Có dòng `hỏng` hoặc agent trả `lỗi`: dừng, không chạy lô sau, báo người dùng lỗi và những gì đã thử.
-   Riêng dòng `hỏng test có sẵn cần đổi kỳ vọng: <test>` và dòng `hỏng không đưa được vào harness: <vùng>`:
-   xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md` trước khi hỏi người dùng.
-   Người dùng chọn sửa tại chỗ tối thiểu cho vùng đó thì ghi dòng `Sửa tại chỗ được đồng ý: <vùng>` vào
-   `Các quyết định` của `01-requirements.md`, rồi giao lại như bước 3 của `## Quyết định khi bị chặn` của
-   `blocker-decision.md`; không chọn thì dừng.
-7. Mọi dòng đã `xong`: ghi `Trạng thái: xong`. B4 không kiểm diff và không spawn agent kiểm nào: test bị xoá,
-   skip hay nới lỏng và file nằm ngoài yêu cầu do `fw-6-review` bắt ở B6, vì nó review cả `BASE..HEAD`. B4 không chạy
-   B5 hay B7: B5 chạy một lần sau B4. Không tự sửa code trong session chính. Test đã được viết nhưng chưa chạy
-   lần nào: agent code không chạy test, build hay lint; chúng chạy lần đầu ở B5.
+   For each row in order the agent writes the test first if the repo has tests, then the code, runs no test,
+   build or lint (tests it wrote first run in B5), and commits the row itself (only `git add -- <file>`, no
+   `--no-verify`). A commit may hold red tests until B5 and the `Fix loop` fix them.
+6. When the agent returns, write each `Step table` row at once from its line: `<#> done <hash>` becomes
+   `done <commit>`, `<#> failed <reason>` becomes `failed <reason>`, `<#> todo` stays `todo`. Copy `<hash>` into
+   `<commit>` as is, including `<refactor-hash>+<hash>` (a row with its own `refactor` commit), and `<reason>`,
+   including `(kept refactor <refactor-hash>)`. Also copy:
+   - each `Follow-up work` line verbatim (keep the `[outdated]` tag) into the same section of `04-implementation.md`,
+     without doing out-of-scope work now;
+   - the item test lines (`<#> | <test file>` or `<#> | no item test: <reason>`) into section `## Item tests` of
+     `04-implementation.md`;
+   - the `Improvements` block (`<#> <kind>: <description>` or `<#> no improvement: <reason>`) into section
+     `## Improvements` of `04-implementation.md`.
+
+   A `failed` row, or an `error` from the agent: stop, run no further batch, tell the user the error and what was
+   tried. But for a `failed existing test needs a new expectation: <test>` or
+   `failed cannot enter the test harness: <file or area>` line, follow `## Blocker decisions` of
+   `blocker-decision.md` before asking the user.
+   If the user picks a minimal in-place fix for that area, write the line `In-place fix agreed: <file or area>` into
+   `Decisions` of `01-requirements.md`, then hand back as in step 3 of `## Blocker decisions` of
+   `blocker-decision.md`; if not picked, stop.
+7. Every row `done`: write `Status: done`. B4 checks no diff and spawns no checking agent: deleted, skipped or loosened
+   tests and files outside the requirements are for the review of `BASE..HEAD`; `fw-6-review` catches them in B6.
+   B4 does not run
+   B5 or B7: B5 runs once after B4. The main session edits no code. Tests are written but not yet run: the code agent
+   runs no test, build or lint; they first run in B5.

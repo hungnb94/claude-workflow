@@ -13,7 +13,7 @@ turn `platforms.md` into the standards a task follows. Change the procedure here
    this order:
    1. `../<name>/SKILL.md` next to the folder of this file.
    2. Glob `**/<name>/SKILL.md`.
-   3. Still missing: tell the user, record `không có`, and use project conventions and general best
+   3. Still missing: tell the user, record `none`, and use project conventions and general best
       practice. A pointer section holds no rules of its own, so never use it as the standards.
 
    Read that `SKILL.md`, then only the reference files its table names for this task.
@@ -22,7 +22,7 @@ turn `platforms.md` into the standards a task follows. Change the procedure here
    - Platform: the primary section's heading.
    - Secondary: headings of the other matched sections, or none.
    - Standards: absolute paths of the files you read. For a section of `platforms.md`, write its path and
-     the heading, like `/abs/path/platforms.md` `## iOS`. With no platform standards, write `không có`.
+     the heading, like `/abs/path/platforms.md` `## iOS`. With no platform standards, write `none`.
    - Priority when they disagree: written project rules (CLAUDE.md, AGENTS.md, docs/adr) > the standards >
      general best practice > patterns found only in the existing code. A pattern found only in the code is
      not a project convention; when the standards name it an anti-pattern or outdated, follow the

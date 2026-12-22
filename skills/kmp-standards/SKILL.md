@@ -1,63 +1,62 @@
 ---
 name: kmp-standards
-description: Kotlin Multiplatform (KMP) coding standards for source sets, expect/actual, Gradle, coroutines across targets, performance, and tests. Use when writing, reviewing, or planning code in a KMP project, when the user asks for "chuẩn KMP" or KMP best practice, or when a workflow names it as platform standards. Do not use for an Android-only app without the multiplatform plugin (use android-standards).
+description: Kotlin Multiplatform (KMP) coding standards for source sets, expect/actual, Gradle, coroutines across targets, performance, and tests. Use when writing, reviewing, or planning code in a KMP project, when the user asks for KMP best practice, or when a workflow names it as platform standards. Do not use for an Android-only app without the multiplatform plugin (use android-standards).
 ---
 
-# Chuẩn Kotlin Multiplatform
+# Kotlin Multiplatform standards
 
-Chuẩn để viết, lên phương án và review code Kotlin Multiplatform. Mọi ví dụ (interface `Clock`, tên
-plugin, tên module...) là minh hoạ generic, không gắn với module, lớp hay target của một dự án cụ thể.
+Standards for writing, planning, and reviewing KMP code. Examples (`Clock`, plugin and module
+names...) are generic, tied to no real project's module, class, or target.
 
-Quy ước KMP **đã chốt** của dự án đang mở thắng (`AGENTS.md`, `CLAUDE.md`, `docs/adr/`, tài liệu kiến
-trúc), rồi tới chuẩn này, rồi tới best practice chung của cộng đồng Kotlin/JetBrains. Khi mâu thuẫn thì
-theo dự án và nói rõ điều đó; không tự đổi quy ước dự án. Dự án chưa chốt điểm nào thì dùng chuẩn này
-làm mặc định.
+Precedence: the open project's **settled** KMP conventions (`AGENTS.md`, `CLAUDE.md`, `docs/adr/`, architecture
+docs), then these standards, then Kotlin/JetBrains community best practice. On a conflict, follow the
+project and say so; never change a project convention yourself. Otherwise these standards are the default.
 
-## Luật bắt buộc
+The output follows the user's language. Keep technical terms in English.
 
-- Chỉ áp cho code mới và code task đang chạm. Không tái cấu trúc module hay source set hàng loạt.
-- Tách module `shared` khỏi app module (liên quan AGP 9) chỉ là gợi ý cho dự án khởi tạo mới; không bắt
-  dự án đã chốt cấu trúc khác phải migrate.
+## Mandatory rules
 
-## Đọc thêm khi cần
+- Apply only to new and task-touched code. Do not bulk-restructure modules or source sets.
+- Splitting the `shared` module from the app module (related to AGP 9) is only a suggestion for new projects; do
+  not require projects with another settled structure to migrate.
 
-| Task | Đọc |
+## Read when needed
+
+| Task | Read |
 |---|---|
-| Cần nguồn của một luật (số `[n]` cuối dòng) | `references.md` |
+| Need the source of a rule (the `[n]` at the end of a line) | `references.md` |
 
-## 1. Tổ chức source set và shared code
+## 1. Source sets and shared code
 
-- Dùng "default hierarchy template":
-  code dùng cho một nhóm target (ví dụ mọi target Apple) đặt ở intermediate source set (`appleMain`/`iosMain`),
-  không lặp lại ở từng `iosArm64Main`/`iosSimulatorArm64Main` riêng lẻ. [1]
-- `commonMain` chỉ chứa logic Kotlin thuần và dependency multiplatform;
-  không import API riêng platform (`android.*`, `platform.UIKit.*`, `java.*` ngoài phần có trong stdlib). [2]
-- Chiều phụ thuộc một chiều: platform source set phụ thuộc vào `commonMain`, không có chiều ngược lại;
-  UI native từng platform tiêu thụ module shared. [1]
-- Share có chủ đích: ưu tiên share domain/data/business logic;
-  chỉ share UI khi dự án đã chốt dùng Compose Multiplatform (quy ước dự án thắng). [2]
-- Khi thêm target mới vào khối `kotlin { }`,
-  kiểm tra lại source set trung gian nào được default hierarchy template tự tạo thêm để đặt code share đúng chỗ,
-  tránh vừa lặp code ở `platformMain` riêng lẻ vừa có source set trung gian bỏ trống. [1]
+- Use the "default hierarchy template": code for a group of targets (e.g. all Apple targets) goes in an
+  intermediate source set (`appleMain`/`iosMain`), not repeated in each `iosArm64Main`/`iosSimulatorArm64Main`. [1]
+- `commonMain` holds only pure Kotlin logic and multiplatform dependencies; no platform APIs (`android.*`,
+  `platform.UIKit.*`, `java.*` beyond what the stdlib has). [2]
+- One-way dependencies: platform source sets depend on `commonMain`, never the reverse; each platform's
+  native UI consumes the shared module. [1]
+- Share deliberately: prefer sharing domain/data/business logic; share UI only when the project has settled on
+  Compose Multiplatform (project convention wins). [2]
+- When adding a target to the `kotlin { }` block, check which intermediate source sets the default hierarchy
+  template now creates, to place shared code right: not duplicated per `platformMain`, not leaving an
+  intermediate source set empty. [1]
 
-## 2. expect/actual và API riêng từng platform
+## 2. expect/actual and platform APIs
 
-- Dùng `expect` khai báo trong `commonMain`, mỗi platform source set cung cấp `actual` cùng package;
-  compiler tự kiểm tra đủ implementation - phù hợp cho hàm/property nhỏ, không giữ trạng thái. [3]
-- Logic phức tạp hoặc cần test: định nghĩa interface trong `commonMain`,
-  cung cấp implementation khác nhau ở platform source set,
-  inject qua DI framework dự án đang dùng - không trộn hai cơ chế inject song song. [4]
-- Interface đếm theo implementation, không theo consumer (nơi gọi). Nguồn dữ liệu thứ 2 mà task cần
-  (fake, mock, stub, offline, demo, backend chưa xong; chọn lúc build, runtime hay trong test) là implementation thứ 2,
-  kể cả khi chỉ có 1 consumer. Chỉ 1 implementation và task không cần nguồn thứ 2 thì không tạo interface -
-  tránh over-engineering. [4,7,18,19]
-- Anti-pattern: `if (useMock)` hay cờ build chọn nguồn dữ liệu bên trong repository hoặc data source;
-  mock data viết cứng trong API client thật.
-  Interface đặt ở `commonMain`, implementation thật và fake chọn ở DI (module của DI framework hoặc entry point). [4,7,19]
-- Trước khi tự viết platform code, kiểm tra thư viện multiplatform có sẵn cho nhu cầu phổ biến (network, logging...)
-  trên klibs.io. [5]
-- Đặt `expect`/`actual` theo từng package/domain rõ ràng thay vì gom nhiều `expect` không liên quan vào một file lớn -
-  compiler báo lỗi thiếu `actual` theo từng khai báo, việc chia nhỏ giúp dễ dò khi thêm target mới. [3]
+- Declare `expect` in `commonMain` and give each platform source set an `actual` in the same package; the compiler
+  checks completeness. Suits small, stateless functions/properties. [3]
+- For complex or test-needing logic, define an interface in `commonMain`, implement it in platform source sets, and
+  inject it with the project's DI framework; do not mix two injection mechanisms. [4]
+- Count implementations, not consumers (call sites), to decide on an interface. A second data source the task
+  needs (fake, mock, stub, offline, demo, unfinished backend; chosen at build time, at runtime, or in tests) is a
+  second implementation, even with one consumer. With one implementation and no need for a second source, create
+  no interface (over-engineering). [4,7,18,19]
+- Anti-pattern: `if (useMock)` or a build flag choosing the data source inside a repository or data source; mock
+  data hardcoded in the real API client. Put the interface in `commonMain` and choose the real or fake
+  implementation in DI (a DI framework module or the entry point). [4,7,19]
+- Before writing platform code, check klibs.io for a multiplatform library covering the common need (network,
+  logging...). [5]
+- Organize `expect`/`actual` by clear package/domain, not many unrelated `expect`s in one big file: the compiler
+  reports a missing `actual` per declaration, so splitting helps when adding a target. [3]
 
 ```kotlin
 // commonMain
@@ -70,77 +69,75 @@ class AndroidClock : Clock { override fun nowMillis() = System.currentTimeMillis
 class IosClock : Clock { override fun nowMillis() = NSDate().timeIntervalSince1970.toLong() * 1000 }
 ```
 
-## 3. Gradle multiplatform
+## 3. Multiplatform Gradle
 
-- Tập trung version/dependency vào `gradle/libs.versions.toml`,
-  dùng nhất quán `libs.*` cho mọi module - version catalog là bắt buộc, không phải "nice to have". [6]
-- Đóng gói build logic dùng chung (khai báo target, compiler options,
-  cấu hình Android library) thành convention plugin trong `build-logic` (included build);
-  module tiêu thụ chỉ cần `plugins { id(...) }`. [6,7]
-- Khai báo target tường minh, chỉ giữ target thật sự ship;
-  bỏ `iosX64` khỏi tập build XCFramework nếu không cần chạy trên iOS Simulator Intel-based Mac. [8]
-- Không dùng `allprojects`/`subprojects` để cấu hình chéo giữa các module. [6]
-- Bật `org.gradle.caching`/`org.gradle.configuration-cache`/`org.gradle.parallel` để rút ngắn build,
-  nhưng kiểm tra tương thích configuration cache với target iOS theo đúng phiên bản Kotlin Gradle Plugin đang dùng trước
-  khi bật cứng trên CI - không khuyên bật tuyệt đối cho mọi dự án. [14]
-- Khi cần phân phối framework Kotlin/Native cho app iOS **đã tồn tại sẵn**
-  (không phải viết mới từ đầu) qua Swift Package Manager/CocoaPods, cân nhắc công cụ đóng gói như KMMBridge thay
-  vì copy framework thủ công mỗi lần build - tham khảo thêm, không thuộc baseline bắt buộc. [17]
+- Centralize versions/dependencies in `gradle/libs.versions.toml` and use `libs.*` in every module; the version
+  catalog is required, not "nice to have". [6]
+- Package shared build logic (target declarations, compiler options, Android library config) as convention
+  plugins in `build-logic` (included build); consuming modules only need `plugins { id(...) }`. [6,7]
+- Declare targets explicitly and keep only those you ship; drop `iosX64` from the XCFramework build set unless
+  you need the iOS Simulator on Intel Macs. [8]
+- Do not cross-configure via `allprojects`/`subprojects`. [6]
+- Enable `org.gradle.caching`/`org.gradle.configuration-cache`/`org.gradle.parallel` for faster builds, but check
+  configuration cache compatibility with iOS targets on the exact Kotlin Gradle Plugin version in use before
+  enforcing it on CI; do not recommend it unconditionally for every project. [14]
+- To ship a Kotlin/Native framework to an **already existing** (not new) iOS app via Swift Package
+  Manager/CocoaPods, consider a packaging tool such as KMMBridge over manually copying the framework each build;
+  optional reading, not part of the required baseline. [17]
 
-## 4. Coroutines và Flow đa target
+## 4. Coroutines and Flow across targets
 
-- `kotlinx-coroutines-core` multiplatform là baseline cho mọi target (Android/iOS/JVM/Native);
-  từ khi Kotlin/Native chuyển sang memory manager mới, không còn cần `freeze()` (đã deprecated, luôn no-op). [9,10]
-- Inject `CoroutineDispatcher` qua constructor ở common code để test được bằng dispatcher giả lập;
-  không hardcode dispatcher cụ thể trong shared logic. [9]
-- Shared API trả `Flow`/`suspend` là cách tự nhiên phía Kotlin.
-  Phía Swift, SKIE hoặc KMP-NativeCoroutines là lựa chọn **tuỳ chọn nâng cao**
-  để export sang `async/await`/`AsyncSequence` - không bắt buộc,
-  chỉ cân nhắc khi team muốn trải nghiệm Swift tự nhiên hơn. [11]
-- Khi expose coroutine/Flow sang iOS,
-  quản lý scope/hủy rõ ràng vì vòng đời do phía Swift quyết định, không phó mặc cho GC dọn. [9]
-- Test coroutine/Flow trong `commonTest` bằng `runTest` của `kotlinx-coroutines-test`,
-  inject `TestDispatcher` thay dispatcher thật để test chạy nhanh, deterministic trên mọi target. [9]
+- Multiplatform `kotlinx-coroutines-core` is the baseline for every target (Android/iOS/JVM/Native); since
+  Kotlin/Native's new memory manager, `freeze()` is no longer needed (deprecated, always a no-op). [9,10]
+- Inject `CoroutineDispatcher` through the constructor in common code so a fake dispatcher can test it; do not
+  hardcode a dispatcher in shared logic. [9]
+- Returning `Flow`/`suspend` from the shared API is natural on the Kotlin side. On the Swift side, SKIE or
+  KMP-NativeCoroutines are **optional advanced** choices to export `async/await`/`AsyncSequence`: not required,
+  only when the team wants a more natural Swift experience. [11]
+- When exposing coroutines/Flow to iOS, manage scope/cancellation explicitly, since the Swift side owns the
+  lifecycle; do not leave cleanup to the GC. [9]
+- Test coroutines/Flow in `commonTest` with `runTest` from `kotlinx-coroutines-test` and an injected
+  `TestDispatcher`, for fast, deterministic tests on every target. [9]
 
-## 5. Performance theo target
+## 5. Performance by target
 
 ### 5.1 Kotlin/Native memory manager (GC)
 
-- Mặc định Concurrent Mark & Sweep chạy trên thread riêng,
-  mark phase song song với thread ứng dụng để giảm pause time. [12]
-- Đo GC pause thật trước khi tune
-  (bật `kotlin.native.binary.enableSafepointSignposts=true` rồi quan sát qua Xcode Instruments trên target Apple) thay
-  vì đoán theo cảm tính; `kotlin.native.binary.gc=pmcs`/`noop` chỉ dùng thử nghiệm ngắn hạn,
-  `noop` không dùng production vì bộ nhớ tăng vô hạn. [12]
+- By default Concurrent Mark & Sweep runs on its own thread, marking in parallel with application threads to
+  reduce pause time. [12]
+- Measure real GC pauses before tuning, not by guesswork (set `kotlin.native.binary.enableSafepointSignposts=true`
+  and observe in Xcode Instruments on an Apple target). Use `kotlin.native.binary.gc=pmcs`/`noop` only for
+  short-term experiments; never `noop` in production, since memory grows without bound. [12]
 
-### 5.2 Binary size và framework export cho iOS
+### 5.2 Binary size and iOS framework export
 
-- Dùng XCFramework thay "universal (fat) framework" để không phải tự loại kiến trúc thừa trước khi publish;
-  chỉ `export()` dependency thật sự cần lộ ra Objective-C/Swift, không export tất cả. [8]
-- Tuỳ chọn nâng cao khi đã đo thấy binary size/memory là bottleneck thật: `-Xbinary=smallBinary=true`,
-  Latin-1 string encoding - không bật mặc định cho mọi dự án. [13,12]
-- Chọn static hay dynamic framework có chủ đích: static gộp vào app đơn giản hơn cho project mới;
-  dynamic phù hợp khi cần chia sẻ giữa nhiều app target hoặc extension trên cùng máy - không có lựa chọn "luôn đúng",
-  quyết định theo cấu trúc Xcode project thật của dự án. [8]
+- Use XCFramework instead of a "universal (fat) framework", to skip stripping unused architectures before
+  publishing; `export()` only dependencies that must be visible to Objective-C/Swift, not all. [8]
+- Optional advanced, once size/memory is a measured bottleneck: `-Xbinary=smallBinary=true`, Latin-1 string
+  encoding; do not enable by default for every project. [13,12]
+- Choose static or dynamic framework deliberately: static, bundled into the app, is simpler for a new project;
+  dynamic suits sharing among several app targets or extensions on one device. Neither is "always right"; decide
+  from the project's real Xcode structure. [8]
 
 ### 5.3 Build performance
 
-- Version catalog + convention plugin (mục 3) là nền tảng;
-  cộng thêm build cache/parallel execution để tái sử dụng output task giữa các lần build. [14]
-- Configuration cache tăng tốc configuration phase
-  nhưng cần verify tương thích task Kotlin/Native theo phiên bản Kotlin Gradle Plugin trước khi bật cứng trên CI. [14]
+- Version catalog + convention plugins (section 3) are the base; add build cache/parallel execution to reuse task
+  output between builds. [14]
+- Configuration cache speeds up the configuration phase, but verify Kotlin/Native task compatibility with the
+  Kotlin Gradle Plugin version before enforcing it on CI. [14]
 
 ### 5.4 Interop overhead (Objective-C/Swift, cinterop)
 
-- Tránh convert collection/string hai lần khi Swift dùng lại kiểu Kotlin: cast rõ ràng sang kiểu Objective-C gốc
-  (`NSArray`/`NSDictionary`/`NSString`) khi chỉ cần đọc, thay vì để bridge tự convert rồi Swift copy lại. [15]
-- Giữ bề mặt API export mỏng, hạn chế gọi qua biên Objective-C nhiều lần trong vòng lặp nóng. [15]
+- Avoid converting collections/strings twice when Swift reuses Kotlin types: for read-only use, cast explicitly
+  to the native Objective-C type (`NSArray`/`NSDictionary`/`NSString`) instead of letting the bridge convert and
+  Swift copy again. [15]
+- Keep the exported API thin; limit calls across the Objective-C boundary in hot loops. [15]
 
-## 6. Testing multiplatform
+## 6. Multiplatform testing
 
-- Đặt test dùng chung ở `commonTest` với `kotlin.test`;
-  mỗi target vẫn giữ test source set riêng (`androidUnitTest`, `iosTest`...) cho phần không share được. [16]
-- Chạy toàn bộ test multiplatform bằng `./gradlew allTests`, hoặc chỉ một target cụ thể bằng task `<target>Test`
-  (ví dụ `iosSimulatorArm64Test`) khi cần lặp nhanh trên một platform. [16]
-- Ưu tiên fake implement interface (khớp mục 2) hơn mock framework chỉ chạy trên JVM,
-  vì mock JVM-only không chạy được trên target Native - hệ quả trực tiếp từ việc dùng interface + DI ở mục 2. [3,4]
+- Put shared tests in `commonTest` with `kotlin.test`; each target keeps its own test source set
+  (`androidUnitTest`, `iosTest`...) for what cannot be shared. [16]
+- Run all multiplatform tests with `./gradlew allTests`, or one target with `<target>Test` (e.g.
+  `iosSimulatorArm64Test`) to iterate quickly on one platform. [16]
+- Prefer fakes implementing the interface (matching section 2) over JVM-only mock frameworks, which do not run on
+  Native targets, a direct consequence of interface + DI in section 2. [3,4]

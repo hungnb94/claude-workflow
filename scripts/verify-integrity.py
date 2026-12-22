@@ -11,6 +11,7 @@ Validates:
 7. Shared reference files that skills/agents point to actually exist.
 8. No GitHub Actions workflow is triggered by pull_request_target.
 9. Subagent `skills:` frontmatter matches the role table and names real skills/<name>/SKILL.md.
+10. No Vietnamese text in skills/, agents/ and README.md.
 
 Usage:
   python3 scripts/verify-integrity.py
@@ -18,11 +19,11 @@ Usage:
 """
 
 import argparse
-import glob
 import json
 import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 
@@ -470,7 +471,6 @@ SHARED_REFERENCE_FILES = {
     "plan-mode.md": "skills/feature-workflow/plan-mode.md",
     "agreed-requirements.md": "skills/feature-workflow/agreed-requirements.md",
     "chosen-solution.md": "skills/feature-workflow/chosen-solution.md",
-    "legacy-resume.md": "skills/feature-workflow/legacy-resume.md",
     "test-expectation-change.md": "skills/feature-workflow/test-expectation-change.md",
     "blocker-decision.md": "skills/feature-workflow/blocker-decision.md",
     "story-size.md": "skills/feature-workflow/story-size.md",
@@ -560,11 +560,11 @@ def check_agent_skills(repo_root: Path, role_skills: dict = None) -> bool:
     return all_valid
 
 
-RETURN_HEADING = "## Trả về"
+RETURN_HEADING = "## Return"
 RETURN_FRAME = (
-    "`Trạng thái: xong | hỏng <lý do> | lỗi <lý do>`",
-    "`Dữ kiện: <≤5 dòng, file:line nếu có>`",
-    "`File: <đường dẫn tuyệt đối trong DIR, hoặc không>`",
+    "`Status: done | failed <reason> | error <reason>`",
+    "`Facts: <at most 5 lines, file:line when there is one>`",
+    "`File: <absolute path in DIR, or none>`",
 )
 
 
@@ -580,7 +580,7 @@ def section(content: str, heading: str) -> str:
 
 def check_return_frame(repo_root: Path) -> bool:
     """
-    Check that every agents/fw-*.md has a `## Trả về` section with the shared
+    Check that every agents/fw-*.md has a `## Return` section with the shared
     frame lines, so the coordinator session parses every fw agent the same way.
     """
     print("[INFO] Running Agent Return Frame Check...")
@@ -596,18 +596,18 @@ def check_return_frame(repo_root: Path) -> bool:
     return all_valid
 
 
-COORDINATOR_HEADING = "## Session chính là coordinator"
+COORDINATOR_HEADING = "## The main session is the coordinator"
 COORDINATOR_LINK = "[`coordinator.md`](coordinator.md) (`${CLAUDE_SKILL_DIR}/coordinator.md`)"
 COORDINATOR_RULES = (
-    "chỉ hỏi người dùng, giao việc cho subagent, ghi trạng thái trong `DIR` và báo cáo",
+    "only asks the user, hands work to subagents, records state in `DIR`, and reports",
     "`git status --porcelain`",
     "`git log --oneline`",
     "`git diff --name-only`",
-    "không đọc source",
-    "không đọc nội dung `git diff`",
-    "không sửa code",
-    "không chạy build hay test",
-    "không nạp skill chuẩn",
+    "does not read source",
+    "does not read `git diff` content",
+    "does not edit code",
+    "does not run builds or tests",
+    "does not load standards skills",
 )
 
 
@@ -686,6 +686,52 @@ def check_workflow_triggers(repo_root: Path) -> bool:
     return all_valid
 
 
+VIETNAMESE = re.compile(
+    "[\u00c0-\u00c3\u00c8-\u00ca\u00cc\u00cd\u00d2-\u00d5\u00d9\u00da\u00dd"
+    "\u00e0-\u00e3\u00e8-\u00ea\u00ec\u00ed\u00f2-\u00f5\u00f9\u00fa\u00fd"
+    "\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01a0\u01a1\u01af\u01b0\u1ea0-\u1ef9"
+    "\u0300\u0301\u0303\u0309\u0323]"
+)
+ENGLISH_ONLY_NAMES = ("Di\u00e1taxis",)
+
+
+def check_english_only(repo_root: Path) -> bool:
+    """
+    Check that skills/, agents/ and README.md hold no Vietnamese text.
+    Lines are NFC-normalized first. Proper names in ENGLISH_ONLY_NAMES are allowed.
+    """
+    print("[INFO] Running English Only Check...")
+    files = sorted(
+        path
+        for folder in ("skills", "agents")
+        for path in (repo_root / folder).rglob("*")
+        if path.is_file() and not path.name.startswith(".")
+    )
+    readme = repo_root / "README.md"
+    if readme.is_file():
+        files.append(readme)
+
+    all_valid = True
+    for path in files:
+        rel = path.relative_to(repo_root)
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeDecodeError) as error:
+            print(f"[FAIL] {rel}: cannot read as UTF-8: {error}")
+            all_valid = False
+            continue
+        for number, line in enumerate(lines, 1):
+            line = unicodedata.normalize("NFC", line)
+            for name in ENGLISH_ONLY_NAMES:
+                line = line.replace(name, "")
+            if VIETNAMESE.search(line):
+                print(f"[FAIL] {rel}:{number}: Vietnamese text")
+                all_valid = False
+    if all_valid:
+        print(f"[PASS] {len(files)} file(s) hold no Vietnamese text")
+    return all_valid
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Verify semantic and structural integrity of Claude Workflow plugin."
@@ -723,6 +769,7 @@ def main():
         ("Agent Preloaded Skills", lambda: check_agent_skills(repo_root)),
         ("Agent Return Frame", lambda: check_return_frame(repo_root)),
         ("Coordinator Rules", lambda: check_coordinator_rules(repo_root)),
+        ("English Only", lambda: check_english_only(repo_root)),
     ]
 
     failed_checks = []

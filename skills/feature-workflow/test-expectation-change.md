@@ -1,17 +1,16 @@
-Phần của skill `feature-workflow`. B1 tới B7 là các mục của `SKILL.md` cùng thư mục.
+Part of skill `feature-workflow`. B1 to B7 are sections of `SKILL.md` in the same folder.
 
-## Đổi kỳ vọng của test có sẵn
+## Changing an existing test expectation
 
-Luật cho mọi đề xuất đổi assertion hay expected value của một test có sẵn, hoặc hành vi production mà test
-đó kiểm:
+Rules for any proposal to change an assertion or expected value of an existing test, or the production behavior that
+test checks:
 
-1. Tra history bằng `git log -S '<code hoặc literal chính>'` và/hoặc `git log -L <range>:<file>`, chạy
-   trên code bị test và trên test; `fw-0-blocker` chạy việc này (`## Quyết định khi bị chặn` của
-   `blocker-decision.md`), session chính không chạy.
-2. Dòng `hỏng test có sẵn cần đổi kỳ vọng` của agent code: không hỏi người dùng ngay, xử lý theo
-   `## Quyết định khi bị chặn` của `blocker-decision.md` với history ở bước 1.
-3. Câu hỏi gửi người dùng trích các commit tìm được (hash + subject) và nói hành vi hiện tại có được đặt có
-   chủ ý không; không có commit nào thì ghi "không tìm thấy commit liên quan".
-4. History cho thấy hành vi được đặt có chủ ý thì đề xuất mặc định là giữ, trừ khi story nói khác.
-5. Người dùng đồng ý đổi kỳ vọng thì ghi dòng `Đổi kỳ vọng được đồng ý: <test>` vào `Các quyết định` của
-   `01-requirements.md`, rồi giao lại như bước 3 của `## Quyết định khi bị chặn` của `blocker-decision.md`.
+1. Trace history with `git log -S '<main code or literal>'` and/or `git log -L <range>:<file>`, on the tested code and
+   the test; `fw-0-blocker` runs it (`## Blocker decisions` of `blocker-decision.md`), the main session does not.
+2. A `failed existing test needs a new expectation` line from the code agent: do not ask the user yet, follow
+   `## Blocker decisions` of `blocker-decision.md` with the history of step 1.
+3. The question to the user quotes the commits found (hash + subject) and says whether the current behavior was
+   deliberate; with no commit, write "no related commit found".
+4. History shows it was deliberate: default to keeping it, unless the story says otherwise.
+5. The user agrees to change the expectation: write `Expectation change agreed: <test>` into `Decisions` of
+   `01-requirements.md`, then hand back as in step 3 of `## Blocker decisions` of `blocker-decision.md`.

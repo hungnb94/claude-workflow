@@ -1,26 +1,27 @@
-# Kỹ thuật legacy refactoring
+# Legacy refactoring techniques
 
-Catalog kỹ thuật của skill `legacy-refactoring`; luật dùng chúng nằm trong `SKILL.md`.
+Catalog of `legacy-refactoring`; rules in `SKILL.md`.
 
 ## Contents
 
-- Kỹ thuật: Sprout Method, Sprout Class, Wrap Method, Wrap Class, Parameterize Constructor, Extract Interface,
+- Sprout Method, Sprout Class, Wrap Method, Wrap Class, Parameterize Constructor, Extract Interface,
   Extract and Override Call, Branch by Abstraction, Strangler Fig, Mikado Method
 
-## Kỹ thuật
+## Techniques
 
 ### Sprout Method
 
-- Bậc: 1
-- Mũ: feature
-- Khi dùng: hành vi mới độc lập và class cũ khởi tạo được trong test.
-- Khi leo bậc: phải sửa logic đang có, hoặc class cũ không khởi tạo được (sang Sprout Class).
-- Các bước: viết test fail cho method mới (happy/edge/error); viết method mới dùng bảng tra thay vì nhánh;
-  chèn MỘT lời gọi không điều kiện trong method cũ.
-- Test bắt buộc: unit test happy/edge/error cho method mới; characterization test cho điểm gọi nếu đưa vào harness được.
-- Nợ còn lại: code cũ vẫn chưa test.
+- Rung: 1
+- Hat: feature
+- Use when: independent new behavior, and the old class can be built in a test.
+- Climb when: existing logic must change, or the old class cannot be built (go to Sprout Class).
+- Steps: failing test for the new method (happy/edge/error); write it with a lookup table, not branches;
+  insert ONE unconditional call in the old method.
+- Required tests: unit tests happy/edge/error for the method; characterization test for the call site
+  if harnessable.
+- Remaining debt: old code stays untested.
 
-Ví dụ (pseudo-Python), không dùng `if type ==` trong method cũ:
+Example (pseudo-Python), no `if type ==` in the old method:
 
 ```python
 RATE_BY_REGION = {"eu": 0.2, "us": 0.07}
@@ -33,102 +34,105 @@ def legacy_invoice(order):
     order.tax = tax_for(order.region, order.amount)
 ```
 
-Test: `test_tax_for_known_region`, `test_tax_for_zero_amount`, `test_tax_for_unknown_region_raises`.
+Tests: `test_tax_for_known_region`, `test_tax_for_zero_amount`, `test_tax_for_unknown_region_raises`.
 
 ### Sprout Class
 
-- Bậc: 1
-- Mũ: feature
-- Khi dùng: class cũ không đưa vào harness được; class mới là class cụ thể, không interface.
-- Khi leo bậc: hành vi mới buộc sửa logic cũ, hoặc cần thay thế thành phần có ≥2 implementation hoặc ≥2 consumer.
-- Các bước: viết test fail cho class mới; viết class mới; chèn MỘT điểm gọi không điều kiện tại code cũ.
-- Test bắt buộc: unit test happy/edge/error cho class mới; ghi nợ chưa test cho điểm gọi nếu không đưa vào harness được.
-- Nợ còn lại: code cũ vẫn chưa test.
+- Rung: 1
+- Hat: feature
+- Use when: the old class cannot enter the harness; new class is concrete, no interface.
+- Climb when: old logic must be edited, or a part with ≥2 implementations or ≥2 consumers must
+  be replaced.
+- Steps: failing test for the new class; write it; insert ONE unconditional call in the old code.
+- Required tests: unit tests happy/edge/error for the class; untested debt for the call site if not harnessable.
+- Remaining debt: old code stays untested.
 
 ### Wrap Method
 
-- Bậc: 1
-- Mũ: feature
-- Khi dùng: hành vi mới phải chạy ngay trước/sau mọi lời gọi method cũ.
-- Khi leo bậc: hành vi mới phải xen vào giữa logic cũ.
-- Các bước: đổi tên method cũ; tạo method cùng tên cũ gọi hành vi mới (test-first) và method đã đổi tên.
-- Test bắt buộc: unit test happy/edge/error cho hành vi mới; kiểm thứ tự gọi trước/sau.
-- Nợ còn lại: code cũ vẫn chưa test; tên method dễ gây hiểu lầm.
+- Rung: 1
+- Hat: feature
+- Use when: new behavior must run right before/after every call to the old method.
+- Climb when: it must go inside the old logic.
+- Steps: rename the old method; add one with the old name calling the new behavior (test-first) and the renamed one.
+- Required tests: unit tests happy/edge/error for the new behavior; check call order.
+- Remaining debt: old code stays untested; the method name can mislead.
 
 ### Wrap Class
 
-- Bậc: 1
-- Mũ: feature
-- Khi dùng: như Wrap Method nhưng không muốn làm to class cũ, hoặc nhiều nơi gọi cần cùng lớp bọc (decorator).
-- Khi leo bậc: lớp bọc buộc phải dựng interface mới khi chỉ có 1 implementation, hoặc phải sửa logic cũ.
-- Các bước: viết test fail cho lớp bọc; dùng lại kiểu sẵn có của class cũ; thay chỗ khởi tạo bằng lớp bọc.
-- Test bắt buộc: unit test happy/edge/error cho lớp bọc; ghi nợ chưa test cho class cũ.
-- Nợ còn lại: code cũ vẫn chưa test.
+- Rung: 1
+- Hat: feature
+- Use when: like Wrap Method without growing the old class, or many callers need one wrapper (decorator).
+- Climb when: the wrapper forces a new interface with only 1 implementation, or old logic must change.
+- Steps: failing test for the wrapper; reuse the old class's type; construct the wrapper instead.
+- Required tests: unit tests happy/edge/error for the wrapper; untested debt for the old class.
+- Remaining debt: old code stays untested.
 
 ### Parameterize Constructor
 
-- Bậc: 2
-- Mũ: chung
-- Khi dùng: constructor tự tạo dependency cứng nên không khởi tạo được trong test.
-- Khi leo bậc: dependency có ≥2 implementation hoặc ≥2 consumer cần thay song song.
-- Các bước: thêm tham số dependency vào constructor; giữ constructor cũ truyền giá trị mặc định; viết characterization test.
-- Test bắt buộc: characterization test chốt hành vi hiện tại trước khi sửa.
-- Nợ còn lại: constructor cũ còn tồn tại để tương thích.
+- Rung: 2
+- Hat: any
+- Use when: the constructor creates a hard dependency, blocking construction in tests.
+- Climb when: the dependency has ≥2 implementations or ≥2 consumers to replace in parallel.
+- Steps: make the dependency a constructor parameter; the old constructor passes the default;
+  write a characterization test.
+- Required tests: characterization test pinning behavior before the edit.
+- Remaining debt: old constructor kept for compatibility.
 
 ### Extract Interface
 
-- Bậc: 2
-- Mũ: chung
-- Khi dùng: cần thay dependency bằng fake trong test, hoặc task cần nguồn dữ liệu thứ 2 (implementation thứ 2).
-- Khi leo bậc: đường cũ/mới phải cùng tồn tại qua nhiều commit trong lúc chuyển dần các consumer.
-- Các bước: trích interface chỉ gồm phương thức được dùng; cho class cũ implement; truyền fake trong test.
-- Test bắt buộc: characterization test dùng fake; fake là implementation thứ 2, nên seam không phải abstraction 1 implementation.
-- Nợ còn lại: interface chỉ có fake trong test thì là seam, cần gỡ khi không còn cần;
-  interface có implementation thứ 2 mà task cần lúc build hoặc runtime không phải nợ.
+- Rung: 2
+- Hat: any
+- Use when: a dependency needs a test fake, or the task needs a second data source (second implementation).
+- Climb when: old and new paths must coexist over many commits while consumers move over.
+- Steps: extract an interface of only the used methods; old class implements it; tests pass a fake.
+- Required tests: characterization test using the fake; the fake is a second implementation, so the seam is not a
+  1-implementation abstraction.
+- Remaining debt: an interface with only a test fake is a seam, remove when unneeded;
+  one whose second implementation the task needs at build or runtime is not debt.
 
 ### Extract and Override Call
 
-- Bậc: 2
-- Mũ: chung
-- Khi dùng: một lời gọi phụ thuộc ngoài (I/O, thời gian) chặn việc kiểm thử method.
-- Khi leo bậc: nhiều lời gọi ngoài cần thay, hoặc subclass test không đủ.
-- Các bước: trích lời gọi thành method riêng; override trong subclass dùng cho test; viết characterization test.
-- Test bắt buộc: characterization test trên subclass test.
-- Nợ còn lại: subclass test và method trích còn tồn tại.
+- Rung: 2
+- Hat: any
+- Use when: an external call (I/O, time) blocks testing the method.
+- Climb when: many external calls need replacing, or a test subclass is not enough.
+- Steps: extract the call into a method; override it in a test subclass; write a characterization test.
+- Required tests: characterization test on the test subclass.
+- Remaining debt: test subclass and extracted method remain.
 
 ### Branch by Abstraction
 
-- Bậc: 3
-- Mũ: chung
-- Khi dùng: thay thành phần có ≥2 implementation hoặc ≥2 consumer, đường cũ/mới cùng tồn tại qua nhiều commit.
-  Parallel Change (expand, migrate, contract) là biến thể nhỏ.
-- Khi leo bậc: thay cả hệ thống con qua ranh giới ngoài (sang Strangler Fig).
-- Các bước: dựng abstraction trên đường cũ; chuyển từng consumer sang abstraction;
-  thêm đường mới sau abstraction; chuyển hẳn rồi xoá đường cũ.
-- Test bắt buộc: characterization test đường cũ; unit test happy/edge/error đường mới; mỗi bước giữ test xanh.
-- Nợ còn lại: hai đường cùng tồn tại cho tới bước xoá.
+- Rung: 3
+- Hat: any
+- Use when: replacing a part with ≥2 implementations or ≥2 consumers, both paths coexisting over many commits.
+  Small variant: Parallel Change (expand, migrate, contract).
+- Climb when: replacing a whole subsystem across an external boundary (go to Strangler Fig).
+- Steps: abstract the old path; move each consumer over; add the new path behind it; switch, delete the old.
+- Required tests: characterization tests (old path); unit tests happy/edge/error (new); green at each step.
+- Remaining debt: both paths exist until the delete step.
 
 ### Strangler Fig
 
-- Bậc: 4
-- Mũ: chung
-- Khi dùng: thay hệ thống con qua ranh giới ngoài, chuyển dần từng chức năng.
-- Khi leo bậc: không có - đề nghị chẻ story.
-- Các bước: đặt lớp định tuyến ở ranh giới; chuyển từng chức năng sang hệ thống mới; gỡ chức năng cũ khi không còn traffic.
-- Test bắt buộc: characterization test ở ranh giới cho cả hai đường; unit test happy/edge/error cho phần mới.
-- Nợ còn lại: hệ thống cũ chạy song song cho tới khi gỡ.
+- Rung: 4
+- Hat: any
+- Use when: replacing a subsystem across an external boundary, one function at a time.
+- Climb when: none - propose splitting the story.
+- Steps: route at the boundary; move each function to the new system; remove old ones once
+  they get no traffic.
+- Required tests: characterization tests at the boundary (both paths); unit tests happy/edge/error (new parts).
+- Remaining debt: old system runs alongside until removed.
 
 ### Mikado Method
 
-- Bậc: lớp phủ
-- Mũ: chung
-- Khi dùng: một bước làm vỡ nhiều chỗ ngoài vùng dự kiến.
-  Quy trình: đặt goal, thử đổi ngây thơ, nếu vỡ (build/test đỏ ngoài dự kiến) thì revert toàn bộ lần thử
-  và ghi prerequisite làm node con, lặp lại, làm từ lá về goal, mỗi lá xanh.
-- Khi leo bậc: không áp dụng, Mikado đi kèm bậc đã chọn.
-- Các bước: ghi graph dạng checklist lồng `- [ ] Goal` / `- [ ] Prereq` / `- [x] ... (xanh)`;
-  revert theo cách hoàn tác của workflow; fw ghi graph ở `04-plan.md` mục `### Mikado graph`;
-  graph phát hiện thêm khi thực thi ghi ở output impl.
-- Test bắt buộc: mỗi lá xanh trước khi sang lá kế;
-  review kiểm qua diff không còn sửa dở của lần thử hỏng (call site nửa cũ nửa mới, code chết, TODO tạm).
-- Nợ còn lại: không có nếu mọi lá xanh.
+- Rung: overlay
+- Hat: any
+- Use when: one step breaks many places outside the expected area.
+  Set the goal, try the naive change; if it breaks (unexpected red build/test), revert it all,
+  record prerequisites as child nodes, repeat, work leaves to goal, each leaf green.
+- Climb when: not applicable, Mikado goes with the chosen rung.
+- Steps: record the graph as a nested checklist `- [ ] Goal` / `- [ ] Prereq` / `- [x] ... (green)`;
+  undo as the workflow does; fw records the graph in `04-plan.md` section `### Mikado graph`;
+  a graph found during execution goes in the impl output.
+- Required tests: each leaf green before the next;
+  review checks the diff for failed-attempt leftovers (half-migrated call sites, dead code, temporary TODOs).
+- Remaining debt: none if every leaf is green.
