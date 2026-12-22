@@ -73,6 +73,7 @@ Hội thoại dài sẽ bị tóm tắt và mất chi tiết; file trong `DIR` t
 ## Resume
 
 Làm tiếp run cũ (`/feature-workflow <SLUG>`): đọc [`resume.md`](resume.md) (`${CLAUDE_SKILL_DIR}/resume.md`).
+Bước 1 của file đó dừng run do bản plugin cũ tạo (`01-requirements.md` không có heading `## Applied standards`).
 
 ## Fix loop
 

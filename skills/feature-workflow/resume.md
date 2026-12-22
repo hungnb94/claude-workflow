@@ -16,12 +16,13 @@ việc cần đọc chúng giao agent theo bảng trong [`coordinator.md`](coord
 Khi người dùng chọn làm tiếp (mọi lần giao lại mục `failed` theo luật `Retry on Opus` của
 `## Step transitions` trong `SKILL.md`):
 
-1. `DIR` có `03-implementation.md` mà không có `03-plan.md` (bố cục 6 bước cũ): dừng, báo người dùng chạy
-   lại bằng slug mới hoặc dùng plugin bản cũ, không đọc tiếp. Không thì đọc Out file theo thứ tự `01` tới
-   `07`. Bước làm tiếp là bước đầu tiên có Out file thiếu hoặc thiếu
-   `Status: done`. Không dựa vào trí nhớ hay bản tóm tắt hội thoại cho bước đã xong. Làm tiếp từ B1
-   mà `$ARGUMENTS` chỉ là slug: hỏi lại người dùng nội dung story. Ở mọi bước, việc có dòng
-   `skipped: <reason>` trong Out file coi là xong, không chạy lại (`## Recording a skip` của
+1. Kiểm trước khi đọc file nào khác: `DIR` có file bước nhưng `01-requirements.md` thiếu hoặc không có dòng
+   heading `## Applied standards`, hoặc `DIR` có `03-implementation.md` mà không có `03-plan.md` (bố cục 6 bước cũ):
+   dừng, báo người dùng chạy lại bằng slug mới hoặc dùng plugin bản cũ, không đọc tiếp. Câu báo nói run này do bản
+   plugin cũ tạo. Không sửa và không chuyển file nào. Không thì đọc Out file theo thứ tự `01` tới `07`. Bước làm
+   tiếp là bước đầu tiên có Out file thiếu hoặc thiếu `Status: done`. Không dựa vào trí nhớ hay bản tóm tắt hội
+   thoại cho bước đã xong. Làm tiếp từ B1 mà `$ARGUMENTS` chỉ là slug: hỏi lại người dùng nội dung story. Ở mọi
+   bước, việc có dòng `skipped: <reason>` trong Out file coi là xong, không chạy lại (`## Recording a skip` của
    `${CLAUDE_SKILL_DIR}/story-size.md`).
 2. Có thay đổi chưa commit: đó thường là việc dở của một `fw-4-implement` bị ngắt, chưa commit
    xong mục. Đề nghị người dùng stash hoặc bỏ, không commit nó; bước đó làm lại bằng một agent mới. Làm bước

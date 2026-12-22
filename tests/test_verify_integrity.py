@@ -2925,6 +2925,32 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(resume.index("bố cục 6 bước cũ"), resume.index("theo thứ tự `01` tới `07`"))
         self.assertNotIn("`01` tới `06`", resume)
 
+    def test_resume_stops_a_run_made_by_an_older_plugin(self):
+        """Verify resume.md stops a run without the Applied standards heading before reading 01 to 07, tells the user, and leaves its files alone."""
+        step = flat(section(read("skills", "feature-workflow", "resume.md"), "## Resume").split("\n1. ", 1)[1].split("\n2. ", 1)[0])
+        for token in (
+            "Kiểm trước khi đọc file nào khác",
+            "`DIR` có file bước nhưng `01-requirements.md` thiếu hoặc không có dòng heading `## Applied standards`",
+            "dừng, báo người dùng chạy lại bằng slug mới hoặc dùng plugin bản cũ, không đọc tiếp",
+            "Câu báo nói run này do bản plugin cũ tạo",
+            "Không sửa và không chuyển file nào",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, step)
+        self.assertLess(step.index("`## Applied standards`"), step.index("theo thứ tự `01` tới `07`"))
+        skill = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## Resume"))
+        self.assertIn("dừng run do bản plugin cũ tạo (`01-requirements.md` không có heading `## Applied standards`)", skill)
+        self.assertIn("`resume.md`", skill)
+
+    def test_applied_standards_heading_is_always_written(self):
+        """Verify both writers of 01-requirements.md always add the Applied standards heading that the old-run check looks for."""
+        output = flat(interview_parts()[1])
+        self.assertIn("Mục này luôn có và luôn là heading `## Applied standards`, kể cả khi giá trị là `none`", output)
+        agreed = flat(read("skills", "feature-workflow", "agreed-requirements.md"))
+        self.assertIn("File luôn có mục heading `## Applied standards`, kể cả khi giá trị là `none`", agreed)
+        workflow = flat(section(read("README.md"), "## Feature Workflow"))
+        self.assertIn("its `01-requirements.md` has no `## Applied standards` heading) is not resumed", workflow)
+
     def test_feature_workflow_b3_plans_once_without_review(self):
         """Verify B3 hands 03-plan.md to fw-3-plan with the four plan inputs, writes Status: done when it returns without any plan review (#170), and B4 only reads the plan."""
         skill = workflow_text()

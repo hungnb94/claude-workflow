@@ -87,7 +87,7 @@ Bản yêu cầu gồm: `Goal`; bảng AC theo khung dưới; trường `UI`; tr
 `Decisions` (câu hỏi và câu trả lời, kèm dòng `In-place fix agreed` nếu có); `Impact and bug risk`;
 `Related files or areas` (kèm danh sách chỗ dùng ở trên và các mẫu `do not copy`, nếu có); `Invariants` người dùng
 nêu, nếu có; mục `Applied standards` ghi những gì `standards-lookup.md` bảo ghi (nền tảng, đường dẫn tuyệt đối tới chuẩn
-hoặc `none`, thứ tự ưu tiên).
+hoặc `none`, thứ tự ưu tiên). Mục này luôn có và luôn là heading `## Applied standards`, kể cả khi giá trị là `none`.
 
 ```markdown
 | # | AC |

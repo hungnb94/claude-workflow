@@ -22,7 +22,7 @@ Bản yêu cầu thiếu bảng AC, bảng AC còn ô trống, hoặc thiếu tr
 
 1. Bỏ step 1 of B1: không gọi `requirements-interview`. Ghi nguyên bản yêu cầu, bỏ dòng đánh dấu, vào
    `01-requirements.md` (chưa có `Status: done`). Ở plan mode thì ghi vào mục `## 01-requirements.md` của
-   `PLAN_FILE` theo `plan-mode.md`.
+   `PLAN_FILE` theo `plan-mode.md`. File luôn có mục heading `## Applied standards`, kể cả khi giá trị là `none`.
 2. Làm step 2 of B1 như thường.
 3. Làm step 3 of B1, nhưng bản tóm tắt chỉ gồm các dòng của bước 2 và đường dẫn tới `01-requirements.md` (hay tên
    mục trong `PLAN_FILE`), vì phần của skill người dùng vừa xác nhận. Người dùng sửa yêu cầu thì cập nhật file; câu

@@ -124,7 +124,8 @@ Principles:
   remote, or `local/<repo folder>` without one): `01-requirements.md` to `07-evidence.md`, and the next
   step starts only from that file.
   Run `/feature-workflow <slug>` in a fresh session to resume
-  ([`resume.md`](skills/feature-workflow/resume.md)).
+  ([`resume.md`](skills/feature-workflow/resume.md)). A run made by an older plugin version (its
+  `01-requirements.md` has no `## Applied standards` heading) is not resumed: start again with a new slug.
   Agent renames (#152): `fw-6-verify` is now `fw-5-verify` and `fw-5-review` is now `fw-6-review`.
 - **Blind reviewer**: `fw-6-review` sees the requirements, the standards, and the diff, not the plan;
   it has no Edit or Write tool and runs no build or test command (B5 checks those).
