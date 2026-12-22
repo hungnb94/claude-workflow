@@ -1,36 +1,32 @@
-Phần của skill `feature-workflow`. Luật coordinator nằm ở `## The main session is the coordinator` của `SKILL.md`;
-file này giữ bảng việc → agent, khung trả về và luật ghi trạng thái.
+Part of skill `feature-workflow`. Coordinator rules: `## The main session is the coordinator` of `SKILL.md`.
 
 ## Work → agent table
 
-Thêm một việc giao agent là thêm một dòng vào bảng và một file `agents/fw-*.md`, không sửa luật trong
-`SKILL.md`. Agent viết tự ghi Out file vào `DIR` và chỉ trả đường dẫn; agent chỉ đọc trả text ngắn và session
-chính ghi vào `DIR`.
+A new delegated task is one row and one `agents/fw-*.md` file, no `SKILL.md` change. A writing agent writes its Out file
+into `DIR` and returns only the path; a read-only agent returns short text the main session writes into `DIR`.
 
 | Work | Agent | Out file in `DIR` | Written by |
 |---|---|---|---|
-| B3 viết `03-plan.md` | `fw-3-plan` | `03-plan.md` | agent; plan mode: session chính ghi vào plan file, từ text agent trả |
-| B4 code từng lô, `Fix loop` | `fw-4-implement` | không (commit; dòng `<#> done <hash>`) | session chính ghi vào `04-implementation.md` |
-| B5 build và test, B6 verify sau sửa | `fw-5-verify` | không (text exit code, dòng lỗi) | session chính ghi `05-verify.md` hoặc `## Verify after fixes` của `06-review.md` |
-| B6 review | `fw-6-review` | không (text phát hiện) | session chính ghi `06-review.md` |
-| B7 bằng chứng | `fw-7-evidence` | `07-evidence.md` và `evidence/` | agent |
-| Blocker (`failed existing test needs a new expectation`, `failed cannot enter the test harness`, phát hiện `intent change`) | `fw-0-blocker` | `blocker-<n>.md` | agent |
+| B3 writes `03-plan.md` | `fw-3-plan` | `03-plan.md` | agent; plan mode: the main session writes the agent's text into the plan file |
+| B4 codes each batch, `Fix loop` | `fw-4-implement` | none (commit; line `<#> done <hash>`) | main session into `04-implementation.md` |
+| B5 build and test, B6 verify after fixes | `fw-5-verify` | none (exit codes, error lines) | main session into `05-verify.md` or `## Verify after fixes` of `06-review.md` |
+| B6 review | `fw-6-review` | none (finding text) | main session into `06-review.md` |
+| B7 evidence | `fw-7-evidence` | `07-evidence.md` and `evidence/` | agent |
+| Blocker (`failed existing test needs a new expectation`, `failed cannot enter the test harness`, `intent change` finding) | `fw-0-blocker` | `blocker-<n>.md` | agent |
 
 ## Return frame
 
-Mọi agent `fw-*` mở đầu báo cáo bằng khung này (mục `## Return` của mỗi agent):
+Every `fw-*` agent opens its report with this frame (section `## Return` of each agent):
 
 - `Status: done | failed <reason> | error <reason>`
 - `Facts: <at most 5 lines, file:line when there is one>`
 - `File: <absolute path in DIR, or none>`
 
-`fw-4-implement` giữ các dòng `<#> done <hash>`, `<#> failed <reason>` và
-`<#> not fixed <reason>; evidence: <file:line>`
-dưới `Facts`,
-và giữ thêm khối `Improvements` dưới `Facts`.
-Session chính chỉ đọc khung và file trong `DIR`, không đọc lại output dài của agent.
+`fw-4-implement` keeps the `<#> done <hash>`, `<#> failed <reason>` and
+`<#> not fixed <reason>; evidence: <file:line>` under `Facts`,
+and also keeps the `Improvements` block under `Facts`.
+The main session reads only the frame and the files in `DIR`, never an agent's long output again.
 
 ## State lives in files
 
-Trạng thái nằm trong file, không nằm trong chat: tiến độ, việc phát sinh và kết quả từng lần sửa được ghi vào
-file của bước ngay khi có, không đợi cuối bước.
+Progress, follow-up work and each fix result go into the step's file at once, not at the end of the step or in chat.
