@@ -54,7 +54,7 @@ Read by `/feature-workflow` when entering B6.
 **Out:** frame of `06-review.md`:
 
    ```markdown
-   Fix base: <HEAD hash before spawning fw-4-implement>
+   Fix base: <hash of HEAD before spawning fw-4-implement>
 
    ## Findings
 

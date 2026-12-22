@@ -106,7 +106,7 @@ Offer `git restore --staged -- <path>` and run it only if the user agrees.
 
 Use the "Commit plan template" in `templates.md`. Then wait for the answer.
 
-Skip the wait only when the user clearly says to commit now, for example "commit now", "just commit", or "commit luôn".
+Skip the wait only when the user clearly says to commit now, for example "commit now" or "just commit".
 If the user changes the plan, update it and show it again.
 
 ### Step 6. Stage and commit each group, in order

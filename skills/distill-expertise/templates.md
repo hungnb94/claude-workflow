@@ -41,7 +41,7 @@ Read by `distill-expertise`. The counts below are the only ones. Change a count 
 - Chat summary: 5-7 principles
 - Max slug: 60 characters
 - File name: `YYYY-MM-DD-<topic-slug>.md`, with today's date and a lowercase ASCII slug of the topic:
-  strip diacritics (`đ` becomes `d`), turn every character that is not `a-z`
+  strip diacritics (`U+0111`, the d with a stroke, becomes `d`), turn every character that is not `a-z`
   or `0-9` (spaces, `/`, `+`, `.`, quotes) into `-`, collapse repeated `-`, and trim `-` at both ends.
   Leave out a "learn from <teacher>" part.
   If nothing is left (for example a topic in a non-Latin script), transliterate it, or use `topic`.
