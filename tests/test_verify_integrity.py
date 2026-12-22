@@ -235,16 +235,16 @@ class TestVerifyIntegrity(unittest.TestCase):
         inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         self.assertEqual(set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE)), {"REQUIREMENTS", "SOLUTION", "PLAN", "STANDARDS"})
         steps = flat(agent.split("<steps>", 1)[1].split("</steps>", 1)[0])
-        for token in ("#4+#7", "`Batches: <n> - <reason>`", "| # | Goal | Expected files | Batch | Status |", "Ghi `PLAN` (chưa có dòng `Status`: session chính ghi nó khi bạn trả `done`)"):
+        for token in ("#4+#7", "`Batches: <n> - <reason>`", "| # | Goal | Expected files | Batch | Status |", "Write `PLAN` (without a `Status` line: the main session writes it once you return `done`)"):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
-        for token in ("số dòng / 9", "tối thiểu 1", "Chỉ được tăng số lô", "Không có trần số lô"):
+        for token in ("rows / 9", "at least 1", "Only raise the batch count", "No cap on batch count"):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
         self.assertNotIn("`plan-review.md`", steps)
         self.assertNotIn("FINDINGS", agent)
-        self.assertNotIn("review kế hoạch", agent)
-        self.assertNotIn("tối đa 3 lô", steps)
+        self.assertNotIn("plan review", agent.lower())
+        self.assertNotIn("at most 3 batches", steps)
 
     def test_blocker_agent_can_skill_and_write_but_stays_off_the_edit_tool(self):
         """Verify fw-0-blocker has the Skill and Write tools but not Edit, matches the fw agent name pattern, calls solution-brainstorm in caller mode, fails on a Skill error, and returns the auto-decide verdict."""
@@ -257,7 +257,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         self.assertEqual(set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE)), {"BLOCKER", "REQUIREMENTS", "OUT", "SUBJECT"})
         steps = flat(agent.split("<steps>", 1)[1].split("</steps>", 1)[0])
-        for token in ("git log -S", "git log -L", "workflow:solution-brainstorm", "`CALLER: feature-workflow`", "Skill tool lỗi", "Auto-decide margin", "`Top 2:` line"):
+        for token in ("git log -S", "git log -L", "workflow:solution-brainstorm", "`CALLER: feature-workflow`", "Skill tool error", "Auto-decide margin", "`Top 2:` line"):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
         self.assertIn("auto-decide: met", flat(agent.split("<output>", 1)[1]))
@@ -287,7 +287,12 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(agent=name):
                 text = read("agents", f"{name}.md")
                 self.assertEqual(vi.parse_frontmatter(text)["skills"], skills)
-                self.assertIn("skill preload và `STANDARDS` cùng tồn tại; `STANDARDS` thắng khi khác", flat(text))
+                both = (
+                    "The preloaded standards skills and `STANDARDS` both apply; `STANDARDS` wins where they differ"
+                    if name == AGENTS['plan']
+                    else "skill preload và `STANDARDS` cùng tồn tại; `STANDARDS` thắng khi khác"
+                )
+                self.assertIn(both, flat(text))
                 inputs = text.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
                 self.assertIn("- `STANDARDS`:", inputs)
         self.assertTrue(vi.check_agent_skills(ROOT_DIR))
@@ -665,30 +670,30 @@ class TestVerifyIntegrity(unittest.TestCase):
         inputs = agent.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
         self.assertEqual(declared, {"REQUIREMENTS", "CHECKS", "BASE", "COMMENT_CHECK"})
-        self.assertIn("Thiếu input nào thì báo thiếu gì và dừng", inputs)
+        self.assertIn("If an input is missing, say what is missing and stop", inputs)
 
         steps = " ".join(agent.split("<steps>", 1)[1].split("</steps>", 1)[0].split())
         for token in (
-            "Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`)",
+            "Read no other file in the ticket folder (the one holding `REQUIREMENTS`)",
             "`error dirty working tree`",
             "`git rev-parse --short HEAD`",
-            "Chạy từng lệnh trong `CHECKS` theo thứ tự, mỗi lệnh một lần",
-            "kể cả khi lệnh trước đỏ",
-            "Không ghi output vào file",
-            "chạy `sh <COMMENT_CHECK> <BASE>` đúng một lần",
-            "kể cả khi `CHECKS` là `none`",
-            "Kết quả của nó không đổi `Result`",
+            "Run each command in `CHECKS` in order, once each",
+            "even if an earlier one is red",
+            "Do not write output to files",
+            "run `sh <COMMENT_CHECK> <BASE>` exactly once",
+            "even if `CHECKS` is `none`",
+            "Its result does not change `Result`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
 
         constraints = " ".join(agent.split("<constraints>", 1)[1].split("</constraints>", 1)[0].split())
-        for token in ("Không tạo file log", "Không sửa code", "không commit", "không spawn subagent", "Lệnh đỏ thì báo, không sửa"):
+        for token in ("Create no log", "Edit no code", "do not commit", "or spawn a subagent", "Report a red command; do not fix"):
             with self.subTest(token=token):
                 self.assertIn(token, constraints)
 
         output = " ".join(agent.split("<output>", 1)[1].split())
-        for token in ("`Result: green`", "`Result: red`", "`Result: error <one-line reason>`", "`HEAD`", "`<command> | <exit code> | <summary line>`", "tối đa 20 dòng lỗi", "`no check commands`", "`Comment check: <exit code> | <total line>`", "tối đa 30 hit đầu, mỗi hit chép nguyên dòng `<file>:<line>: ...` và dòng `hint:` của nó"):
+        for token in ("`Result: green`", "`Result: red`", "`Result: error <one-line reason>`", "`HEAD`", "`<command> | <exit code> | <summary line>`", "at most 20 error lines", "`no check commands`", "`Comment check: <exit code> | <total line>`", "the first 30 hits at most, each copying its `<file>:<line>: ...` line and its `hint:` line"):
             with self.subTest(token=token):
                 self.assertIn(token, output)
 
@@ -2809,7 +2814,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn(".git/info/exclude", body)
         self.assertNotIn("(outside `DIR`)", init)
         for agent in (f"{AGENTS['verify']}.md", f"{AGENTS['evidence']}.md"):
-            self.assertNotIn("(ngoài thư mục ticket)", read("agents", agent))
+            self.assertNotIn("(outside the ticket folder)", read("agents", agent))
         self.assertNotIn("\n## Ticket folder\n", body)
         self.assertEqual(ticket_file.count("\n## Moving an old ticket\n"), 1)
         ticket_dir, move_old = ticket_file.split("\n## Moving an old ticket\n", 1)
@@ -3016,10 +3021,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         plan = body.split(f"## {STEPS['plan']}.", 1)[1].split(f"## {STEPS['code']}.", 1)[0]
         agent = read("agents", f"{AGENTS['plan']}.md")
         table = agent.split("<steps>", 1)[1].split("</steps>", 1)[0] + agent.split("<plan-frame>", 1)[1].split("</plan-frame>", 1)[0]
-        for token in ("Batches: <n> - <reason>", "| # | Goal | Expected files | Batch | Status |", "| 1 | <one change, one commit> | <file> | 1 | todo |", "dòng `Batches`", "số lô = số dòng / 9 làm tròn tới số nguyên gần nhất, tối thiểu 1", "14 dòng ra 2 lô mỗi lô 7", "không tách hay gộp dòng để đủ 9", "Chia đều các dòng giữa các lô", "cùng file nằm cùng lô hoặc ở lô trước", "Chỉ được tăng số lô, không giảm", "nêu nguồn context gây nặng", "Không có trần số lô"):
+        for token in ("Batches: <n> - <reason>", "| # | Goal | Expected files | Batch | Status |", "| 1 | <one change, one commit> | <file> | 1 | todo |", "the `Batches` line", "Default batch count = rows / 9 rounded to the nearest integer, at least 1", "14 rows give 2 batches of 7", "do not split or merge rows to reach 9", "Spread rows evenly across batches", "share a file go in the same or an earlier batch", "Only raise the batch count, never lower it", "names the source of that weight", "No cap on batch count"):
             with self.subTest(token=token):
                 self.assertIn(token, flat(table))
-        self.assertNotIn("Tối đa 3 lô", flat(table))
+        self.assertNotIn("At most 3 batches", flat(table))
         b3 = body.split(f"## {STEPS['code']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0]
         spawn = b3.split("\n5. ", 1)[1].split("\n6. ", 1)[0]
         for token in ("One agent per batch", "The next batch starts only after the previous one returns", "`STEP`: the batch's `todo` rows", "commits the row itself"):
@@ -3489,7 +3494,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(agent=path.stem):
                 self.assertEqual("CHECKS" in declared, is_verify)
                 self.assertEqual("CHECKS" in text, is_verify)
-                self.assertEqual("trong `CHECKS`" in steps, is_verify)
+                self.assertEqual("in `CHECKS`" in steps, is_verify)
 
         no_full_run = {
             AGENTS['implement']: "Không chạy lại cả lệnh đỏ, không build, không chạy cả bộ test, không lint",
