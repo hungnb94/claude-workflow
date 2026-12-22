@@ -1,68 +1,69 @@
 ---
 name: grounded-answer
-description: Trả lời câu hỏi chỉ dựa trên tài liệu (file, thư mục hiện tại hoặc connector như Google Drive, Confluence), gắn nhãn từng ý là có trong tài liệu kèm trích dẫn, không chắc chắn, hay không biết, và tách kiến thức ngoài ra riêng. Use when / Dùng khi người dùng gõ /grounded-answer, hoặc muốn hỏi đáp từ tài liệu, docs, spec, policy, wiki mà không bịa, ví dụ "tài liệu nói gì về X", "theo docs thì Y thế nào", "answer from these docs". Do not use / Không dùng cho câu hỏi kiến thức chung không cần tài liệu, viết hay sửa tài liệu, tóm tắt cả tài liệu, hoặc tìm code để sửa lỗi.
-argument-hint: "[file | thư mục | connector] <câu hỏi>"
+description: Answers questions only from documents (files, the current directory, or a connector such as Google Drive or Confluence), labeling each point answered with a quote, uncertain, or unknown, keeping outside knowledge separate. Use for /grounded-answer or for no-invention answers from docs, specs, policies, or wikis. Do not use for general knowledge, writing or summarizing docs, or debugging.
+argument-hint: "[file | folder | connector] <question>"
 disable-model-invocation: true
 ---
 
 # Grounded Answer
 
-Trả lời câu hỏi chỉ từ tài liệu. Mỗi ý của câu hỏi có đúng một nhãn: ✅ Trả lời, ⚠️ Không chắc chắn, hoặc ❌
-Không biết. Lý do: không có skill này, Claude hay lấy kiến thức ngoài mà nói như tài liệu có ghi, nói chắc
-điều chỉ suy ra, và bỏ qua ý không trả lời được.
+Answer only from documents. Each point of the question gets exactly one label: ✅ Answered, ⚠️ Uncertain, or ❌
+Unknown. Why: without this skill, Claude tends to present outside knowledge as if the documents said it, state
+mere inferences as certain, and skip points it cannot answer.
 
 The output follows the user's language. Keep technical terms in English.
-Skill này chỉ đọc, không sửa file nào.
+This skill only reads; it edits no file.
 
-## Khi nào đọc file khác
+## When to read the other files
 
-- [`templates.md`](templates.md) (cùng thư mục, `${CLAUDE_SKILL_DIR}/templates.md`): đọc ở Bước 4, trước khi
-  viết câu trả lời. File này giữ định nghĩa ba nhãn, câu cố định cho ❌, khung trả lời và ví dụ mẫu.
+- [`templates.md`](templates.md) (same folder, `${CLAUDE_SKILL_DIR}/templates.md`): read in Step 4, before
+  writing the answer. It holds the three label definitions, the fixed ❌ sentence, the answer template, and an
+  example.
 
-## Quy trình
+## Workflow
 
-### Bước 1. Lấy câu hỏi và nguồn
+### Step 1. Get the question and the source
 
 Input: `$ARGUMENTS`.
 
-- `$ARGUMENTS` rỗng, hoặc chỉ có tên nguồn mà không có câu hỏi: hỏi người dùng muốn hỏi gì rồi dừng. Không tự
-  đặt câu hỏi, không đoán.
-- Tách nguồn ra khỏi câu hỏi. Nguồn là một trong ba loại: file hoặc thư mục được nêu, connector được nêu
-  (Google Drive, Confluence, Notion…), hoặc không nêu gì.
+- If `$ARGUMENTS` is empty, or names only a source with no question: ask what the user wants to know, then stop.
+  Do not invent or guess a question.
+- Separate the source from the question. The source is a named file or folder, a named connector (Google Drive,
+  Confluence, Notion…), or nothing.
 
-### Bước 2. Đọc nguồn
+### Step 2. Read the source
 
-- Có nêu file hoặc thư mục: chỉ đọc đúng nguồn đó. Không đọc thêm file khác. Thư mục được nêu thì tìm theo
-  cách ở mục không nêu nguồn bên dưới, nhưng chỉ trong thư mục đó.
-- File hoặc thư mục được nêu không tồn tại (ví dụ gõ sai tên): báo rõ cho người dùng rồi dừng. Không chuyển
-  sang đọc thư mục hiện tại hay nguồn khác.
-- Có nêu connector: chỉ dùng tool của connector đó. Connector chưa cài, chưa đăng nhập hoặc gọi lỗi thì báo
-  rõ cho người dùng rồi dừng. Không chuyển sang đọc thư mục hiện tại hay nguồn khác.
-- Không nêu nguồn: tìm trong thư mục hiện tại, kể cả thư mục con. Dùng Grep và Glob với từ khoá của từng ý,
-  chỉ đọc những đoạn trúng, không đọc cả cây thư mục. Nhiều file trúng hoặc thư mục lớn thì giao subagent
-  `Explore` có sẵn tìm và trả về đoạn trích nguyên văn kèm `file:dòng`, để context không bị đầy. File Glob
-  thấy mà Grep không đọc được (PDF, docx…) thì đọc bằng Read; Read vẫn không đọc được thì ghi vào "Chưa kiểm".
-- Ghi lại mọi file hoặc trang đã đọc, và những gì không kiểm được (file không mở được, kết quả bị cắt, thư
-  mục bỏ qua).
+- Named file or folder: read only that source, no other file. Search a named folder as in the no-source case
+  below, but only inside it.
+- Named file or folder does not exist (e.g. a typo): tell the user and stop. Do not fall back to the current
+  directory or another source.
+- Named connector: use only that connector's tools. If it is not installed, not logged in, or a call fails, tell
+  the user and stop. Do not fall back to the current directory or another source.
+- No source named: search the current directory, subfolders included. Use Grep and Glob with keywords for each
+  point and read only the matching passages, not the whole tree. If many files match or the directory is large,
+  have the built-in `Explore` subagent search and return verbatim quotes with `file:line`, to keep context small.
+  A file Glob finds but Grep cannot read (PDF, docx…): use Read; if Read fails too, list it under "Not covered".
+- Record every file or page read and whatever could not be checked (unopenable files, truncated results, skipped
+  folders).
 
-### Bước 3. Tách ý, trích dẫn trước
+### Step 3. Split the points, quote first
 
-- Tách câu hỏi thành các ý nhỏ, mỗi ý hỏi một điều.
-- Với mỗi ý, chép nguyên văn các đoạn liên quan kèm vị trí (`file:dòng`, hoặc tên trang và mục trong
-  connector) trước khi kết luận. Tìm đủ mọi chỗ nhắc tới ý đó, vì hai nguồn có thể nói khác nhau.
+- Split the question into points, each asking one thing.
+- For each point, before concluding, copy the relevant passages verbatim with their location (`file:line`, or
+  page and section in a connector). Find every mention of the point, since two sources may disagree.
 
-### Bước 4. Gắn nhãn và viết câu trả lời
+### Step 4. Label and write the answer
 
-Đọc `templates.md`, rồi gắn nhãn từng ý theo định nghĩa ở đó và viết theo khung trả lời của nó. Giữ ba điều:
+Read `templates.md`, label each point by its definitions, and write with its answer template. Keep three rules:
 
-- Mỗi ý đúng một nhãn. Phân vân giữa ✅ và ⚠️ thì chọn ⚠️.
-- Nguồn mâu thuẫn: ⚠️, trích cả hai bên, không tự chọn bên nào.
-- Kiến thức ngoài tài liệu không nằm trong phần trả lời có nhãn. Nó chỉ được nằm ở dòng riêng "Ngoài tài
-  liệu (chưa kiểm)" dưới ý ❌ hoặc ⚠️, và chỉ khi thật sự hữu ích.
+- One label per point. Torn between ✅ and ⚠️: choose ⚠️.
+- Conflicting sources: ⚠️, quote both, pick neither.
+- Outside knowledge never goes in a labeled answer. It may appear only on the separate "Outside the documents
+  (unverified)" line under a ❌ or ⚠️ point, and only when truly useful.
 
-## Báo cáo
+## Report
 
-Cuối câu trả lời, liệt kê:
+End the answer with:
 
-- Nguồn đã đọc: từng file hoặc trang.
-- Chưa kiểm: nguồn hoặc phần không đọc được hay đã bỏ qua, hoặc "không có".
+- Sources read: each file or page.
+- Not covered: sources or parts unreadable or skipped, or "none".
