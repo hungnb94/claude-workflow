@@ -51,7 +51,7 @@ Hat rule (Two Hats): `Hat: feature` is only for feature tasks; a pure refactor
   changes outside the touched scope.
 - Separate `refactor` commit, tests green, before the item's feature commit.
   A `refactor` commit from `## Touched legacy code` counts as the improvement; no second commit.
-- Nothing worth fixing: record `no improvement: <reason>`; no change just to meet the rule.
+- Nothing worth fixing: record `no improvement: <reason>`; no changes just to meet the rule.
 
 ## Replaced paths
 
