@@ -129,5 +129,5 @@ this skill, not the skill's.
 
 ## Report
 
-Run alone: confirmed requirements, open decisions if any, and the picked next step. Caller mode: one line with
+Run alone: confirmed requirements, open decisions if any, the picked next step. Caller mode: one line with
 the path of the written `01-requirements.md`.
