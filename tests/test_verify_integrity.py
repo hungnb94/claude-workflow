@@ -135,7 +135,7 @@ EXPECTED_MODELS = {
 
 
 class TestVerifyIntegrity(unittest.TestCase):
-    def test_feature_workflow_retries_hong_items_on_opus(self):
+    def test_feature_workflow_retries_failed_items_on_opus(self):
         """Verify a failed item handed back to fw-4-implement is spawned on opus, the rule lives once in Luật chuyển bước, and the split files point to it."""
         skill = read("skills", "feature-workflow", "SKILL.md")
         rule = flat(section(skill, "## Step transitions"))
@@ -1048,9 +1048,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         srp = text.split("\n## SRP check\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("Minimal in-place fix only if the user agreed at B1", srp)
         self.assertNotIn("No test net or split exceeds the budget: minimal in-place fix", srp)
-        quy_uoc = text.split("\n## Shared conventions\n", 1)[1]
-        self.assertIn("No new abstraction with <2 implementations", quy_uoc)
-        self.assertIn("even with only 1 consumer", quy_uoc)
+        conventions = text.split("\n## Shared conventions\n", 1)[1]
+        self.assertIn("No new abstraction with <2 implementations", conventions)
+        self.assertIn("even with only 1 consumer", conventions)
 
         brainstorm = read("skills", "solution-brainstorm", "SKILL.md")
         converge = flat(brainstorm.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0])
@@ -1484,11 +1484,11 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("`${CLAUDE_SKILL_DIR}/story-size.md`", rules)
         self.assertIn("`skipped: <reason>`", rules)
         b1 = flat(section(skill, "## B1. Requirements"))
-        ra = b1[b1.index("**Out:**"):]
+        out_part = b1[b1.index("**Out:**"):]
         self.assertIn("`Story size: <small|medium|large> - <reason>` line", b1[:b1.index("**Out:**")])
-        self.assertIn("field `Story size: <small|medium|large> - <reason>`", ra)
+        self.assertIn("field `Story size: <small|medium|large> - <reason>`", out_part)
         self.assertIn("`Planned steps` line (per `story-size.md`) so the user confirms them too", b1[:b1.index("**Out:**")])
-        self.assertIn("line `Planned steps`; AC table", ra)
+        self.assertIn("line `Planned steps`; AC table", out_part)
         for heading in ("## B2. Solution", f"## {STEPS['review']}. Review and fix", f"## {STEPS['verify']}. Verify"):
             with self.subTest(heading=heading):
                 self.assertIn("`story-size.md`", flat(section(skill, heading)))
@@ -1518,8 +1518,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("`## Mid-run conflict` of `deliverable-routing.md`", rules)
         b1 = flat(section(skill, "## B1. Requirements"))
         self.assertIn("The summary has the `Deliverable: <type>: <concrete output>` line", b1)
-        ra = b1[b1.index("**Out:**"):]
-        self.assertIn("line `Deliverable: <type>: <concrete output>`", ra)
+        out_part = b1[b1.index("**Out:**"):]
+        self.assertIn("line `Deliverable: <type>: <concrete output>`", out_part)
         self.assertLess(len(skill.splitlines()), 500)
 
     def test_plan_mode_registered(self):
@@ -3039,7 +3039,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("the `Batches` line", out)
         self.assertNotIn("evidence", out)
 
-    def test_feature_workflow_resume_treats_old_diff_fix_batches_as_normal(self):
+    def test_feature_workflow_b4_and_resume_carry_no_diff_fix_batch_or_limit(self):
         """Verify B4 no longer writes diff-fix batches and resume carries no diff-fix fix limit (#151)."""
         body = workflow_text().split("---", 2)[2]
         b3 = body.split(f"## {STEPS['code']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0]
@@ -3981,7 +3981,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         positions = [resume_b6.index(row) for row in rows[:2]]
         self.assertEqual(positions, sorted(positions))
 
-    def test_review_once_tokens_remain_only_in_legacy_resume(self):
+    def test_review_once_tokens_are_gone_and_one_place_spawns_the_reviewer(self):
         """Verify the round-2 and old fix-review tokens are gone, and one place spawns the reviewer (#146 AC1)."""
         tokens = ("round 2", "No round 3", "Review of the fix round", "Fix base of round")
         paths = sorted(ROOT_DIR.glob("skills/*/*.md")) + sorted(ROOT_DIR.glob("agents/*.md")) + [ROOT_DIR / "README.md"]
@@ -4085,8 +4085,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(b6.count("\n4. "), 1)
         out = flat(b6.split("**Out:**", 1)[1])
         self.assertIn("`## Rejected findings`", out)
-        ra = flat(body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0].split("**Out:**", 1)[1])
-        self.assertIn("Section `## Rejected findings` (the fix agent's `not fixed` lines)", ra)
+        out_part = flat(body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0].split("**Out:**", 1)[1])
+        self.assertIn("Section `## Rejected findings` (the fix agent's `not fixed` lines)", out_part)
 
     def test_implementer_may_reject_a_wrong_finding_with_evidence(self):
         """Verify fw-4-implement may return `not fixed` with checkable evidence only for KIND: findings, without a commit, and keeps going (#153)."""
@@ -4256,7 +4256,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             code,
         )
 
-    def test_feature_workflow_asks_on_test_expectation_hong_in_fix_loop_and_resume(self):
+    def test_feature_workflow_asks_on_failed_test_expectation_in_fix_loop_and_resume(self):
         """Verify a failed line asking to change an existing test's expectations makes the main session ask the user in the B6 fix loop and on resume, not just rerun."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         fix_loop = flat(section(body, "## Fix loop"))
