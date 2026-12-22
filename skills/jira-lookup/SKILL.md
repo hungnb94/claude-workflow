@@ -1,9 +1,11 @@
 ---
 name: jira-lookup
-description: Reads a Jira work item with its links, comments, and attachments through the Atlassian CLI `acli` before work starts. Use when the user mentions a Jira key like PROJ-123 in a ticket context, pastes a <site>.atlassian.net/browse/... link, or says "làm task jira", "đọc ticket", "xem task". Do not use to comment, transition, assign, or edit an item unless the user asks.
+description: Reads a Jira work item with its links, comments, and attachments through the Atlassian CLI `acli` before work starts. Use when the user mentions a Jira key like PROJ-123 in a ticket context or pastes a <site>.atlassian.net/browse/... link. Do not use to comment, transition, assign, or edit an item unless the user asks.
 ---
 
 # Jira lookup via acli
+
+The output follows the user's language. Keep technical terms in English.
 
 Requires the Atlassian CLI `acli` on `PATH`,
 logged in to the user's Jira site (`acli jira auth status` shows the site and account).
@@ -16,7 +18,7 @@ Strings such as `UTF-8`, `SHA-256`, or `ISO-8601` match the pattern but are not 
 2. Fetch the item in two calls.
    The plain text output shows only key, type, summary, status, assignee, and description;
    it silently drops every other field, even ones named in `--fields`.
-   In `--json` the description is Atlassian Document Format, which is hard to read.
+   `--json` returns the description as hard-to-read Atlassian Document Format.
    So read the text in plain mode and the relations in JSON:
 
    ```bash
@@ -50,7 +52,7 @@ Strings such as `UTF-8`, `SHA-256`, or `ISO-8601` match the pattern but are not 
 5. Follow references when relevant: parent story (`parent`), "Cloned from X", linked issues in `issuelinks`,
    or keys mentioned in description/comments.
    View them with the same `view` command,
-   but only the ones that change the understanding of the task (do not crawl everything).
+   but only those that change the understanding of the task (do not crawl everything).
 
 6. Summarize for the user before coding: type, status, goal, acceptance criteria / expected behavior,
    repro steps (for bugs), scope limits stated in comments, related tickets.
@@ -69,7 +71,7 @@ acli jira workitem view PROJ-123 --web
 
 ## Writing to Jira (only when the user asks)
 
-Posting is visible to the whole team, so confirm the exact text with the user before running:
+Posting is visible to the team; confirm the exact text with the user first:
 
 ```bash
 acli jira workitem comment create --key PROJ-123 --body-file <file>   # multi-line text: write it to a scratch file first

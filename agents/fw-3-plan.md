@@ -81,8 +81,8 @@ Batches: <n> - <reason>
 
 <constraints>
 Chỉ ghi `PLAN` (với `RETURN: text` thì không ghi gì), không sửa file khác, không spawn subagent, không chạy lệnh.
-Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`) ngoài `SOLUTION` và `PLAN`. Viết tiếng
-Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
+Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`) ngoài `SOLUTION` và `PLAN`.
+Write in the language of `REQUIREMENTS`. Keep fixed labels and technical terms in English.
 </constraints>
 
 <output>

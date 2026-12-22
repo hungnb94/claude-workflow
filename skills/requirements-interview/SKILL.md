@@ -9,6 +9,8 @@ argument-hint: <story hoặc Jira key>
 Chốt yêu cầu của một story bằng cách phỏng vấn người dùng, tự tra code để trả lời những gì code đã có, và chỉ hỏi
 những gì người dùng phải quyết định. Kết quả là bản yêu cầu có AC đo được.
 
+The output follows the user's language. Keep technical terms in English. Fixed labels stay in English.
+
 ## Input
 
 - `STORY` = `$ARGUMENTS`. Rỗng thì hỏi người dùng muốn làm gì, không đoán.

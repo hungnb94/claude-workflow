@@ -118,7 +118,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
 <constraints>
 Không sửa và không tạo file trong thư mục ticket (thư mục chứa
 `REQUIREMENTS`). Không amend, rebase, push hay tạo PR. Không spawn
-subagent. Viết tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
+subagent.
+Write in the language of `REQUIREMENTS`. Keep fixed labels and technical terms in English.
 </constraints>
 
 <output>

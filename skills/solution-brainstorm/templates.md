@@ -225,6 +225,9 @@ Leave out section 7 when a caller is set (`SKILL.md` Step 0).
 Only when run alone (no caller set, `SKILL.md` Step 0). Leave it out when a caller is set.
 The output ends with this block, so the user picks the option and the next step in one answer:
 
+Write this block in the user's language. Keep `Q1`, `T1`, `(a)`,
+`Low`/`Mid`/`High`, `yes`, the symbols, and skill names.
+
 ```markdown
 Pick one to go on (trả lời `<label> <step>`, như `C 2`, hoặc `yes`):
 

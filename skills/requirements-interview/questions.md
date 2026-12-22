@@ -3,6 +3,10 @@
 Đọc bởi `requirements-interview` trước câu hỏi đầu tiên. Con số, luật lựa chọn và khung câu hỏi của cuộc phỏng
 vấn chỉ nằm ở đây; sửa ở đây, không chép vào `SKILL.md`.
 
+Write the question cards, the column headers, the answer syntax line, and the `Handoff` block in
+the user's language. Keep `Q1`, `T1`, `(a)`,
+`Low`/`Mid`/`High`, `yes`, the symbols, and skill names.
+
 ## Counts
 
 - 6 lựa chọn mỗi câu.

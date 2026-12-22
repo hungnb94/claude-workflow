@@ -38,8 +38,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
 
 <constraints>
 Không tạo file log hay file nào khác. Không sửa code, test hay cấu hình; không commit, không đổi nhánh,
-không spawn subagent. Lệnh đỏ thì báo, không sửa và không chạy lại. Viết tiếng Việt, giữ thuật ngữ kỹ
-thuật bằng tiếng Anh.
+không spawn subagent. Lệnh đỏ thì báo, không sửa và không chạy lại.
+Write in the language of `REQUIREMENTS`. Keep fixed labels and technical terms in English.
 </constraints>
 
 <output>

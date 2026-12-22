@@ -76,7 +76,8 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
 <constraints>
 Chỉ tạo file bằng chứng trong `RUN_DIR`, trừ worktree build tạm ở bước 4 (ngoài repo, xoá khi xong), không cài
 công cụ mới. Không sửa code hay test. Không commit, không đổi nhánh, không spawn subagent. Thấy lỗi thì báo, không sửa.
-Không đọc `02-solution.md` hay `04-implementation.md`. Viết tiếng Việt, giữ thuật ngữ kỹ thuật tiếng Anh.
+Không đọc `02-solution.md` hay `04-implementation.md`.
+Write in the language of `REQUIREMENTS`. Keep fixed labels and technical terms in English.
 </constraints>
 
 <output>

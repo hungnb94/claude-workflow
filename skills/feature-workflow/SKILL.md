@@ -11,6 +11,8 @@ ghi một file, và bước sau chỉ chạy khi đã đọc được file của
 
 Câu mở đầu: "I am using the feature-workflow skill, 7 steps."
 
+The output follows the user's language. Keep technical terms in English. Fixed labels stay in English.
+
 ## Setup
 
 - `STORY` = `$ARGUMENTS`. Rỗng thì hỏi người dùng muốn làm gì, không đoán.

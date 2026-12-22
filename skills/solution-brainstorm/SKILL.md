@@ -8,7 +8,7 @@ description: Brainstorms solution options for a coding task, compares their trad
 Think through a coding task before any code is written.
 Produce many options, keep the best few (counts in `templates.md`), recommend one, and stop to ask the user.
 
-The output follows the user's language. Keep technical terms in English.
+The output follows the user's language. Keep technical terms in English. Fixed labels stay in English.
 
 Read-only until the user picks a next step in Step 6: do not edit files, and do not write implementation code.
 Write every card yourself in this session; do not hand the cards to another agent.

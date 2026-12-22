@@ -87,8 +87,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
 
 <constraints>
 Review tĩnh: không chạy lệnh build hay test nào, kể cả lệnh trong `Build and test commands` của
-`REQUIREMENTS`; build và test do B5 (`fw-5-verify`) kiểm. Không sửa file. Không spawn subagent. Viết
-tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
+`REQUIREMENTS`; build và test do B5 (`fw-5-verify`) kiểm. Không sửa file. Không spawn subagent.
+Write in the language of `REQUIREMENTS`. Keep fixed labels and technical terms in English.
 </constraints>
 
 <output>

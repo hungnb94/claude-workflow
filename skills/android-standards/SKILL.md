@@ -12,6 +12,8 @@ Quy ước **đã chốt** của dự án đang mở thắng (`AGENTS.md`, `CLAU
 rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì theo dự án và nói rõ điều đó; không tự
 đổi quy ước dự án. Dự án chưa chốt điểm nào thì dùng chuẩn này làm mặc định.
 
+The output follows the user's language. Keep technical terms in English.
+
 ## Mandatory rules
 
 - Chỉ áp cho code mới và code task đang chạm. Không sửa code không liên quan, không migrate hàng loạt

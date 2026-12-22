@@ -13,6 +13,8 @@ trúc), rồi tới chuẩn này, rồi tới best practice chung của cộng �
 theo dự án và nói rõ điều đó; không tự đổi quy ước dự án. Dự án chưa chốt điểm nào thì dùng chuẩn này
 làm mặc định.
 
+The output follows the user's language. Keep technical terms in English.
+
 ## Mandatory rules
 
 - Chỉ áp cho code mới và code task đang chạm. Không tái cấu trúc module hay source set hàng loạt.

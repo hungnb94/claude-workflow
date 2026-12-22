@@ -11,7 +11,8 @@ Trả lời câu hỏi chỉ từ tài liệu. Mỗi ý của câu hỏi có đ�
 Không biết. Lý do: không có skill này, Claude hay lấy kiến thức ngoài mà nói như tài liệu có ghi, nói chắc
 điều chỉ suy ra, và bỏ qua ý không trả lời được.
 
-Trả lời bằng ngôn ngữ người hỏi dùng. Skill này chỉ đọc, không sửa file nào.
+The output follows the user's language. Keep technical terms in English.
+Skill này chỉ đọc, không sửa file nào.
 
 ## Khi nào đọc file khác
 

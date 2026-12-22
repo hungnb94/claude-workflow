@@ -11,6 +11,8 @@ Owner scope check và định nghĩa kỹ thuật.
 hoặc khi cần Boy Scout, SRP check/Owner scope check.
 Đây là heuristic tổng hợp từ Feathers, Fowler, Hammant, Ellnestam/Brolund, không phải quy tắc chuẩn ngành.
 
+The output follows the user's language. Keep technical terms in English.
+
 Luật mũ (Two Hats): mục `Hat: feature` chỉ dành cho task thêm tính năng; task refactor thuần
 (ví dụ phương án refactor của `/solution-brainstorm`) chỉ dùng mục `Hat: any`.
 

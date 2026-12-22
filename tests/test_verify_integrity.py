@@ -41,6 +41,11 @@ def flat(text):
     return " ".join(text.split())
 
 
+def section_of_tag(text, tag):
+    """Return the body of the `<tag>` block in an agent prompt."""
+    return text.split(f"\n<{tag}>\n", 1)[1].split(f"\n</{tag}>", 1)[0]
+
+
 STEP_POINTER = re.compile(
     r"^Follow \[`(?P<name>[^`]+)`\]\([^)]*\) \(`\$\{CLAUDE_SKILL_DIR\}/[^`]+`\) when entering this step\.$",
     re.MULTILINE,
@@ -2941,6 +2946,36 @@ class TestVerifyIntegrity(unittest.TestCase):
         skill = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## Resume"))
         self.assertIn("dừng run do bản plugin cũ tạo (`01-requirements.md` không có heading `## Applied standards`)", skill)
         self.assertIn("`resume.md`", skill)
+
+    def test_skills_state_the_output_language(self):
+        """Verify every skill with translated text tells Claude to answer in the user's language, and the workflow skills keep fixed labels in English."""
+        language = "The output follows the user's language. Keep technical terms in English."
+        for name in ("android-standards", "feature-workflow", "grounded-answer", "jira-lookup", "kmp-standards",
+                     "learning-coach", "legacy-refactoring", "requirements-interview", "solution-brainstorm"):
+            with self.subTest(skill=name):
+                self.assertIn(language, flat(read("skills", name, "SKILL.md")))
+        for name in ("feature-workflow", "requirements-interview", "solution-brainstorm"):
+            with self.subTest(labels=name):
+                self.assertIn(f"{language} Fixed labels stay in English.", flat(read("skills", name, "SKILL.md")))
+
+    def test_chat_frames_are_written_in_the_user_language(self):
+        """Verify the question cards and both Handoff blocks are shown in the user's language with the fixed tokens kept."""
+        kept = "the user's language. Keep `Q1`, `T1`, `(a)`, `Low`/`Mid`/`High`, `yes`, the symbols, and skill names."
+        questions = flat(read("skills", "requirements-interview", "questions.md"))
+        self.assertIn(f"Write the question cards, the column headers, the answer syntax line, and the `Handoff` block in {kept}", questions)
+        handoff = flat(read("skills", "solution-brainstorm", "templates.md").split("\n### 7. Handoff\n", 1)[1])
+        self.assertIn(f"Write this block in {kept}", handoff)
+
+    def test_fw_agents_write_in_the_requirements_language(self):
+        """Verify every fw-* agent takes its output language from the requirements file, since it cannot see the chat."""
+        agents = sorted((ROOT_DIR / "agents").glob("fw-*.md"))
+        self.assertEqual(len(agents), 6)
+        for agent in agents:
+            with self.subTest(agent=agent.name):
+                self.assertIn(
+                    "Write in the language of `REQUIREMENTS`. Keep fixed labels and technical terms in English.",
+                    flat(section_of_tag(agent.read_text(encoding="utf-8"), "constraints")),
+                )
 
     def test_applied_standards_heading_is_always_written(self):
         """Verify both writers of 01-requirements.md always add the Applied standards heading that the old-run check looks for."""

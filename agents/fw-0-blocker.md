@@ -52,8 +52,8 @@ Thiếu input nào thì báo thiếu gì và dừng.
 
 <constraints>
 Bash chỉ cho lệnh git chỉ đọc (`git log`, `git show`, `git diff`, `git blame`); không sửa file nào ngoài `OUT`,
-không chạy build hay test, không spawn subagent trực tiếp. Viết tiếng Việt, giữ thuật ngữ kỹ thuật bằng
-tiếng Anh.
+không chạy build hay test, không spawn subagent trực tiếp.
+Write in the language of `REQUIREMENTS`. Keep fixed labels and technical terms in English.
 </constraints>
 
 <output>
