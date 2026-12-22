@@ -52,7 +52,7 @@ as found: they decide the next question. The answerer may be new to project and 
 - Code named as a model: check it against the platform's **Anti-patterns** and **Outdated signals** in `platforms.md`
   and the standards, note file:line; list an outdated model in `Related files or areas` as `do not copy` with file:line.
 
-Before showing the summary, rewrite AC with words like "same as", "correct", "nice", "not covered" that have no
+Before showing the summary, rewrite AC with words like "same as", "correct", "nice", "not overlapped" lacking a
 measure into measurable conditions (a number, a baseline, a test scenario).
 
 A story has UI when it changes what users see: app, web, also CLI and TUI. Fill the `UI` field

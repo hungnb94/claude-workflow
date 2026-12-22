@@ -2358,7 +2358,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         b1 = intake + out
         self.assertNotIn("testable acceptance criteria", b1)
 
-        for word in ('"same as"', '"correct"', '"nice"', '"not covered"', "rewrite"):
+        for word in ('"same as"', '"correct"', '"nice"', '"not overlapped"', "rewrite"):
             with self.subTest(word=word):
                 self.assertIn(word, intake)
         self.assertLess(intake.index("rewrite"), intake.index("show the requirements summary"))
@@ -2788,7 +2788,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, b1)
-        for rule in ("## Question card", "grep **every**", "If `UI evidence` is not `none`", '"not covered"'):
+        for rule in ("## Question card", "grep **every**", "If `UI evidence` is not `none`", '"not overlapped"'):
             with self.subTest(moved=rule):
                 self.assertNotIn(rule, b1)
 
