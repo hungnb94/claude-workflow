@@ -34,8 +34,7 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    (luật của B2 trong `SKILL.md`), không chọn thay.
 4. Đang ở B3 (thiếu `03-plan.md`, hoặc chưa có `Trạng thái: xong`): làm tiếp từ việc còn thiếu. Kế hoạch chưa
    đủ (phương án, `Số lô`, `Bảng bước`) thì làm tiếp bước 1-3 của B3 rồi bước 4; đủ mà chưa có
-   `Trạng thái: xong` thì ghi nó. `03-plan.md` của run trước #170 còn mục review kế hoạch cũ thì theo
-   `## Run có review kế hoạch cũ` của file làm tiếp run bố cục cũ (`## Làm tiếp` của `SKILL.md` chỉ tới) trước.
+   `Trạng thái: xong` thì ghi nó.
    Đang ở B4: đọc `Số lô`, `Bảng bước` và `Việc phát sinh` của `04-implementation.md`, cùng
    `git log --oneline BASE..HEAD`. Commit có trên nhánh mà bảng chưa ghi: ghi `xong <commit>` vào dòng
    tương ứng trước. Commit `refactor` mà sau nó chưa có commit tính năng của cùng dòng thì chưa tính
@@ -43,8 +42,7 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng` thì xử lý theo bước 5 của
    `## Quyết định khi bị chặn` của `blocker-decision.md`. Các dòng `chưa` còn lại giao cho
    `fw-4-implement` mới theo bước 5 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`), giữ lô đã ghi, mỗi lô một agent. Mọi dòng
-   đã `xong` thì chạy bước 7 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`). `Số lô` có lô `sửa diff` (run cũ): theo
-   `## Run có lô sửa diff hoặc dòng Kiểm diff` của file làm tiếp run bố cục cũ (`## Làm tiếp` của `SKILL.md` chỉ tới) trước.
+   đã `xong` thì chạy bước 7 của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`).
    Khôi phục `## Cải thiện` của `04-implementation.md` từ `git log --oneline BASE..HEAD`: commit có subject
    `refactor` mà chưa có dòng thì ghi `<#> <subject>`; commit trong
    `git log --oneline --grep='không có cải thiện:' BASE..HEAD` mà chưa có dòng thì ghi
@@ -70,9 +68,7 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    `git log --oneline BASE..HEAD`. Commit sửa chưa ghi vào
    file đó: ghi `xong <commit>` vào phát hiện tương ứng trước, để không sửa một phát hiện hai lần.
    Commit `refactor` mà sau nó chưa có commit sửa của cùng phát hiện thì chưa tính `xong`.
-   Sau đó, trước các luật dưới đây: `06-review.md` có mục `## Verdict` (run có bước kiểm phát hiện cũ) thì áp
-   mục `## Run có mục Verdict` của file làm tiếp run bố cục cũ (`## Làm tiếp` của `SKILL.md` chỉ tới) trước;
-   không spawn agent nào để kiểm phát hiện. Phát hiện `không sửa: bị bác` không bao giờ giao cho `fw-4-implement`;
+   Sau đó không spawn agent nào để kiểm phát hiện. Phát hiện `không sửa: bị bác` không bao giờ giao cho `fw-4-implement`;
    dòng đó mà chưa có trong `## Phát hiện bị bác` (bị ngắt giữa hai lần ghi ở bước 3 của B6) thì chép sang theo
    khung ở bước 3 của B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`). Phát hiện `đổi ý định` mà chưa có trạng thái thì
    xử lý theo bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`.
@@ -92,8 +88,6 @@ Khi người dùng chọn làm tiếp (mọi lần giao lại mục `hỏng` the
    `Báo cáo cuối`.
    Sau các luật trên, đọc `06-review.md` theo thứ tự này, dừng ở dấu hiệu đầu tiên khớp (không spawn `fw-6-review`
    lần nữa):
-   - Có dòng `Kiểm diff: <vấn đề>` (run cũ): theo `## Run có lô sửa diff hoặc dòng Kiểm diff` của file làm tiếp
-     run bố cục cũ (`## Làm tiếp` của `SKILL.md` chỉ tới).
    - Có `Mốc sửa` và `HEAD` khác `Mốc sửa` (có commit sửa, kể cả khi không có dòng `xong` nào), chưa có lần chạy
      trong `## Verify sau sửa`: một `fw-5-verify` mới như bước 4 của B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`).
    - Lần chạy mới nhất trong `## Verify sau sửa` đỏ: `Vòng sửa` với file của bước là `06-review.md`; lần sửa đã ghi

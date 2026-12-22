@@ -72,8 +72,7 @@ Hội thoại dài sẽ bị tóm tắt và mất chi tiết; file trong `DIR` t
 
 ## Làm tiếp
 
-Làm tiếp run cũ (`/feature-workflow <SLUG>`): đọc [`resume.md`](resume.md) (`${CLAUDE_SKILL_DIR}/resume.md`);
-`DIR` có `05-review-<n>.md`: B5-B7 theo [`legacy-resume.md`](legacy-resume.md) (`${CLAUDE_SKILL_DIR}/legacy-resume.md`).
+Làm tiếp run cũ (`/feature-workflow <SLUG>`): đọc [`resume.md`](resume.md) (`${CLAUDE_SKILL_DIR}/resume.md`).
 
 ## Vòng sửa
 
@@ -225,7 +224,7 @@ hoặc lần chạy mới nhất trong `## Verify sau sửa` không có lệnh �
 
 ## B7. Bằng chứng
 
-**Vào:** `06-review.md` có `Trạng thái: xong` (run bố cục cũ: theo `legacy-resume.md`).
+**Vào:** `06-review.md` có `Trạng thái: xong`.
 
 Làm theo [`b7-evidence.md`](b7-evidence.md) (`${CLAUDE_SKILL_DIR}/b7-evidence.md`) khi vào bước này.
 
@@ -256,8 +255,7 @@ các dòng `đổi ý định: <phương án> (người dùng chọn)`, đườn
 tự push. Báo cáo có một khối riêng chép nguyên mọi dòng `Tự quyết qua brainstorm` trong `Các quyết định` của
 `01-requirements.md`, kèm history, để người dùng chép vào PR
 body.
-Trạng thái B7 là `chưa kiểm: <lý do>` thì báo "chờ kiểm UI" kèm lý do, không báo xong. Run bố cục cũ lấy nguồn
-theo bảng map của `legacy-resume.md`, kèm dòng `chưa review` nếu có.
+Trạng thái B7 là `chưa kiểm: <lý do>` thì báo "chờ kiểm UI" kèm lý do, không báo xong.
 `Việc phát sinh` của `04-implementation.md`, `06-review.md` và các lần sửa của `05-verify.md` có dòng
 bắt đầu bằng `[lỗi thời]` thì ghi `DIR/cleanup-issue.md` theo khung `## Task / Chore` của
 `<Base directory của skill này>/../issue-writing/templates.md`, dòng đầu `# <Title>` (động từ + đối tượng), thân
