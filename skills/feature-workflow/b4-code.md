@@ -32,8 +32,8 @@ Read by `/feature-workflow` when entering B4.
    `done <commit>`, `<#> failed <reason>` becomes `failed <reason>`, `<#> todo` stays `todo`. Copy `<hash>` into
    `<commit>` as is, including `<refactor-hash>+<hash>` (a row with its own `refactor` commit), and `<reason>`,
    including `(kept refactor <refactor-hash>)`. Also copy:
-   - each `Follow-up work` line verbatim (keep the `[outdated]` tag) into the same section of `04-implementation.md`, without
-     doing out-of-scope work now;
+   - each `Follow-up work` line verbatim (keep the `[outdated]` tag) into the same section of `04-implementation.md`,
+     without      doing out-of-scope work now;
    - the item test lines (`<#> | <test file>` or `<#> | no item test: <reason>`) into section `## Item tests` of
      `04-implementation.md`;
    - the `Improvements` block (`<#> <kind>: <description>` or `<#> no improvement: <reason>`) into section
