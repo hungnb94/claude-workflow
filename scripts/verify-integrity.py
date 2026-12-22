@@ -559,11 +559,11 @@ def check_agent_skills(repo_root: Path, role_skills: dict = None) -> bool:
     return all_valid
 
 
-RETURN_HEADING = "## Trả về"
+RETURN_HEADING = "## Return"
 RETURN_FRAME = (
-    "`Trạng thái: xong | hỏng <lý do> | lỗi <lý do>`",
-    "`Dữ kiện: <≤5 dòng, file:line nếu có>`",
-    "`File: <đường dẫn tuyệt đối trong DIR, hoặc không>`",
+    "`Status: done | failed <reason> | error <reason>`",
+    "`Facts: <at most 5 lines, file:line when there is one>`",
+    "`File: <absolute path in DIR, or none>`",
 )
 
 
@@ -579,7 +579,7 @@ def section(content: str, heading: str) -> str:
 
 def check_return_frame(repo_root: Path) -> bool:
     """
-    Check that every agents/fw-*.md has a `## Trả về` section with the shared
+    Check that every agents/fw-*.md has a `## Return` section with the shared
     frame lines, so the coordinator session parses every fw agent the same way.
     """
     print("[INFO] Running Agent Return Frame Check...")

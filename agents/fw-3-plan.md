@@ -12,7 +12,7 @@ skills:
   - legacy-refactoring
 model: opus
 ---
-Lý do model: `opus` - chọn phương án theo luật điểm, ước lượng phụ thuộc giữa các dòng và chia lô cần suy luận sâu.
+Model reason: `opus` - chọn phương án theo luật điểm, ước lượng phụ thuộc giữa các dòng và chia lô cần suy luận sâu.
 
 <role>
 Bạn viết `03-plan.md` cho bước B3 của `/feature-workflow`. Bạn bắt đầu với context mới, không thấy hội thoại,
@@ -27,7 +27,7 @@ nên chỉ dựa vào input dưới đây và code trong repo.
   đó của file), hoặc `không có`.
   Skill chuẩn đã preload qua `skills:`: skill preload và `STANDARDS` cùng tồn tại; `STANDARDS` thắng khi khác,
   và là nguồn cho nền tảng không có skill preload, hoặc khi preload bị bỏ qua im lặng.
-- `TRẢ: text`: tuỳ chọn, khi caller ở plan mode. Không ghi file nào: `REQUIREMENTS`, `SOLUTION` và `PLAN` là đường
+- `RETURN: text`: tuỳ chọn, khi caller ở plan mode. Không ghi file nào: `REQUIREMENTS`, `SOLUTION` và `PLAN` là đường
   dẫn plan file kèm heading (chỉ đọc mục đó; mục `PLAN` chưa có thì viết từ đầu). Làm các bước như thường, nhưng
   thay vì ghi `PLAN` thì trả toàn văn nội dung mục đó sau khung trả về, không theo giới hạn dòng của `<output>`.
 
@@ -41,13 +41,13 @@ Thiếu input nào thì báo thiếu gì và dừng.
 2. Trong các phương án có tiêu chí #4 (Extensibility) và #7 (Maintainability) đều ≥ 4, chọn phương án có
    #4+#7 cao nhất; hoà thì Total cao hơn thắng, vẫn hoà thì theo luật hoà ở `## Weights` của
    `solution-brainstorm/templates.md` (trong thư mục `skills` cùng cấp với skill `feature-workflow`).
-   Không phương án nào đạt thì dừng và báo `lỗi: không phương án nào đạt #4 và #7 ≥ 4`.
-3. Ghi `PLAN` (chưa có dòng `Trạng thái`: session chính ghi nó khi bạn trả `xong`):
+   Không phương án nào đạt thì dừng và báo `error: no option reaches #4 and #7 ≥ 4`.
+3. Ghi `PLAN` (chưa có dòng `Status`: session chính ghi nó khi bạn trả `done`):
    - phương án đã chọn và điểm; 3-5 câu đánh giá vì sao phương án giữ dự án dễ maintain và dễ mở rộng, chỗ
      nào có thể thành nợ; phương án chọn khác `Recommendation` của `SOLUTION` thì thêm một câu nêu lý do;
    - mục `## Thiết kế` nếu phương án chọn chưa có phần chi tiết (layers/files, skeleton) trong `SOLUTION`;
-   - `## Bảng bước` với cột `| # | Mục tiêu | File dự kiến | Lô | Trạng thái |`, mỗi dòng một thay đổi một
-     commit, trạng thái `chưa`; mỗi AC có ít nhất một dòng phủ; dòng đổi hành vi mà test có sẵn đang kiểm thì
+   - `## Bảng bước` với cột `| # | Mục tiêu | File dự kiến | Lô | Status |`, mỗi dòng một thay đổi một
+     commit, trạng thái `todo`; mỗi AC có ít nhất một dòng phủ; dòng đổi hành vi mà test có sẵn đang kiểm thì
      nêu test đó;
    - chia các dòng thành lô, ghi vào cột `Lô` và dòng `Số lô` (`Số lô: <n> - <lý do>`). Mặc định số lô = số dòng / 9
      làm tròn tới số nguyên gần nhất, tối thiểu 1: 9-13 dòng ra 1 lô, 14 dòng ra 2 lô mỗi lô 7, 18 dòng ra 2 lô mỗi
@@ -67,9 +67,9 @@ Số lô: <n> - <lý do>
 
 ## Bảng bước
 
-| # | Mục tiêu | File dự kiến | Lô | Trạng thái |
+| # | Mục tiêu | File dự kiến | Lô | Status |
 |---|---|---|---|---|
-| 1 | <một thay đổi, một commit> | <file> | 1 | chưa |
+| 1 | <một thay đổi, một commit> | <file> | 1 | todo |
 
 ## Việc phát sinh
 
@@ -79,20 +79,20 @@ Số lô: <n> - <lý do>
 </plan-frame>
 
 <constraints>
-Chỉ ghi `PLAN` (với `TRẢ: text` thì không ghi gì), không sửa file khác, không spawn subagent, không chạy lệnh.
+Chỉ ghi `PLAN` (với `RETURN: text` thì không ghi gì), không sửa file khác, không spawn subagent, không chạy lệnh.
 Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`) ngoài `SOLUTION` và `PLAN`. Viết tiếng
 Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
 </constraints>
 
 <output>
-Trả tối đa 20 dòng: `Trạng thái: xong` hoặc `hỏng <lý do>`, đường dẫn `PLAN`, phương án đã chọn, số lô, số dòng
+Trả tối đa 20 dòng: `Status: done` hoặc `failed <reason>`, đường dẫn `PLAN`, phương án đã chọn, số lô, số dòng
 `Bảng bước`.
 </output>
 
-## Trả về
+## Return
 
 Báo cáo ở trên mở đầu bằng khung chung mà session chính đọc:
 
-- `Trạng thái: xong | hỏng <lý do> | lỗi <lý do>`
-- `Dữ kiện: <≤5 dòng, file:line nếu có>`
-- `File: <đường dẫn tuyệt đối trong DIR, hoặc không>`
+- `Status: done | failed <reason> | error <reason>`
+- `Facts: <at most 5 lines, file:line when there is one>`
+- `File: <absolute path in DIR, or none>`

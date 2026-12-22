@@ -23,7 +23,7 @@ Plan mode chỉ chạy B1-B3. B4-B7 sửa code nên chỉ chạy sau khi ngườ
 ## Plan file thay DIR
 
 Mỗi file Ra của B1-B3 là một mục trong `PLAN_FILE`: `## 01-requirements.md`, `## 02-solution.md`, `## 03-plan.md`.
-Nội dung mỗi mục y như file thật, kể cả dòng `Trạng thái: xong`. Luật chuyển bước không đổi: chỗ nào đọc hay ghi
+Nội dung mỗi mục y như file thật, kể cả dòng `Status: done`. Luật chuyển bước không đổi: chỗ nào đọc hay ghi
 `DIR/<file>` thì đọc hay ghi mục cùng tên trong `PLAN_FILE`. Báo người dùng sau mỗi bước nêu mục thay cho file.
 
 - B1: gọi `requirements-interview` như B1 bước 1, thêm dòng `PLAN_FILE: <PLAN_FILE>` ngay sau dòng `DIR:`. Skill ghi
@@ -34,12 +34,12 @@ Nội dung mỗi mục y như file thật, kể cả dòng `Trạng thái: xong`
   pilot` giữ luật cũ. Phương án đã chọn (`chosen-solution.md`): không gọi brainstorm, session chính ghi phần nhận được
   và dòng `Người dùng chọn` vào mục `## 02-solution.md`.
 - B3: bước 0-3 như cũ. Bước 4 như B3 của `SKILL.md`, với `REQUIREMENTS`, `SOLUTION`, `PLAN` là `PLAN_FILE` kèm
-  heading của mục, và `fw-3-plan` nhận thêm `TRẢ: text`: agent trả toàn văn kế hoạch, session chính ghi vào mục
+  heading của mục, và `fw-3-plan` nhận thêm `RETURN: text`: agent trả toàn văn kế hoạch, session chính ghi vào mục
   `## 03-plan.md`.
 
 ## Cổng duyệt
 
-Mục `## 03-plan.md` có `Trạng thái: xong` thì gọi `ExitPlanMode`, kể cả `auto pilot`: viết code luôn cần người dùng
+Mục `## 03-plan.md` có `Status: done` thì gọi `ExitPlanMode`, kể cả `auto pilot`: viết code luôn cần người dùng
 duyệt.
 
 - Người dùng từ chối kèm góp ý: sửa mục liên quan trong `PLAN_FILE` theo luật của bước đó (đổi yêu cầu thì từ B1, đổi

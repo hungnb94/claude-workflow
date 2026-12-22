@@ -56,7 +56,7 @@ agent và khung trả về: [`coordinator.md`](coordinator.md) (`${CLAUDE_SKILL_
 Hội thoại dài sẽ bị tóm tắt và mất chi tiết; file trong `DIR` thì không. Vì vậy:
 
 - Mỗi bước có **Vào** (file phải đọc trước khi làm) và **Ra** (file phải ghi trước khi sang bước sau).
-- Dòng đầu của file Ra là `Trạng thái: xong`. Chỉ ghi dòng này khi mọi mục của file đã có nội dung.
+- Dòng đầu của file Ra là `Status: done`. Chỉ ghi dòng này khi mọi mục của file đã có nội dung.
 - Trước khi làm bước N, đọc file Ra của bước N-1. Thiếu file hoặc thiếu dòng trạng thái thì làm lại bước
   N-1, không đoán nội dung của nó.
 - Xong mỗi bước, báo người dùng một dòng: bước nào xong, file nào.
@@ -66,9 +66,9 @@ Hội thoại dài sẽ bị tóm tắt và mất chi tiết; file trong `DIR` t
 - Trả lời giữa run mâu thuẫn với `Kết quả bàn giao`: theo `## Mâu thuẫn giữa run` của `deliverable-routing.md`.
 - Rút gọn theo `Quy mô` của B1: `${CLAUDE_SKILL_DIR}/story-size.md`; việc bỏ ghi `bỏ qua: <lý do>`,
   `Làm tiếp` coi là xong.
-- Retry trên Opus: giao lại cho `fw-4-implement` một dòng, phát hiện hay mục đã `hỏng` (ở B4, B6,
+- Retry trên Opus: giao lại cho `fw-4-implement` một dòng, phát hiện hay mục đã `failed` (ở B4, B6,
   `Vòng sửa`, `Làm tiếp` hay `Quyết định khi bị chặn`) thì spawn agent đó với tham số `model: "opus"`; mục
-  chưa từng `hỏng` dùng model của agent.
+  chưa từng `failed` dùng model của agent.
 
 ## Làm tiếp
 
@@ -82,25 +82,26 @@ verify sau sửa của B6 gọi với `06-review.md`).
 
 - Trước khi spawn, ghi `HEAD` lúc đó vào file của bước làm mốc của lần sửa. Spawn một `fw-4-implement`
   mới, truyền như bước 5 của B4 với `STEP` là các mục đỏ của bước (mỗi mục kèm exit code và dòng lỗi),
-  dòng đầu `LOẠI: verify` (`${CLAUDE_SKILL_DIR}/b4-code.md`).
-- Ghi lần sửa và các dòng agent trả (`<#> xong <hash>`, `<#> hỏng <lý do>`, chép nguyên `<hash>` kể cả dạng
+  dòng đầu `KIND: verify` (`${CLAUDE_SKILL_DIR}/b4-code.md`).
+- Ghi lần sửa và các dòng agent trả (`<#> done <hash>`, `<#> failed <reason>`, chép nguyên `<hash>` kể cả dạng
   `<refactor-hash>+<hash>`) vào file của bước, cùng khối `Cải thiện` của agent (mục `## Cải thiện` trong lần sửa của
   file của bước) và từng dòng `Việc phát sinh` của agent, chép nguyên (giữ tag `[lỗi thời]`, mục `## Việc phát sinh`
   trong lần sửa của file của bước), rồi chạy lại verify của bước gọi bằng một `fw-5-verify` mới. Không kiểm diff
   giữa hai bước đó; session chính không đọc diff. Commit sửa của B5 được `fw-6-review` review ở B6; commit sửa
   sau review B6 chỉ qua verify và được liệt kê ở dòng `chưa review` của `Báo cáo cuối`.
-  Agent sửa trả có mục `<#> hỏng` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
+  Agent sửa trả có mục `<#> failed` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
 - Tối đa 2 lần sửa, đếm trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm output.
-- Mục `hỏng không đưa được vào harness` hoặc `hỏng test có sẵn cần đổi kỳ vọng`: trước lần sửa sau, xử lý
+- Mục `failed cannot enter the test harness` hoặc `failed existing test needs a new expectation`: trước lần sửa sau, xử
+  lý
   theo `## Quyết định khi bị chặn` của `blocker-decision.md`; mục giao lại vẫn là lần sửa đó.
   Người dùng không chọn phương án nào thì dừng và báo người dùng.
-- `fw-4-implement` của vòng sửa trả `lỗi` mà không có dòng `<#>` nào: dừng và báo người dùng như bước 6
+- `fw-4-implement` của vòng sửa trả `error` mà không có dòng `<#>` nào: dừng và báo người dùng như bước 6
   của B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`).
-- Agent trả `lỗi` vì working tree bẩn: liệt kê thay đổi, đề nghị người dùng stash hoặc bỏ, không commit
+- Agent trả `error` vì working tree bẩn: liệt kê thay đổi, đề nghị người dùng stash hoặc bỏ, không commit
   nó; chỉ chạy lại bằng agent mới khi working tree đã sạch. Lỗi khác: chạy lại một lần bằng agent mới;
   vẫn lỗi thì dừng và báo người dùng.
 - Không viết "should pass", "looks correct" khi không kèm output. Lint sạch không thay build hay test.
-  B4 và sửa phát hiện ở B6 không chạy test nào; ở `LOẠI: verify` agent code chỉ chạy riêng file test đỏ, và lần
+  B4 và sửa phát hiện ở B6 không chạy test nào; ở `KIND: verify` agent code chỉ chạy riêng file test đỏ, và lần
   chạy đó không thay lần chạy lại của verify; `fw-6-review` review tĩnh, không chạy lệnh
   build hay test nào.
 
@@ -111,7 +112,8 @@ Có đề xuất đổi assertion, expected value hay hành vi mà một test c�
 
 ## Quyết định khi bị chặn
 
-Dòng `hỏng test có sẵn cần đổi kỳ vọng`, `hỏng không đưa được vào harness` hay phát hiện `đổi ý định`: đọc
+Dòng `failed existing test needs a new expectation`, `failed cannot enter the test harness` hay phát hiện `đổi ý định`:
+đọc
 [`blocker-decision.md`](blocker-decision.md) (`${CLAUDE_SKILL_DIR}/blocker-decision.md`) trước khi hỏi người dùng.
 
 ## B1. Chốt yêu cầu
@@ -121,7 +123,7 @@ Dòng `hỏng test có sẵn cần đổi kỳ vọng`, `hỏng không đưa đ�
 1. Gọi Skill `requirements-interview` (trong plugin: `workflow:requirements-interview`). Dòng đầu của args là
    `CALLER: feature-workflow`; tiếp theo là dòng `DIR: <DIR>` rồi `STORY`. Skill phỏng vấn người dùng theo
    `questions.md` của nó, tự tra code theo ngoại lệ ở `## Session chính là coordinator`, và ghi phần yêu cầu của nó vào
-   `01-requirements.md` (chưa có `Trạng thái: xong`). Args có dòng đầu `YÊU CẦU ĐÃ CHỐT: requirements-interview`:
+   `01-requirements.md` (chưa có `Status: done`). Args có dòng đầu `YÊU CẦU ĐÃ CHỐT: requirements-interview`:
    không gọi skill, ghi yêu cầu đã chốt theo `agreed-requirements.md`.
 2. Skill trả quyền: session chính, vẫn theo ngoại lệ đó, ghi thêm vào `01-requirements.md` dòng `Kết quả bàn giao:
    <loại>: <output cụ thể>` (theo `deliverable-routing.md`), dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` và dòng `Các bước`
@@ -139,7 +141,7 @@ hoặc khu vực liên quan (kèm danh sách chỗ dùng và các mẫu `không 
 biến người dùng nêu, nếu có; mục `Chuẩn áp dụng`. Khung các mục của skill nằm ở `## Output` của nó.
 
 B7 dựa vào trường `UI` và `Bằng chứng UI` để quyết định có lấy bằng chứng UI hay không. Bảng AC còn ô trống, hoặc thiếu
-trường `UI` thì chưa ghi `Trạng thái: xong` và chưa sang B2. Build và test không làm AC: chúng thuộc mục `Lệnh build và
+trường `UI` thì chưa ghi `Status: done` và chưa sang B2. Build và test không làm AC: chúng thuộc mục `Lệnh build và
 test`, chạy riêng một lần sau khi code xong.
 
 ## B2. Tìm giải pháp
@@ -179,8 +181,8 @@ khuyến nghị, chép từ output của brainstorm; cộng dòng `Người dùn
 4. Giao một `fw-3-plan` mới (trong plugin: `workflow:fw-3-plan`), không dùng `subagent_type: "fork"`, viết
    `03-plan.md` cùng bước 1-3 và chia lô; truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`),
    `SOLUTION` (`02-solution.md`), `PLAN` (`03-plan.md`) và `STANDARDS` (các đường dẫn trong `Chuẩn áp dụng`, hoặc
-   `không có`). Agent trả `Trạng thái: xong` thì ghi `Trạng thái: xong` vào dòng đầu của `03-plan.md`; agent trả
-   `hỏng` hoặc `lỗi` thì dừng và báo người dùng, không sang B4.
+   `không có`). Agent trả `Status: done` thì ghi `Status: done` vào dòng đầu của `03-plan.md`; agent trả
+   `failed` hoặc `error` thì dừng và báo người dùng, không sang B4.
    Plan mode: xong bước này thì gọi `ExitPlanMode` và chờ duyệt theo `plan-mode.md` trước khi sang B4.
 
 **Ra:** `03-plan.md` gồm: phương án đã chọn và điểm; đánh giá maintain và mở rộng; thiết kế nếu phải tự viết; dòng `Số
@@ -194,7 +196,7 @@ mục `Lệnh build và test`.
 Làm theo [`b4-code.md`](b4-code.md) (`${CLAUDE_SKILL_DIR}/b4-code.md`) khi vào bước này.
 
 **Ra:** `04-implementation.md` gồm: phương án đã chọn; nhánh; `BASE`; dòng `Số lô`; `Bảng bước` với mọi dòng
-`xong`; `Việc phát sinh`; `## Test của mục`; `## Cải thiện`; danh sách commit (`git log --oneline BASE..HEAD`).
+`done`; `Việc phát sinh`; `## Test của mục`; `## Cải thiện`; danh sách commit (`git log --oneline BASE..HEAD`).
 Test đã viết ở B4 chưa chạy lần nào; chúng chạy lần đầu ở B5.
 
 ## B5. Verify
@@ -204,32 +206,32 @@ Test đã viết ở B4 chưa chạy lần nào; chúng chạy lần đầu ở 
 Làm theo [`b5-verify.md`](b5-verify.md) (`${CLAUDE_SKILL_DIR}/b5-verify.md`) khi vào bước này.
 
 **Ra:** `05-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi, comment check) và các
-lần sửa (mốc, dòng agent trả, `## Cải thiện`, `## Việc phát sinh`). Ghi `Trạng thái: xong` khi lần
-chạy mới nhất không có lệnh đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Trạng thái: xong` đã ghi.
+lần sửa (mốc, dòng agent trả, `## Cải thiện`, `## Việc phát sinh`). Ghi `Status: done` khi lần
+chạy mới nhất không có lệnh đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Status: done` đã ghi.
 
 ## B6. Review và sửa
 
-**Vào:** `05-verify.md` có `Trạng thái: xong`, và `04-implementation.md` để lấy `BASE`.
+**Vào:** `05-verify.md` có `Status: done`, và `04-implementation.md` để lấy `BASE`.
 
 Làm theo [`b6-review.md`](b6-review.md) (`${CLAUDE_SKILL_DIR}/b6-review.md`) khi vào bước này.
 
 **Ra:** `06-review.md` gồm: mục `## Phát hiện` theo khung trong `b6-review.md`, mỗi phát hiện của reviewer
-một dòng với bằng chứng (hoặc `thiếu bằng chứng`), `Loại sửa` và trạng thái: đã sửa (commit nào), `hỏng` (lý do)
+một dòng với bằng chứng (hoặc `thiếu bằng chứng`), `Loại sửa` và trạng thái: đã sửa (commit nào), `failed` (lý do)
 hay không sửa (lý do), cột `#` giữ đúng số
 `#` reviewer đặt (cũng là số trong `STEP`); mục `## Phát hiện bị bác` (các dòng `không sửa` của agent sửa);
 dòng `Mốc sửa: <hash>` khi có commit
-sửa; `## Cải thiện`; `## Việc phát sinh`; `## Verify sau sửa` (các lần chạy và các lần sửa). Ghi `Trạng thái: xong` khi
+sửa; `## Cải thiện`; `## Việc phát sinh`; `## Verify sau sửa` (các lần chạy và các lần sửa). Ghi `Status: done` khi
 không có commit sửa (`HEAD` bằng `Mốc sửa`, hoặc không có `Mốc sửa`),
 hoặc lần chạy mới nhất trong `## Verify sau sửa` không có lệnh đỏ.
 
 ## B7. Bằng chứng
 
-**Vào:** `06-review.md` có `Trạng thái: xong`.
+**Vào:** `06-review.md` có `Status: done`.
 
 Làm theo [`b7-evidence.md`](b7-evidence.md) (`${CLAUDE_SKILL_DIR}/b7-evidence.md`) khi vào bước này.
 
 **Ra:** `07-evidence.md` gồm: các lần chạy (`HEAD`, `RUN_DIR` nếu có, trạng thái B7, các file, dòng `Thời gian` và
-thời gian boot). Ghi `Trạng thái: xong` khi đã ghi lần chạy.
+thời gian boot). Ghi `Status: done` khi đã ghi lần chạy.
 
 ## Không làm
 
@@ -245,7 +247,7 @@ dòng hit), trạng thái B7 của lần chạy B7 mới nhất (từ `07-eviden
 hoặc ảnh để người dùng tự xem, các commit sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và của B6 (từ `Mốc sửa` tới
 `HEAD`), dòng `chưa review: <Mốc sửa>..HEAD` khi `06-review.md` có `Mốc sửa` khác `HEAD` (commit sửa sau review B6
 chỉ qua verify, không qua review nào; người dùng tự xem trước khi push), Blocker hoặc Major còn lại (không tính
-phát hiện bị bác), Minor đã bỏ qua (các Minor `hỏng` và `không sửa` trong
+phát hiện bị bác), Minor đã bỏ qua (các Minor `failed` và `không sửa` trong
 mục `## Phát hiện` của `06-review.md`, trừ `không sửa: bị bác`), "Phát hiện bị bác" (các dòng trong mục
 `## Phát hiện bị bác` của `06-review.md`, kèm bằng chứng bác, để người dùng tự xem lại), "Phát hiện thiếu bằng
 chứng" (các dòng `thiếu bằng chứng` trong `## Phát hiện`, kèm trạng thái, để người dùng tự xem lại), `Việc phát sinh`,

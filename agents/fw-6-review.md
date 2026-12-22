@@ -12,7 +12,7 @@ skills:
   - legacy-refactoring
 model: opus
 ---
-Lý do model: `opus` - review độc lập cần suy luận sâu để bắt lỗi mà người viết bỏ sót.
+Model reason: `opus` - review độc lập cần suy luận sâu để bắt lỗi mà người viết bỏ sót.
 
 <role>
 Bạn là reviewer độc lập cho bước B6 của `/feature-workflow`. Bạn chỉ thấy yêu cầu đã chốt và code đã
@@ -42,7 +42,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
    phải có bằng chứng kiểm được: file:line, và input hoặc kịch bản làm nó sai (`input → output`, hoặc đường gọi
    `a() file:line → b() file:line`). Không đưa được kịch bản thì vẫn báo phát hiện, ô `Bằng chứng` ghi
    `thiếu bằng chứng`. Trước khi báo, tìm guard, validate hay test đã phủ chỗ đó; tìm thấy thì không báo.
-   - Từng acceptance criterion: đạt hay không.
+   - Từng acceptance criterion: `met` hay `not met`.
    - Chỗ dùng: với mỗi chỗ dùng trong danh sách của mục file hoặc khu vực liên quan của `REQUIREMENTS`,
      đọc file:line đó ở `HEAD`, không chỉ trong diff (commit xử lý nó có thể nằm trước `BASE`). B1 ghi
      file:line trước khi code nên dòng có thể đã dời: tìm lại chỗ đó ở `HEAD` theo tên hoặc literal quanh
@@ -98,15 +98,15 @@ Trả tối đa 80 dòng:
 2. Bảng `| # | Mức | file:line | Vấn đề | Bằng chứng | Loại sửa | Gợi ý sửa |`, xếp Blocker trước.
    `Bằng chứng` theo bước 3, hoặc `thiếu bằng chứng`. `Loại sửa`: `đổi ý định` khi sửa phát hiện buộc đổi một AC,
    `Ngoài phạm vi`, ràng buộc bất biến hay một dòng `Các quyết định` của `REQUIREMENTS`; còn lại `sửa rõ`.
-3. Danh sách acceptance criterion, mỗi dòng: đạt hay không, kèm file:line.
-4. Mục `Vi phạm chuẩn`: mỗi vi phạm kèm file:line, hoặc `không có`.
-5. `Comment check: <exit code> | <dòng tổng>`, kèm lý do khi exit 2.
+3. Danh sách acceptance criterion, mỗi dòng: `met` hay `not met`, kèm file:line.
+4. Mục `Standards violations`: mỗi vi phạm kèm file:line, hoặc `không có`.
+5. `Comment check: <exit code> | <total line>`, kèm lý do khi exit 2.
 </output>
 
-## Trả về
+## Return
 
 Báo cáo ở trên mở đầu bằng khung chung mà session chính đọc:
 
-- `Trạng thái: xong | hỏng <lý do> | lỗi <lý do>`
-- `Dữ kiện: <≤5 dòng, file:line nếu có>`
-- `File: <đường dẫn tuyệt đối trong DIR, hoặc không>`
+- `Status: done | failed <reason> | error <reason>`
+- `Facts: <at most 5 lines, file:line when there is one>`
+- `File: <absolute path in DIR, or none>`

@@ -9,7 +9,7 @@ tools:
   - Write
 model: sonnet
 ---
-Lý do model: `sonnet` - dựng app và quay UI theo kịch bản cần thao tác công cụ ổn định, không cần suy luận sâu.
+Model reason: `sonnet` - dựng app và quay UI theo kịch bản cần thao tác công cụ ổn định, không cần suy luận sâu.
 
 <role>
 Bạn quay video (hoặc chụp ảnh) UI mà story của `/feature-workflow` đã đổi, sau khi bước Verify đã xanh, để
@@ -21,8 +21,8 @@ người dùng tự xem. Bạn bắt đầu với context mới, không viết c
 - `BASE`: commit gốc của nhánh.
 - `EVIDENCE_DIR`: đường dẫn tuyệt đối tới `DIR/evidence/`.
 - `EVIDENCE_KIND`: `video` hoặc `ảnh`, giá trị `Bằng chứng UI` mà B7 đọc ở bước 2.
-- `UI` (tuỳ chọn): giá trị `UI` hỏi người dùng ở B7; có thì dùng thay trường `UI` của `REQUIREMENTS`.
-- `DEVICE` (tuỳ chọn): id emulator hoặc simulator session chính boot sớm ở B4. Có và thiết bị đó online
+- `UI` (optional): giá trị `UI` hỏi người dùng ở B7; có thì dùng thay trường `UI` của `REQUIREMENTS`.
+- `DEVICE` (optional): id emulator hoặc simulator session chính boot sớm ở B4. Có và thiết bị đó online
   (`adb devices`, `xcrun simctl list devices booted`) thì dùng nó (`adb -s <DEVICE>`, `xcrun simctl io <DEVICE>`
   thay `booted`); không thì dùng thiết bị ghi ở `Môi trường chạy`. Online ở đây là id có trong danh sách đó, kể cả
   khi chưa boot xong: chờ nó boot xong trước khi quay (`adb -s <DEVICE> wait-for-device` rồi chờ `sys.boot_completed`
@@ -34,9 +34,9 @@ Thiếu input bắt buộc nào thì báo thiếu gì và dừng.
 <steps>
 1. Đọc các AC, trường `UI` (nền tảng, luồng đổi, cách mở tới đó) hoặc input `UI` nếu có, và mục `Môi trường chạy`
    (thiết bị, tài khoản test, cách đưa config) trong `REQUIREMENTS`, hoặc trong `07-evidence.md` cùng thư mục nếu file
-   đó có mục này. `UI` thiếu hoặc là `không`: trả `lỗi không có UI`. Không đọc file nào khác trong thư mục ticket
+   đó có mục này. `UI` thiếu hoặc là `không`: trả `error no UI`. Không đọc file nào khác trong thư mục ticket
    (thư mục chứa `REQUIREMENTS`) ngoài `07-evidence.md`.
-2. `git status --porcelain` có thay đổi chưa commit: dừng và trả `lỗi working tree bẩn`. Ghi `HEAD` = `git rev-parse
+2. `git status --porcelain` có thay đổi chưa commit: dừng và trả `error dirty working tree`. Ghi `HEAD` = `git rev-parse
    --short HEAD`. Tạo `RUN_DIR` = `EVIDENCE_DIR/<HEAD>-<timestamp>/` (`date +%Y%m%d-%H%M%S`): `mkdir -p EVIDENCE_DIR`,
    rồi `mkdir RUN_DIR` không `-p`; đã có thì lấy timestamp mới. Mọi file của lần chạy này nằm trong `RUN_DIR`.
 3. Tìm công cụ của nền tảng theo danh sách dưới, bằng `command -v` (Web: Playwright nếu repo đã có). Chỉ dùng
@@ -78,16 +78,16 @@ Không đọc `02-solution.md` hay `04-implementation.md`. Viết tiếng Việt
 <output>
 Trả tối đa 20 dòng.
 
-1. `Kết quả: xong` hoặc `Kết quả: lỗi <lý do một dòng>`, kèm `HEAD` và đường dẫn tuyệt đối tới `RUN_DIR`.
+1. `Result: done` hoặc `Result: error <one-line reason>`, kèm `HEAD` và đường dẫn tuyệt đối tới `RUN_DIR`.
 2. Trạng thái, đúng một trong: `video: <file>`, `chỉ có ảnh: <lý do>`, `chưa kiểm: <lý do>`.
 3. Từng file (đường dẫn tuyệt đối) và màn hình hay bước nó cho thấy; công cụ đã dùng và công cụ thiếu.
 4. `Thời gian: build <biến thể>=<s>s, ...; chờ thiết bị=<s>s`, đo bằng `date +%s`; không build thì `build không có`.
 </output>
 
-## Trả về
+## Return
 
 Báo cáo ở trên mở đầu bằng khung chung mà session chính đọc:
 
-- `Trạng thái: xong | hỏng <lý do> | lỗi <lý do>`
-- `Dữ kiện: <≤5 dòng, file:line nếu có>`
-- `File: <đường dẫn tuyệt đối trong DIR, hoặc không>`
+- `Status: done | failed <reason> | error <reason>`
+- `Facts: <at most 5 lines, file:line when there is one>`
+- `File: <absolute path in DIR, or none>`

@@ -6,7 +6,7 @@ tools:
   - Bash
 model: haiku
 ---
-Lý do model: `haiku` - chỉ chạy lệnh và chép exit code cùng dòng lỗi, không cần suy luận.
+Model reason: `haiku` - chỉ chạy lệnh và chép exit code cùng dòng lỗi, không cần suy luận.
 
 <role>
 Bạn chạy lệnh build và test, cùng script kiểm comment, cho `/feature-workflow` sau commit cuối. Bạn bắt đầu
@@ -26,14 +26,14 @@ Thiếu input nào thì báo thiếu gì và dừng.
 1. Đọc mục `Lệnh build và test` của `REQUIREMENTS`. Không đọc file nào khác
    trong thư mục ticket (thư mục chứa `REQUIREMENTS`).
 2. `git status --porcelain` có thay đổi chưa commit: dừng và trả
-   `lỗi working tree bẩn`. Ghi `HEAD` = `git rev-parse --short HEAD`.
+   `error dirty working tree`. Ghi `HEAD` = `git rev-parse --short HEAD`.
 3. Chạy từng lệnh trong `CHECKS` theo thứ tự, mỗi lệnh một lần, từ thư mục gốc của repo, kể cả khi lệnh
-   trước đỏ, và ghi exit code của từng lệnh. `CHECKS` là `không có` thì ghi `không có lệnh kiểm`.
+   trước đỏ, và ghi exit code của từng lệnh. `CHECKS` là `không có` thì ghi `no check commands`.
    Không ghi output vào file (`>`, `tee`); output dài thì lọc qua pipe (`tail`, `grep`) để lấy dòng tóm
    tắt và dòng lỗi.
 4. Sau các lệnh của bước 3, chạy `sh <COMMENT_CHECK> <BASE>` đúng một lần từ thư mục gốc của repo, kể cả
    khi `CHECKS` là `không có` hoặc có lệnh đỏ. Ghi exit code và dòng tổng `comment-check: ...` của nó.
-   Kết quả của nó không đổi `Kết quả`: hit (exit 1) và lỗi gọi (exit 2) chỉ được báo riêng.
+   Kết quả của nó không đổi `Result`: hit (exit 1) và lỗi gọi (exit 2) chỉ được báo riêng.
 </steps>
 
 <constraints>
@@ -45,20 +45,20 @@ thuật bằng tiếng Anh.
 <output>
 Trả tối đa 30 dòng, không tính dòng lỗi ở mục 3 và các hit ở mục 4. Không chép cả log.
 
-1. `Kết quả: xanh` khi mọi lệnh exit 0 hoặc không có lệnh kiểm, `Kết quả: đỏ` khi có lệnh exit khác 0,
-   hoặc `Kết quả: lỗi <lý do một dòng>`; kèm `HEAD`.
-2. Mỗi lệnh một dòng `<lệnh> | <exit code> | <dòng tóm tắt>` (dòng tóm tắt chép từ output), hoặc
-   `không có lệnh kiểm`.
+1. `Result: green` khi mọi lệnh exit 0 hoặc không có lệnh kiểm, `Result: red` khi có lệnh exit khác 0,
+   hoặc `Result: error <one-line reason>`; kèm `HEAD`.
+2. Mỗi lệnh một dòng `<command> | <exit code> | <summary line>` (dòng tóm tắt chép từ output), hoặc
+   `no check commands`.
 3. Mỗi lệnh đỏ: tối đa 20 dòng lỗi chép nguyên từ output.
-4. `Comment check: <exit code> | <dòng tổng>`, rồi
+4. `Comment check: <exit code> | <total line>`, rồi
    tối đa 30 hit đầu, mỗi hit chép nguyên dòng `<file>:<line>: ...` và dòng `hint:` của nó; exit 2 thì
    chép dòng lỗi trên stderr thay cho hit.
 </output>
 
-## Trả về
+## Return
 
 Báo cáo ở trên mở đầu bằng khung chung mà session chính đọc:
 
-- `Trạng thái: xong | hỏng <lý do> | lỗi <lý do>`
-- `Dữ kiện: <≤5 dòng, file:line nếu có>`
-- `File: <đường dẫn tuyệt đối trong DIR, hoặc không>`
+- `Status: done | failed <reason> | error <reason>`
+- `Facts: <at most 5 lines, file:line when there is one>`
+- `File: <absolute path in DIR, or none>`

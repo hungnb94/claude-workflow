@@ -130,7 +130,7 @@ Principles:
   it has no Edit or Write tool and runs no build or test command (B5 checks those).
 - **One writer at a time**: only `fw-4-implement` writes code, one fresh agent at a time;
   the main session writes the workflow files.
-- **Blockers go to an agent**: when a code agent returns a `hỏng` line that needs a decision, a fresh
+- **Blockers go to an agent**: when a code agent returns a `failed` line that needs a decision, a fresh
   `fw-0-blocker` traces the git history, runs Solution Brainstorm in caller mode, and writes `blocker-<n>.md`.
 - **Fresh verify and evidence agents**: B5, B6 (verify after fixes) and B7 each run in a new context,
   so a passing result is never the implementer's own claim.
