@@ -71,7 +71,8 @@ Read by `android-standards` for a rule's source. Numbers match `[n]` in `SKILL.m
 27. Hilt testing guide - replace bindings with fakes via a module `@TestInstallIn` + `@Binds` -
     [developer.android.com/training/dependency-injection/hilt-testing](https://developer.android.com/training/dependency-injection/hilt-testing)
     Org: Google. Accessed 2026-12-17
-28. Martin Fowler (Pete Hodgson) - "Feature Toggles" - Inversion of Decision, Strategy instead of conditional branching -
+28. Martin Fowler (Pete Hodgson) - "Feature Toggles" - Inversion of Decision, Strategy instead of
+    conditional branching -
     [martinfowler.com/articles/feature-toggles.html](https://martinfowler.com/articles/feature-toggles.html)
     Org: Thoughtworks. Accessed 2026-12-17
 29. Testing Kotlin coroutines on Android - [developer.android.com/kotlin/coroutines/test](https://developer.android.com/kotlin/coroutines/test)
