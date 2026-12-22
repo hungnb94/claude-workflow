@@ -30,8 +30,8 @@ The output follows the user's language. Keep technical terms in English. Fixed l
   (`${CLAUDE_SKILL_DIR}/plan-mode.md`); it overrides the `DIR` writes below.
 - `DIR`: per [`ticket-dir.md`](ticket-dir.md) (`${CLAUDE_SKILL_DIR}/ticket-dir.md`), using the `SLUG` below.
 - `SLUG`: the Jira key if any; else, if `STORY` equals a folder name in `<ROOT><PROJECT>/` or
-  `<repo root>/.workflows/`, that name; else kebab-case, at most 4 words. If `DIR` has no files, first follow `Moving an old ticket` of
-  `ticket-dir.md`. If `DIR` has files, or branch `feature/<SLUG>` exists: ask whether to resume (per `Resume` of
+  `<repo root>/.workflows/`, that name; else kebab-case, at most 4 words. If `DIR` has no files, first follow
+  `Moving an old ticket` of `ticket-dir.md`. If `DIR` has files, or branch `feature/<SLUG>` exists: ask whether to resume (per `Resume` of
   `resume.md`), use a new slug, or rerun from scratch (overwrites files; the user deletes or renames the old branch
   first). On a rerun, if the old `04-implementation.md` has `BASE` and the current branch still has commits in
   `BASE..HEAD`: list them and ask to keep or drop them before overwriting. Never overwrite silently.
@@ -254,7 +254,8 @@ After B7, even if B6 fixed nothing, report:
 - Remaining Blocker or Major findings (rejected ones do not count).
 - Skipped Minors: Minor `failed` and `not fixed` in `## Findings` of `06-review.md`, except `not fixed: rejected`.
 - "Rejected findings": the lines of `## Rejected findings` of `06-review.md`, with the rejecting evidence, and
-  "Findings with missing evidence": the `missing evidence` rows of `## Findings`, with status; both for the user to check.
+  "Findings with missing evidence": the `missing evidence` rows of `## Findings`, with status; both for
+  the user to check.
 - `Follow-up work`; `Improvements` (the `## Improvements` lines of `04-implementation.md`, `06-review.md` and the fix
   rounds of `05-verify.md`, one per improvement).
 - The `intent change: <option> (user's pick)` lines, the `DIR` path, and `git push -u origin <branch>` for the user to
