@@ -1,30 +1,27 @@
 # Early device boot
 
-Đọc bởi B4 của `/feature-workflow` ngay sau khi có nhánh. Emulator hay simulator cold boot mất vài phút; boot chạy
-nền từ B4 thì tới B7 thiết bị đã sẵn sàng thay vì bắt `fw-7-evidence` chờ (issue #92).
+Read by B4 of `/feature-workflow` right after the branch exists, so B7 does not wait for a cold boot.
 
 ## When to boot
 
-- Chỉ khi `UI evidence` khác `none` (trường thiếu tính là `none`), `UI` là Android hoặc iOS và
-  `Run environment` ghi emulator hoặc simulator kèm tên AVD hay simulator.
-  Không ghi tên thì không boot: B7 làm như khi không có thiết bị boot sớm.
-- `UI evidence` là `none` hoặc thiếu: không boot, không ghi dòng `Device`, kể cả khi `UI` là Android hay iOS.
-- Thiết bị thật, Web, CLI/TUI hay `UI: none`: không boot, không ghi dòng `Device`.
-- Làm lại B4 mà `04-implementation.md` đã có dòng `Device`: giữ dòng đó, không boot lại; `fw-7-evidence` tự
-  kiểm thiết bị còn online.
+- Only when `UI evidence` is not `none` (a missing field counts as `none`), `UI` is Android or iOS, and
+  `Run environment` names an emulator or simulator and its name. No name: no boot; B7 works as without it.
+- `UI evidence` `none` or missing: no boot, no `Device` line, even when `UI` is Android or iOS.
+- Real device, Web, CLI/TUI or `UI: none`: no boot, no `Device` line.
+- Redoing B4 with a `Device` line already in `04-implementation.md`: keep it, do not reboot; `fw-7-evidence` checks
+  that the device is still online.
 
 ## How to boot
 
-1. Thiết bị đó đã chạy (`adb devices` có emulator, `xcrun simctl list devices booted` có simulator): chỉ ghi id,
-   không boot.
-2. Chưa chạy: chạy một lệnh Bash với `run_in_background: true`, không chờ boot xong, không chặn B4, rồi làm tiếp B4.
-   Lệnh đo giây từ lúc bắt đầu tới lúc thiết bị sẵn sàng (`date +%s`) và in số đó.
-   - Android: `emulator -avd <avd> -port <port>` tách khỏi lệnh (`nohup ... &`, `<port>` chẵn còn trống, id là
-     `emulator-<port>`), rồi `adb -s emulator-<port> wait-for-device` và chờ tới khi `sys.boot_completed` là `1`.
-   - iOS: `xcrun simctl boot <udid>`, rồi `xcrun simctl bootstatus <udid>`; id là `<udid>`.
-3. Nhớ id và giờ bắt đầu (`date +%H:%M:%S`), rồi ghi dòng `Device: <id>, boot <start time>` ngay dưới dòng `BASE`,
-   cùng lúc với `BASE` ở step 4 of B4, khi ghi `04-implementation.md` lần đầu (`${CLAUDE_SKILL_DIR}/b4-code.md`); thiết
-   bị đã chạy ở bước 1 thì
-   `Device: <id>, already running`. Lệnh nền báo xong thì thêm `ready after <s>s` vào cuối dòng đó (báo trước khi file
-   có
-   dòng đó thì ghi luôn khi ghi dòng); lệnh nền lỗi thì thêm `boot error: <error line>` và không dừng B4.
+1. The device already runs (`adb devices` lists an emulator, `xcrun simctl list devices booted` a simulator): record
+   its id only.
+2. Otherwise run one Bash command with `run_in_background: true`, do not wait for the boot or block B4, and go on.
+   The command times the seconds from start until the device is ready (`date +%s`) and prints them.
+   - Android: `emulator -avd <avd> -port <port>` detached (`nohup ... &`, `<port>` a free even number, id
+     `emulator-<port>`), then `adb -s emulator-<port> wait-for-device` and wait until `sys.boot_completed` is `1`.
+   - iOS: `xcrun simctl boot <udid>`, then `xcrun simctl bootstatus <udid>`; the id is `<udid>`.
+3. Note the id and start time (`date +%H:%M:%S`). Write `Device: <id>, boot <start time>` just under the `BASE` line,
+   together with `BASE` at step 4 of B4, when `04-implementation.md` is first written
+   (`${CLAUDE_SKILL_DIR}/b4-code.md`); for a device already running in step 1, write `Device: <id>, already running`.
+   When the command succeeds, append `ready after <s>s` to that line (or include it if it reports first); if it
+   fails, append `boot error: <error line>` and do not stop B4.
