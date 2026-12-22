@@ -33,7 +33,7 @@ Column `Story size` is the size that may use the reduction. Add one as a row, wi
 
 | Step or work | Story size | Reduction | Reason after `skipped:` |
 |---|---|---|---|
-| B2 solution | `small` | Run profile `small` of `### Profiles` in `solution-brainstorm` (lens `conventions` only, no web, survey only the requirement's files), passed through the `SIZE:` line in args. B2 at every size already runs mode `inline` (0 subagents) of `### Execution` thanks to the `CALLER:` line, so this only drops lenses and web. B2 still runs | `—` |
+| B2 solution | `small` | Run profile `small` of `### Profiles` in `solution-brainstorm` (lens `conventions` only, no web, survey only the requirements file), passed through the `SIZE:` line in args. B2 at every size already runs mode `inline` (0 subagents) of `### Execution` thanks to the `CALLER:` line, so this only drops lenses and web. B2 still runs | `—` |
 | B3 steps 1-2 (option pick) | `small` | With only one option, skip steps 1-2 and use it | `skipped: small, only one option` |
 | B5 build and test commands | every size | Run a command subset only when `Build and test commands` has an explicit path → command mapping and every file of `git diff --name-only BASE..HEAD` matches it; no mapping or unsure: run all | `skipped: <command> matches no changed file` |
 
