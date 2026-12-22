@@ -74,7 +74,8 @@ If an input is missing, say what is missing and stop.
       `<#> failed cannot enter the test harness: <file or area>`, for the main session to handle per
       `## Blocker decisions` of `feature-workflow/blocker-decision.md`.
       An existing test (present at `STORY_BASE`) red because of the item, whose fix changes its
-      expectation (assertion, expected value) or behaviour it checks against the item: do not change it, unless
+      expectation (assertion, expected value), or changes behaviour the test checks that conflicts with the item:
+      do not change it, unless
       `Decisions` of `REQUIREMENTS` has an `Expectation change agreed` line covering that test (change only that
       test's expectation) or an `Auto-decided by brainstorm` line covering it (do exactly that line's option in
       `DESIGN`, changing the expectation only when that option does). Otherwise trace history with

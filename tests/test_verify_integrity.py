@@ -4395,7 +4395,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
         code = flat(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0])
         for token in (
-            "An existing test (present at `STORY_BASE`) red because of the item, whose fix changes its expectation (assertion, expected value) or behaviour it checks against the item: do not change it",
+            "An existing test (present at `STORY_BASE`) red because of the item, whose fix changes its expectation (assertion, expected value), or changes behaviour the test checks that conflicts with the item: do not change it",
             "`git log -S '<main code or literal>'` and/or `git log -L <range>:<file>` on the tested code and the test",
             "do not commit the item, restore and stop or continue as in step 5",
             "`<#> failed existing test needs a new expectation: <test>; history: <hash> <subject>, <hash> <subject>`",
