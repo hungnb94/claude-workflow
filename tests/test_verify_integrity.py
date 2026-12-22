@@ -2923,7 +2923,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, output)
 
     def test_resume_continues_from_b3_and_stops_on_old_layout(self):
-        """Verify resume.md reads Ra files 01 to 07, continues a run stopped at B3, and stops without reading on the old 6-step layout."""
+        """Verify resume.md reads Out files 01 to 07, continues a run stopped at B3, and stops without reading on the old 6-step layout."""
         resume = flat(read("skills", "feature-workflow", "resume.md"))
         for token in ("in order `01` to `07`", f"At {STEPS['plan']} (no `{TICKET['plan']}`, or no `Status: done` yet)", "continue from what is missing", "`DIR` has `03-implementation.md` but no `03-plan.md` (the old 6-step layout): stop, tell the user to rerun with a new slug or use an older plugin version, read no further"):
             with self.subTest(token=token):
