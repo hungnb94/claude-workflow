@@ -222,10 +222,11 @@ Leave out section 7 when a caller is set (`SKILL.md` Step 0).
 ### 7. Handoff
 
 Only when run alone (no caller set, `SKILL.md` Step 0). Leave it out when a caller is set.
-The output ends with this block, so the user picks the option and the next step in one answer:
 
 Write this block in the user's language. Keep `Q1`, `T1`, `(a)`,
 `Low`/`Mid`/`High`, `yes`, the symbols, and skill names.
+
+The output ends with this block, so the user picks the option and the next step in one answer:
 
 ```markdown
 Pick one to go on (answer `<label> <step>`, like `C 2`, or `yes`):
