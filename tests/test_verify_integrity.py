@@ -1272,14 +1272,14 @@ class TestVerifyIntegrity(unittest.TestCase):
             "người mới không phân biệt được các lựa chọn",
             "thì viết lại câu đó",
             "hoặc lựa chọn không hiện dưới dạng bảng",
-            "Mỗi vòng có ít nhất 1 câu thì có bảng tổng quan, một lần, sau khối `Tự tra` (nếu có) và trước Q1",
-            "cột `Level` là Mức của lựa chọn được đề xuất",
-            "| # | Question | Decision to make | ⭐ Recommendation | Level |",
-            "| Q1 | <tiêu đề> | <một câu> | (c) <lựa chọn> | <Low/Mid/High> |",
         ):
             with self.subTest(self_check=token):
                 self.assertIn(token, question_flat)
         self.assertEqual(question_flat.count("Trước khi gửi vòng"), 1)
+        self.assertIn("Sau khối `Tự tra` (nếu có) là Q1 ngay, không có bảng tóm tắt các câu", question_flat)
+        for gone in ("bảng tổng quan", "Decision to make", "| Q1 |"):
+            with self.subTest(gone=gone):
+                self.assertNotIn(gone, card)
         self.assertIn("⭐ đặt ở hàng được đề xuất, hàng nào cũng được", question_flat)
         self.assertIn("Số hàng ở mỗi Mức tuỳ câu, không cần đều", question_flat)
         self.assertIn("➡️ Đề xuất: <lựa chọn>, vì <lý do>.", question)

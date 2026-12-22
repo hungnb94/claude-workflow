@@ -65,14 +65,7 @@ người dùng gạt đi nếu sai. Vòng không tự trả lời được gì t
 - T1: <điều tra được, bằng lời thường> (<file:line>)
 ```
 
-Mỗi vòng có ít nhất 1 câu thì có bảng tổng quan, một lần, sau khối `Tự tra` (nếu có) và trước Q1: một hàng mỗi câu,
-cột `Level` là Mức của lựa chọn được đề xuất.
-
-```markdown
-| # | Question | Decision to make | ⭐ Recommendation | Level |
-|---|---|---|---|---|
-| Q1 | <tiêu đề> | <một câu> | (c) <lựa chọn> | <Low/Mid/High> |
-```
+Sau khối `Tự tra` (nếu có) là Q1 ngay, không có bảng tóm tắt các câu.
 
 ```markdown
 ❓ **Q1** - **<tiêu đề>**
