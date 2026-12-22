@@ -1,6 +1,6 @@
 {
   "name": "workflow",
-  "version": "5.60.0",
+  "version": "5.60.1",
   "description": "Seven-step feature workflow (requirements interview, scored solution, atomic commits, build and test verify, independent review, UI evidence) with Android and KMP standards skills, a legacy refactoring skill, plus requirements interview, issue writing, PR explanation, atomic commit, solution brainstorm, Jira lookup, distill expertise, agent authoring, learning coach, update standards, grounded answer (grounded-answer), and statusline setup skills",
   "author": {
     "name": "Hung Nguyen",
