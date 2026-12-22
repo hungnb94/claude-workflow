@@ -142,7 +142,7 @@ finding: before asking the user, read
 `Run environment`; `Out of scope`; `Decisions` (questions and answers, with any `In-place fix agreed` line);
 `Impact and bug risk`; `Related files or areas` (with the usage list and `do not copy` samples, if any); section
 `Build and test commands`; `Invariants` the user stated, if any; section `Applied standards`. The frame of the skill's
-sections
+sections is in its `## Output`.
 
 `UI` and `UI evidence` decide whether B7 captures UI evidence. While the AC table has an empty cell or `UI`
 is missing, do not write `Status: done` or move to B2. Build and test are not AC: they belong to
