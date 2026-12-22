@@ -5,130 +5,130 @@ description: Rules for changing untested or legacy code - characterization tests
 
 # Legacy refactoring
 
-Nguồn duy nhất cho cách xử lý code cũ bị chạm, luật Boy Scout, thang chi phí, SRP check,
-Owner scope check và định nghĩa kỹ thuật.
-Đọc khi code đích là legacy chưa test (không có test bao phủ, hoặc không khởi tạo được trong test),
-hoặc khi cần Boy Scout, SRP check/Owner scope check.
-Đây là heuristic tổng hợp từ Feathers, Fowler, Hammant, Ellnestam/Brolund, không phải quy tắc chuẩn ngành.
+Single source for touched legacy code, Boy Scout, cost ladder, SRP check, owner scope check and
+technique definitions. Read it for untested legacy targets (no covering test, or not
+buildable in a test), or you need Boy Scout, SRP check or owner scope check.
+Heuristics (Feathers, Fowler, Hammant, Ellnestam/Brolund), not an industry standard.
 
 The output follows the user's language. Keep technical terms in English.
 
-Luật mũ (Two Hats): mục `Hat: feature` chỉ dành cho task thêm tính năng; task refactor thuần
-(ví dụ phương án refactor của `/solution-brainstorm`) chỉ dùng mục `Hat: any`.
+Hat rule (Two Hats): `Hat: feature` is only for feature tasks; a pure refactor
+(e.g. a refactor option in `/solution-brainstorm`) uses only `Hat: any`.
 
 ## Touched legacy code
 
-- Phạm vi: code mà task sửa (không tính code chỉ đọc/gọi tới) đang lệch chuẩn hoặc lẫn trách nhiệm.
-  Sửa một base kém về sau tốn hơn làm đúng ngay khi chạm tới.
-- Chưa có test: viết characterization test cho phần chạm tới trước, chốt hành vi hiện tại.
-- Rồi refactor phần chạm tới về chuẩn thành commit `refactor` riêng, trước commit tính năng;
-  commit tính năng chỉ thêm hành vi lên phần đã refactor.
-- Sửa tại chỗ tối thiểu (không refactor) chỉ khi người dùng đồng ý ở B1 của `/feature-workflow`,
-  tức `Decisions` của `01-requirements.md` có dòng `In-place fix agreed: <file or area>` phủ phần chạm tới
-  (chạy riêng `/solution-brainstorm` thì hỏi ở Step 3); ghi nợ như cũ: `SRP debt` theo mục SRP check,
-  `untested debt` theo mục Full tests for new code.
-- Phần chạm tới không đưa được vào harness: không refactor nó, ghi `untested debt: <symbol>`.
-  Chạy riêng `/solution-brainstorm` thì hỏi người dùng ở Step 3.
-  Trong `/feature-workflow`, `fw-4-implement` không hỏi được người dùng:
-  có dòng `In-place fix agreed` phủ phần đó thì sửa tại chỗ tối thiểu;
-  có dòng `Auto-decided by brainstorm` phủ phần đó thì làm theo phương án của dòng đó;
-  không có dòng nào thì ghi `<#> failed cannot enter the test harness: <file or area>` cho mục đó;
-  session chính xử lý theo `## Blocker decisions` của `feature-workflow/blocker-decision.md`.
-- Phần lệch chuẩn ngoài phạm vi chạm tới không refactor; ghi vào `Follow-up refactors`
-  (trong `/feature-workflow`: `fw-4-implement` ghi vào `Follow-up work` kèm danh sách file, không ghi hai nơi).
-- Luật không dựng abstraction mới khi <2 implementation (mục Shared conventions) vẫn giữ:
-  refactor về chuẩn không phải lý do dựng abstraction.
+- Scope: code the task changes (not only reads or calls) that breaks standards or mixes responsibilities.
+  Fixing a poor base later costs more than now.
+- No tests: first write characterization tests pinning the touched part's behavior.
+- Then refactor the touched part to standard as its own `refactor` commit, before the feature commit;
+  the feature commit only adds behavior on top.
+- Minimal in-place fix (no refactor) only if the user agreed at B1 of `/feature-workflow`,
+  i.e. `Decisions` in `01-requirements.md` has an `In-place fix agreed: <file or area>` line covering the touched part
+  (standalone `/solution-brainstorm` asks at Step 3); record debt: `SRP debt` per SRP check,
+  `untested debt` per Full tests for new code.
+- Touched part that cannot enter the test harness: do not refactor it; record `untested debt: <symbol>`.
+  Standalone `/solution-brainstorm` asks at Step 3.
+  In `/feature-workflow`, `fw-4-implement` cannot ask the user:
+  if an `In-place fix agreed` line covers it, make the minimal fix;
+  if an `Auto-decided by brainstorm` line does, follow its option;
+  else record `<#> failed cannot enter the test harness: <file or area>` for that item;
+  the main session handles it per `## Blocker decisions` in `feature-workflow/blocker-decision.md`.
+- Off-standard code outside the touched scope: do not refactor; record in `Follow-up refactors`
+  (in `/feature-workflow`: `fw-4-implement` records it in `Follow-up work` with a file list, never in both).
+- The <2 implementations rule (Shared conventions) still applies:
+  refactoring is no reason to add an abstraction.
 
 ## Boy Scout
 
-- Đơn vị: mỗi mục `STEP` sửa file có sẵn (trong `/feature-workflow`: mỗi mục của `fw-4-implement`).
-  Áp dụng cho mọi file có sẵn mà mục sửa, kể cả doc và prompt (skill/agent markdown), vì ở repo kiểu này
-  đó là code. Config thuần (JSON, version) được miễn và không cần ghi lý do.
-- Phạm vi: chỉ hàm hoặc class (với doc/prompt: section) mục đó sửa; phần chỉ đọc hoặc gọi tới thì ngoài phạm vi.
-- Cải thiện ít nhất một chỗ trong phạm vi, không đổi hành vi. Được phép (danh sách đóng): `rename` (đổi tên cho rõ),
-  `extract function`, `remove duplication`, `named constant` (thay magic number), `delete dead code` (gồm
-  comment cũ), `simplify condition`, `add missing test` (cho hành vi bị chạm). Loại khác không tính là cải thiện.
-- Cấm: đổi hành vi; thêm abstraction mới (luật <2 implementation ở mục Shared conventions vẫn giữ); đổi chỉ format;
-  đổi ngoài phạm vi chạm.
-- Commit `refactor` riêng, test xanh, đứng trước commit tính năng của mục.
-  Mục cũng chạy `## Touched legacy code` thì commit `refactor` của mục đó tính là cải thiện; không tạo commit thứ hai.
-- Không có gì đáng sửa: ghi `no improvement: <reason>`; không đổi chỉ để đủ luật.
+- Unit: each `STEP` item that changes existing files (in `/feature-workflow`: each `fw-4-implement` item).
+  Covers every changed existing file, including docs and prompts (skill/agent markdown): code in such repos.
+  Pure config (JSON, version) is exempt, no reason needed.
+- Scope: only the function or class (docs/prompts: section) the item changes; not parts only read or called.
+- Improve at least one thing in scope, behavior unchanged. Allowed (closed list): `rename` (for clarity),
+  `extract function`, `remove duplication`, `named constant` (for a magic number), `delete dead code` (including
+  old comments), `simplify condition`, `add missing test` (for touched behavior). Nothing else counts.
+- Forbidden: changing behavior; adding an abstraction (the <2 implementations rule still applies); format-only changes;
+  changes outside the touched scope.
+- Separate `refactor` commit, tests green, before the item's feature commit.
+  A `refactor` commit from `## Touched legacy code` counts as the improvement; no second commit.
+- Nothing worth fixing: record `no improvement: <reason>`; no changes just to meet the rule.
 
 ## Replaced paths
 
-- Phạm vi: mục thay một đường code: hàm, class, nhánh flag/config, resource (chuỗi, asset, key config), và test chỉ
-  kiểm đường cũ. Áp cả cho config thuần (JSON); miễn trừ config của `## Boy Scout` không áp ở đây.
-- Grep tên và literal của đường cũ (code, test, config, chuỗi). Khi đếm tham chiếu (counting rule), không tính tham
-  chiếu từ chính đường cũ và từ test chỉ kiểm đường cũ (các test đó xoá cùng commit theo ngoại lệ dưới). Không còn
-  tham chiếu thì xoá trong commit tính năng của mục, không tách thành commit `refactor`; còn tham chiếu thì giữ.
-  Việc xoá này là hành vi của mục, không tính là cải thiện `## Boy Scout`.
-- Test chỉ kiểm đường cũ là ngoại lệ duy nhất của luật không xoá test có sẵn: chỉ xoá khi mọi assertion của test chỉ
-  kiểm symbol hoặc literal của đường cũ bị xoá trong cùng commit, và grep ở `HEAD` không còn tham chiếu tới các
-  symbol, literal đó. Test có assertion kiểm thứ khác thì không xoá; đi theo luật đổi kỳ vọng có sẵn.
-- Code chết có sẵn (diff không tạo ra): chỉ xoá trong phạm vi Boy Scout (hàm/class/section mục sửa), tính là cải
-  thiện `## Boy Scout` loại "delete dead code"; ngoài phạm vi thì không xoá, ghi vào `Follow-up refactors` (trong
-  `/feature-workflow`: dòng pattern lỗi thời trong `Follow-up work`, dạng dòng ở mục 4 `<output>` của
-  `fw-4-implement`).
+- Scope: an item replacing a code path: function, class, flag/config branch, resource (string, asset, config key),
+  and tests checking only the old path. Applies to pure config (JSON) too; the `## Boy Scout` config exemption
+  does not.
+- Grep its names and literals (code, tests, config, strings). Counting rule: skip references from the old path
+  and from tests only checking it (deleted in the same commit, below). No references left: delete it in the item's
+  feature commit, not a separate `refactor` commit; references left: keep it.
+  Deleting is item behavior, not a `## Boy Scout` improvement.
+- Tests checking only the old path are the sole exception to never deleting existing tests: delete only when every
+  assertion checks only a symbol or literal of the old path deleted in the same commit, and grep at `HEAD` finds no
+  reference to them. A test asserting anything else stays; follow the rule for changing existing expectations.
+- Existing dead code (not created by the diff): delete only within Boy Scout scope (the function/class/section the
+  item changes), counted as a `## Boy Scout` "delete dead code" improvement; outside it, keep it, record it
+  in `Follow-up refactors` (in `/feature-workflow`: the outdated-pattern line in `Follow-up work`, in the line format
+  of item 4 of `<output>` in `fw-4-implement`).
 
 ## SRP check
 
-- Phạm vi: class/module và function mà task sửa hoặc thêm code vào, có test hay chưa (không tính code chỉ đọc/gọi tới).
-  Đích lẫn trách nhiệm khi có ≥2 lý do thay đổi độc lập; ranh giới YAGNI:
-  không tính helper private nhỏ dùng state, không tách chỉ vì file dài.
-- Quy tắc cứng: không đặt trách nhiệm MỚI vào đích;
-  trách nhiệm mới ở class mới (Sprout Class/Wrap Class, không Sprout/Wrap Method).
-- Task sửa logic trong vùng lẫn: đích chưa có lưới test thì viết characterization test trước (mục Touched legacy code);
-  rồi Extract Method/Class (Fowler) phần chạm tới ở commit `refactor` riêng trước commit tính năng,
-  code tách ra có unit test happy/edge/error, rồi mới sửa ở code mới.
-- Sửa tại chỗ tối thiểu chỉ khi người dùng đồng ý ở B1 (dòng `In-place fix agreed` như mục Touched legacy code;
-  ví dụ phần tách vượt ngân sách story): ghi `SRP debt: <target> - <reason it is not split>`.
-  Không Extract Class bằng tay trên code chưa có characterization test.
-- Chỉ tách trách nhiệm task chạm tới; trách nhiệm còn lại ghi vào `Follow-up refactors`
-  (trách nhiệm, file:line, kỹ thuật).
+- Scope: classes, modules, functions the task changes or adds to, tested or not (not only read or called).
+  Mixed responsibilities = ≥2 independent reasons to change; YAGNI limit:
+  ignore small private helpers using state; never split just for file length.
+- Hard rule: never put a NEW responsibility into the target;
+  it goes in a new class (Sprout Class/Wrap Class, not Sprout/Wrap Method).
+- Changing logic in a mixed area: without a test net, write characterization tests first (Touched legacy code);
+  then Extract Method/Class (Fowler) on the touched part in its own `refactor` commit before the feature commit,
+  unit-test it happy/edge/error, then change the new code.
+- Minimal in-place fix only if the user agreed at B1 (an `In-place fix agreed` line, as in Touched legacy code;
+  e.g. the split exceeds the story budget): record `SRP debt: <target> - <reason it is not split>`.
+  No hand-made Extract Class on code without characterization tests.
+- Split only responsibilities the task touches; record the rest in `Follow-up refactors`
+  (responsibility, file:line, technique).
 
 ## Owner scope check
 
-- Phạm vi: phụ thuộc vòng đời/đăng ký mà task thêm hoặc đổi chỗ gắn (lifecycle owner, listener host, scope, Context).
-  Liệt kê owner ứng viên từ hẹp tới rộng, kèm nguyên nhân gắn đích với từng owner.
-- Quy tắc cứng: dùng owner hẹp nhất dừng đúng lúc và đúng nguyên nhân đích phải dừng, do caller truyền vào;
-  đích không nhận object rộng hơn rồi tự lấy owner ra.
-- Hành vi hôm nay giống nhau không phải hòa: owner hẹp hơn thắng.
-  Owner rộng hơn phải ghi `Wider scope reason`; "ít phải truyền thêm" không phải lý do.
+- Scope: lifecycle/registration dependencies the task adds or re-attaches (lifecycle owner, listener host, scope,
+  Context). List candidate owners from narrowest to widest, with why each binds the target.
+- Hard rule: use the narrowest owner stopping the target at the right time and for the right cause, passed in by
+  the caller; the target never takes a wider object to pull the owner out.
+- Same behavior today is not a tie: the narrower owner wins.
+  A wider owner must record `Wider scope reason`; "less to pass in" is not a reason.
 
 ## Cost ladder
 
 | Rung | fw (adds a feature) | Enough when | Climb when |
 |---|---|---|---|
-| 1 | Sprout/Wrap | Thay đổi nhỏ, độc lập, không cần sửa logic cũ | Phải sửa logic đang có, hoặc điểm gọi buộc thêm nhánh điều kiện |
-| 2 | dependency-breaking Feathers | Sửa/tạo seam được trong phạm vi một story | Phải thay thành phần có ≥2 implementation hoặc ≥2 consumer, đường cũ/mới cùng tồn tại qua nhiều commit |
-| 3 | Branch by Abstraction | Phần thay thế nằm trong codebase | Thay cả hệ thống con qua ranh giới ngoài |
-| 4 | Strangler Fig | Bậc cuối | Không có - đề nghị chẻ story |
+| 1 | Sprout/Wrap | Small, independent change, no old logic to edit | Existing logic must change, or the call site needs another branch |
+| 2 | dependency-breaking Feathers | A seam can be fixed/created within one story | Replace a part with ≥2 implementations or ≥2 consumers, old and new paths coexisting over many commits |
+| 3 | Branch by Abstraction | The replacement is inside the codebase | Replacing a whole subsystem across an external boundary |
+| 4 | Strangler Fig | Last rung | None - propose splitting the story |
 
-Mikado Method là overlay áp dụng ở mọi bậc, không phải một bậc.
-Thứ tự chi phí trong bậc 1 của fw: Sprout Method < Sprout Class < Wrap Method < Wrap Class.
+Mikado Method overlays any rung, is not one.
+Cost order within rung 1 of fw: Sprout Method < Sprout Class < Wrap Method < Wrap Class.
 
 ## Shared conventions
 
-- Leo bậc phải ghi `Why the cheaper rung is not enough`; thiếu thông tin thì ghi câu hỏi, không đoán.
-- Chỉ so bậc giữa các option cùng phạm vi owner; bậc rẻ hơn không bù cho owner rộng hơn.
-- Sprout/Wrap chỉ chèn MỘT điểm gọi không điều kiện (hoặc rename + method bọc), không thêm nhánh if-else vào method cũ.
-- Interface đếm theo implementation, không theo consumer (nơi gọi). Nguồn dữ liệu thứ 2 mà task cần
-  (fake, mock, stub, offline, demo, backend chưa xong; chọn lúc build, runtime hay trong test) là implementation thứ 2,
-  kể cả khi chỉ có 1 consumer. Chỉ 1 implementation và task không cần nguồn thứ 2 thì không tạo interface.
-- Không dựng abstraction mới khi <2 implementation;
-  Extract Interface và Branch by Abstraction được dùng khi ≥2 implementation, kể cả khi chỉ có 1 consumer.
-- Không tự leo bậc khi thực thi; không đạt thì ghi lý do và BLOCKED.
+- Climbing a rung requires `Why the cheaper rung is not enough`; missing information: record a question, no guess.
+- Compare rungs only between options with the same owner scope; a cheaper rung never offsets a wider owner.
+- Sprout/Wrap inserts only ONE unconditional call (or rename + wrapping method), no new if-else in the old method.
+- Count interfaces by implementations, not consumers (call sites). A second data source the task needs (fake, mock,
+  stub, offline, demo, unfinished backend; chosen at build, runtime, or in tests) is a second implementation,
+  even with only 1 consumer. With 1 implementation and no need for a second source, create no interface.
+- No new abstraction with <2 implementations;
+  Extract Interface and Branch by Abstraction are allowed with ≥2 implementations, even with only 1 consumer.
+- Never self-climb a rung while executing; on failure, record the reason and BLOCKED.
 
 ## Full tests for new code
 
-- Code sprout/wrap/extract mới có unit test viết TRƯỚC (TDD), phủ happy/edge/error, nằm cùng commit.
-- Điểm gọi vào legacy có characterization test nếu đưa vào harness được; nếu không, ghi `untested debt: <symbol>`
-  vào plan/output.
-- Không đặt ngưỡng coverage số.
+- New sprout/wrap/extract code: unit tests written FIRST (TDD), happy/edge/error, same commit.
+- Call site into legacy: characterization test if it can enter the harness; otherwise record
+  `untested debt: <symbol>` in plan/output.
+- No coverage threshold.
 
 ## Read when needed
 
-| Task | Đọc |
+| Task | Read |
 |---|---|
-| Cần định nghĩa, các bước, test bắt buộc của một kỹ thuật (Sprout Method tới Mikado Method) | `techniques.md` |
-| Cần nguồn của các luật | `references.md` |
+| Technique definitions, steps, tests (Sprout Method to Mikado Method) | `techniques.md` |
+| Rule sources | `references.md` |

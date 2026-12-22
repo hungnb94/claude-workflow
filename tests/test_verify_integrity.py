@@ -924,13 +924,13 @@ class TestVerifyIntegrity(unittest.TestCase):
                     self.assertIn(f"- {field}", entries[name])
 
         gate = text.split("## SRP check", 1)[1].split("## Owner scope check", 1)[0]
-        for token in ("YAGNI", "trách nhiệm MỚI", "Extract Method/Class", "SRP debt", "Follow-up refactors"):
+        for token in ("YAGNI", "NEW responsibility", "Extract Method/Class", "SRP debt", "Follow-up refactors"):
             self.assertIn(token, gate)
 
         owner_gate = text.split("## Owner scope check", 1)[1].split("## Cost ladder", 1)[0]
-        for token in ("từ hẹp tới rộng", "caller truyền vào", "không phải hòa", "Wider scope reason", "dừng đúng lúc"):
+        for token in ("from narrowest to widest", "passed in by", "not a tie", "Wider scope reason", "at the right time"):
             self.assertIn(token, owner_gate)
-        self.assertIn("cùng phạm vi owner", text.split("## Shared conventions", 1)[1])
+        self.assertIn("same owner scope", text.split("## Shared conventions", 1)[1])
 
         for token in (
             "Mikado",
@@ -953,26 +953,26 @@ class TestVerifyIntegrity(unittest.TestCase):
         text = read_legacy_catalog()
         section = " ".join(text.split("\n## Boy Scout\n", 1)[1].split("\n## ", 1)[0].split())
         for token in (
-            "mỗi mục `STEP` sửa file có sẵn",
-            "doc và prompt",
-            "Config thuần",
-            "không cần ghi lý do",
-            "chỉ hàm hoặc class",
-            "`rename` (đổi tên cho rõ)",
+            "each `STEP` item that changes existing files",
+            "docs and prompts",
+            "Pure config",
+            "no reason needed",
+            "only the function or class",
+            "`rename` (for clarity)",
             "`extract function`",
             "`remove duplication`",
-            "`named constant` (thay magic number)",
-            "`delete dead code` (gồm comment cũ)",
+            "`named constant` (for a magic number)",
+            "`delete dead code` (including old comments)",
             "`simplify condition`",
-            "`add missing test` (cho hành vi bị chạm)",
-            "đổi hành vi",
-            "thêm abstraction mới",
-            "đổi chỉ format",
-            "đổi ngoài phạm vi chạm",
-            "Commit `refactor` riêng, test xanh, đứng trước commit tính năng",
-            "không tạo commit thứ hai",
+            "`add missing test` (for touched behavior)",
+            "changing behavior",
+            "adding an abstraction",
+            "format-only changes",
+            "changes outside the touched scope",
+            "Separate `refactor` commit, tests green, before the item's feature commit",
+            "no second commit",
             "no improvement: <reason>",
-            "không đổi chỉ để đủ luật",
+            "no changes just to meet the rule",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, section)
@@ -991,19 +991,19 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(text.index("\n## Boy Scout\n"), text.index("\n## Replaced paths\n"))
         section = " ".join(text.split("\n## Replaced paths\n", 1)[1].split("\n## ", 1)[0].split())
         for token in (
-            "hàm, class, nhánh flag/config, resource",
-            "test chỉ kiểm đường cũ",
-            "Áp cả cho config thuần",
-            "Grep tên và literal của đường cũ",
-            "không tính tham chiếu từ chính đường cũ và từ test chỉ kiểm đường cũ",
-            "xoá trong commit tính năng của mục",
-            "không tách thành commit `refactor`",
-            "không tính là cải thiện `## Boy Scout`",
-            "ngoại lệ duy nhất của luật không xoá test có sẵn",
-            "mọi assertion của test chỉ kiểm symbol hoặc literal của đường cũ bị xoá trong cùng commit",
-            "grep ở `HEAD` không còn tham chiếu",
-            "Code chết có sẵn",
-            "chỉ xoá trong phạm vi Boy Scout",
+            "function, class, flag/config branch, resource",
+            "tests checking only the old path",
+            "Applies to pure config",
+            "Grep its names and literals",
+            "skip references from the old path and from tests only checking it",
+            "delete it in the item's feature commit",
+            "not a separate `refactor` commit",
+            "not a `## Boy Scout` improvement",
+            "the sole exception to never deleting existing tests",
+            "every assertion checks only a symbol or literal of the old path deleted in the same commit",
+            "grep at `HEAD` finds no reference",
+            "Existing dead code",
+            "delete only within Boy Scout scope",
             "`Follow-up refactors`",
         ):
             with self.subTest(token=token):
@@ -1018,7 +1018,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             ("agents", "fw-4-implement.md", "Không xoá, skip hay nới lỏng test", "Thấy việc khác"),
             ("agents", "fw-6-review.md", "không test hay assertion nào bị xoá, nới lỏng hay skip", "- Phạm vi:"),
         )
-        condition = "grep ở `HEAD` không còn tham chiếu"
+        condition = "grep at `HEAD` finds no reference"
         for directory, name, start, end in sources:
             with self.subTest(file=name):
                 text = " ".join(read(*directory.split("/"), name).split())
@@ -1034,23 +1034,23 @@ class TestVerifyIntegrity(unittest.TestCase):
         text = read_legacy_catalog()
         touched = text.split("\n## Touched legacy code\n", 1)[1].split("\n## ", 1)[0]
         for token in (
-            "Chưa có test: viết characterization test cho phần chạm tới trước",
-            "refactor phần chạm tới về chuẩn thành commit `refactor` riêng, trước commit tính năng",
-            "Sửa tại chỗ tối thiểu (không refactor) chỉ khi người dùng đồng ý ở B1",
-            "ghi nợ như cũ",
+            "No tests: first write characterization tests",
+            "refactor the touched part to standard as its own `refactor` commit, before the feature commit",
+            "Minimal in-place fix (no refactor) only if the user agreed at B1",
+            "record debt: `SRP debt`",
             "Follow-up refactors",
             "<2 implementation",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, touched)
-        self.assertLess(touched.index("characterization test"), touched.index("commit `refactor`"))
+        self.assertLess(touched.index("characterization test"), touched.index("`refactor` commit"))
 
         srp = text.split("\n## SRP check\n", 1)[1].split("\n## ", 1)[0]
-        self.assertIn("Sửa tại chỗ tối thiểu chỉ khi người dùng đồng ý ở B1", srp)
-        self.assertNotIn("Không có lưới test hoặc tách vượt ngân sách: sửa tại chỗ tối thiểu", srp)
+        self.assertIn("Minimal in-place fix only if the user agreed at B1", srp)
+        self.assertNotIn("No test net or split exceeds the budget: minimal in-place fix", srp)
         quy_uoc = text.split("\n## Shared conventions\n", 1)[1]
-        self.assertIn("Không dựng abstraction mới khi <2 implementation", quy_uoc)
-        self.assertIn("kể cả khi chỉ có 1 consumer", quy_uoc)
+        self.assertIn("No new abstraction with <2 implementations", quy_uoc)
+        self.assertIn("even with only 1 consumer", quy_uoc)
 
         brainstorm = read("skills", "solution-brainstorm", "SKILL.md")
         converge = flat(brainstorm.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0])
@@ -1643,7 +1643,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for heading in rules:
             with self.subTest(heading=heading):
                 self.assertIn(f"\n{heading}\n", skill)
-        self.assertIn("Luật mũ (Two Hats)", skill)
+        self.assertIn("Hat rule (Two Hats)", skill)
         self.assertIn("`techniques.md`", skill)
         self.assertIn("`references.md`", skill)
 
