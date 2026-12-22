@@ -39,6 +39,7 @@ Read by `kmp-standards` for a rule's source. Numbers match `[n]` in `SKILL.md`.
 18. Android - Test doubles (fakes implement the interface; prefer fakes to mocks) -
     [developer.android.com/training/testing/fundamentals/test-doubles](https://developer.android.com/training/testing/fundamentals/test-doubles)
     Org: Google. Accessed 2026-12-17
-19. Martin Fowler (Pete Hodgson) - "Feature Toggles" - Inversion of Decision, Strategy instead of conditional branching -
+19. Martin Fowler (Pete Hodgson) - "Feature Toggles" - Inversion of Decision, Strategy instead of
+    conditional branching -
     [martinfowler.com/articles/feature-toggles.html](https://martinfowler.com/articles/feature-toggles.html)
     Org: Thoughtworks. Accessed 2026-12-17
