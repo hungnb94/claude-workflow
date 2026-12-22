@@ -1,48 +1,45 @@
 # Deliverable routing
 
-Đọc bởi `## Setup` của `/feature-workflow` trước khi tạo nhánh hay chạy B1. Loại, route và ví dụ chỉ
-nằm ở đây; thêm loại mới là thêm một dòng vào `## Routes`, không sửa luật trong `SKILL.md`.
+Read by `## Setup` of `/feature-workflow` before creating a branch or running B1. Types, routes and examples live only
+here; add a type as a row in `## Routes`, without changing rules in `SKILL.md`.
 
 ## Classify
 
-Xếp `STORY` vào một loại trong `## Routes` theo ý định: người dùng muốn nhận về cái gì khi xong (commit,
-một file hay ticket, một câu trả lời, một nhận xét). Phân loại theo ý định, không theo từ khoá: chữ
-"ticket", "code" hay "fix" trong câu không quyết định loại; câu nói về code vẫn có thể là yêu cầu tạo
-ticket. Đọc cả câu, xem động từ chính và thứ được giao.
+Put `STORY` into one type of `## Routes` by intent: what the user wants to receive when done (commits, a file or
+ticket, an answer, a review). By intent, not keywords: "ticket", "code" or "fix" in the sentence does not decide the
+type; a sentence about code can still ask for a ticket. Read the whole sentence: main verb and thing to deliver.
 
-Ví dụ incident: `/feature-workflow tạo ticket thay vì dùng .workflow trên local thì dùng trong thư mục
-~/.claude ...` là `artifact`: người dùng muốn một ticket mô tả thay đổi, không muốn code nó ngay. Kết
-quả đúng: tạo 1 issue, 0 commit.
+Incident example: `/feature-workflow create a ticket instead of using .workflow locally, use the folder in
+~/.claude ...` is `artifact`: the user wants a ticket describing the change, not the code now. Right result: 1 issue
+created, 0 commits.
 
-Không chắc giữa hai loại thì coi là chưa rõ và theo `## Question`.
+Unsure between two types: treat it as unclear and follow `## Question`.
 
 ## Question
 
-Loại khác `code`, hoặc chưa rõ: nói một câu điều đã hiểu (loại và output cụ thể), rồi hỏi một câu có các
-lựa chọn route lấy từ `## Routes` (route của loại đã hiểu, route `code`, và lựa chọn khác); không hỏi
-có/không. Chỉ `code` mới chạy B1-B7. Loại khác không tạo nhánh, không commit: làm theo route người dùng
-chọn rồi dừng skill.
+Type other than `code`, or unclear: state in one sentence what you understood (type and concrete output), then ask one
+question whose choices are routes from `## Routes` (the understood type's route, the `code` route, and another); not
+yes/no. Only `code` runs B1-B7. Other types create no branch and no commit: follow the route the user picks, then stop
+the skill.
 
 ## Routes
 
 | Type | Intent signal | Route |
 |---|---|---|
-| `code` | Muốn thay đổi hành vi của code, nhận về commit | Chạy 7 bước của `/feature-workflow` |
-| `artifact` | Muốn một sản phẩm không phải code: ticket, mô tả PR, tài liệu | Ticket: skill `issue-writing` rồi `gh issue create` (GitHub) hoặc skill `bio:jira-ticket` (Jira); mô tả PR: skill `pr-explainer`; tài liệu: ghi một file doc |
-| `answer` | Muốn hiểu, so sánh hay chọn hướng, chưa muốn đổi gì | Trả lời trực tiếp; cần so phương án thì skill `solution-brainstorm`; cần tra cứu sâu thì skill `deep-research` |
-| `review` | Muốn nhận xét về code hay PR đã có | Skill `code-review`; review theo SOLID thì skill `review-pr-solid` |
-| `mixed` | Gồm nhiều loại trên | Tách thành từng phần theo loại, xác nhận thứ tự với người dùng, rồi chạy từng route |
+| `code` | Wants code behavior changed, receives commits | Run the 7 steps of `/feature-workflow` |
+| `artifact` | Wants a non-code product: ticket, PR description, document | Ticket: skill `issue-writing` then `gh issue create` (GitHub) or skill `bio:jira-ticket` (Jira); PR description: skill `pr-explainer`; document: write a doc file |
+| `answer` | Wants to understand, compare or choose, no change yet | Answer directly; to compare options, skill `solution-brainstorm`; for deep research, skill `deep-research` |
+| `review` | Wants comments on existing code or a PR | Skill `code-review`; a SOLID review: skill `review-pr-solid` |
+| `mixed` | Several of the above | Split by type, confirm the order with the user, then run each route |
 
 ## Examples
 
-- "Viết issue mô tả việc chuyển cache sang Redis" → `artifact`; route `issue-writing` rồi
-  `gh issue create`; không tạo nhánh.
-- "Vì sao test X hay flaky, nên sửa theo hướng nào?" → `answer`; route trả lời trực tiếp hoặc
-  `solution-brainstorm`; không tạo nhánh.
-- "Xem giúp PR #42 có vấn đề gì không" → `review`; route `code-review`; không tạo nhánh.
+- "Write an issue for moving the cache to Redis" → `artifact`; `issue-writing` then `gh issue create`; no branch.
+- "Why is test X flaky, and how should we fix it?" → `answer`; answer directly or `solution-brainstorm`; no branch.
+- "See whether PR #42 has any problem" → `review`; route `code-review`; no branch.
 
 ## Mid-run conflict
 
-`01-requirements.md` ghi `Deliverable: <type>: <concrete output>`. Giữa run, một câu trả lời của
-người dùng mâu thuẫn với `Deliverable` (ví dụ chỉ muốn ticket khi đang ở loại `code`) thì dừng trước
-bước kế tiếp, nói mâu thuẫn đó, và quay lại `## Classify`.
+`01-requirements.md` records `Deliverable: <type>: <concrete output>`. If a mid-run answer contradicts `Deliverable`
+(for example the user only wants a ticket while the type is `code`), stop before the next step, say what conflicts, and
+go back to `## Classify`.

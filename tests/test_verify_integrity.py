@@ -1353,10 +1353,10 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(heading=heading):
                 self.assertIn(f"\n{heading}\n", routing)
         classify = flat(section(routing, "## Classify"))
-        self.assertIn("ý định", classify)
-        self.assertIn("không theo từ khoá", classify)
-        self.assertIn("tạo ticket thay vì dùng .workflow", classify)
-        self.assertIn("tạo 1 issue, 0 commit", classify)
+        self.assertIn("by intent", classify)
+        self.assertIn("not keywords", classify)
+        self.assertIn("create a ticket instead of using .workflow", classify)
+        self.assertIn("1 issue created, 0 commits", classify)
         routes = section(routing, "## Routes")
         for kind in ("`code`", "`artifact`", "`answer`", "`review`", "`mixed`"):
             with self.subTest(kind=kind):
@@ -1366,18 +1366,18 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(target=target):
                 self.assertIn(target, routes)
         ask = flat(section(routing, "## Question"))
-        self.assertIn("không hỏi có/không", ask)
-        self.assertIn(f"Chỉ `code` mới chạy B1-{STEPS['evidence']}", ask)
-        self.assertIn("không tạo nhánh, không commit", ask)
+        self.assertIn("not yes/no", ask)
+        self.assertIn(f"Only `code` runs B1-{STEPS['evidence']}", ask)
+        self.assertIn("create no branch and no commit", ask)
         examples = section(routing, "## Examples")
         for kind in ("`artifact`", "`answer`", "`review`"):
             with self.subTest(example=kind):
                 self.assertIn(kind, examples)
-        self.assertGreaterEqual(examples.count("không tạo nhánh"), 3)
+        self.assertGreaterEqual(examples.count("no branch"), 3)
         conflict = flat(section(routing, "## Mid-run conflict"))
         self.assertIn("`Deliverable`", conflict)
-        self.assertIn("dừng trước bước kế tiếp", conflict)
-        self.assertIn("quay lại `## Classify`", conflict)
+        self.assertIn("stop before the next step", conflict)
+        self.assertIn("go back to `## Classify`", conflict)
 
     def test_story_size_file(self):
         """Verify story-size.md holds the size rule, reductions per size, never-skip steps, skip record, and subagent counts."""
@@ -1386,43 +1386,43 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(heading=heading):
                 self.assertIn(f"\n{heading}\n", size)
         choose = flat(section(size, "## Pick the size"))
-        for token in ("`small`", "`medium`", "`large`", "số file", "public API", "rủi ro",
-                      "Mặc định khi không rõ quy mô: `medium`", "Blocker nâng story lên `medium`"):
+        for token in ("`small`", "`medium`", "`large`", "number of files", "public API", "risk",
+                      "Default when unclear: `medium`", "Blocker raises to `medium`"):
             with self.subTest(token=token):
                 self.assertIn(token, choose)
         rows = flat(section(size, "## Reductions"))
-        for token in ("thêm một dòng", "profile `small`", "dòng `SIZE:`", "mode `inline`", "bỏ bước 1-2",
-                      "`Build and test commands`", "`git diff --name-only BASE..HEAD`", "không chắc thì chạy hết",
+        for token in ("as a row", "profile `small`", "`SIZE:` line", "mode `inline`", "skip steps 1-2",
+                      "`Build and test commands`", "`git diff --name-only BASE..HEAD`", "unsure: run all",
                       "B3 steps 1-2"):
             with self.subTest(token=token):
                 self.assertIn(token, rows)
-        self.assertNotIn("B6 kiểm phát hiện", rows)
+        self.assertNotIn("B6 finding check", rows)
         self.assertNotIn("`fw-5-review-check`", rows)
         self.assertNotIn("B3 review", rows)
         steps_line = flat(size)
         for token in (
             "B7: <capture UI evidence | no evidence requested | no UI>",
-            "(`UI: none` thì `no UI`; còn lại `UI evidence: none` thì `no evidence requested`)",
+            "(`UI: none` gives `no UI`; else `UI evidence: none` gives `no evidence requested`)",
         ):
             with self.subTest(steps_line=token):
                 self.assertIn(token, steps_line)
-        self.assertNotIn("B1 đã chốt cách làm", size)
-        self.assertNotIn("bỏ B2", size)
+        self.assertNotIn("B1 already agreed the approach", size)
+        self.assertNotIn("skip B2", size)
         b2_row = next(line for line in section(size, "## Reductions").splitlines() if line.startswith("| B2 solution"))
         self.assertNotIn("skipped:", b2_row)
-        self.assertIn("B2 không bao giờ bị bỏ hẳn", flat(section(size, "## Never skipped")))
+        self.assertIn("B2 is never dropped", flat(section(size, "## Never skipped")))
         never = flat(section(size, "## Never skipped"))
-        self.assertIn(f"{STEPS['code']}, {STEPS['verify']} và {STEPS['review']} không bao giờ bị bỏ khi code đổi", never)
+        self.assertIn(f"{STEPS['code']}, {STEPS['verify']} and {STEPS['review']} are never skipped when code changes", never)
         self.assertIn(f"`Planned steps: B1-{STEPS['evidence']}; reductions:", choose)
-        self.assertIn(f"không bao giờ có dòng `Planned steps` thiếu {STEPS['code']}, {STEPS['verify']} hay {STEPS['review']}",
+        self.assertIn(f"never has a `Planned steps` line without {STEPS['code']}, {STEPS['verify']} or {STEPS['review']}",
                       choose)
         skip = flat(section(size, "## Recording a skip"))
         self.assertIn("`skipped: <reason>`", skip)
-        self.assertIn("`Resume` coi việc đó là xong", skip)
+        self.assertIn("`Resume` treats it as done", skip)
         self.assertIn(f"`{TICKET['review']}`", skip)
         self.assertNotIn("`05-review-<n>.md`", skip)
         count = flat(section(size, "## Subagent count"))
-        for token in ("Before", "After", "1 reviewer kế hoạch", f"`{AGENTS['implement']}`", f"`{AGENTS['review']}`", f"`{AGENTS['verify']}`", "0 (mode `inline`", "tối đa 4"):
+        for token in ("Before", "After", "1 plan reviewer", f"`{AGENTS['implement']}`", f"`{AGENTS['review']}`", f"`{AGENTS['verify']}`", "0 (mode `inline`", "at most 4"):
             with self.subTest(token=token):
                 self.assertIn(token, count)
         self.assertNotIn("judge", count)
@@ -1437,13 +1437,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(before[6], f"1 `{AGENTS['review']}`")
         self.assertEqual(after[3], f"1 `{AGENTS['plan']}`")
         self.assertNotIn("Explore", count)
-        for token in (f"1 `{AGENTS['review']}`", f"1 `{AGENTS['implement']}`", f"1 `{AGENTS['verify']}` khi có sửa"):
+        for token in (f"1 `{AGENTS['review']}`", f"1 `{AGENTS['implement']}`", f"1 `{AGENTS['verify']}` if fixing"):
             with self.subTest(review_column=token):
                 self.assertIn(token, after[6])
         self.assertNotIn("Blocker/Major", after[6])
-        self.assertNotIn("kiểm phát hiện)", count)
-        self.assertNotIn("một lần review", count)
-        self.assertIn("(tối đa 6)", count)
+        self.assertNotIn("finding check)", count)
+        self.assertNotIn("one review pass", count)
+        self.assertIn("(at most 6)", count)
         self.assertNotIn("diff-check", count)
         b2 = flat(read("skills", "feature-workflow", "SKILL.md").split("## B2.", 1)[1].split("## B3.", 1)[0])
         for token in ("`SIZE: <small|medium|large>`", "the part before ` - `"):
@@ -3012,7 +3012,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("seven-step", readme)
         self.assertNotIn("six-step", readme)
         self.assertIn("**B3 Plan**", readme)
-        self.assertIn("Chạy 7 bước", read("skills", "feature-workflow", "deliverable-routing.md"))
+        self.assertIn("Run the 7 steps", read("skills", "feature-workflow", "deliverable-routing.md"))
 
     def test_feature_workflow_b3_splits_rows_into_batches(self):
         """Verify B4 splits step rows into about rows/9 sequential batches by default (minimum 1), with no cap, and records each row as returned."""
