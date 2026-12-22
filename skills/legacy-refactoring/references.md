@@ -1,4 +1,4 @@
-# Nguồn
+# Sources
 
 Các luật trong `SKILL.md` và `techniques.md` là heuristic tổng hợp từ các nguồn dưới đây,
 không phải quy tắc chuẩn ngành.

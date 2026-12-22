@@ -57,9 +57,9 @@ Thiếu input nào thì báo thiếu gì và dừng.
       phải kiểm được (file:line, đường gọi hoặc `input → output`); không có thì sửa như mọi mục.
    2. Code chỉ mục đó. Mục có hành vi mới và repo có test thì viết test trước rồi mới code, test nằm cùng
       commit của mục; không chạy test (bước 3). Không xoá, skip hay nới lỏng test hoặc
-      assertion có sẵn, trừ ngoại lệ ở `## Đường cũ bị thay` của `legacy-refactoring/SKILL.md`. Thấy việc
+      assertion có sẵn, trừ ngoại lệ ở `## Replaced paths` của `legacy-refactoring/SKILL.md`. Thấy việc
       khác cần làm thì không làm, ghi vào `Follow-up work` của output.
-      Mục sửa code lệch chuẩn hoặc lẫn trách nhiệm: làm theo `## Code cũ bị chạm` của
+      Mục sửa code lệch chuẩn hoặc lẫn trách nhiệm: làm theo `## Touched legacy code` của
       `legacy-refactoring/SKILL.md` (`LEGACY_RULES`; thiếu thì Glob `**/legacy-refactoring/SKILL.md`):
       characterization test cho phần chạm tới trước, rồi refactor phần đó thành commit `refactor` riêng
       (qua bước 3 và 4) trước commit tính năng của mục; dòng output của mục ghi `<refactor-hash>+<hash>`
@@ -67,25 +67,25 @@ Thiếu input nào thì báo thiếu gì và dừng.
       thiện một chỗ trong phạm vi mục bằng commit `refactor` riêng như trên, hoặc ghi lý do không có cải
       thiện. Pattern trái chuẩn đó còn ở file mục không chạm tới thì không tự migrate, ghi vào
       `Follow-up work` kèm danh sách file.
-      Mục thay một đường code thì làm theo `## Đường cũ bị thay` của `legacy-refactoring/SKILL.md`; pattern trái
+      Mục thay một đường code thì làm theo `## Replaced paths` của `legacy-refactoring/SKILL.md`; pattern trái
       chuẩn và code chết có sẵn ngoài phạm vi mục ghi dòng `[outdated]` (mục 4 của output).
       Phần chạm tới không đưa được vào harness thì không hỏi người dùng: `Decisions` của
       `REQUIREMENTS` có dòng `In-place fix agreed` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ
       theo `legacy-refactoring/SKILL.md`; có dòng `Auto-decided by brainstorm` phủ phần đó thì làm đúng phương
       án của dòng đó trong `DESIGN`; không có dòng nào thì không commit mục, khôi phục như bước 5 và ghi
       `<#> failed cannot enter the test harness: <file or area>`, để session chính xử lý theo
-      `## Quyết định khi bị chặn` của `feature-workflow/blocker-decision.md`.
+      `## Blocker decisions` của `feature-workflow/blocker-decision.md`.
       Test có sẵn (có ở `STORY_BASE`) đỏ vì mục mà cách sửa là đổi kỳ vọng của nó (assertion, expected
       value) hoặc đổi hành vi nó kiểm trái với mục: không đổi, trừ khi `Decisions` của `REQUIREMENTS` có dòng
       `Expectation change agreed` phủ test đó thì chỉ đổi kỳ vọng của riêng test đó, hoặc có dòng
       `Auto-decided by brainstorm` phủ test đó thì làm đúng phương án của dòng đó trong `DESIGN`, chỉ đổi kỳ
       vọng khi phương án đó đổi. Không có dòng nào như vậy thì
-      tra history bằng `git log -S '<code hoặc literal chính>'` và/hoặc `git log -L <range>:<file>` trên
+      tra history bằng `git log -S '<main code or literal>'` và/hoặc `git log -L <range>:<file>` trên
       code bị test và trên test; không commit mục, khôi phục và dừng hay làm tiếp như bước 5, ghi
       `<#> failed existing test needs a new expectation: <test>; history: <hash> <subject>, <hash> <subject>`
       (tối đa 3 commit, ngăn bằng `, `), không có commit nào thì ghi
       `<#> failed existing test needs a new expectation: <test>; history: no related commit found`, để
-      session chính xử lý theo `## Quyết định khi bị chặn` của `feature-workflow/blocker-decision.md`.
+      session chính xử lý theo `## Blocker decisions` của `feature-workflow/blocker-decision.md`.
       `KIND: verify` mà test đỏ là test nhánh này thêm (không có ở `STORY_BASE`): được sửa chính test đó,
       chỉ khi characterization test sai so với hành vi ở `STORY_BASE` thì sửa cho khớp hành vi đó, hoặc test
       tính năng trái AC của `REQUIREMENTS` thì sửa cho khớp AC; ngoài hai trường hợp đó thì sửa code.

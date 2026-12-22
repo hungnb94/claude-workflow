@@ -77,10 +77,10 @@ Otherwise:
   If it cannot be read, say so and continue.
   Use `Mũ: feature` techniques only when the task adds behavior;
   for a pure refactor use only `Mũ: chung` techniques (Two Hats).
-- Apply the SRP check (`## Kiểm tra SRP` in the `legacy-refactoring` rules) to every class
+- Apply the SRP check (`## SRP check` in the `legacy-refactoring` rules) to every class
   and function the task changes, tested or not.
   Note each hit (file:line, test net or not) in Context.
-- Apply the owner scope check (`## Kiểm tra phạm vi owner` in the `legacy-refactoring` rules)
+- Apply the owner scope check (`## Owner scope check` in the `legacy-refactoring` rules)
   to every lifecycle, listener, or scope dependency the task adds or rebinds.
   Note its owners (narrow to wide, with cause) in Context.
 
@@ -165,7 +165,7 @@ Untested legacy: A uses the cheapest sufficient rung of the catalog's cost ladde
 Any later option that climbs a rung states why the cheaper rung is not enough (`Lý do bậc rẻ hơn không đủ`).
 Every option that changes untested code writes characterization tests for the touched part first
 and refactors that part in its own `refactor` commit
-before the feature commit (`## Code cũ bị chạm` in the `legacy-refactoring` rules).
+before the feature commit (`## Touched legacy code` in the `legacy-refactoring` rules).
 
 SRP check fired: drop any option that puts a new responsibility into the target.
 A follows the check's cheapest reaction that still refactors the touched part.

@@ -21,7 +21,7 @@ những gì người dùng phải quyết định. Kết quả là bản yêu c�
 ## Nhận diện chuẩn
 
 Trước câu hỏi đầu tiên, nhận diện nền tảng qua `platforms.md` theo `standards-lookup.md` (đường dẫn: `<Base directory
-của skill này>/../solution-brainstorm/standards-lookup.md`; không có thì Glob
+of this skill>/../solution-brainstorm/standards-lookup.md`; không có thì Glob
 `**/solution-brainstorm/standards-lookup.md`) và đọc chuẩn tìm được, rồi đọc [`questions.md`](questions.md) (cùng
 thư mục, `${CLAUDE_SKILL_DIR}/questions.md`). Tự nhận diện và đọc chuẩn, rồi ghi đường dẫn vào `Applied standards`. File
 `questions.md` giữ số câu mỗi vòng, số lựa chọn, luật lựa chọn, khung câu hỏi và cú pháp trả lời; mỗi câu hỏi viết theo
@@ -39,8 +39,8 @@ vì kết quả tra quyết định câu hỏi kế. Người trả lời có th
 - Mọi sự thật có trong code do bạn tra và trả lời. Chỉ hỏi những gì người dùng phải quyết định. Điều bạn tự trả lời
   vẫn hiện trong khối `Tự tra` của vòng (khung ở `## Question card`), để người dùng gạt đi khi bạn tra sai; người
   dùng gạt dòng nào thì dòng đó thành câu hỏi ở vòng sau.
-- Story sửa code lệch chuẩn hoặc lẫn trách nhiệm (`## Code cũ bị chạm` của `<Base directory của skill
-  này>/../legacy-refactoring/SKILL.md`): mặc định là characterization test rồi refactor phần chạm tới. Chỉ khi người
+- Story sửa code lệch chuẩn hoặc lẫn trách nhiệm (`## Touched legacy code` của `<Base directory of this
+  skill>/../legacy-refactoring/SKILL.md`): mặc định là characterization test rồi refactor phần chạm tới. Chỉ khi người
   dùng chọn sửa tại chỗ tối thiểu cho một vùng thì ghi vào `Decisions` dòng `In-place fix agreed: <file or
   area>`; không có dòng đó nghĩa là không đồng ý.
 - Với mỗi constant, flag, config key hay rule story đổi hoặc đặt sau toggle, grep **mọi** tham chiếu
@@ -107,20 +107,20 @@ Build và test không làm AC: chúng chạy riêng sau khi code xong. Bảng AC
     đã xác nhận.
   - `3`: skill xong; session implement theo bản yêu cầu và `Applied standards`, làm theo `direct-implement.md` (đường
     dẫn:
-    `<Base directory của skill này>/../solution-brainstorm/direct-implement.md`; không có thì Glob
+    `<Base directory of this skill>/../solution-brainstorm/direct-implement.md`; không có thì Glob
     `**/solution-brainstorm/direct-implement.md`): plan mode, nhánh, test trước, `atomic-commit`, rồi build và test.
     Viết code theo `comment-policy.md` (đường dẫn:
-    `<Base directory của skill này>/../solution-brainstorm/comment-policy.md`; không có thì Glob
+    `<Base directory of this skill>/../solution-brainstorm/comment-policy.md`; không có thì Glob
     `**/solution-brainstorm/comment-policy.md`).
   - `4` hoặc trả lời tự do: hỏi thêm vòng, rồi trình lại bản tóm tắt cùng khối `## Chuyển tiếp`.
   - Session đang ở plan mode: trước khi trình bản tóm tắt, đọc `plan-mode-handoff.md` (đường dẫn:
-    `<Base directory của skill này>/../solution-brainstorm/plan-mode-handoff.md`; không có thì Glob
+    `<Base directory of this skill>/../solution-brainstorm/plan-mode-handoff.md`; không có thì Glob
     `**/solution-brainstorm/plan-mode-handoff.md`) và hỏi bước kế theo file đó, trước mọi màn duyệt kế hoạch.
 - Chế độ caller: khi không còn quyết định nào mở, ghi bản yêu cầu vào `<DIR>/01-requirements.md`, không ghi dòng
   `Status: done` và không tự trình bản tóm tắt; trả quyền cho caller. Có `PLAN_FILE`: ghi vào mục của plan
   file theo `## Đầu vào`. Caller thêm trường của nó, trình bản tóm tắt và chờ người dùng xác nhận.
 
-## Không làm
+## Do not
 
 Không sửa code, không tạo nhánh, không commit. Chạy riêng thì không ghi file. Lựa chọn `3` của `## Chuyển tiếp` là
 việc của session sau khi skill này xong, không phải của skill.

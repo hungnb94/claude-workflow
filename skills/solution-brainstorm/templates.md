@@ -29,7 +29,7 @@ Each picked lens fills an equal share of **Options**.
 |---|---|
 | inline | mọi profile (Step 4 viết card trong session chính) |
 
-**Auto-decide margin** is read by `## Quyết định khi bị chặn` of `feature-workflow/blocker-decision.md`:
+**Auto-decide margin** is read by `## Blocker decisions` of `feature-workflow/blocker-decision.md`:
 it decides without the user only when the top option beats the second option by at least this many points of Total.
 
 Sort the kept options by investment and label them A, B, C and so on.

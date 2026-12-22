@@ -5,12 +5,12 @@ Nguồn duy nhất cho quy tắc comment trong code do workflow viết hoặc s�
 agent `fw-4-implement` và agent `fw-6-review`.
 Sửa quy tắc ở đây, không chép lại vào skill hay agent.
 
-## Mặc định
+## Default
 
 Không comment. Trước khi định viết comment: đổi tên biến/hàm, tách hàm, đơn giản hoá logic để code tự
 giải thích. Chỉ khi vẫn còn điều code không thể hiện được thì mới comment.
 
-## Thay comment WHY
+## Replace a WHY comment
 
 Trước khi giữ một comment WHY, thử lần lượt từng cách dưới đây; cách đầu tiên chứa được điều cần nói thì
 dùng nó và bỏ comment:
@@ -19,9 +19,9 @@ dùng nó và bỏ comment:
 2. Viết test fail khi ràng buộc bị vỡ, đặt tên test theo ràng buộc đó.
 3. Ghi lý do vào commit message của thay đổi.
 
-Chỉ khi cả ba không chứa được thì mới giữ comment, và comment phải thuộc mục "Được giữ".
+Chỉ khi cả ba không chứa được thì mới giữ comment, và comment phải thuộc mục "Kept".
 
-## Được giữ (chỉ WHY)
+## Kept (WHY only)
 
 - Giới hạn ẩn của API/thiết bị mà tên và test không thể hiện được.
 - Workaround: kèm link issue và điều kiện gỡ bỏ.
@@ -30,7 +30,7 @@ Chỉ khi cả ba không chứa được thì mới giữ comment, và comment p
 - `TODO` kèm issue (`TODO(#123)`, mã issue hoặc URL).
 - Marker `// pseudo` trong skeleton của `/solution-brainstorm` khi không chắc API.
 
-## Không viết
+## Do not write
 
 - Comment lặp lại code (`// increment i`, `// return result`, `// constructor`).
 - Nhãn, banner, phân đoạn (`// ===== Helpers =====`, `// region`).
@@ -40,7 +40,7 @@ Chỉ khi cả ba không chứa được thì mới giữ comment, và comment p
 - TODO không có issue đi kèm.
 - Doc comment chỉ nhắc lại tên hàm và tham số trên code nội bộ.
 
-## Ví dụ
+## Examples
 
 ```kotlin
 // Xấu: lặp code
@@ -55,27 +55,27 @@ if (user.isAdult) { ... }
 delay(MIN_PACKET_GAP)
 ```
 
-## Phạm vi
+## Scope
 
 Áp dụng cho code bạn viết hoặc sửa, gồm cả comment có sẵn trong mọi function/block mà diff đổi: đọc lại
 chúng, xoá hoặc sửa comment không còn đúng với code sau thay đổi. Không xoá comment có sẵn ngoài các
 function/block đó. Không áp dụng cho báo cáo markdown trong `.workflows/`.
 
-## Mức độ khi review
+## Review severity
 
-| Mức | Khi nào |
+| Severity | When |
 |---|---|
 | Major | Commented-out code, hoặc comment thừa lặp lại có hệ thống (từ 3 chỗ trong diff) |
 | Major | Comment sai sự thật (stale) trong code bị đổi |
 | Minor | Comment thừa lẻ tẻ |
 
-Comment WHY đúng mục "Được giữ" thì không phải finding.
+Comment WHY đúng mục "Kept" thì không phải finding.
 
-## Kiểm máy
+## Machine check
 
 `comment-check.sh` (cùng thư mục với file này) liệt kê mọi dòng comment được thêm trong `BASE..HEAD`:
 chạy `sh <đường dẫn tuyệt đối tới comment-check.sh> <BASE>` trong repo đích. Mỗi hit là một dòng
 `<file>:<line>: <comment>` kèm gợi ý; exit 0 khi không có hit, 1 khi có hit, 2 khi sai cách gọi.
 Script bỏ qua các dòng nó nhận ra chắc chắn là được giữ (license, `TODO` kèm issue, `pseudo`, directive
 của tool, shebang); các hit còn lại vẫn được đánh giá theo file này. Script không thấy comment stale:
-phần đó vẫn kiểm bằng cách đọc theo mục "Phạm vi".
+phần đó vẫn kiểm bằng cách đọc theo mục "Scope".

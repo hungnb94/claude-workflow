@@ -42,7 +42,7 @@ def flat(text):
 
 
 STEP_POINTER = re.compile(
-    r"^Làm theo \[`(?P<name>[^`]+)`\]\([^)]*\) \(`\$\{CLAUDE_SKILL_DIR\}/[^`]+`\) khi vào bước này\.$",
+    r"^Follow \[`(?P<name>[^`]+)`\]\([^)]*\) \(`\$\{CLAUDE_SKILL_DIR\}/[^`]+`\) when entering this step\.$",
     re.MULTILINE,
 )
 
@@ -98,23 +98,23 @@ TICKET = {
 
 
 SPLIT_SECTIONS = {
-    "resume.md": "## Làm tiếp",
-    "test-expectation-change.md": "## Đổi kỳ vọng của test có sẵn",
-    "blocker-decision.md": "## Quyết định khi bị chặn",
+    "resume.md": "## Resume",
+    "test-expectation-change.md": "## Changing an existing test expectation",
+    "blocker-decision.md": "## Blocker decisions",
 }
 
 
 STEP_FILES = {
     "b4-code.md": f"## {STEPS['code']}. Code",
     "b5-verify.md": f"## {STEPS['verify']}. Verify",
-    "b6-review.md": f"## {STEPS['review']}. Review và sửa",
-    "b7-evidence.md": f"## {STEPS['evidence']}. Bằng chứng",
+    "b6-review.md": f"## {STEPS['review']}. Review and fix",
+    "b7-evidence.md": f"## {STEPS['evidence']}. Evidence",
 }
 
 
 RETRY_RULE = (
-    f"Retry trên Opus: giao lại cho `{AGENTS['implement']}` một dòng, phát hiện hay mục đã `failed` (ở {STEPS['code']}, {STEPS['review']}, "
-    "`Vòng sửa`, `Làm tiếp` hay `Quyết định khi bị chặn`) thì spawn agent đó với tham số `model: \"opus\"`; "
+    f"Retry on Opus: giao lại cho `{AGENTS['implement']}` một dòng, phát hiện hay mục đã `failed` (ở {STEPS['code']}, {STEPS['review']}, "
+    "`Fix loop`, `Resume` hay `Blocker decisions`) thì spawn agent đó với tham số `model: \"opus\"`; "
     "mục chưa từng `failed` dùng model của agent."
 )
 
@@ -133,9 +133,9 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_retries_hong_items_on_opus(self):
         """Verify a failed item handed back to fw-4-implement is spawned on opus, the rule lives once in Luật chuyển bước, and the split files point to it."""
         skill = read("skills", "feature-workflow", "SKILL.md")
-        rule = flat(section(skill, "## Luật chuyển bước"))
+        rule = flat(section(skill, "## Step transitions"))
         self.assertIn(RETRY_RULE, rule)
-        pointer = "luật `Retry trên Opus` của `## Luật chuyển bước` trong `SKILL.md`"
+        pointer = "luật `Retry on Opus` của `## Step transitions` trong `SKILL.md`"
         texts = [skill] + [read("skills", "feature-workflow", name) for name in SPLIT_SECTIONS]
         self.assertEqual(sum(flat(text).count('`model: "opus"`') for text in texts), 1)
         for name in ("resume.md", "blocker-decision.md"):
@@ -165,8 +165,8 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertEqual(moved.count(f"\n{heading}\n"), 1)
                 self.assertGreater(len(section(moved, heading).splitlines()), 10)
                 step = section(skill, heading)
-                self.assertIn("**Vào:**", step)
-                self.assertIn("**Ra:**", step)
+                self.assertIn("**In:**", step)
+                self.assertIn("**Out:**", step)
                 self.assertIn(f"[`{name}`]({name})", step)
                 self.assertIn(f"`${{CLAUDE_SKILL_DIR}}/{name}`", step)
                 self.assertEqual(vi.SHARED_REFERENCE_FILES.get(name), f"skills/feature-workflow/{name}")
@@ -177,7 +177,7 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_cross_step_references_carry_the_file_path(self):
         """Verify every `bước <n> của B4-B7` outside the file holding that step names `${CLAUDE_SKILL_DIR}/<file>` in the same block or the file's opening paragraph."""
         step_file = {heading.split(".")[0].removeprefix("## "): name for name, heading in STEP_FILES.items()}
-        reference = re.compile(r"bước \d+\s+(?:của\s+)?(B[4-7])\b")
+        reference = re.compile(r"step \d+\s+(?:of\s+)?(B[4-7])\b")
         paths = sorted((ROOT_DIR / "skills" / "feature-workflow").glob("*.md")) + sorted((ROOT_DIR / "agents").glob("*.md"))
         checked = 0
         for path in paths:
@@ -334,19 +334,19 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("`Explore`", table)
         self.assertIn("`git status --porcelain`", flat(section(read("skills", "feature-workflow", "SKILL.md"), vi.COORDINATOR_HEADING)))
         coordinator = flat(section(read("skills", "feature-workflow", "SKILL.md"), vi.COORDINATOR_HEADING))
-        for token in ("Ngoại lệ chỉ cho B1", "`platforms.md`", "không giới hạn lượng đọc", "file:line", "`01-requirements.md` ngay khi tìm thấy", "B2-B7 giữ dòng `Cấm`"):
+        for token in ("Exception for B1 only", "`platforms.md`", "không giới hạn lượng đọc", "file:line", "`01-requirements.md` ngay khi tìm thấy", "B2-B7 giữ dòng `Forbidden`"):
             with self.subTest(token=token):
                 self.assertIn(token, coordinator)
 
     def test_feature_workflow_b1_reads_standards_itself_and_b3_hands_the_plan_to_fw_3_plan(self):
         """Verify B1 has the main session read platforms.md and the standards itself under the B1 exception, with no Explore, and B3 gives the plan to fw-3-plan."""
         text = flat(workflow_text())
-        b1 = text.split("## B1. Chốt yêu cầu", 1)[1].split("## B2.", 1)[0]
-        b3 = text.split("## B3. Lập kế hoạch", 1)[1].split("## B4.", 1)[0]
+        b1 = text.split("## B1. Requirements", 1)[1].split("## B2.", 1)[0]
+        b3 = text.split("## B3. Plan", 1)[1].split("## B4.", 1)[0]
         interview = flat(interview_text())
         self.assertNotIn("`Explore`", b1)
         self.assertNotIn("`Explore`", interview)
-        self.assertIn("theo ngoại lệ ở `## Session chính là coordinator`", b1)
+        self.assertIn("theo ngoại lệ ở `## The main session is the coordinator`", b1)
         for token in ("`platforms.md`", "Tự nhận diện và đọc chuẩn", "rồi ghi đường dẫn vào `Applied standards`"):
             with self.subTest(token=token):
                 self.assertIn(token, interview)
@@ -374,7 +374,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_step_files_hand_diff_check_plan_and_blocker_work_to_agents(self):
         """Verify Vòng sửa and B4 step 7 spawn no diff check and the main session reads no diff (#151), and blocker-decision.md and test-expectation-change.md give the history trace and brainstorm to fw-0-blocker."""
-        fix_loop = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## Vòng sửa"))
+        fix_loop = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## Fix loop"))
         b4 = flat(read("skills", "feature-workflow", "b4-code.md").split("\n7. ", 1)[1])
         for name, text in (("Vòng sửa", fix_loop), ("B4 bước 7", b4)):
             for gone in ("fw-5-review-check", "diff-check"):
@@ -895,7 +895,7 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_legacy_catalog_guardrails(self):
         """Verify the legacy techniques catalog keeps its data schema."""
         text = read_legacy_catalog()
-        techniques_part = text.split("## Kỹ thuật", 1)[1]
+        techniques_part = text.split("## Techniques", 1)[1]
         parts = re.split(r"^### (.+)$", techniques_part, flags=re.MULTILINE)
         entries = {parts[i].split("(")[0].strip(): parts[i + 1] for i in range(1, len(parts) - 1, 2)}
 
@@ -918,14 +918,14 @@ class TestVerifyIntegrity(unittest.TestCase):
                 for field in required_fields:
                     self.assertIn(f"- {field}", entries[name])
 
-        gate = text.split("## Kiểm tra SRP", 1)[1].split("## Kiểm tra phạm vi owner", 1)[0]
+        gate = text.split("## SRP check", 1)[1].split("## Owner scope check", 1)[0]
         for token in ("YAGNI", "trách nhiệm MỚI", "Extract Method/Class", "nợ SRP", "Đề xuất refactor tiếp"):
             self.assertIn(token, gate)
 
-        owner_gate = text.split("## Kiểm tra phạm vi owner", 1)[1].split("## Thang chi phí", 1)[0]
+        owner_gate = text.split("## Owner scope check", 1)[1].split("## Cost ladder", 1)[0]
         for token in ("từ hẹp tới rộng", "caller truyền vào", "không phải hòa", "Lý do scope rộng hơn", "dừng đúng lúc"):
             self.assertIn(token, owner_gate)
-        self.assertIn("cùng phạm vi owner", text.split("## Quy ước chung", 1)[1])
+        self.assertIn("cùng phạm vi owner", text.split("## Shared conventions", 1)[1])
 
         for token in (
             "Mikado",
@@ -983,8 +983,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify the replaced-path section sits after Boy Scout and states scope, grep, test exception and dead code."""
 
         text = read_legacy_catalog()
-        self.assertLess(text.index("\n## Boy Scout\n"), text.index("\n## Đường cũ bị thay\n"))
-        section = " ".join(text.split("\n## Đường cũ bị thay\n", 1)[1].split("\n## ", 1)[0].split())
+        self.assertLess(text.index("\n## Boy Scout\n"), text.index("\n## Replaced paths\n"))
+        section = " ".join(text.split("\n## Replaced paths\n", 1)[1].split("\n## ", 1)[0].split())
         for token in (
             "hàm, class, nhánh flag/config, resource",
             "test chỉ kiểm đường cũ",
@@ -1019,7 +1019,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 text = " ".join(read(*directory.split("/"), name).split())
                 begin = text.index(start)
                 segment = text[begin : text.index(end, begin)]
-                self.assertIn("`## Đường cũ bị thay`", segment)
+                self.assertIn("`## Replaced paths`", segment)
                 self.assertNotIn(condition, text)
         self.assertIn(condition, " ".join(read_legacy_catalog().split()))
 
@@ -1027,7 +1027,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify touched weak code gets characterization tests and a separate refactor commit, and in-place fixes need user consent."""
 
         text = read_legacy_catalog()
-        touched = text.split("\n## Code cũ bị chạm\n", 1)[1].split("\n## ", 1)[0]
+        touched = text.split("\n## Touched legacy code\n", 1)[1].split("\n## ", 1)[0]
         for token in (
             "Chưa có test: viết characterization test cho phần chạm tới trước",
             "refactor phần chạm tới về chuẩn thành commit `refactor` riêng, trước commit tính năng",
@@ -1040,17 +1040,17 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, touched)
         self.assertLess(touched.index("characterization test"), touched.index("commit `refactor`"))
 
-        srp = text.split("\n## Kiểm tra SRP\n", 1)[1].split("\n## ", 1)[0]
+        srp = text.split("\n## SRP check\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("Sửa tại chỗ tối thiểu chỉ khi người dùng đồng ý ở B1", srp)
         self.assertNotIn("Không có lưới test hoặc tách vượt ngân sách: sửa tại chỗ tối thiểu", srp)
-        quy_uoc = text.split("\n## Quy ước chung\n", 1)[1]
+        quy_uoc = text.split("\n## Shared conventions\n", 1)[1]
         self.assertIn("Không dựng abstraction mới khi <2 implementation", quy_uoc)
         self.assertIn("kể cả khi chỉ có 1 consumer", quy_uoc)
 
         brainstorm = read("skills", "solution-brainstorm", "SKILL.md")
         converge = flat(brainstorm.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0])
         self.assertIn("writes characterization tests for the touched part first", converge)
-        self.assertIn("in its own `refactor` commit before the feature commit (`## Code cũ bị chạm` in the `legacy-refactoring` rules)", converge)
+        self.assertIn("in its own `refactor` commit before the feature commit (`## Touched legacy code` in the `legacy-refactoring` rules)", converge)
         self.assertIn("only when the user agreed to it (`/feature-workflow` B1, or Step 3 here)", converge)
         self.assertNotIn("A follows the check's cheapest reaction;", converge)
         self.assertIn("which the requirements file records as a `In-place fix agreed` line", converge)
@@ -1063,20 +1063,20 @@ class TestVerifyIntegrity(unittest.TestCase):
             "có dòng `In-place fix agreed` phủ phần đó thì sửa tại chỗ tối thiểu;",
             "có dòng `Auto-decided by brainstorm` phủ phần đó thì làm theo phương án của dòng đó;",
             "không có dòng nào thì ghi `<#> failed cannot enter the test harness: <file or area>` cho mục đó",
-            "session chính xử lý theo `## Quyết định khi bị chặn` của `feature-workflow/blocker-decision.md`.",
+            "session chính xử lý theo `## Blocker decisions` của `feature-workflow/blocker-decision.md`.",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, flat_touched)
         self.assertNotIn("session chính hỏi người dùng", flat_touched)
         self.assertNotIn("ghi `nợ chưa test: <symbol>` và hỏi người dùng.", touched)
         self.assertIn(f"ghi vào `Đề xuất refactor tiếp` (trong `/feature-workflow`: `{AGENTS['implement']}` ghi vào `Follow-up work` kèm danh sách file, không ghi hai nơi)", flat_touched)
-        self.assertIn("dòng `In-place fix agreed` như mục Code cũ bị chạm", srp)
+        self.assertIn("dòng `In-place fix agreed` như mục Touched legacy code", srp)
 
         workflow = workflow_text()
         b1 = " ".join(workflow.split("\n## B1.", 1)[1].split("\n## B2.", 1)[0].split())
         interview = flat(interview_text())
         self.assertIn("ghi vào `Decisions` dòng `In-place fix agreed: <file or area>`", interview)
-        self.assertIn("`<Base directory của skill này>/../legacy-refactoring/SKILL.md`", interview)
+        self.assertIn("`<Base directory of this skill>/../legacy-refactoring/SKILL.md`", interview)
         self.assertIn("không có dòng đó nghĩa là không đồng ý", interview)
         self.assertIn("kèm dòng `In-place fix agreed` nếu có", interview)
         self.assertIn("kèm dòng `In-place fix agreed` nếu có", b1)
@@ -1086,12 +1086,12 @@ class TestVerifyIntegrity(unittest.TestCase):
         inputs = implementer.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         self.assertIn("- `LEGACY_RULES`: đường dẫn tuyệt đối tới `legacy-refactoring/SKILL.md`", inputs)
         self.assertIn("`legacy-refactoring/SKILL.md` (`LEGACY_RULES`; thiếu thì Glob `**/legacy-refactoring/SKILL.md`)", code)
-        self.assertIn("- `LEGACY_RULES`: `<Base directory của skill này>/../legacy-refactoring/SKILL.md`.", workflow)
+        self.assertIn("- `LEGACY_RULES`: `<Base directory of this skill>/../legacy-refactoring/SKILL.md`.", workflow)
         for token in (
             "Phần chạm tới không đưa được vào harness thì không hỏi người dùng",
             "có dòng `In-place fix agreed` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ theo `legacy-refactoring/SKILL.md`;",
             "có dòng `Auto-decided by brainstorm` phủ phần đó thì làm đúng phương án của dòng đó trong `DESIGN`;",
-            "không có dòng nào thì không commit mục, khôi phục như bước 5 và ghi `<#> failed cannot enter the test harness: <file or area>`, để session chính xử lý theo `## Quyết định khi bị chặn` của `feature-workflow/blocker-decision.md`",
+            "không có dòng nào thì không commit mục, khôi phục như bước 5 và ghi `<#> failed cannot enter the test harness: <file or area>`, để session chính xử lý theo `## Blocker decisions` của `feature-workflow/blocker-decision.md`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, code)
@@ -1100,22 +1100,22 @@ class TestVerifyIntegrity(unittest.TestCase):
         body = workflow.split("---", 2)[2]
         b3_report = " ".join(body.split(f"\n## {STEPS['code']}.", 1)[1].split("\n6. ", 1)[1].split("\n7. ", 1)[0].split())
         for token in (
-            "Riêng dòng `failed existing test needs a new expectation: <test>` và dòng `failed cannot enter the test harness: <file or area>`: xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md` trước khi hỏi người dùng",
-            "Người dùng chọn sửa tại chỗ tối thiểu cho vùng đó thì ghi dòng `In-place fix agreed: <file or area>` vào `Decisions` của `01-requirements.md`, rồi giao lại như bước 3 của `## Quyết định khi bị chặn` của `blocker-decision.md`",
+            "Riêng dòng `failed existing test needs a new expectation: <test>` và dòng `failed cannot enter the test harness: <file or area>`: xử lý theo `## Blocker decisions` của `blocker-decision.md` trước khi hỏi người dùng",
+            "Người dùng chọn sửa tại chỗ tối thiểu cho vùng đó thì ghi dòng `In-place fix agreed: <file or area>` vào `Decisions` của `01-requirements.md`, rồi giao lại như bước 3 của `## Blocker decisions` của `blocker-decision.md`",
             "không chọn thì dừng",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, b3_report)
-        resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume = read("skills", "feature-workflow", "resume.md").split("\n## Resume\n", 1)[1].split("\n## ", 1)[0]
         resume_b3 = " ".join(resume.split("\n4. ", 1)[1].split("\n5. ", 1)[0].split())
-        self.assertIn("dòng `failed cannot enter the test harness` hoặc `failed existing test needs a new expectation` thì xử lý theo bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`", resume_b3)
+        self.assertIn("dòng `failed cannot enter the test harness` hoặc `failed existing test needs a new expectation` thì xử lý theo bước 5 của `## Blocker decisions` của `blocker-decision.md`", resume_b3)
         resume_b4 = " ".join(resume.split("\n6. ", 1)[1].split("\n7. ", 1)[0].split())
-        self.assertIn("Blocker hoặc Major ghi `failed` thì hỏi người dùng làm lại hay dừng, trừ lý do `failed cannot enter the test harness`: không hỏi câu đó mà theo bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`", resume_b4)
+        self.assertIn("Blocker hoặc Major ghi `failed` thì hỏi người dùng làm lại hay dừng, trừ lý do `failed cannot enter the test harness`: không hỏi câu đó mà theo bước 5 của `## Blocker decisions` của `blocker-decision.md`", resume_b4)
         b4_fix = " ".join(body.split(f"\n## {STEPS['review']}.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0].split())
-        self.assertIn("dừng và hỏi người dùng làm lại hay dừng, trừ lý do `failed cannot enter the test harness` hay `failed existing test needs a new expectation`: không hỏi câu đó mà xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md`.", b4_fix)
-        self.assertNotIn("theo `## Quyết định khi bị chặn` của `blocker-decision.md` trước khi hỏi", b4_fix)
-        fix_loop = " ".join(body.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0].split())
-        self.assertIn("Mục `failed cannot enter the test harness` hoặc `failed existing test needs a new expectation`: trước lần sửa sau, xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md`; mục giao lại vẫn là lần sửa đó", fix_loop)
+        self.assertIn("dừng và hỏi người dùng làm lại hay dừng, trừ lý do `failed cannot enter the test harness` hay `failed existing test needs a new expectation`: không hỏi câu đó mà xử lý theo `## Blocker decisions` của `blocker-decision.md`.", b4_fix)
+        self.assertNotIn("theo `## Blocker decisions` của `blocker-decision.md` trước khi hỏi", b4_fix)
+        fix_loop = " ".join(body.split("\n## Fix loop\n", 1)[1].split("\n## ", 1)[0].split())
+        self.assertIn("Mục `failed cannot enter the test harness` hoặc `failed existing test needs a new expectation`: trước lần sửa sau, xử lý theo `## Blocker decisions` của `blocker-decision.md`; mục giao lại vẫn là lần sửa đó", fix_loop)
 
     def test_feature_workflow_six_steps(self):
         """Verify the seven steps, their artifact gates, and the blind read-only reviewer."""
@@ -1124,18 +1124,18 @@ class TestVerifyIntegrity(unittest.TestCase):
         body = skill.split("---", 2)[2]
         headings = re.findall(r"^## (B\d)\. ", body, flags=re.MULTILINE)
         self.assertEqual(headings, ["B1", "B2", STEPS['plan'], STEPS['code'], STEPS['verify'], STEPS['review'], STEPS['evidence']])
-        self.assertIn("# Feature Workflow (7 bước)", body)
-        self.assertIn('"Tôi đang dùng skill feature-workflow, gồm 7 bước."', body)
+        self.assertIn("# Feature Workflow (7 steps)", body)
+        self.assertIn('"I am using the feature-workflow skill, 7 steps."', body)
         self.assertNotIn("4 bước", body)
 
         artifacts = ["01-requirements.md", "02-solution.md", TICKET['plan'], TICKET['implementation'], TICKET['verify'], TICKET['review'], TICKET['evidence']]
         steps = re.split(r"^## B\d\. .*$", body, flags=re.MULTILINE)[1:]
         for step, artifact in zip(steps, artifacts):
             with self.subTest(artifact=artifact):
-                self.assertIn(f"**Ra:** `{artifact}`", step)
+                self.assertIn(f"**Out:** `{artifact}`", step)
         for step, previous in zip(steps[1:], artifacts):
             with self.subTest(gate=previous):
-                self.assertIn(f"**Vào:** `{previous}`", step)
+                self.assertIn(f"**In:** `{previous}`", step)
         self.assertEqual(len(steps), len(artifacts))
         self.assertIn("`Status: done`", body)
         self.assertIn("`CALLER: feature-workflow`", body)
@@ -1170,7 +1170,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         pick_flat = " ".join(pick.split())
         self.assertIn("Trong các phương án có tiêu chí #4 (Extensibility) và #7 (Maintainability) đều ≥ 4, chọn phương án có #4+#7 cao nhất", pick_flat)
         self.assertIn("hoà thì Total cao hơn thắng", pick_flat)
-        self.assertIn("luật hoà ở `## Weights` của `<Base directory của skill này>/../solution-brainstorm/templates.md`", pick_flat)
+        self.assertIn("luật hoà ở `## Weights` của `<Base directory of this skill>/../solution-brainstorm/templates.md`", pick_flat)
         self.assertIn("Không phương án nào đạt thì dừng và hỏi người dùng", pick_flat)
         self.assertNotIn("Chọn phương án có Total cao nhất", pick_flat)
         assess = " ".join(steps[2].split("\n2. ", 1)[1].split("\n3. ", 1)[0].split())
@@ -1200,9 +1200,9 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn("Use when", description)
                 self.assertIn("Do not use", description)
                 self.assertLess(len(skill.splitlines()), 500)
-                self.assertIn("## Luật bắt buộc", skill)
+                self.assertIn("## Mandatory rules", skill)
 
-                router = skill.split("## Đọc thêm khi cần", 1)[1].split("\n## ", 1)[0]
+                router = skill.split("## Read when needed", 1)[1].split("\n## ", 1)[0]
                 linked = set(re.findall(r"\| `([a-z-]+\.md)` \|", router))
                 references = {p.name for p in base.glob("*.md") if p.name != "SKILL.md"}
                 self.assertEqual(linked, references)
@@ -1342,10 +1342,10 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_deliverable_routing_file(self):
         """Verify deliverable-routing.md classifies by intent, routes all 5 types, asks a choice question, and stops on mid-run contradiction."""
         routing = read("skills", "feature-workflow", "deliverable-routing.md")
-        for heading in ("## Phân loại", "## Câu hỏi", "## Routes", "## Ví dụ", "## Mâu thuẫn giữa run"):
+        for heading in ("## Classify", "## Question", "## Routes", "## Examples", "## Mid-run conflict"):
             with self.subTest(heading=heading):
                 self.assertIn(f"\n{heading}\n", routing)
-        classify = flat(section(routing, "## Phân loại"))
+        classify = flat(section(routing, "## Classify"))
         self.assertIn("ý định", classify)
         self.assertIn("không theo từ khoá", classify)
         self.assertIn("tạo ticket thay vì dùng .workflow", classify)
@@ -1358,35 +1358,35 @@ class TestVerifyIntegrity(unittest.TestCase):
                        "`solution-brainstorm`", "`deep-research`", "`code-review`", "`review-pr-solid`"):
             with self.subTest(target=target):
                 self.assertIn(target, routes)
-        ask = flat(section(routing, "## Câu hỏi"))
+        ask = flat(section(routing, "## Question"))
         self.assertIn("không hỏi có/không", ask)
         self.assertIn(f"Chỉ `code` mới chạy B1-{STEPS['evidence']}", ask)
         self.assertIn("không tạo nhánh, không commit", ask)
-        examples = section(routing, "## Ví dụ")
+        examples = section(routing, "## Examples")
         for kind in ("`artifact`", "`answer`", "`review`"):
             with self.subTest(example=kind):
                 self.assertIn(kind, examples)
         self.assertGreaterEqual(examples.count("không tạo nhánh"), 3)
-        conflict = flat(section(routing, "## Mâu thuẫn giữa run"))
+        conflict = flat(section(routing, "## Mid-run conflict"))
         self.assertIn("`Deliverable`", conflict)
         self.assertIn("dừng trước bước kế tiếp", conflict)
-        self.assertIn("quay lại `## Phân loại`", conflict)
+        self.assertIn("quay lại `## Classify`", conflict)
 
     def test_story_size_file(self):
         """Verify story-size.md holds the size rule, reductions per size, never-skip steps, skip record, and subagent counts."""
         size = read("skills", "feature-workflow", "story-size.md")
-        for heading in ("## Chọn quy mô", "## Rút gọn", "## Không bao giờ bỏ", "## Ghi bỏ qua", "## Số subagent"):
+        for heading in ("## Pick the size", "## Reductions", "## Never skipped", "## Recording a skip", "## Subagent count"):
             with self.subTest(heading=heading):
                 self.assertIn(f"\n{heading}\n", size)
-        choose = flat(section(size, "## Chọn quy mô"))
+        choose = flat(section(size, "## Pick the size"))
         for token in ("`small`", "`medium`", "`large`", "số file", "public API", "rủi ro",
                       "Mặc định khi không rõ quy mô: `medium`", "Blocker nâng story lên `medium`"):
             with self.subTest(token=token):
                 self.assertIn(token, choose)
-        rows = flat(section(size, "## Rút gọn"))
+        rows = flat(section(size, "## Reductions"))
         for token in ("thêm một dòng", "profile `small`", "dòng `SIZE:`", "mode `inline`", "bỏ bước 1-2",
                       "`Build and test commands`", "`git diff --name-only BASE..HEAD`", "không chắc thì chạy hết",
-                      "B3 bước 1-2"):
+                      "B3 steps 1-2"):
             with self.subTest(token=token):
                 self.assertIn(token, rows)
         self.assertNotIn("B6 kiểm phát hiện", rows)
@@ -1401,28 +1401,28 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, steps_line)
         self.assertNotIn("B1 đã chốt cách làm", size)
         self.assertNotIn("bỏ B2", size)
-        b2_row = next(line for line in section(size, "## Rút gọn").splitlines() if line.startswith("| B2 tìm giải pháp"))
+        b2_row = next(line for line in section(size, "## Reductions").splitlines() if line.startswith("| B2 solution"))
         self.assertNotIn("skipped:", b2_row)
-        self.assertIn("B2 không bao giờ bị bỏ hẳn", flat(section(size, "## Không bao giờ bỏ")))
-        never = flat(section(size, "## Không bao giờ bỏ"))
+        self.assertIn("B2 không bao giờ bị bỏ hẳn", flat(section(size, "## Never skipped")))
+        never = flat(section(size, "## Never skipped"))
         self.assertIn(f"{STEPS['code']}, {STEPS['verify']} và {STEPS['review']} không bao giờ bị bỏ khi code đổi", never)
         self.assertIn(f"`Planned steps: B1-{STEPS['evidence']}; reductions:", choose)
         self.assertIn(f"không bao giờ có dòng `Planned steps` thiếu {STEPS['code']}, {STEPS['verify']} hay {STEPS['review']}",
                       choose)
-        skip = flat(section(size, "## Ghi bỏ qua"))
+        skip = flat(section(size, "## Recording a skip"))
         self.assertIn("`skipped: <reason>`", skip)
-        self.assertIn("`Làm tiếp` coi việc đó là xong", skip)
+        self.assertIn("`Resume` coi việc đó là xong", skip)
         self.assertIn(f"`{TICKET['review']}`", skip)
         self.assertNotIn("`05-review-<n>.md`", skip)
-        count = flat(section(size, "## Số subagent"))
-        for token in ("Trước", "Sau", "1 reviewer kế hoạch", f"`{AGENTS['implement']}`", f"`{AGENTS['review']}`", f"`{AGENTS['verify']}`", "0 (mode `inline`", "tối đa 4"):
+        count = flat(section(size, "## Subagent count"))
+        for token in ("Before", "After", "1 reviewer kế hoạch", f"`{AGENTS['implement']}`", f"`{AGENTS['review']}`", f"`{AGENTS['verify']}`", "0 (mode `inline`", "tối đa 4"):
             with self.subTest(token=token):
                 self.assertIn(token, count)
         self.assertNotIn("judge", count)
-        count_rows = [line for line in section(size, "## Số subagent").splitlines() if line.startswith("|")]
-        self.assertEqual([c.strip() for c in count_rows[0].strip("|").split("|")], ["", "B1", "B2", "B3", "B4", STEPS["verify"], STEPS["review"], "Tổng"])
+        count_rows = [line for line in section(size, "## Subagent count").splitlines() if line.startswith("|")]
+        self.assertEqual([c.strip() for c in count_rows[0].strip("|").split("|")], ["", "B1", "B2", "B3", "B4", STEPS["verify"], STEPS["review"], "Total"])
         after = [c.strip() for c in count_rows[3].strip("|").split("|")]
-        self.assertEqual(after[0], "Sau")
+        self.assertEqual(after[0], "After")
         self.assertEqual(after[5], f"1 `{AGENTS['verify']}`")
         before = [c.strip() for c in count_rows[2].strip("|").split("|")]
         self.assertEqual((before[1], before[7]), ("0", "6"))
@@ -1453,7 +1453,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         b3 = flat(skill.split("## B3.", 1)[1].split("## B4.", 1)[0])
         self.assertIn("dùng phương án đó, bỏ bước 1", b3)
         self.assertIn("không chọn thay người dùng", b3)
-        self.assertIn("`auto pilot`", flat(skill.split("## Khởi tạo", 1)[1].split("## Làm tiếp", 1)[0]))
+        self.assertIn("`auto pilot`", flat(skill.split("## Setup", 1)[1].split("## Resume", 1)[0]))
         resume = flat(read("skills", "feature-workflow", "resume.md"))
         self.assertIn("thiếu dòng `User's pick:`", resume)
         self.assertIn("`auto pilot` thì sang B3 không hỏi", resume)
@@ -1461,8 +1461,8 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_resume_treats_skip_as_done(self):
         """Verify resume.md treats any task recorded as `skipped:` as done at every step and points to story-size.md."""
         resume = flat(read("skills", "feature-workflow", "resume.md"))
-        self.assertIn("Ở mọi bước, việc có dòng `skipped: <reason>` trong file Ra coi là xong, không chạy lại", resume)
-        self.assertIn("`## Ghi bỏ qua` của `${CLAUDE_SKILL_DIR}/story-size.md`", resume)
+        self.assertIn("Ở mọi bước, việc có dòng `skipped: <reason>` trong Out file coi là xong, không chạy lại", resume)
+        self.assertIn("`## Recording a skip` của `${CLAUDE_SKILL_DIR}/story-size.md`", resume)
 
     def test_story_size_registered(self):
         """Verify story-size.md is a shared reference and README links it after deliverable-routing.md in the Feature Workflow section."""
@@ -1475,16 +1475,16 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_skill_points_to_story_size(self):
         """Verify SKILL.md records Story size in the B1 summary and Ra, points to story-size.md in the step rules, and stays under 500 lines."""
         skill = workflow_text()
-        rules = flat(section(skill, "## Luật chuyển bước"))
+        rules = flat(section(skill, "## Step transitions"))
         self.assertIn("`${CLAUDE_SKILL_DIR}/story-size.md`", rules)
         self.assertIn("`skipped: <reason>`", rules)
-        b1 = flat(section(skill, "## B1. Chốt yêu cầu"))
-        ra = b1[b1.index("**Ra:**"):]
-        self.assertIn("dòng `Story size: <small|medium|large> - <reason>`", b1[:b1.index("**Ra:**")])
+        b1 = flat(section(skill, "## B1. Requirements"))
+        ra = b1[b1.index("**Out:**"):]
+        self.assertIn("dòng `Story size: <small|medium|large> - <reason>`", b1[:b1.index("**Out:**")])
         self.assertIn("trường `Story size: <small|medium|large> - <reason>`", ra)
-        self.assertIn("dòng `Planned steps` (theo `story-size.md`) để người dùng xác nhận cùng", b1[:b1.index("**Ra:**")])
+        self.assertIn("dòng `Planned steps` (theo `story-size.md`) để người dùng xác nhận cùng", b1[:b1.index("**Out:**")])
         self.assertIn("dòng `Planned steps`; bảng AC", ra)
-        for heading in ("## B2. Tìm giải pháp", f"## {STEPS['review']}. Review và sửa", f"## {STEPS['verify']}. Verify"):
+        for heading in ("## B2. Solution", f"## {STEPS['review']}. Review and fix", f"## {STEPS['verify']}. Verify"):
             with self.subTest(heading=heading):
                 self.assertIn("`story-size.md`", flat(section(skill, heading)))
         self.assertLess(len(skill.splitlines()), 500)
@@ -1501,26 +1501,26 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_skill_points_to_deliverable_routing(self):
         """Verify SKILL.md classifies the deliverable before B1, records it in B1, and routes mid-run contradictions back."""
         skill = read("skills", "feature-workflow", "SKILL.md")
-        init = section(skill, "## Khởi tạo")
+        init = section(skill, "## Setup")
         self.assertIn("[`deliverable-routing.md`](deliverable-routing.md)", init)
         self.assertIn("`${CLAUDE_SKILL_DIR}/deliverable-routing.md`", init)
         flat_init = flat(init)
         self.assertIn("theo ý định, không theo từ khoá", flat_init)
         self.assertLess(flat_init.index("deliverable-routing.md"), flat_init.index("ticket-dir.md"))
         self.assertLess(flat_init.index("`jira-lookup`"), flat_init.index("deliverable-routing.md"))
-        rules = flat(section(skill, "## Luật chuyển bước"))
+        rules = flat(section(skill, "## Step transitions"))
         self.assertIn("mâu thuẫn với `Deliverable`", rules)
-        self.assertIn("`## Mâu thuẫn giữa run` của `deliverable-routing.md`", rules)
-        b1 = flat(section(skill, "## B1. Chốt yêu cầu"))
+        self.assertIn("`## Mid-run conflict` của `deliverable-routing.md`", rules)
+        b1 = flat(section(skill, "## B1. Requirements"))
         self.assertIn("Bản tóm tắt có dòng `Deliverable: <type>: <concrete output>`", b1)
-        ra = b1[b1.index("**Ra:**"):]
+        ra = b1[b1.index("**Out:**"):]
         self.assertIn("dòng `Deliverable: <type>: <concrete output>`", ra)
         self.assertLess(len(skill.splitlines()), 500)
 
     def test_plan_mode_registered(self):
         """Verify plan-mode.md is a shared reference, linked from SKILL.md Khởi tạo and the README Feature Workflow section."""
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("plan-mode.md"), "skills/feature-workflow/plan-mode.md")
-        init = section(read("skills", "feature-workflow", "SKILL.md"), "## Khởi tạo")
+        init = section(read("skills", "feature-workflow", "SKILL.md"), "## Setup")
         self.assertIn("[`plan-mode.md`](plan-mode.md)", init)
         self.assertIn("`${CLAUDE_SKILL_DIR}/plan-mode.md`", init)
         workflow = section(read("README.md"), "## Feature Workflow")
@@ -1536,7 +1536,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(plan_mode.index("`ExitPlanMode`"), plan_mode.index("sang B4"))
         self.assertIn("`PLAN_FILE: <đường dẫn>`", flat(read("skills", "requirements-interview", "SKILL.md")))
         self.assertIn("`RETURN: text`", flat(read("agents", "fw-3-plan.md")))
-        self.assertIn("plan mode", flat(section(read("skills", "feature-workflow", "resume.md"), "## Làm tiếp")))
+        self.assertIn("plan mode", flat(section(read("skills", "feature-workflow", "resume.md"), "## Resume")))
 
     def test_standards_lookup_is_single_source(self):
         """Verify both callers detect standards through the shared lookup and every pointer resolves to a skill."""
@@ -1627,13 +1627,13 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         skill = read("skills", "legacy-refactoring", "SKILL.md")
         rules = (
-            "## Code cũ bị chạm",
+            "## Touched legacy code",
             "## Boy Scout",
-            "## Kiểm tra SRP",
-            "## Kiểm tra phạm vi owner",
-            "## Thang chi phí",
-            "## Quy ước chung",
-            "## Test đầy đủ cho code mới",
+            "## SRP check",
+            "## Owner scope check",
+            "## Cost ladder",
+            "## Shared conventions",
+            "## Full tests for new code",
         )
         for heading in rules:
             with self.subTest(heading=heading):
@@ -1644,7 +1644,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         techniques = read("skills", "legacy-refactoring", "techniques.md")
         moved = (
-            "## Kỹ thuật",
+            "## Techniques",
             "### Sprout Method",
             "### Sprout Class",
             "### Wrap Method",
@@ -1674,7 +1674,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify the cheapest-first cost ladder in the shared legacy catalog."""
 
         catalog = read_legacy_catalog()
-        ladder = catalog.split("## Thang chi phí", 1)[1].split("## Quy ước chung", 1)[0]
+        ladder = catalog.split("## Cost ladder", 1)[1].split("## Shared conventions", 1)[0]
         positions = []
         for token in ("Sprout/Wrap", "dependency-breaking Feathers", "Branch by Abstraction", "Strangler Fig"):
             self.assertIn(token, ladder)
@@ -1710,8 +1710,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Add up each option's scores into the Total row", skill)
         self.assertNotIn("Do not add", skill)
         self.assertIn("Lý do bậc rẻ hơn không đủ", skill)
-        self.assertIn("`## Kiểm tra SRP`", skill)
-        self.assertIn("`## Kiểm tra phạm vi owner`", skill)
+        self.assertIn("`## SRP check`", skill)
+        self.assertIn("`## Owner scope check`", skill)
         self.assertIn("/issue-writing", templates)
 
         self.assertIn("Legacy technique & tests", templates)
@@ -1787,7 +1787,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         counts_flat = flat(counts)
         for token in (
             "**Auto-decide margin**",
-            "`## Quyết định khi bị chặn` of `feature-workflow/blocker-decision.md`",
+            "`## Blocker decisions` of `feature-workflow/blocker-decision.md`",
             "the top option beats the second option by at least this many points of Total",
         ):
             self.assertIn(token, counts_flat)
@@ -2131,8 +2131,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         skill = workflow_text()
         body = skill.split("---", 2)[2]
         self.assertNotIn("Bằng chứng xong", body)
-        self.assertEqual(body.count("\n## Vòng sửa\n"), 1)
-        fix_loop = body.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0]
+        self.assertEqual(body.count("\n## Fix loop\n"), 1)
+        fix_loop = body.split("\n## Fix loop\n", 1)[1].split("\n## ", 1)[0]
         for token in ("chỉ đúng khi vừa chạy lại", f"`{TICKET['verify']}`", f"{STEPS['evidence']} không có vòng sửa", "should pass", "Lint", f"{STEPS['code']} và sửa phát hiện ở {STEPS['review']} không chạy test nào", "agent code chỉ chạy riêng file test đỏ", f"`{AGENTS['review']}` review tĩnh"):
             with self.subTest(token=token):
                 self.assertIn(token, fix_loop)
@@ -2146,7 +2146,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         b3 = body.split(f"## {STEPS['code']}.", 1)[1].split(f"## {STEPS['verify']}.", 1)[0]
         self.assertIn("`Build and test commands`", b3.split("\n\n1. ", 1)[0])
         self.assertIn(f"{STEPS['code']} không chạy\n   {STEPS['verify']} hay {STEPS['evidence']}: {STEPS['verify']} chạy một lần sau {STEPS['code']}", b3)
-        report = " ".join(body.split("## Báo cáo cuối", 1)[1].split())
+        report = " ".join(body.split("## Final report", 1)[1].split())
         for token in (f"Chạy sau {STEPS['evidence']}, kể cả khi {STEPS['review']} không sửa gì", f"lần verify mới nhất (`## Verify after fixes` của `{TICKET['review']}` nếu có, không thì `{TICKET['verify']}`)", f"trạng thái {STEPS['evidence']} của lần chạy {STEPS['evidence']} mới nhất (từ `{TICKET['evidence']}`)"):
             with self.subTest(token=token):
                 self.assertIn(token, report)
@@ -2155,7 +2155,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify B6 and B7 are delegated to a fresh fw-5-verify and fw-7-evidence, pass exactly the inputs each agent declares, B7 skips the agent without UI, and the B7 status gates the final report."""
 
         body = workflow_text().split("---", 2)[2]
-        section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
+        section = body.split(f"\n## {STEPS['evidence']}. Evidence\n", 1)[1].split("\n## ", 1)[0]
         flat = " ".join(section.split())
         self.assertNotIn("Chạy lại mọi lệnh", section)
         for token in (
@@ -2174,7 +2174,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, flat)
-        fix_loop = body.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0]
+        fix_loop = body.split("\n## Fix loop\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("chạy lại một lần bằng agent mới", fix_loop)
 
         verify_step = body.split(f"\n## {STEPS['verify']}. Verify\n", 1)[1].split("\n## ", 1)[0]
@@ -2211,7 +2211,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("bảng AC", agent)
         self.assertIn("Trạng thái, đúng một trong", output)
         self.assertIn("chỉ chạy lại bằng agent mới khi working tree đã sạch", fix_loop)
-        resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume = read("skills", "feature-workflow", "resume.md").split("\n## Resume\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn(f"Lần chạy {STEPS['evidence']} bị ngắt", resume)
         self.assertIn("bỏ qua thư mục dở đó, không xoá, vì chỉ `RUN_DIR` của lần chạy mới được tính", resume)
         self.assertIn(f"bằng một `{AGENTS['evidence']}` mới", resume)
@@ -2221,11 +2221,11 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(status, section)
 
         b3 = body.split(f"## {STEPS['code']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0]
-        self.assertIn(f"{STEPS['code']} không chạy\n   {STEPS['verify']} hay {STEPS['evidence']}", b3.split("\n7. ", 1)[1].split("**Ra:**", 1)[0])
+        self.assertIn(f"{STEPS['code']} không chạy\n   {STEPS['verify']} hay {STEPS['evidence']}", b3.split("\n7. ", 1)[1].split("**Out:**", 1)[0])
         self.assertNotIn("Bằng chứng theo AC", b3)
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         self.assertIn(f"Bước này không chạy {STEPS['verify']} hay {STEPS['evidence']}", b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0])
-        report = body.split("## Báo cáo cuối", 1)[1]
+        report = body.split("## Final report", 1)[1]
         for token in (f"trạng thái {STEPS['evidence']}", f"Trạng thái {STEPS['evidence']} là `unchecked: <reason>`", '"waiting for a UI check"', "lý do, không báo xong"):
             with self.subTest(token=token):
                 self.assertIn(token, report)
@@ -2233,11 +2233,11 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_b6_status_stays_out_of_requirements(self):
         """Verify the B7 status goes only to 07-evidence.md and the final report, never to 01-requirements.md."""
         body = workflow_text().split("---", 2)[2]
-        section = " ".join(body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0].split())
+        section = " ".join(body.split(f"\n## {STEPS['evidence']}. Evidence\n", 1)[1].split("\n## ", 1)[0].split())
         rule = (
             f"Trạng thái {STEPS['evidence']} chỉ ghi vào `{TICKET['evidence']}` và báo cáo cuối, không ghi vào `01-requirements.md`; "
-            f"file đó không đổi sau B1, trừ dòng `In-place fix agreed` của bước 6 {STEPS['code']} (kể cả khi "
-            f"hỏi ở {STEPS['review']}, `Làm tiếp` hay `Vòng sửa`), dòng `Expectation change agreed` của "
+            f"file đó không đổi sau B1, trừ dòng `In-place fix agreed` của step 6 of {STEPS['code']} (kể cả khi "
+            f"hỏi ở {STEPS['review']}, `Resume` hay `Fix loop`), dòng `Expectation change agreed` của "
             "`test-expectation-change.md` và dòng `Auto-decided by brainstorm` của `blocker-decision.md`."
         )
         self.assertIn(rule, section)
@@ -2250,7 +2250,7 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_b6_asks_ui_when_requirements_lack_it(self):
         """Verify B7 asks for the UI value of an old run whose 01-requirements.md has no UI field, records it in 07-evidence.md instead of 01, and passes it to fw-7-evidence as an optional override."""
         body = workflow_text().split("---", 2)[2]
-        section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
+        section = body.split(f"\n## {STEPS['evidence']}. Evidence\n", 1)[1].split("\n## ", 1)[0]
         flat = " ".join(section.split())
         for token in (
             "`01-requirements.md` không có trường `UI`",
@@ -2276,7 +2276,7 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_b7_records_evidence_only_on_request(self):
         """Verify B7 step 2 reads `UI evidence` before `UI`, skips the agent and the `UI` question when it is `none` or missing, and records a late request in 07-evidence.md (#147)."""
         body = workflow_text().split("---", 2)[2]
-        section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
+        section = body.split(f"\n## {STEPS['evidence']}. Evidence\n", 1)[1].split("\n## ", 1)[0]
         step = " ".join(next(item for item in re.split(r"\n(?=\d\. )", section) if item.startswith("2. ")).split())
         for token in (
             "`UI evidence` lấy từ `07-evidence.md`, không có thì từ `01-requirements.md`, thiếu là `none`",
@@ -2296,8 +2296,8 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_b6_handles_agent_errors_in_place(self):
         """Verify B7 owns its fw-7-evidence error rules instead of pointing to the B6-only fix loop."""
         body = workflow_text().split("---", 2)[2]
-        section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
-        self.assertNotIn("xử lý theo `Vòng sửa`", section)
+        section = body.split(f"\n## {STEPS['evidence']}. Evidence\n", 1)[1].split("\n## ", 1)[0]
+        self.assertNotIn("xử lý theo `Fix loop`", section)
         spawn = " ".join(next(item for item in re.split(r"\n\d\. ", section) if f"`{AGENTS['evidence']}` mới" in item).split())
         for token in (
             "`error dirty working tree`: liệt kê thay đổi, đề nghị stash hoặc bỏ (không commit)",
@@ -2373,7 +2373,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("trường `UI`", "`UI: none`", "`UI: <platform>: <changed screen or flow>, <how to open it>`", "thiếu trường `UI` thì chưa xong"):
             with self.subTest(out=token):
                 self.assertIn(token, flat_out)
-        workflow_b1 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B1. Chốt yêu cầu"))
+        workflow_b1 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B1. Requirements"))
         self.assertIn("thiếu trường `UI` thì chưa ghi `Status: done` và chưa sang B2", workflow_b1)
 
     def test_feature_workflow_b1_defines_evidence_opt_in_field(self):
@@ -2394,7 +2394,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(intake.index(summary), intake.index("Chưa xác nhận thì chưa xong"))
         self.assertIn("trường `UI evidence`", out)
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
-        b1 = flat(section(body, "## B1. Chốt yêu cầu"))
+        b1 = flat(section(body, "## B1. Requirements"))
         self.assertIn("B7 dựa vào trường `UI` và `UI evidence` để quyết định", b1)
         self.assertIn("khi người dùng yêu cầu", flat(body.split("Câu mở đầu", 1)[0]))
 
@@ -2495,7 +2495,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, out)
         self.assertLess(out.index("| # | AC |"), out.index("Build và test không làm AC"))
-        b1 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B1. Chốt yêu cầu"))
+        b1 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B1. Requirements"))
         self.assertIn("Build và test không làm AC: chúng thuộc mục `Build and test commands`", b1)
 
     def test_requirements_interview_closes_required_branches(self):
@@ -2557,7 +2557,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`workflow:feature-workflow`",
             "Args có dòng đầu `YÊU CẦU ĐÃ CHỐT: requirements-interview`",
             "làm theo `direct-implement.md`",
-            "`<Base directory của skill này>/../solution-brainstorm/direct-implement.md`",
+            "`<Base directory of this skill>/../solution-brainstorm/direct-implement.md`",
             "`4` hoặc trả lời tự do: hỏi thêm vòng",
         ):
             with self.subTest(token=token):
@@ -2589,7 +2589,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, rule)
         out = flat(interview_parts()[1])
-        self.assertIn("`<Base directory của skill này>/../solution-brainstorm/plan-mode-handoff.md`", out)
+        self.assertIn("`<Base directory of this skill>/../solution-brainstorm/plan-mode-handoff.md`", out)
         self.assertIn("Glob `**/solution-brainstorm/plan-mode-handoff.md`", out)
         step6 = flat(read("skills", "solution-brainstorm", "SKILL.md").split("### Step 6.", 1)[1])
         self.assertIn("`plan-mode-handoff.md` (next to this file)", step6)
@@ -2665,12 +2665,12 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("agreed-requirements.md"),
                          "skills/feature-workflow/agreed-requirements.md")
         skill = read("skills", "feature-workflow", "SKILL.md")
-        init = flat(section(skill, "## Khởi tạo"))
+        init = flat(section(skill, "## Setup"))
         self.assertIn(marker, init)
         self.assertIn("[`agreed-requirements.md`](agreed-requirements.md)", init)
         self.assertIn("`${CLAUDE_SKILL_DIR}/agreed-requirements.md`", init)
         self.assertIn("không gọi skill, ghi yêu cầu đã chốt theo `agreed-requirements.md`",
-                      flat(section(skill, "## B1. Chốt yêu cầu")))
+                      flat(section(skill, "## B1. Requirements")))
         self.assertIn("Yêu cầu đã chốt (`agreed-requirements.md`): không gọi skill",
                       flat(read("skills", "feature-workflow", "plan-mode.md")))
         route = flat(read("skills", "feature-workflow", "agreed-requirements.md"))
@@ -2679,9 +2679,9 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Đây là nguồn duy nhất của đường vào này",
             "thiếu trường `UI`: bỏ dòng đánh dấu",
             "`STORY` = mục tiêu của bản yêu cầu",
-            "Bỏ bước 1 của B1: không gọi `requirements-interview`",
+            "Bỏ step 1 of B1: không gọi `requirements-interview`",
             "mục `## 01-requirements.md` của `PLAN_FILE`",
-            "Làm bước 2 của B1 như thường",
+            "Làm step 2 of B1 như thường",
             "bản tóm tắt chỉ gồm các dòng của bước 2",
         ):
             with self.subTest(token=token):
@@ -2695,12 +2695,12 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("chosen-solution.md"),
                          "skills/feature-workflow/chosen-solution.md")
         skill = read("skills", "feature-workflow", "SKILL.md")
-        init = flat(section(skill, "## Khởi tạo"))
+        init = flat(section(skill, "## Setup"))
         self.assertIn(marker, init)
         self.assertIn("[`chosen-solution.md`](chosen-solution.md)", init)
         self.assertIn("`${CLAUDE_SKILL_DIR}/chosen-solution.md`", init)
         self.assertIn("không gọi skill, làm B2 theo `chosen-solution.md`",
-                      flat(section(skill, "## B2. Tìm giải pháp")))
+                      flat(section(skill, "## B2. Solution")))
         route = flat(read("skills", "feature-workflow", "chosen-solution.md"))
         for token in (
             marker,
@@ -2770,7 +2770,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_feature_workflow_b1_calls_requirements_interview(self):
         """Verify B1 hands the interview to requirements-interview and keeps only the workflow fields and the confirmation."""
-        b1 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B1. Chốt yêu cầu"))
+        b1 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B1. Requirements"))
         for token in (
             "Gọi Skill `requirements-interview` (trong plugin: `workflow:requirements-interview`). Dòng đầu của args là `CALLER: feature-workflow`",
             "`DIR: <DIR>`",
@@ -2790,14 +2790,14 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify the workflow resumes from its files and writes progress to them as it happens."""
         skill = workflow_text()
         body = skill.split("---", 2)[2]
-        init = body.split("## Khởi tạo", 1)[1].split("\n## ", 1)[0]
-        self.assertIn("làm tiếp (theo mục\n  `Làm tiếp` của `resume.md`)", init)
+        init = body.split("## Setup", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("làm tiếp (theo mục\n  `Resume` của `resume.md`)", init)
         flat_init = " ".join(init.split())
         self.assertIn("`STORY` trùng tên một thư mục trong `<ROOT><PROJECT>/` hoặc `<repo root>/.workflows/`", flat_init)
         self.assertLess(flat_init.index("- `DIR`:"), flat_init.index("- `SLUG`:"))
         self.assertIn("dùng `SLUG` bên dưới", flat_init)
         self.assertIn("`DIR`: theo [`ticket-dir.md`](ticket-dir.md)", init)
-        self.assertIn("`DIR` không có file thì theo mục `Chuyển ticket cũ` của `ticket-dir.md` trước", flat_init)
+        self.assertIn("`DIR` không có file thì theo mục `Moving an old ticket` của `ticket-dir.md` trước", flat_init)
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("ticket-dir.md"), "skills/feature-workflow/ticket-dir.md")
         ticket_file = read("skills", "feature-workflow", "ticket-dir.md")
         self.assertNotIn("git check-ignore", body)
@@ -2805,38 +2805,38 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("(ngoài `DIR`)", init)
         for agent in (f"{AGENTS['verify']}.md", f"{AGENTS['evidence']}.md"):
             self.assertNotIn("(ngoài thư mục ticket)", read("agents", agent))
-        self.assertNotIn("\n## Thư mục ticket\n", body)
-        self.assertEqual(ticket_file.count("\n## Chuyển ticket cũ\n"), 1)
-        ticket_dir, move_old = ticket_file.split("\n## Chuyển ticket cũ\n", 1)
+        self.assertNotIn("\n## Ticket folder\n", body)
+        self.assertEqual(ticket_file.count("\n## Moving an old ticket\n"), 1)
+        ticket_dir, move_old = ticket_file.split("\n## Moving an old ticket\n", 1)
         for token in (
             "`ROOT` = `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.workflows/`",
             "`git remote get-url origin`",
             "`git@host:owner/repo.git`",
             "`https://host/owner/repo.git`",
-            "`local/<tên thư mục repo root>`",
+            "`local/<repo root folder name>`",
             "`DIR` = `<ROOT><PROJECT>/<SLUG>/`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, ticket_dir)
         self.assertNotIn("Không làm tiếp giữa chừng", body)
 
-        self.assertEqual(body.count("\n## Làm tiếp\n"), 1)
-        resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
-        self.assertIn("theo mục `Chuyển ticket cũ` của [`ticket-dir.md`](ticket-dir.md)", " ".join(resume.split()))
+        self.assertEqual(body.count("\n## Resume\n"), 1)
+        resume = read("skills", "feature-workflow", "resume.md").split("\n## Resume\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("theo mục `Moving an old ticket` của [`ticket-dir.md`](ticket-dir.md)", " ".join(resume.split()))
         flat_move_old = " ".join(move_old.split())
         for token in ("`<repo root>/.workflows/<SLUG>/`", "hỏi người dùng có chuyển sang `DIR`", "Không tự chuyển", "không đọc song song"):
             with self.subTest(token=token):
                 self.assertIn(token, flat_move_old)
         self.assertIn("người dùng không chuyển thì đi tiếp như `DIR` trống", flat_move_old)
         self.assertNotIn("không chuyển thì dừng", flat_move_old)
-        for token in ("`Status: done`", "git merge-base --is-ancestor", "nhánh ghi trong file đó", "stash hoặc bỏ, không commit", "`Báo cáo cuối`"):
+        for token in ("`Status: done`", "git merge-base --is-ancestor", "nhánh ghi trong file đó", "stash hoặc bỏ, không commit", "`Final report`"):
             with self.subTest(token=token):
                 self.assertIn(token, resume)
-        resume_b3 = resume.split(f"Đang ở {STEPS['code']}:", 1)[1].split(f"Đang ở {STEPS['verify']}:", 1)[0]
-        for token in ("`Step table`", "`Follow-up work`", "git log --oneline BASE..HEAD", "`failed`", f"bước 7 của {STEPS['code']}"):
+        resume_b3 = resume.split(f"At {STEPS['code']}:", 1)[1].split(f"At {STEPS['verify']}:", 1)[0]
+        for token in ("`Step table`", "`Follow-up work`", "git log --oneline BASE..HEAD", "`failed`", f"step 7 of {STEPS['code']}"):
             with self.subTest(token=token):
                 self.assertIn(token, resume_b3)
-        resume_b4 = resume.split(f"Đang ở {STEPS['review']}:", 1)[1]
+        resume_b4 = resume.split(f"At {STEPS['review']}:", 1)[1]
         for token in (f"`{TICKET['review']}`", "git log --oneline BASE..HEAD", "không sửa một phát hiện hai lần"):
             with self.subTest(token=token):
                 self.assertIn(token, resume_b4)
@@ -2848,17 +2848,17 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("## Step table", "| # | Goal | Expected files | Batch | Status |", "## Follow-up work", "`done <commit>`", "`failed <reason>`"):
             with self.subTest(token=token):
                 self.assertIn(token, b3)
-        self.assertIn("`Follow-up work`", b3.split("**Ra:**", 1)[1])
+        self.assertIn("`Follow-up work`", b3.split("**Out:**", 1)[1])
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         self.assertIn("ngay khi reviewer trả về", b4)
         self.assertIn(f"ghi ngay vào `{TICKET['review']}`", b4)
-        self.assertIn("`Follow-up work`", body.split("## Báo cáo cuối", 1)[1])
+        self.assertIn("`Follow-up work`", body.split("## Final report", 1)[1])
 
     def test_feature_workflow_codes_in_fresh_subagents(self):
         """Verify each code step runs in a fresh, sequential implementer that cannot delegate or touch workflow files."""
 
         body = workflow_text().split("---", 2)[2]
-        rules = body.split("## Luật chuyển bước", 1)[1].split("\n## ", 1)[0]
+        rules = body.split("## Step transitions", 1)[1].split("\n## ", 1)[0]
         self.assertIn("`Explore`", rules)
         self.assertIn("dòng tóm tắt và các dòng\n  lỗi", rules)
         keep_small = flat(rules.split("- Giữ context của session chính nhỏ:", 1)[1].split("\n- ", 1)[0])
@@ -2881,7 +2881,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("CHECKS", declared)
         self.assertEqual(passed, declared)
         self.assertIn("`failed <reason>`", b3.split("\n6. ", 1)[1])
-        final_check = flat(b3.split("\n7. ", 1)[1].split("**Ra:**", 1)[0])
+        final_check = flat(b3.split("\n7. ", 1)[1].split("**Out:**", 1)[0])
         for token in (f"{STEPS['code']} không kiểm diff và không spawn agent kiểm nào", "nới lỏng", f"`{AGENTS['review']}` bắt ở {STEPS['review']}", f"{STEPS['code']} không chạy {STEPS['verify']} hay {STEPS['evidence']}", "Không tự sửa code"):
             with self.subTest(token=token):
                 self.assertIn(token, final_check)
@@ -2892,7 +2892,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn(f"`{AGENTS['implement']}` mới", b4)
         self.assertNotIn("kiểm diff của các commit sửa", flat(b4))
         self.assertIn("không kiểm diff trước", flat(b4))
-        self.assertNotIn(f"như bước 7 của {STEPS['code']}", b4)
+        self.assertNotIn(f"như step 7 of {STEPS['code']}", b4)
         self.assertIn("`failed <reason>`", b4)
         self.assertIn("không thêm dòng vào `Step table`", b4)
         self.assertNotIn("CHECKS", spawn)
@@ -2919,7 +2919,7 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_resume_continues_from_b3_and_stops_on_old_layout(self):
         """Verify resume.md reads Ra files 01 to 07, continues a run stopped at B3, and stops without reading on the old 6-step layout."""
         resume = flat(read("skills", "feature-workflow", "resume.md"))
-        for token in ("theo thứ tự `01` tới `07`", f"Đang ở {STEPS['plan']} (thiếu `{TICKET['plan']}`, hoặc chưa có `Status: done`)", "làm tiếp từ việc còn thiếu", "`DIR` có `03-implementation.md` mà không có `03-plan.md` (bố cục 6 bước cũ): dừng, báo người dùng chạy lại bằng slug mới hoặc dùng plugin bản cũ, không đọc tiếp"):
+        for token in ("theo thứ tự `01` tới `07`", f"At {STEPS['plan']} (thiếu `{TICKET['plan']}`, hoặc chưa có `Status: done`)", "làm tiếp từ việc còn thiếu", "`DIR` có `03-implementation.md` mà không có `03-plan.md` (bố cục 6 bước cũ): dừng, báo người dùng chạy lại bằng slug mới hoặc dùng plugin bản cũ, không đọc tiếp"):
             with self.subTest(token=token):
                 self.assertIn(token, resume)
         self.assertLess(resume.index("bố cục 6 bước cũ"), resume.index("theo thứ tự `01` tới `07`"))
@@ -2931,13 +2931,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         body = skill.split("---", 2)[2]
         plan = body.split(f"## {STEPS['plan']}.", 1)[1].split(f"## {STEPS['code']}.", 1)[0]
         code = body.split(f"## {STEPS['code']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0]
-        for token in (f"**Ra:** `{TICKET['plan']}`", "`Batches`", "`Step table`", "`Follow-up work`", f"`workflow:{AGENTS['plan']}`", 'không dùng `subagent_type: "fork"`', "truyền `REQUIREMENTS`", "`SOLUTION`", "`PLAN`", "`STANDARDS`", "ghi `Status: done`"):
+        for token in (f"**Out:** `{TICKET['plan']}`", "`Batches`", "`Step table`", "`Follow-up work`", f"`workflow:{AGENTS['plan']}`", 'không dùng `subagent_type: "fork"`', "truyền `REQUIREMENTS`", "`SOLUTION`", "`PLAN`", "`STANDARDS`", "ghi `Status: done`"):
             with self.subTest(token=token):
                 self.assertIn(token, flat(plan))
         for gone in ("plan-review.md", "Blocker", "Major", "review"):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, plan)
-        for token in (f"**Vào:** `{TICKET['plan']}`", "không tự chọn phương án", "không dựng `Step table`", "`DESIGN` = `03-plan.md`", "chép nguyên `Batches`, `Step table` và `Follow-up work` từ `03-plan.md`"):
+        for token in (f"**In:** `{TICKET['plan']}`", "không tự chọn phương án", "không dựng `Step table`", "`DESIGN` = `03-plan.md`", "chép nguyên `Batches`, `Step table` và `Follow-up work` từ `03-plan.md`"):
             with self.subTest(token=token):
                 self.assertIn(token, flat(code))
         self.assertNotIn("Trong các phương án có tiêu chí #4", code)
@@ -2968,13 +2968,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("theo đúng dòng agent trả", "`<#> done <hash>` ghi\n   `done <commit>`", "`<#> failed <reason>` ghi `failed <reason>`", "`<#> todo` giữ `todo`", "Có dòng `failed` hoặc agent trả `error`: dừng, không chạy lô sau"):
             with self.subTest(token=token):
                 self.assertIn(token, record)
-        final_check = flat(b3.split("\n7. ", 1)[1].split("**Ra:**", 1)[0])
+        final_check = flat(b3.split("\n7. ", 1)[1].split("**Out:**", 1)[0])
         self.assertIn(f"Mọi dòng đã `done`: ghi `Status: done`.", final_check)
         self.assertIn(f"Test đã được viết nhưng chưa chạy lần nào: agent code không chạy test, build hay lint; chúng chạy lần đầu ở {STEPS['verify']}", final_check)
         for gone in ("lô mới", "lô sửa", "`STORY_BASE`", "diff-check", "CHECKS"):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, final_check)
-        out = b3.split("**Ra:**", 1)[1]
+        out = b3.split("**Out:**", 1)[1]
         self.assertIn("dòng `Batches`", out)
         self.assertNotIn("bằng chứng", out)
 
@@ -2983,8 +2983,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         body = workflow_text().split("---", 2)[2]
         b3 = body.split(f"## {STEPS['code']}.", 1)[1].split(f"## {STEPS['review']}.", 1)[0]
         self.assertNotIn("diff fix", b3)
-        resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
-        resume_b3 = flat(resume.split(f"Đang ở {STEPS['code']}:", 1)[1].split(f"Đang ở {STEPS['verify']}:", 1)[0])
+        resume = read("skills", "feature-workflow", "resume.md").split("\n## Resume\n", 1)[1].split("\n## ", 1)[0]
+        resume_b3 = flat(resume.split(f"At {STEPS['code']}:", 1)[1].split(f"At {STEPS['verify']}:", 1)[0])
         self.assertNotIn("giới hạn 2 lần sửa", resume_b3)
 
     def test_implementer_commits_each_item_of_a_list(self):
@@ -3031,7 +3031,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("KIND: evidence", skill)
         verify_step = skill.split(f"\n## {STEPS['verify']}. Verify\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("dòng đầu `KIND: verify`", verify_step)
-        fix_loop = skill.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0]
+        fix_loop = skill.split("\n## Fix loop\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("dòng đầu `KIND: verify`", fix_loop)
         description = vi.parse_frontmatter(implementer)["description"]
         self.assertIn("one commit per item", description)
@@ -3050,14 +3050,14 @@ class TestVerifyIntegrity(unittest.TestCase):
         b5 = flat(read("skills", "feature-workflow", "b6-review.md").split("\n3. ", 1)[1].split("\n4. ", 1)[0])
         self.assertIn("khối `Improvements`", b5)
         self.assertIn("mục `## Improvements` của `06-review.md`", b5)
-        fix_loop = flat(skill.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0])
+        fix_loop = flat(skill.split("\n## Fix loop\n", 1)[1].split("\n## ", 1)[0])
         self.assertIn("khối `Improvements` của agent", fix_loop)
         self.assertIn("mục `## Improvements` trong lần sửa của file của bước", fix_loop)
         coordinator = flat(read("skills", "feature-workflow", "coordinator.md"))
         self.assertIn("giữ thêm khối `Improvements` dưới `Facts`", coordinator)
         for step, name in (("code", "04-implementation.md"), ("verify", "05-verify.md"), ("review", "06-review.md")):
             heading = f"## {STEPS[step]}."
-            out = flat(skill.split(heading, 1)[1].split("**Ra:**", 1)[1].split("\n## ", 1)[0])
+            out = flat(skill.split(heading, 1)[1].split("**Out:**", 1)[1].split("\n## ", 1)[0])
             with self.subTest(step=step):
                 self.assertIn("`## Improvements`", out)
         self.assertLess(len(read("skills", "feature-workflow", "SKILL.md").splitlines()), 300)
@@ -3068,7 +3068,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         skill = workflow_text()
         b4 = flat(read("skills", "feature-workflow", "b4-code.md").split("\n6. ", 1)[1].split("\n7. ", 1)[0])
         b5 = flat(read("skills", "feature-workflow", "b6-review.md").split("\n3. ", 1)[1].split("\n4. ", 1)[0])
-        fix_loop = flat(skill.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0])
+        fix_loop = flat(skill.split("\n## Fix loop\n", 1)[1].split("\n## ", 1)[0])
         for name, part, target in (
             ("B4", b4, "mục cùng tên của `04-implementation.md`"),
             ("B6", b5, "mục `## Follow-up work` của `06-review.md`"),
@@ -3080,7 +3080,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(target, part)
         for step in ("review", "verify"):
             heading = f"## {STEPS[step]}."
-            out = flat(skill.split(heading, 1)[1].split("**Ra:**", 1)[1].split("\n## ", 1)[0])
+            out = flat(skill.split(heading, 1)[1].split("**Out:**", 1)[1].split("\n## ", 1)[0])
             with self.subTest(step=step):
                 self.assertIn("`## Follow-up work`", out)
         self.assertLess(len(read("skills", "feature-workflow", "SKILL.md").splitlines()), 300)
@@ -3109,7 +3109,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
     def test_final_report_lists_improvements(self):
         """Verify Báo cáo cuối lists the improvements, one per line, from 04-implementation.md, every 05-review-<n>.md and the 06-verify.md fixes."""
-        report = flat(workflow_text().split("\n## Báo cáo cuối\n", 1)[1])
+        report = flat(workflow_text().split("\n## Final report\n", 1)[1])
         for token in (
             "`Improvements`",
             "mỗi cải thiện một dòng",
@@ -3161,7 +3161,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         steps = implementer.split("<steps>", 1)[1].split("</steps>", 1)[0]
         code = " ".join(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0].split())
         for token in (
-            "làm theo `## Code cũ bị chạm` của `legacy-refactoring/SKILL.md` (`LEGACY_RULES`; thiếu thì Glob `**/legacy-refactoring/SKILL.md`)",
+            "làm theo `## Touched legacy code` của `legacy-refactoring/SKILL.md` (`LEGACY_RULES`; thiếu thì Glob `**/legacy-refactoring/SKILL.md`)",
             "characterization test cho phần chạm tới trước",
             "refactor phần đó thành commit `refactor` riêng (qua bước 3 và 4) trước commit tính năng của mục",
             "dòng output của mục ghi `<refactor-hash>+<hash>` (bước 4)",
@@ -3188,10 +3188,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("`<commit>` chép nguyên `<hash>`, kể cả dạng `<refactor-hash>+<hash>`", b3_record)
         self.assertIn("kể cả `(kept refactor <refactor-hash>)`", b3_record)
         b4_record = " ".join(skill.split(f"## {STEPS['review']}.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0].split())
-        self.assertIn(f"chép nguyên như bước 6 của {STEPS['code']}", b4_record)
+        self.assertIn(f"chép nguyên như step 6 of {STEPS['code']}", b4_record)
         self.assertIn("Commit `refactor` mà sau nó chưa có commit tính năng của cùng dòng thì chưa tính `done`", flat)
         self.assertIn("Commit `refactor` mà sau nó chưa có commit sửa của cùng phát hiện thì chưa tính `done`", flat)
-        fix_loop = " ".join(skill.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0].split())
+        fix_loop = " ".join(skill.split("\n## Fix loop\n", 1)[1].split("\n## ", 1)[0].split())
         self.assertIn("chép nguyên `<hash>` kể cả dạng `<refactor-hash>+<hash>`", fix_loop)
         self.assertTrue((ROOT_DIR / "skills" / "legacy-refactoring" / "SKILL.md").is_file())
         self.assertTrue((ROOT_DIR / "skills" / "solution-brainstorm" / "comment-policy.md").is_file())
@@ -3219,7 +3219,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         major = severity.split("- Major:", 1)[1].split("- Minor:", 1)[0]
         minor = severity.split("- Minor:", 1)[1]
         self.assertIn("đường code bị thay còn lại mà grep tên và literal không còn tham chiếu", maintain)
-        self.assertIn("`## Đường cũ bị thay`", maintain)
+        self.assertIn("`## Replaced paths`", maintain)
         self.assertIn("đường cũ bị thay còn lại mà không còn tham chiếu", major)
         self.assertNotIn("đường cũ bị thay", minor)
 
@@ -3255,7 +3255,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         spawn = b4.split("\n1. ", 1)[1].split("\n2. ", 1)[0]
         self.assertEqual(set(re.findall(r"`([A-Z_]{2,})`", spawn)), declared)
-        self.assertIn("`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`", flat(spawn))
+        self.assertIn("`<Base directory of this skill>/../solution-brainstorm/comment-check.sh`", flat(spawn))
 
         steps = reviewer.split("<steps>", 1)[1].split("</steps>", 1)[0]
         comment = flat(steps.split("- Comment:", 1)[1].split("\n   - ", 1)[0])
@@ -3304,7 +3304,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         test_rule = flat(steps.split("- Test:", 1)[1].split("\n   - ", 1)[0])
         for token in (
             "không test hay assertion nào bị xoá, nới lỏng hay skip",
-            "trừ test xoá đúng ngoại lệ ở `## Đường cũ bị thay` của `legacy-refactoring`",
+            "trừ test xoá đúng ngoại lệ ở `## Replaced paths` của `legacy-refactoring`",
             "một dòng `Auto-decided by brainstorm` của `REQUIREMENTS` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không tính là nới lỏng khi trường hợp được guard vẫn bị bắt",
             "Test nhánh này thêm (không có ở `git show BASE:<file>`) phải khớp AC của `REQUIREMENTS` khi là test tính năng, hoặc khớp hành vi ở `BASE` khi là characterization test; lệch thì là nới lỏng",
         ):
@@ -3324,7 +3324,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         steps = text.split("<steps>", 1)[1].split("</steps>", 1)[0]
         output = text.split("<output>", 1)[1].split("</output>", 1)[0]
         step_3_2 = " ".join(steps.split("   2. Code chỉ mục đó.", 1)[1].split("   3. Chạy riêng", 1)[0].split())
-        self.assertIn("`## Đường cũ bị thay`", step_3_2)
+        self.assertIn("`## Replaced paths`", step_3_2)
         self.assertIn("`[outdated]`", step_3_2)
         definition = "`[outdated] <file:line>[, <file:line>...] <pattern> → <replacement standard>`"
         self.assertIn(definition, " ".join(output.split()))
@@ -3405,16 +3405,16 @@ class TestVerifyIntegrity(unittest.TestCase):
         verify_step = body.split(f"\n## {STEPS['verify']}. Verify\n", 1)[1].split("\n## ", 1)[0]
         spawn = next(item for item in re.split(r"\n\d\. ", verify_step) if f"`{AGENTS['verify']}` mới" in item)
         flat_spawn = " ".join(spawn.split())
-        self.assertIn("`COMMENT_CHECK` (`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`)", flat_spawn)
+        self.assertIn("`COMMENT_CHECK` (`<Base directory of this skill>/../solution-brainstorm/comment-check.sh`)", flat_spawn)
         self.assertIn("`BASE`", flat_spawn)
         flat_verify = " ".join(verify_step.split())
         for token in (
             "kết quả comment check (exit code, số hit, các dòng hit)",
-            f"Hit của comment check không làm {STEPS['verify']} đỏ và không mở `Vòng sửa`",
+            f"Hit của comment check không làm {STEPS['verify']} đỏ và không mở `Fix loop`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, flat_verify)
-        report = " ".join(body.split("## Báo cáo cuối", 1)[1].split())
+        report = " ".join(body.split("## Final report", 1)[1].split())
         self.assertIn(f"kết quả comment check của lần verify mới nhất", report)
 
     def test_only_verify_runs_checks(self):
@@ -3639,7 +3639,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("the user asked only for screenshots", agent.split("<output>", 1)[1])
 
         body = workflow_text().split("---", 2)[2]
-        section = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
+        section = body.split(f"\n## {STEPS['evidence']}. Evidence\n", 1)[1].split("\n## ", 1)[0]
         spawn = " ".join(next(item for item in re.split(r"\n\d\. ", section) if f"`{AGENTS['evidence']}` mới" in item).split())
         self.assertIn("`EVIDENCE_KIND` = giá trị `UI evidence` ở bước 2", spawn)
         self.assertNotIn("Có UI: spawn", " ".join(section.split()))
@@ -3688,13 +3688,13 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`xcrun simctl bootstatus <udid>`",
             "`Device: <id>, boot <start time>`",
             "`ready after <s>s`",
-            f"cùng lúc với `BASE` ở bước 4 của {STEPS['code']}, khi ghi `{TICKET['implementation']}` lần đầu",
+            f"cùng lúc với `BASE` ở step 4 of {STEPS['code']}, khi ghi `{TICKET['implementation']}` lần đầu",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, boot)
         self.assertNotIn(f"Ghi ngay vào `{TICKET['implementation']}`", boot)
 
-        b6 = flat(section(skill, f"## {STEPS['evidence']}. Bằng chứng"))
+        b6 = flat(section(skill, f"## {STEPS['evidence']}. Evidence"))
         spawn = b6.split(" 3. ", 1)[1].split(" 4. ", 1)[0]
         self.assertIn(f"`DEVICE` = id trong dòng `Device` mà {STEPS['code']} ghi, nếu có", spawn)
 
@@ -3737,14 +3737,14 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, output)
         self.assertIn("Trả tối đa 20 dòng.", output)
 
-        b6 = flat(section(workflow_text(), f"## {STEPS['evidence']}. Bằng chứng"))
+        b6 = flat(section(workflow_text(), f"## {STEPS['evidence']}. Evidence"))
         spawn = b6.split(" 3. ", 1)[1].split(" 4. ", 1)[0]
         self.assertIn(f"dòng `Device` mà {STEPS['code']} ghi, nếu có (bước 4 chép cả thời gian boot của dòng đó)", spawn)
         record = b6.split(" 4. ", 1)[1].split(" 5. ", 1)[0]
         for token in (f"Ghi lần chạy vào `{TICKET['evidence']}`", "và các file, dòng `Timing` agent trả"):
             with self.subTest(token=token):
                 self.assertIn(token, record)
-        exit_line = b6.split("**Ra:**", 1)[1]
+        exit_line = b6.split("**Out:**", 1)[1]
         self.assertIn(f"trạng thái {STEPS['evidence']}, các file, dòng `Timing` và thời gian boot)", exit_line)
 
     def test_evidence_step_stays_under_line_budget(self):
@@ -3764,7 +3764,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         frame = vi.section(agent, vi.RETURN_HEADING)
         agent = agent.replace(frame, "").rstrip("\n")
         lines = workflow_text().splitlines()
-        b6 = lines.index("## Không làm") - lines.index(f"## {STEPS['evidence']}. Bằng chứng")
+        b6 = lines.index("## Do not") - lines.index(f"## {STEPS['evidence']}. Evidence")
         total = len(agent.splitlines()) + b6
         self.assertLess(total, 124)
 
@@ -3774,9 +3774,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         statuses = re.findall(r"`((?:video|screenshots only|unchecked): <[^>]+>)`", agent.split("<output>", 1)[1])
         self.assertEqual(statuses, ["video: <file>", "screenshots only: <reason>", "unchecked: <reason>"])
         body = workflow_text().split("---", 2)[2]
-        evidence = body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0]
-        resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
-        report = " ".join(body.split("\n## Báo cáo cuối\n", 1)[1].split())
+        evidence = body.split(f"\n## {STEPS['evidence']}. Evidence\n", 1)[1].split("\n## ", 1)[0]
+        resume = read("skills", "feature-workflow", "resume.md").split("\n## Resume\n", 1)[1].split("\n## ", 1)[0]
+        report = " ".join(body.split("\n## Final report\n", 1)[1].split())
         for status in statuses:
             for name, part in ((STEPS['evidence'], evidence), ("Làm tiếp", resume)):
                 with self.subTest(status=status, part=name):
@@ -3800,21 +3800,21 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify B5 runs the build and tests once after B4, B7 runs only on a green B5 at the current HEAD, and each step owns a fix loop that reruns B5 first."""
         body = workflow_text().split("---", 2)[2]
         self.assertLess(body.index(f"\n## {STEPS['verify']}. Verify\n"), body.index(f"\n## {STEPS['review']}."))
-        self.assertLess(body.index(f"\n## {STEPS['review']}."), body.index(f"\n## {STEPS['evidence']}. Bằng chứng\n"))
+        self.assertLess(body.index(f"\n## {STEPS['review']}."), body.index(f"\n## {STEPS['evidence']}. Evidence\n"))
         self.assertEqual(body.count("`## Final evidence`") + read("skills", "feature-workflow", "resume.md").count("`## Final evidence`"), 0)
         verify_step = " ".join(body.split(f"\n## {STEPS['verify']}. Verify\n", 1)[1].split("\n## ", 1)[0].split())
         for token in (
             f"Build và test chỉ chạy ở bước này, sau {STEPS['code']}: một lần, cộng các lần chạy lại sau mỗi lần sửa của {STEPS['verify']}.",
-            f"{STEPS['code']}, bước 1-3 của {STEPS['review']} và agent code không chạy chúng; verify sau sửa của {STEPS['review']} dùng lại bước 1-2",
+            f"{STEPS['code']}, steps 1-3 of {STEPS['review']} và agent code không chạy chúng; verify sau sửa của {STEPS['review']} dùng lại bước 1-2",
             f"Ghi lần chạy vào `{TICKET['verify']}` ngay khi agent trả về",
             f"Có lệnh đỏ: không sang {STEPS['review']}, không báo xong",
-            f"Sửa theo `Vòng sửa` với file của bước là `{TICKET['verify']}`, dòng đầu `KIND: verify`, `STEP` là các lệnh đỏ",
+            f"Sửa theo `Fix loop` với file của bước là `{TICKET['verify']}`, dòng đầu `KIND: verify`, `STEP` là các lệnh đỏ",
             "Ghi `Status: done` khi lần chạy mới nhất không có lệnh đỏ",
             "Lần chạy mới có lệnh đỏ thì bỏ dòng `Status: done` đã ghi",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, verify_step)
-        evidence_step = " ".join(body.split(f"\n## {STEPS['evidence']}. Bằng chứng\n", 1)[1].split("\n## ", 1)[0].split())
+        evidence_step = " ".join(body.split(f"\n## {STEPS['evidence']}. Evidence\n", 1)[1].split("\n## ", 1)[0].split())
         for token in (
             f"Chỉ chạy khi lần verify mới nhất (`## Verify after fixes` của `{TICKET['review']}` nếu có, không thì `{TICKET['verify']}`) không có lệnh đỏ và có `HEAD` bằng `git rev-parse --short HEAD`",
             f"Không thì verify lại",
@@ -3824,14 +3824,14 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, evidence_step)
-        self.assertNotIn("Sửa theo `Vòng sửa`", evidence_step)
+        self.assertNotIn("Sửa theo `Fix loop`", evidence_step)
         self.assertLess(evidence_step.index("Không thì verify lại"), evidence_step.index(f"`{AGENTS['evidence']}` mới"))
-        fix_loop = body.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0]
+        fix_loop = body.split("\n## Fix loop\n", 1)[1].split("\n## ", 1)[0]
         flat_fix = " ".join(fix_loop.split())
         for token in (
             f"Luật sửa lệnh đỏ của bước verify; {STEPS['evidence']} không có vòng sửa",
-            f"File của bước là file của bước gọi `Vòng sửa` ({STEPS['verify']} gọi với `{TICKET['verify']}`, verify sau sửa của {STEPS['review']} gọi với `{TICKET['review']}`)",
-            f"Spawn một `{AGENTS['implement']}` mới, truyền như bước 5 của {STEPS['code']} với `STEP` là các mục đỏ của bước",
+            f"File của bước là file của bước gọi `Fix loop` ({STEPS['verify']} gọi với `{TICKET['verify']}`, verify sau sửa của {STEPS['review']} gọi với `{TICKET['review']}`)",
+            f"Spawn một `{AGENTS['implement']}` mới, truyền như step 5 of {STEPS['code']} với `STEP` là các mục đỏ của bước",
             f"rồi chạy lại verify của bước gọi bằng một `{AGENTS['verify']}` mới.",
             "Agent sửa trả có mục `<#> failed` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn",
             "Tối đa 2 lần sửa, đếm trong file của bước",
@@ -3842,13 +3842,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         for part in (fix_loop, evidence_step):
             self.assertNotIn(TICKET['implementation'], part)
         self.assertEqual(verify_step.count(TICKET['implementation']), 1)
-        self.assertTrue(verify_step.startswith(f"**Vào:** `{TICKET['implementation']}`"))
+        self.assertTrue(verify_step.startswith(f"**In:** `{TICKET['implementation']}`"))
         self.assertNotIn("chạy đúng một lần", body)
         outside = body.replace(fix_loop, "")
         self.assertNotIn("Sau 2 lần sửa vẫn đỏ", outside)
-        report = body.split("## Báo cáo cuối", 1)[1]
+        report = body.split("## Final report", 1)[1]
         self.assertIn(f"Chạy sau {STEPS['evidence']}, kể cả khi {STEPS['review']} không sửa gì, rồi báo người dùng", report)
-        for token in ("lượt Minor cuối", f"như bước 7 của {STEPS['code']}", "mở agent mới"):
+        for token in ("lượt Minor cuối", f"như step 7 of {STEPS['code']}", "mở agent mới"):
             with self.subTest(token=token):
                 self.assertNotIn(token, report)
         self.assertIn("mục `## Findings` của", report)
@@ -3857,13 +3857,13 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_fix_loop_reruns_verify_without_diff_check(self):
         """Verify each fix records HEAD first and reruns verify in a fresh agent with no diff check in between, and says which review covers the fix commits (#151)."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
-        section = body.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0]
+        section = body.split("\n## Fix loop\n", 1)[1].split("\n## ", 1)[0]
         fix = " ".join(section.split())
         for token in (
             "ghi `HEAD` lúc đó vào file của bước làm mốc của lần sửa",
             f"rồi chạy lại verify của bước gọi bằng một `{AGENTS['verify']}` mới. Không kiểm diff giữa hai bước đó",
             f"Commit sửa của {STEPS['verify']} được `{AGENTS['review']}` review ở {STEPS['review']}",
-            "được liệt kê ở dòng `not reviewed` của `Báo cáo cuối`",
+            "được liệt kê ở dòng `not reviewed` của `Final report`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, fix)
@@ -3875,19 +3875,19 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_fixer_error_without_items_stops(self):
         """Verify a B6 or B7 fixer that returns an error with no item lines stops the loop like B4 step 6."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
-        section = body.split("\n## Vòng sửa\n", 1)[1].split("\n## ", 1)[0]
+        section = body.split("\n## Fix loop\n", 1)[1].split("\n## ", 1)[0]
         bullet = next(b for b in section.split("\n- ") if b.startswith(f"`{AGENTS['implement']}` của vòng sửa"))
-        self.assertIn(f"trả `error` mà không có dòng `<#>` nào: dừng và báo người dùng như bước 6\n  của {STEPS['code']}", bullet)
+        self.assertIn(f"trả `error` mà không có dòng `<#>` nào: dừng và báo người dùng như step 6\n  of {STEPS['code']}", bullet)
 
     def test_feature_workflow_b6_fix_goes_straight_to_verify_before_b7(self):
         """Verify B6 reruns verify on fix commits with no diff check and no second review, the final report lists the unreviewed fix range, and Làm tiếp has one row per state (#146, #151)."""
-        review = flat(section(read("skills", "feature-workflow", "b6-review.md"), f"## {STEPS['review']}. Review và sửa"))
-        step = review.split(" 4. ", 1)[1].split("**Ra:**", 1)[0]
+        review = flat(section(read("skills", "feature-workflow", "b6-review.md"), f"## {STEPS['review']}. Review and fix"))
+        step = review.split(" 4. ", 1)[1].split("**Out:**", 1)[0]
         for token in (
             f"spawn ngay một `{AGENTS['verify']}` mới",
             "không kiểm diff trước",
             "mục `## Verify after fixes` của `06-review.md`",
-            "sửa theo `Vòng sửa` với file của bước là `06-review.md`",
+            "sửa theo `Fix loop` với file của bước là `06-review.md`",
             f"Không spawn `{AGENTS['review']}` lần nữa: commit sửa chỉ qua verify, không review lại",
             "dải `Fix base..HEAD` ở dòng `not reviewed`",
             "`HEAD` khác `Fix base`, kể cả khi agent ở bước 3 không trả dòng `done` nào",
@@ -3897,21 +3897,21 @@ class TestVerifyIntegrity(unittest.TestCase):
         for gone in ("Diff check", "diff-check", "fw-5-review-check"):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, review)
-        self.assertLess(step.index(f"spawn ngay một `{AGENTS['verify']}` mới"), step.index("`Vòng sửa`"))
+        self.assertLess(step.index(f"spawn ngay một `{AGENTS['verify']}` mới"), step.index("`Fix loop`"))
         self.assertEqual(review.count(f"Spawn agent `{AGENTS['review']}`"), 1)
         skill = read("skills", "feature-workflow", "SKILL.md")
-        out = flat(section(skill, f"## {STEPS['review']}. Review và sửa").split("**Ra:**", 1)[1])
+        out = flat(section(skill, f"## {STEPS['review']}. Review and fix").split("**Out:**", 1)[1])
         for token in ("`## Verify after fixes`", "dòng `Fix base: <hash>` khi có commit sửa", "không có commit sửa (`HEAD` bằng `Fix base`, hoặc không có `Fix base`)", "lần chạy mới nhất trong `## Verify after fixes` không có lệnh đỏ"):
             with self.subTest(out=token):
                 self.assertIn(token, out)
         self.assertNotIn("Diff check", out)
-        report = flat(skill.split("\n## Báo cáo cuối\n", 1)[1])
+        report = flat(skill.split("\n## Final report\n", 1)[1])
         self.assertIn("dòng `not reviewed: <Fix base>..HEAD` khi `06-review.md` có `Fix base` khác `HEAD`", report)
-        resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume = read("skills", "feature-workflow", "resume.md").split("\n## Resume\n", 1)[1].split("\n## ", 1)[0]
         resume_b6 = flat(resume.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
         rows = (
             "Có `Fix base` và `HEAD` khác `Fix base` (có commit sửa, kể cả khi không có dòng `done` nào), chưa có lần chạy trong `## Verify after fixes`: một `fw-5-verify` mới",
-            "Lần chạy mới nhất trong `## Verify after fixes` đỏ: `Vòng sửa` với file của bước là `06-review.md`",
+            "Lần chạy mới nhất trong `## Verify after fixes` đỏ: `Fix loop` với file của bước là `06-review.md`",
             "không spawn `fw-6-review` lần nữa",
         )
         for row in rows:
@@ -3946,17 +3946,17 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("chờ lượt cuối", b4)
         self.assertNotIn("lượt Minor cuối", b4)
         fix_step = b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0]
-        for token in (f"Spawn đúng một `{AGENTS['implement']}` mới cho mọi Blocker, Major và mọi Minor có file nằm trong\n   `git diff --name-only BASE..HEAD` (file story đã chạm)", "Minor có file ngoài danh sách đó ghi `not fixed: outside the diff` vào cột `Status` của `## Findings`", f"truyền như bước 5 của {STEPS['code']}", "`STEP` là danh sách các phát hiện đó", "file:line, vấn đề, bằng chứng, gợi ý sửa", "mỗi phát hiện bằng một commit mới", "theo đúng dòng agent trả", "`<#> done <hash>` ghi `done <commit>`", "`<#> failed <reason>` ghi `failed <reason>`", "Blocker hoặc Major\n   `failed`: dừng và hỏi người dùng làm lại hay dừng", "Minor `failed` chỉ ghi, không dừng"):
+        for token in (f"Spawn đúng một `{AGENTS['implement']}` mới cho mọi Blocker, Major và mọi Minor có file nằm trong\n   `git diff --name-only BASE..HEAD` (file story đã chạm)", "Minor có file ngoài danh sách đó ghi `not fixed: outside the diff` vào cột `Status` của `## Findings`", f"truyền như step 5 of {STEPS['code']}", "`STEP` là danh sách các phát hiện đó", "file:line, vấn đề, bằng chứng, gợi ý sửa", "mỗi phát hiện bằng một commit mới", "theo đúng dòng agent trả", "`<#> done <hash>` ghi `done <commit>`", "`<#> failed <reason>` ghi `failed <reason>`", "Blocker hoặc Major\n   `failed`: dừng và hỏi người dùng làm lại hay dừng", "Minor `failed` chỉ ghi, không dừng"):
             with self.subTest(token=token):
                 self.assertIn(token, fix_step)
         self.assertIn("chỉ khi danh sách đó\n   không rỗng (rỗng thì không spawn)", fix_step)
         self.assertNotIn("file:line nằm trong diff", fix_step)
         self.assertNotIn("Minor nhỏ", body)
         self.assertNotIn("không mở\n   rộng phạm vi", fix_step)
-        resume_b4 = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split(f"Đang ở {STEPS['review']}:", 1)[1].split("\n6. ", 1)[0]
-        self.assertIn(f"xử lý như bước 3 của {STEPS['review']}: Minor có file ngoài\n   `git diff --name-only BASE..HEAD` ghi `not fixed: outside the diff`", resume_b4)
+        resume_b4 = read("skills", "feature-workflow", "resume.md").split("\n## Resume\n", 1)[1].split(f"At {STEPS['review']}:", 1)[1].split("\n6. ", 1)[0]
+        self.assertIn(f"xử lý như step 3 of {STEPS['review']}: Minor có file ngoài\n   `git diff --name-only BASE..HEAD` ghi `not fixed: outside the diff`", resume_b4)
         self.assertNotIn("chép các Minor", b4)
-        out = b4.split("**Ra:**", 1)[1]
+        out = b4.split("**Out:**", 1)[1]
         for token in ("\n   ## Findings\n", "| # | Severity | file:line | Problem | Evidence | Fix type | Status |", "Status: trống (chưa sửa), `done <commit>`, `failed <reason>`, `not fixed: <reason>`"):
             with self.subTest(token=token):
                 self.assertIn(token, out)
@@ -3997,7 +3997,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         b6 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         record = flat(b6.split("\n2. ", 1)[1].split("\n3. ", 1)[0])
         for token in (
-            f"Ghi mọi phát hiện của reviewer vào mục `## Findings` của `{TICKET['review']}` theo khung ở **Ra**",
+            f"Ghi mọi phát hiện của reviewer vào mục `## Findings` của `{TICKET['review']}` theo khung ở **Out**",
             "ngay khi reviewer trả về, trước khi sửa",
             "giữ nguyên số `#`, `Evidence` và `Fix type` reviewer ghi",
             "Không có bước kiểm phát hiện: không spawn agent nào để bác phát hiện",
@@ -4022,9 +4022,9 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, fix_step)
         self.assertEqual(b6.count("\n4. "), 1)
-        out = flat(b6.split("**Ra:**", 1)[1])
+        out = flat(b6.split("**Out:**", 1)[1])
         self.assertIn("`## Rejected findings`", out)
-        ra = flat(body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0].split("**Ra:**", 1)[1])
+        ra = flat(body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0].split("**Out:**", 1)[1])
         self.assertIn("mục `## Rejected findings` (các dòng `not fixed` của agent sửa)", ra)
 
     def test_implementer_may_reject_a_wrong_finding_with_evidence(self):
@@ -4053,7 +4053,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(file="reviewer", token=token):
                 self.assertIn(token, reviewer)
-        b5 = flat(section(read("skills", "feature-workflow", "b6-review.md"), f"## {STEPS['review']}. Review và sửa"))
+        b5 = flat(section(read("skills", "feature-workflow", "b6-review.md"), f"## {STEPS['review']}. Review and fix"))
         for token in (
             "Phát hiện `intent change` không vào `STEP`",
             "với `SUBJECT` `intent`, luôn hỏi người dùng, không tự quyết",
@@ -4086,14 +4086,14 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
         b6 = read("skills", "feature-workflow", "b6-review.md")
-        out = b6.split("**Ra:**", 1)[1]
+        out = b6.split("**Out:**", 1)[1]
         self.assertIn("| <# của reviewer> | <Blocker, Major hoặc Minor> | <file:line> | <problem> | <input → output, đường gọi, hoặc missing evidence> | <clear fix hoặc intent change> | done <commit> |", out)
         self.assertNotIn("## Verdict", out)
 
     def test_final_report_writes_cleanup_issue_only_for_outdated_lines(self):
         """Verify the final report drafts cleanup-issue.md from `[outdated]` lines of the three sources and never creates the issue."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
-        report = flat(body.split("\n## Báo cáo cuối\n", 1)[1])
+        report = flat(body.split("\n## Final report\n", 1)[1])
         for token in (
             f"`Follow-up work` của `{TICKET['implementation']}`, `{TICKET['review']}` và các lần sửa của `{TICKET['verify']}`",
             "có dòng bắt đầu bằng `[outdated]`",
@@ -4116,7 +4116,7 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_final_report_lists_rejected_findings(self):
         """Verify the final report lists every rejected finding with its evidence so the user can review it."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
-        report = flat(body.split("\n## Báo cáo cuối\n", 1)[1])
+        report = flat(body.split("\n## Final report\n", 1)[1])
         self.assertIn(f"\"Rejected findings\" (các dòng trong mục `## Rejected findings` của `{TICKET['review']}`, kèm bằng chứng bác, để người dùng tự xem lại)", report)
         self.assertIn("Blocker hoặc Major còn lại (không tính phát hiện bị bác)", report)
 
@@ -4127,7 +4127,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         fix_step = b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0]
         self.assertIn("kèm số `#` reviewer đặt", fix_step)
         self.assertIn("không đánh số lại", fix_step)
-        out = b4.split("**Ra:**", 1)[1]
+        out = b4.split("**Out:**", 1)[1]
         self.assertIn("cột `#` giữ đúng số\n`#` reviewer đặt (cũng là số trong `STEP`)", out)
         self.assertIn("| <# của reviewer> | <Blocker, Major hoặc Minor> | <file:line> | <problem> |", out)
         self.assertNotIn("| 1 | <file:line>", out)
@@ -4135,20 +4135,20 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_checks_history_before_changing_test_expectations(self):
         """Verify one rule section makes the main session look up git history before proposing to change an existing test's expectations, and B4 and B5 point to it."""
         body = workflow_text().split("---", 2)[2]
-        heading = "## Đổi kỳ vọng của test có sẵn"
+        heading = "## Changing an existing test expectation"
         moved = read("skills", "feature-workflow", "test-expectation-change.md")
         self.assertEqual(moved.count(f"\n{heading}\n"), 1)
         rule = flat(section(moved, heading))
         for token in (
             "assertion hay expected value của một test có sẵn, hoặc hành vi production mà test đó kiểm",
-            "`git log -S '<code hoặc literal chính>'`",
+            "`git log -S '<main code or literal>'`",
             "`git log -L <range>:<file>`",
             "trên code bị test và trên test",
             "commit tìm được (hash + subject)",
             "hành vi hiện tại có được đặt có chủ ý không",
             '"no related commit found"',
             "đặt có chủ ý thì đề xuất mặc định là giữ, trừ khi story nói khác",
-            "Dòng `failed existing test needs a new expectation` của agent code: không hỏi người dùng ngay, xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md` với history ở bước 1",
+            "Dòng `failed existing test needs a new expectation` của agent code: không hỏi người dùng ngay, xử lý theo `## Blocker decisions` của `blocker-decision.md` với history ở bước 1",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, rule)
@@ -4158,11 +4158,11 @@ class TestVerifyIntegrity(unittest.TestCase):
         b3_report = flat(b3.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
         self.assertIn(
             "Riêng dòng `failed existing test needs a new expectation: <test>` và dòng `failed cannot enter the test harness: <file or area>`: "
-            "xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md` trước khi hỏi người dùng.",
+            "xử lý theo `## Blocker decisions` của `blocker-decision.md` trước khi hỏi người dùng.",
             b3_report,
         )
-        pointer = "Riêng dòng `failed existing test needs a new expectation: <test>`: xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md`"
-        b4 = section(body, f"## {STEPS['review']}. Review và sửa")
+        pointer = "Riêng dòng `failed existing test needs a new expectation: <test>`: xử lý theo `## Blocker decisions` của `blocker-decision.md`"
+        b4 = section(body, f"## {STEPS['review']}. Review and fix")
         b4_fix = flat(b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0])
         self.assertIn(pointer + ", ở mọi mức kể cả Minor.", b4_fix)
         self.assertLess(b4_fix.index("Minor `failed` chỉ ghi, không dừng"), b4_fix.index(pointer))
@@ -4170,17 +4170,17 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_records_agreed_test_expectation_change(self):
         """Verify an agreed change to an existing test's expectations is recorded in the requirements file and lets a new implementer change only that test."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
-        rule = flat(section(read("skills", "feature-workflow", "test-expectation-change.md"), "## Đổi kỳ vọng của test có sẵn"))
+        rule = flat(section(read("skills", "feature-workflow", "test-expectation-change.md"), "## Changing an existing test expectation"))
         for token in (
             "Người dùng đồng ý đổi kỳ vọng thì ghi dòng `Expectation change agreed: <test>` vào `Decisions` của `01-requirements.md`",
-            "rồi giao lại như bước 3 của `## Quyết định khi bị chặn` của `blocker-decision.md`",
+            "rồi giao lại như bước 3 của `## Blocker decisions` của `blocker-decision.md`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, rule)
-        blocker = flat(section(read("skills", "feature-workflow", "blocker-decision.md"), "## Quyết định khi bị chặn"))
+        blocker = flat(section(read("skills", "feature-workflow", "blocker-decision.md"), "## Blocker decisions"))
         for token in (
             f"giao lại cho một `{AGENTS['implement']}` mới",
-            f"ở {STEPS['code']} `STEP` chỉ có dòng đó; dòng đó `done` rồi mới giao các dòng `todo` còn lại của lô như bước 5 của {STEPS['code']} với `DESIGN` gốc",
+            f"ở {STEPS['code']} `STEP` chỉ có dòng đó; dòng đó `done` rồi mới giao các dòng `todo` còn lại của lô như step 5 of {STEPS['code']} với `DESIGN` gốc",
             f"ở {STEPS['review']} (blocker của review) giao lại phát hiện đó",
         ):
             with self.subTest(token=token):
@@ -4198,26 +4198,26 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_asks_on_test_expectation_hong_in_fix_loop_and_resume(self):
         """Verify a failed line asking to change an existing test's expectations makes the main session ask the user in the B6 fix loop and on resume, not just rerun."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
-        fix_loop = flat(section(body, "## Vòng sửa"))
+        fix_loop = flat(section(body, "## Fix loop"))
         self.assertIn(
             "Mục `failed cannot enter the test harness` hoặc `failed existing test needs a new expectation`: trước lần sửa sau, "
-            "xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md`; mục giao lại vẫn là lần sửa đó. Người dùng không chọn "
+            "xử lý theo `## Blocker decisions` của `blocker-decision.md`; mục giao lại vẫn là lần sửa đó. Người dùng không chọn "
             "phương án nào thì dừng và báo người dùng",
             fix_loop,
         )
-        blocker = flat(section(read("skills", "feature-workflow", "blocker-decision.md"), "## Quyết định khi bị chặn"))
-        self.assertIn(f"ở `Vòng sửa` ({STEPS['verify']} hoặc verify sau sửa của {STEPS['review']}) giao lại mục đó, vẫn là lần sửa đó", blocker)
-        resume = section(read("skills", "feature-workflow", "resume.md"), "## Làm tiếp")
+        blocker = flat(section(read("skills", "feature-workflow", "blocker-decision.md"), "## Blocker decisions"))
+        self.assertIn(f"ở `Fix loop` ({STEPS['verify']} hoặc verify sau sửa của {STEPS['review']}) giao lại mục đó, vẫn là lần sửa đó", blocker)
+        resume = section(read("skills", "feature-workflow", "resume.md"), "## Resume")
         resume_b3 = flat(resume.split("\n4. ", 1)[1].split("\n5. ", 1)[0])
         self.assertIn(
             "dòng `failed cannot enter the test harness` hoặc `failed existing test needs a new expectation` thì xử lý theo "
-            "bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`",
+            "bước 5 của `## Blocker decisions` của `blocker-decision.md`",
             resume_b3,
         )
         resume_b4 = flat(resume.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
         self.assertIn(
             "Phát hiện ghi `failed existing test needs a new expectation` ở mọi mức, kể cả Minor, thì xử lý theo "
-            "bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`",
+            "bước 5 của `## Blocker decisions` của `blocker-decision.md`",
             resume_b4,
         )
 
@@ -4226,7 +4226,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         skill = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         b3 = skill.split(f"\n## {STEPS['plan']}.", 1)[1].split("\n## ", 1)[0]
         last = max(int(n) for n in re.findall(r"(?m)^(\d+)\. ", b3))
-        resume = section(read("skills", "feature-workflow", "resume.md"), "## Làm tiếp")
+        resume = section(read("skills", "feature-workflow", "resume.md"), "## Resume")
         resume_b3 = flat(resume.split("\n4. ", 1)[1].split("\n5. ", 1)[0])
         self.assertIn(f"bước 1-{last - 1} của {STEPS['plan']} rồi bước {last}", resume_b3)
         self.assertNotIn("Spawn reviewer", resume_b3)
@@ -4236,7 +4236,7 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_feature_workflow_decides_blockers_with_brainstorm(self):
         """Verify one rule section runs solution-brainstorm on a design blocker, decides alone only on a clear and safe winner, and otherwise asks with a shortlist."""
         body = workflow_text().split("---", 2)[2]
-        heading = "## Quyết định khi bị chặn"
+        heading = "## Blocker decisions"
         moved = read("skills", "feature-workflow", "blocker-decision.md")
         self.assertEqual(moved.count(f"\n{heading}\n"), 1)
         rule = flat(section(moved, heading))
@@ -4244,7 +4244,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`failed existing test needs a new expectation` và `failed cannot enter the test harness`",
             "Chạy trước mọi câu hỏi gửi người dùng về blocker đó",
             "Dòng `failed` khác vẫn theo luật của bước đó",
-            "theo bước 1 của `## Đổi kỳ vọng của test có sẵn` của `test-expectation-change.md`",
+            "theo bước 1 của `## Changing an existing test expectation` của `test-expectation-change.md`",
             "Tra history do `fw-0-blocker` làm ở bước 2",
             "`REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`)",
             "`OUT` là `DIR/blocker-<step>-<#>.md`",
@@ -4252,7 +4252,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "không đụng `02-solution.md`",
             "phương án đứng đầu theo Total trong dòng `Top 2:` của `Recommendation` của file đó",
             "hơn phương án thứ hai ít nhất **Auto-decide margin** điểm Total",
-            "`## Counts` của `<Base directory của skill này>/../solution-brainstorm/templates.md`",
+            "`## Counts` của `<Base directory of this skill>/../solution-brainstorm/templates.md`",
             "trường hợp guard chặn vẫn bị bắt, không chỉ xoá hay nới guard",
             "không đổi AC, `Out of scope` hay ràng buộc bất biến",
             "`Auto-decided by brainstorm: <blocker> → <option> (<Total>, margin <n>); history: <hash> <subject>`",
@@ -4262,20 +4262,20 @@ class TestVerifyIntegrity(unittest.TestCase):
             "shortlist các phương án `⭐ top` của file blocker (số phương án là **Detailed** trong `## Counts`; Total và một dòng mỗi phương án), khuyến nghị, history ở bước 1",
             "`<n>` là chênh Total giữa phương án đứng đầu và phương án thứ hai",
             "Không hỏi câu chỉ đồng ý hay không đồng ý một thay đổi",
-            f"chọn sửa tại chỗ thì làm theo bước 6 của {STEPS['code']}",
+            f"chọn sửa tại chỗ thì làm theo step 6 of {STEPS['code']}",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, rule)
         self.assertNotRegex(rule, r"margin\*{0,2} ?(≥|>=)? ?\d")
         expectation = read("skills", "feature-workflow", "test-expectation-change.md")
-        for name, text in (("## Đổi kỳ vọng của test có sẵn", expectation), ("## Vòng sửa", body), (f"## {STEPS['code']}. Code", body), (f"## {STEPS['review']}. Review và sửa", body)):
+        for name, text in (("## Changing an existing test expectation", expectation), ("## Fix loop", body), (f"## {STEPS['code']}. Code", body), (f"## {STEPS['review']}. Review and fix", body)):
             with self.subTest(section=name):
-                self.assertIn("`## Quyết định khi bị chặn` của `blocker-decision.md`", section(text, name))
+                self.assertIn("`## Blocker decisions` của `blocker-decision.md`", section(text, name))
 
     def test_feature_workflow_resume_and_diff_check_handle_auto_decisions(self):
         """Verify resume reuses an existing blocker file without rerunning brainstorm, re-hands an auto-decided failed item, and the reviewer does not count a narrowed guard as loosening."""
         body = workflow_text().split("---", 2)[2]
-        rule = section(read("skills", "feature-workflow", "blocker-decision.md"), "## Quyết định khi bị chặn")
+        rule = section(read("skills", "feature-workflow", "blocker-decision.md"), "## Blocker decisions")
         resume_rule = flat(rule.split("\n5. ", 1)[1])
         for token in (
             "Làm tiếp: chưa có file blocker thì làm từ bước 1",
@@ -4286,13 +4286,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, resume_rule)
-        resume = section(read("skills", "feature-workflow", "resume.md"), "## Làm tiếp")
-        pointer = "bước 5 của `## Quyết định khi bị chặn` của `blocker-decision.md`"
+        resume = section(read("skills", "feature-workflow", "resume.md"), "## Resume")
+        pointer = "bước 5 của `## Blocker decisions` của `blocker-decision.md`"
         for n in ("4", "5", "6"):
             with self.subTest(step=n):
                 step = flat(resume.split(f"\n{n}. ", 1)[1].split(f"\n{int(n) + 1}. ", 1)[0])
                 self.assertIn(pointer, step)
-        self.assertNotIn(f"hỏi như bước 6 của {STEPS['code']}", flat(resume))
+        self.assertNotIn(f"hỏi như step 6 of {STEPS['code']}", flat(resume))
 
         reviewer_test = flat(read("agents", f"{AGENTS['review']}.md").split("- Test:", 1)[1].split("\n   - ", 1)[0])
         self.assertIn(
@@ -4301,8 +4301,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             reviewer_test,
         )
         b3_check = flat(section(body, f"## {STEPS['code']}. Code").split("\n7. ", 1)[1])
-        b4_fix = flat(section(body, f"## {STEPS['review']}. Review và sửa").split("\n4. ", 1)[1].split("**Ra:**", 1)[0])
-        fix_loop = flat(section(body, "## Vòng sửa"))
+        b4_fix = flat(section(body, f"## {STEPS['review']}. Review and fix").split("\n4. ", 1)[1].split("**Out:**", 1)[0])
+        fix_loop = flat(section(body, "## Fix loop"))
         for name, text in ((STEPS['code'], b3_check), (STEPS['review'], b4_fix), ("Vòng sửa", fix_loop)):
             with self.subTest(section=name):
                 self.assertNotIn("luật thay đổi tự quyết", text)
@@ -4310,7 +4310,7 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_final_report_lists_auto_decisions_for_pr_body(self):
         """Verify the final report copies every auto-decided blocker line with its history into one block for the PR body."""
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
-        report = flat(body.split("\n## Báo cáo cuối\n", 1)[1])
+        report = flat(body.split("\n## Final report\n", 1)[1])
         self.assertIn(
             "Báo cáo có một khối riêng chép nguyên mọi dòng `Auto-decided by brainstorm` trong `Decisions` của "
             "`01-requirements.md`, kèm history, để người dùng chép vào PR body",
@@ -4324,12 +4324,12 @@ class TestVerifyIntegrity(unittest.TestCase):
         code = flat(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0])
         for token in (
             "Test có sẵn (có ở `STORY_BASE`) đỏ vì mục mà cách sửa là đổi kỳ vọng của nó (assertion, expected value) hoặc đổi hành vi nó kiểm trái với mục: không đổi",
-            "`git log -S '<code hoặc literal chính>'` và/hoặc `git log -L <range>:<file>` trên code bị test và trên test",
+            "`git log -S '<main code or literal>'` và/hoặc `git log -L <range>:<file>` trên code bị test và trên test",
             "không commit mục, khôi phục và dừng hay làm tiếp như bước 5",
             "`<#> failed existing test needs a new expectation: <test>; history: <hash> <subject>, <hash> <subject>`",
             "tối đa 3 commit, ngăn bằng `, `",
             "`<#> failed existing test needs a new expectation: <test>; history: no related commit found`",
-            "để session chính xử lý theo `## Quyết định khi bị chặn` của `feature-workflow/blocker-decision.md`",
+            "để session chính xử lý theo `## Blocker decisions` của `feature-workflow/blocker-decision.md`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, code)
@@ -4344,19 +4344,19 @@ class TestVerifyIntegrity(unittest.TestCase):
         for gone in ("Mỗi dòng một agent", "mỗi dòng một agent", "lượt Minor cuối", "Lượt Minor cuối", "chờ lượt cuối"):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, body)
-        resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
-        resume_b3 = resume.split(f"Đang ở {STEPS['code']}:", 1)[1].split(f"Đang ở {STEPS['verify']}:", 1)[0]
-        for token in ("`Batches`", "ghi `done <commit>` vào dòng\n   tương ứng trước", f"Các dòng `todo` còn lại giao cho\n   `{AGENTS['implement']}` mới theo bước 5 của {STEPS['code']}", "giữ lô đã ghi"):
+        resume = read("skills", "feature-workflow", "resume.md").split("\n## Resume\n", 1)[1].split("\n## ", 1)[0]
+        resume_b3 = resume.split(f"At {STEPS['code']}:", 1)[1].split(f"At {STEPS['verify']}:", 1)[0]
+        for token in ("`Batches`", "ghi `done <commit>` vào dòng\n   tương ứng trước", f"Các dòng `todo` còn lại giao cho\n   `{AGENTS['implement']}` mới theo step 5 of {STEPS['code']}", "giữ lô đã ghi"):
             with self.subTest(token=token):
                 self.assertIn(token, resume_b3)
         self.assertLess(resume_b3.index("tương ứng trước"), resume_b3.index("Các dòng `todo` còn lại"))
-        resume_b4 = resume.split(f"Đang ở {STEPS['review']}:", 1)[1].split("\n7. ", 1)[0]
-        for token in ("ghi `done <commit>` vào phát hiện tương ứng trước", "Blocker hoặc Major ghi `failed` thì hỏi người dùng", "Minor `failed` vào \"Skipped Minors\"", "không hỏi", "Các phát hiện còn lại chưa ghi gì", f"như bước 3 của {STEPS['review']}", f"giao cho một `{AGENTS['implement']}` mới"):
+        resume_b4 = resume.split(f"At {STEPS['review']}:", 1)[1].split("\n7. ", 1)[0]
+        for token in ("ghi `done <commit>` vào phát hiện tương ứng trước", "Blocker hoặc Major ghi `failed` thì hỏi người dùng", "Minor `failed` vào \"Skipped Minors\"", "không hỏi", "Các phát hiện còn lại chưa ghi gì", f"như step 3 of {STEPS['review']}", f"giao cho một `{AGENTS['implement']}` mới"):
             with self.subTest(token=token):
                 self.assertIn(token, resume_b4)
         self.assertLess(resume_b4.index("tương ứng trước"), resume_b4.index("Các phát hiện còn lại"))
         after_b4 = " ".join(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0].split())
-        for token in (f"File Ra `01` tới `04` đều `done` và chưa có `{TICKET['verify']}` thì chạy {STEPS['verify']}",):
+        for token in (f"Out file `01` tới `04` đều `done` và chưa có `{TICKET['verify']}` thì chạy {STEPS['verify']}",):
             with self.subTest(token=token):
                 self.assertIn(token, after_b4)
         final = " ".join(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0].split())
@@ -4364,17 +4364,17 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, final)
         evidence_step = " ".join(resume.split("\n7. ", 1)[1].split("\n8. ", 1)[0].split())
-        self.assertIn(f"Đang ở {STEPS['evidence']}: đọc `{TICKET['verify']}`, `{TICKET['review']}` và `{TICKET['evidence']}`", evidence_step)
+        self.assertIn(f"At {STEPS['evidence']}: đọc `{TICKET['verify']}`, `{TICKET['review']}` và `{TICKET['evidence']}`", evidence_step)
 
     def test_feature_workflow_resume_sends_unfixed_findings_without_a_checker(self):
         """Verify resuming B6 records unrecorded fix commits first, never spawns a finding checker, and never re-sends a finding the implementer rejected (#153)."""
-        resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume = read("skills", "feature-workflow", "resume.md").split("\n## Resume\n", 1)[1].split("\n## ", 1)[0]
         resume_b6 = flat(resume.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
         for token in (
             "không spawn agent nào để kiểm phát hiện",
             f"Phát hiện `not fixed: rejected` không bao giờ giao cho `{AGENTS['implement']}`",
-            "chưa có trong `## Rejected findings` (bị ngắt giữa hai lần ghi ở bước 3 của B6) thì chép sang",
-            "Phát hiện `intent change` mà chưa có trạng thái thì xử lý theo bước 5 của `## Quyết định khi bị chặn`",
+            "chưa có trong `## Rejected findings` (bị ngắt giữa hai lần ghi ở step 3 of B6) thì chép sang",
+            "Phát hiện `intent change` mà chưa có trạng thái thì xử lý theo bước 5 của `## Blocker decisions`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, resume_b6)
@@ -4389,14 +4389,14 @@ class TestVerifyIntegrity(unittest.TestCase):
         fix_step = flat(body.split(f"\n## {STEPS['review']}.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0])
         self.assertIn("Minor có file ngoài danh sách đó ghi `not fixed: outside the diff`", fix_step)
         self.assertLess(fix_step.index("not fixed: outside the diff"), fix_step.index("ghi `not fixed: rejected`"))
-        resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume = read("skills", "feature-workflow", "resume.md").split("\n## Resume\n", 1)[1].split("\n## ", 1)[0]
         resume_b4 = flat(resume.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
         self.assertIn("Các phát hiện còn lại chưa ghi gì và không bị bác", resume_b4)
 
     def test_feature_workflow_resume_covers_each_fix_loop_state(self):
         """Verify resuming B6 or B7 handles an interrupted fixer, a finished fix not yet rerun, a red B6 run with no fix yet, a recorded B7 run without a report, and an old-format B7 file."""
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
-        resume = read("skills", "feature-workflow", "resume.md").split("\n## Làm tiếp\n", 1)[1].split("\n## ", 1)[0]
+        resume = read("skills", "feature-workflow", "resume.md").split("\n## Resume\n", 1)[1].split("\n## ", 1)[0]
         verify_step = resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0]
         record = verify_step.index("ghi vào lần sửa tương ứng trước")
         bullets = [" ".join(b.split()) for b in verify_step.split("\n   - ")[1:]]
@@ -4409,7 +4409,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         not_rerun = next(b for b in bullets if b.startswith("Lần sửa đã xong mà chưa chạy lại"))
         self.assertIn(f"chạy lại {STEPS['verify']} bằng một `{AGENTS['verify']}` mới", not_rerun)
         no_fix = next(b for b in bullets if "và chưa có lần sửa" in b)
-        for token in (f"Lần chạy mới nhất trong `{TICKET['verify']}` có lệnh đỏ", "mà `HEAD` của lần chạy đó bằng `HEAD` hiện tại", "sửa theo `Vòng sửa`", "nếu chưa hết giới hạn", "dừng và báo người dùng"):
+        for token in (f"Lần chạy mới nhất trong `{TICKET['verify']}` có lệnh đỏ", "mà `HEAD` của lần chạy đó bằng `HEAD` hiện tại", "sửa theo `Fix loop`", "nếu chưa hết giới hạn", "dừng và báo người dùng"):
             with self.subTest(token=token):
                 self.assertIn(token, no_fix)
         self.assertNotIn(TICKET['evidence'], no_fix)
@@ -4418,11 +4418,11 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(len(final_bullets), 1)
         green = next(b for b in final_bullets if b.startswith(f"Lần chạy {STEPS['evidence']} mới nhất có trạng thái {STEPS['evidence']}"))
         self.assertIn("có `HEAD` bằng `HEAD` hiện tại", green)
-        self.assertIn("sang `Báo cáo cuối`, không chạy lại", green)
+        self.assertIn("sang `Final report`, không chạy lại", green)
         self.assertIn("`no evidence requested` mà người dùng giờ yêu cầu video hay ảnh", green)
         self.assertIn("chạy lại B7 từ bước 2", green)
         self.assertNotIn(AGENTS['evidence'], green)
-        self.assertIn(f"Không rơi vào trường hợp nào ở trên thì chạy {STEPS['evidence']}; bước 1 của {STEPS['evidence']} verify lại khi cần", " ".join(final.split()))
+        self.assertIn(f"Không rơi vào trường hợp nào ở trên thì chạy {STEPS['evidence']}; step 1 of {STEPS['evidence']} verify lại khi cần", " ".join(final.split()))
         self.assertIn(f"Run cũ có `{TICKET['evidence']}` theo khung cũ (bảng trạng thái AC, không có trạng thái {STEPS['evidence']}) thì chạy lại {STEPS['evidence']} theo luật mới", " ".join(final.split()))
 
     def test_readme_describes_batched_implementers_and_one_verify_and_evidence_run(self):
@@ -4475,7 +4475,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify every code-writing step reads the shared comment policy instead of copying it."""
 
         policy = read("skills", "solution-brainstorm", "comment-policy.md")
-        for heading in ("## Mặc định", "## Được giữ (chỉ WHY)", "## Không viết", "## Phạm vi", "## Mức độ khi review"):
+        for heading in ("## Default", "## Kept (WHY only)", "## Do not write", "## Scope", "## Review severity"):
             self.assertIn(heading, policy)
 
         self.assertIn("comment-policy.md", read("skills", "solution-brainstorm", "SKILL.md"))
@@ -4494,22 +4494,22 @@ class TestVerifyIntegrity(unittest.TestCase):
         sections = {
             heading: policy.split(f"\n{heading}\n", 1)[1].split("\n## ", 1)[0]
             for heading in (
-                "## Thay comment WHY",
-                "## Được giữ (chỉ WHY)",
-                "## Phạm vi",
-                "## Mức độ khi review",
-                "## Kiểm máy",
+                "## Replace a WHY comment",
+                "## Kept (WHY only)",
+                "## Scope",
+                "## Review severity",
+                "## Machine check",
             )
         }
 
-        replace = sections["## Thay comment WHY"]
+        replace = sections["## Replace a WHY comment"]
         steps = re.findall(r"(?m)^(\d+)\. (.*)$", replace)
         self.assertEqual([number for number, _ in steps], ["1", "2", "3"])
         for (_, text), token in zip(steps, ("tên", "test fail", "commit message")):
             with self.subTest(token=token):
                 self.assertIn(token, text)
 
-        kept = sections["## Được giữ (chỉ WHY)"]
+        kept = sections["## Kept (WHY only)"]
         items = re.findall(r"(?m)^- ", kept)
         self.assertEqual(len(items), 6)
         for token in (
@@ -4527,14 +4527,14 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertNotIn(token, kept)
 
-        scope = flat(sections["## Phạm vi"])
+        scope = flat(sections["## Scope"])
         self.assertIn("comment có sẵn trong mọi function/block mà diff đổi", scope)
         self.assertIn("không còn đúng", scope)
 
-        severity = sections["## Mức độ khi review"]
+        severity = sections["## Review severity"]
         self.assertRegex(severity, r"(?m)^\| Major \| .*stale.*code bị đổi")
 
-        machine = flat(sections["## Kiểm máy"])
+        machine = flat(sections["## Machine check"])
         self.assertIn("`comment-check.sh`", machine)
         self.assertIn("`BASE..HEAD`", machine)
 

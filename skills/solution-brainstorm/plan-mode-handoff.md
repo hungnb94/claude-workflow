@@ -1,4 +1,4 @@
-# Chuyển tiếp ở plan mode
+# Handoff in plan mode
 
 Nguồn duy nhất của luật "chọn bước kế khi session ở plan mode". Đọc bởi `requirements-interview` và
 `solution-brainstorm` khi chạy riêng, trước khi trình khối `Chuyển tiếp`. Sửa luật ở đây, không chép lại vào skill.
@@ -9,7 +9,7 @@ Plan mode đòi mỗi lượt kết thúc bằng `AskUserQuestion` hoặc `ExitP
 phải là kế hoạch để duyệt: người dùng còn phải chọn bước kế. Vì vậy, trước khi người dùng chọn, không gọi
 `ExitPlanMode` và không ghi plan file.
 
-## Hỏi bước kế
+## Ask for the next step
 
 1. In đủ bản tóm tắt hoặc output brainstorm trong chat trước, trừ khối `Chuyển tiếp`.
 2. Trong cùng lượt, gọi `AskUserQuestion` với một câu hỏi, chọn một. Mỗi bước của khối `Chuyển tiếp` là một lựa chọn,
@@ -21,7 +21,7 @@ phải là kế hoạch để duyệt: người dùng còn phải chọn bước
 3. Không có `AskUserQuestion` trong session: in khối `Chuyển tiếp` dạng chữ rồi dừng chờ trả lời, vẫn không gọi
    `ExitPlanMode`.
 
-## Sau câu trả lời
+## After the answer
 
 - Người dùng chọn: làm bước đã chọn ngay trong lượt đó, theo luật của skill cho bước đó. Trả lời tự do cũng theo luật
   của skill. Bước kế tự lo plan file và `ExitPlanMode` của nó.

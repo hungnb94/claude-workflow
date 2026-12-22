@@ -22,14 +22,14 @@
    - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
    - `DESIGN`: đường dẫn tuyệt đối tới `03-plan.md` kèm heading `## Design`.
    - `STANDARDS`: các đường dẫn trong `Applied standards`, hoặc `none`.
-   - `COMMENT_POLICY`: `<Base directory của skill này>/../solution-brainstorm/comment-policy.md`.
-   - `COMMIT_STYLE`: `<Base directory của skill này>/../atomic-commit/SKILL.md`.
-   - `LEGACY_RULES`: `<Base directory của skill này>/../legacy-refactoring/SKILL.md`.
+   - `COMMENT_POLICY`: `<Base directory of this skill>/../solution-brainstorm/comment-policy.md`.
+   - `COMMIT_STYLE`: `<Base directory of this skill>/../atomic-commit/SKILL.md`.
+   - `LEGACY_RULES`: `<Base directory of this skill>/../legacy-refactoring/SKILL.md`.
    - `STORY_BASE`: `BASE` trong `04-implementation.md`.
 
    Agent làm lần lượt từng dòng: viết test của dòng trước rồi code nếu repo có test, không chạy test,
    build hay lint nào (test đã viết chạy lần đầu ở B5), tự commit dòng đó (chỉ `git add -- <file>`, không
-   `--no-verify`), rồi sang dòng sau. Commit có thể chứa test đỏ cho tới khi B5 và `Vòng sửa` sửa.
+   `--no-verify`), rồi sang dòng sau. Commit có thể chứa test đỏ cho tới khi B5 và `Fix loop` sửa.
 6. Agent trả về thì ghi ngay từng dòng trong `Step table` theo đúng dòng agent trả: `<#> done <hash>` ghi
    `done <commit>`, `<#> failed <reason>` ghi `failed <reason>`, `<#> todo` giữ `todo`. `<commit>` chép
    nguyên `<hash>`, kể cả dạng `<refactor-hash>+<hash>` của mục có commit `refactor` riêng; `<lý do>`
@@ -43,9 +43,9 @@
    Có dòng `failed` hoặc agent trả `error`: dừng, không chạy lô sau, báo người dùng lỗi và những gì đã thử.
    Riêng dòng `failed existing test needs a new expectation: <test>` và dòng
    `failed cannot enter the test harness: <file or area>`:
-   xử lý theo `## Quyết định khi bị chặn` của `blocker-decision.md` trước khi hỏi người dùng.
+   xử lý theo `## Blocker decisions` của `blocker-decision.md` trước khi hỏi người dùng.
    Người dùng chọn sửa tại chỗ tối thiểu cho vùng đó thì ghi dòng `In-place fix agreed: <file or area>` vào
-   `Decisions` của `01-requirements.md`, rồi giao lại như bước 3 của `## Quyết định khi bị chặn` của
+   `Decisions` của `01-requirements.md`, rồi giao lại như bước 3 của `## Blocker decisions` của
    `blocker-decision.md`; không chọn thì dừng.
 7. Mọi dòng đã `done`: ghi `Status: done`. B4 không kiểm diff và không spawn agent kiểm nào: test bị xoá,
    skip hay nới lỏng và file nằm ngoài yêu cầu do `fw-6-review` bắt ở B6, vì nó review cả `BASE..HEAD`. B4 không chạy

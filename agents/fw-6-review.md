@@ -52,7 +52,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
      Blocker khi nó làm một acceptance criterion không đạt.
    - Bug: edge case, lỗi, null, đồng thời, và hồi quy ở những nơi gọi cũ.
    - Test: hành vi mới có test; không test hay assertion nào bị xoá, nới lỏng hay skip, trừ test xoá đúng ngoại lệ ở
-     `## Đường cũ bị thay` của `legacy-refactoring` (kiểm từng test bị xoá theo điều kiện của mục đó). Thay đổi theo
+     `## Replaced paths` của `legacy-refactoring` (kiểm từng test bị xoá theo điều kiện của mục đó). Thay đổi theo
      một dòng `Auto-decided by brainstorm` của `REQUIREMENTS` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không tính là nới
      lỏng khi trường hợp được guard vẫn bị bắt, và phải đúng phương án của dòng đó. Test nhánh này thêm (không có ở
      `git show BASE:<file>`) phải khớp AC của `REQUIREMENTS` khi là test tính năng, hoặc khớp hành vi ở `BASE` khi
@@ -63,13 +63,13 @@ Thiếu input nào thì báo thiếu gì và dừng.
      với code đã có trong repo (grep theo tên, từ đồng nghĩa và kiểu dữ liệu; dẫn file:line của bản có
      sẵn); build thêm lên code lệch chuẩn hoặc lẫn trách nhiệm mà không refactor phần chạm tới; vá
      triệu chứng thay vì sửa nguyên nhân gốc; đường code bị thay còn lại mà grep tên và literal không còn
-     tham chiếu theo quy tắc đếm (`## Đường cũ bị thay` của `legacy-refactoring`).
+     tham chiếu theo quy tắc đếm (`## Replaced paths` của `legacy-refactoring`).
    - Boy Scout: theo `## Boy Scout` của `legacy-refactoring`: commit tính năng sửa file có sẵn (trừ config
      thuần) mà không có commit `refactor` đứng trước và body không có `no improvement: <reason>`.
    - Comment: chạy `sh <COMMENT_CHECK> <BASE>` và dùng output làm danh sách comment được thêm, đánh giá
-     từng dòng theo `COMMENT_POLICY`, mức theo `Mức độ khi review` của nó. Script exit 2 thì ghi lý do
+     từng dòng theo `COMMENT_POLICY`, mức theo `Review severity` của nó. Script exit 2 thì ghi lý do
      và tự dò comment được thêm trong diff. Ngoài các dòng đó, đọc comment có sẵn trong function/block bị
-     đổi theo mục `Phạm vi` của `COMMENT_POLICY`.
+     đổi theo mục `Scope` của `COMMENT_POLICY`.
    - Vi phạm chuẩn trong `STANDARDS`, luật bắt buộc trước; quy ước dự án thắng chuẩn. Bỏ qua khi
      `STANDARDS` là `none`.
    - Commit trộn nhiều loại thay đổi khác nhau.

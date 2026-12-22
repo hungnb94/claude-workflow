@@ -32,7 +32,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
 </inputs>
 
 <steps>
-1. Đọc `REQUIREMENTS`, kể cả `Decisions`. Tra history: với `test`, chạy `git log -S '<code hoặc literal chính>'`
+1. Đọc `REQUIREMENTS`, kể cả `Decisions`. Tra history: với `test`, chạy `git log -S '<main code or literal>'`
    và/hoặc `git log -L <range>:<file>` trên code bị test và trên test; với `area` và `intent`, `git log -L`
    và/hoặc `git log -S` trên vùng đó (với `intent`: vùng phát hiện chỉ tới). Giữ hash + subject của tối đa 3
    commit, hoặc "no related commit found".

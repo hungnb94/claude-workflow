@@ -3,7 +3,7 @@ name: android-standards
 description: Android and Kotlin coding standards for coroutines, Flow, Clean Architecture, MVVM, Hilt, Compose, testing, and Java to Kotlin migration. Use when writing, reviewing, or planning Android code in Kotlin or Java, when the user asks for "chuẩn Android" or Android best practice, or when a workflow names it as platform standards. Do not use for shared KMP code (use kmp-standards) or non-Android code.
 ---
 
-# Chuẩn Android/Kotlin
+# Android/Kotlin standards
 
 Chuẩn để viết, lên phương án và review code Android/Kotlin. Mọi ví dụ là minh hoạ generic, không gắn với
 tên module, lớp hay pattern của một dự án cụ thể.
@@ -12,7 +12,7 @@ Quy ước **đã chốt** của dự án đang mở thắng (`AGENTS.md`, `CLAU
 rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì theo dự án và nói rõ điều đó; không tự
 đổi quy ước dự án. Dự án chưa chốt điểm nào thì dùng chuẩn này làm mặc định.
 
-## Luật bắt buộc
+## Mandatory rules
 
 - Chỉ áp cho code mới và code task đang chạm. Không sửa code không liên quan, không migrate hàng loạt
   code Java chưa đụng tới.
@@ -24,7 +24,7 @@ rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì
   Interface đếm theo implementation, không theo consumer (luật interface ở mục SOLID).
 - Mỗi commit một thay đổi nhỏ; test không tính vào độ lớn thay đổi.
 
-## Đọc thêm khi cần
+## Read when needed
 
 | Task | Đọc |
 |---|---|
@@ -56,7 +56,7 @@ rồi tới chuẩn này, rồi tới best practice chung. Khi mâu thuẫn thì
 - Đặt tên hàm trả stream dạng `get{Model}Stream(): Flow<Model>`
   khi cần phân biệt rõ với hàm one-shot (`get{Model}(): Model`) cùng tên gốc. [11]
 
-## SOLID (áp dụng chọn lọc)
+## SOLID (applied selectively)
 
 - Áp dụng tăng dần, có chọn lọc - không áp cứng cả 5 nguyên tắc lên mọi class;
   bắt đầu từ chỗ đau nhất (một interface quá lớn, một phụ thuộc khó test). [14]

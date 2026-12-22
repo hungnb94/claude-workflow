@@ -3,7 +3,7 @@ name: kmp-standards
 description: Kotlin Multiplatform (KMP) coding standards for source sets, expect/actual, Gradle, coroutines across targets, performance, and tests. Use when writing, reviewing, or planning code in a KMP project, when the user asks for "chuẩn KMP" or KMP best practice, or when a workflow names it as platform standards. Do not use for an Android-only app without the multiplatform plugin (use android-standards).
 ---
 
-# Chuẩn Kotlin Multiplatform
+# Kotlin Multiplatform standards
 
 Chuẩn để viết, lên phương án và review code Kotlin Multiplatform. Mọi ví dụ (interface `Clock`, tên
 plugin, tên module...) là minh hoạ generic, không gắn với module, lớp hay target của một dự án cụ thể.
@@ -13,13 +13,13 @@ trúc), rồi tới chuẩn này, rồi tới best practice chung của cộng �
 theo dự án và nói rõ điều đó; không tự đổi quy ước dự án. Dự án chưa chốt điểm nào thì dùng chuẩn này
 làm mặc định.
 
-## Luật bắt buộc
+## Mandatory rules
 
 - Chỉ áp cho code mới và code task đang chạm. Không tái cấu trúc module hay source set hàng loạt.
 - Tách module `shared` khỏi app module (liên quan AGP 9) chỉ là gợi ý cho dự án khởi tạo mới; không bắt
   dự án đã chốt cấu trúc khác phải migrate.
 
-## Đọc thêm khi cần
+## Read when needed
 
 | Task | Đọc |
 |---|---|

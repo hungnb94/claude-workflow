@@ -595,18 +595,18 @@ def check_return_frame(repo_root: Path) -> bool:
     return all_valid
 
 
-COORDINATOR_HEADING = "## Session chính là coordinator"
+COORDINATOR_HEADING = "## The main session is the coordinator"
 COORDINATOR_LINK = "[`coordinator.md`](coordinator.md) (`${CLAUDE_SKILL_DIR}/coordinator.md`)"
 COORDINATOR_RULES = (
-    "chỉ hỏi người dùng, giao việc cho subagent, ghi trạng thái trong `DIR` và báo cáo",
+    "only asks the user, hands work to subagents, records state in `DIR`, and reports",
     "`git status --porcelain`",
     "`git log --oneline`",
     "`git diff --name-only`",
-    "không đọc source",
-    "không đọc nội dung `git diff`",
-    "không sửa code",
-    "không chạy build hay test",
-    "không nạp skill chuẩn",
+    "does not read source",
+    "does not read `git diff` content",
+    "does not edit code",
+    "does not run builds or tests",
+    "does not load standards skills",
 )
 
 

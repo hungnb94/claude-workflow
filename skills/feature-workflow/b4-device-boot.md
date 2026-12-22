@@ -1,9 +1,9 @@
-# Boot thiết bị sớm
+# Early device boot
 
 Đọc bởi B4 của `/feature-workflow` ngay sau khi có nhánh. Emulator hay simulator cold boot mất vài phút; boot chạy
 nền từ B4 thì tới B7 thiết bị đã sẵn sàng thay vì bắt `fw-7-evidence` chờ (issue #92).
 
-## Khi nào boot
+## When to boot
 
 - Chỉ khi `UI evidence` khác `none` (trường thiếu tính là `none`), `UI` là Android hoặc iOS và
   `Run environment` ghi emulator hoặc simulator kèm tên AVD hay simulator.
@@ -13,7 +13,7 @@ nền từ B4 thì tới B7 thiết bị đã sẵn sàng thay vì bắt `fw-7-e
 - Làm lại B4 mà `04-implementation.md` đã có dòng `Device`: giữ dòng đó, không boot lại; `fw-7-evidence` tự
   kiểm thiết bị còn online.
 
-## Cách boot
+## How to boot
 
 1. Thiết bị đó đã chạy (`adb devices` có emulator, `xcrun simctl list devices booted` có simulator): chỉ ghi id,
    không boot.
@@ -23,7 +23,7 @@ nền từ B4 thì tới B7 thiết bị đã sẵn sàng thay vì bắt `fw-7-e
      `emulator-<port>`), rồi `adb -s emulator-<port> wait-for-device` và chờ tới khi `sys.boot_completed` là `1`.
    - iOS: `xcrun simctl boot <udid>`, rồi `xcrun simctl bootstatus <udid>`; id là `<udid>`.
 3. Nhớ id và giờ bắt đầu (`date +%H:%M:%S`), rồi ghi dòng `Device: <id>, boot <start time>` ngay dưới dòng `BASE`,
-   cùng lúc với `BASE` ở bước 4 của B4, khi ghi `04-implementation.md` lần đầu (`${CLAUDE_SKILL_DIR}/b4-code.md`); thiết
+   cùng lúc với `BASE` ở step 4 of B4, khi ghi `04-implementation.md` lần đầu (`${CLAUDE_SKILL_DIR}/b4-code.md`); thiết
    bị đã chạy ở bước 1 thì
    `Device: <id>, already running`. Lệnh nền báo xong thì thêm `ready after <s>s` vào cuối dòng đó (báo trước khi file
    có

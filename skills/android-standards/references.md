@@ -1,4 +1,4 @@
-# Nguồn tham chiếu
+# References
 
 Read by `android-standards` khi cần nguồn của một luật. Số thứ tự khớp với `[n]` trong `SKILL.md` và `migration.md`.
 
