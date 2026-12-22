@@ -254,7 +254,7 @@ After B7, even if B6 fixed nothing, report:
 - Remaining Blocker or Major findings (rejected ones do not count).
 - Skipped Minors: Minor `failed` and `not fixed` in `## Findings` of `06-review.md`, except `not fixed: rejected`.
 - "Rejected findings": the lines of `## Rejected findings` of `06-review.md`, with the rejecting evidence, and
-  "Findings with missing evidence": the `missing evidence` rows of `## Findings`, with status; both to be checked.
+  "Findings with missing evidence": the `missing evidence` rows of `## Findings`, with status; both for the user to check.
 - `Follow-up work`; `Improvements` (the `## Improvements` lines of `04-implementation.md`, `06-review.md` and the fix
   rounds of `05-verify.md`, one per improvement).
 - The `intent change: <option> (user's pick)` lines, the `DIR` path, and `git push -u origin <branch>` for the user to
