@@ -33,7 +33,7 @@ Read by `/feature-workflow` when entering B6.
    `| # | Severity | file:line | Problem | Evidence against |` (the agent's reason and evidence), and go on
    without asking the user; a rejected finding does not count as a remaining Blocker or Major.
    Copy the agent's `Improvements` block into section `## Improvements` of `06-review.md`, and each of its
-   `Follow-up work` lines (keep the `[outdated]` tag) into section `## Follow-up work` of `06-review.md`.
+   `Follow-up work` lines verbatim (keep the `[outdated]` tag) into section `## Follow-up work` of `06-review.md`.
    A Blocker or Major
    `failed`: stop and ask the user to redo or stop, except for reason `failed cannot enter the test harness` or
    `failed existing test needs a new expectation`: do not ask that, follow `## Blocker decisions` of
