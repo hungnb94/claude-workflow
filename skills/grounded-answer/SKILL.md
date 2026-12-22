@@ -1,6 +1,6 @@
 ---
 name: grounded-answer
-description: Answers questions only from documents (files, the current directory, or a connector such as Google Drive or Confluence), labeling each point answered with a quote, uncertain, or unknown, keeping outside knowledge separate. Use for /grounded-answer or for no-invention answers from docs, specs, policies, or wikis. Do not use for general knowledge, writing, editing, or summarizing whole docs, or debugging.
+description: Answers questions only from documents (files, the current directory, or a connector such as Google Drive or Confluence), labeling each point answered with a quote, uncertain, or unknown, with outside knowledge separate. Use for /grounded-answer or no-invention answers from docs, specs, policies, or wikis. Do not use for general knowledge, writing, editing, or summarizing whole docs, or debugging.
 argument-hint: "[file | folder | connector] <question>"
 disable-model-invocation: true
 ---
