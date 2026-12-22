@@ -1,7 +1,7 @@
 # Interview questions
 
-Đọc bởi `requirements-interview` trước câu hỏi đầu tiên. Con số, luật lựa chọn và khung câu hỏi của cuộc phỏng
-vấn chỉ nằm ở đây; sửa ở đây, không chép vào `SKILL.md`.
+Read by `requirements-interview` before the first question. Counts, choice rules and question frame live only here;
+do not copy them into `SKILL.md`.
 
 Write the question cards, the column headers, the answer syntax line, and the `Handoff` block in
 the user's language. Keep `Q1`, `T1`, `(a)`,
@@ -9,75 +9,74 @@ the user's language. Keep `Q1`, `T1`, `(a)`,
 
 ## Counts
 
-- 6 lựa chọn mỗi câu.
-- Chỉ được 2 lựa chọn khi câu thật sự chỉ có 2 lựa chọn, và phải nói vì sao ngay trong câu.
-- Tối đa 5 câu mỗi vòng.
+- 6 choices per question.
+- 2 choices only when the question truly has just 2; it must say why.
+- At most 5 questions per round.
 
 ## Required branches
 
-Mỗi story đi qua đủ 7 nhánh sau, kể cả khi story trông nhỏ:
+Every story, however small-looking, goes through all 7 branches:
 
-1. Luồng chính: người dùng làm gì và thấy gì khi mọi thứ chạy đúng.
-2. Trường hợp biên: giá trị rỗng, rất lớn, rất nhiều, lần đầu dùng, thao tác lặp lại.
-3. Lỗi và trạng thái rỗng: mất mạng, server lỗi, không có dữ liệu, thao tác bị huỷ giữa chừng.
-4. Quyền hoặc người dùng khác: ai được thấy hay làm gì, nhiều người hoặc nhiều thiết bị cùng lúc.
-5. Dữ liệu cũ và tương thích: dữ liệu, cấu hình hay phiên bản đang có thì sao sau khi đổi.
-6. Out of scope: phần nào cố ý không làm trong story này.
-7. Cách đo thành công: dấu hiệu nào cho biết story đã xong và đúng.
+1. Main flow: what the user does and sees when all goes right.
+2. Edge cases: empty, huge or very many values, first use, repeated actions.
+3. Errors and empty states: no network, server error, no data, action cancelled midway.
+4. Permissions or other users: who may see or do what, several people or devices at once.
+5. Existing data and compatibility: what becomes of current data, config or versions.
+6. Out of scope: what this story deliberately leaves out.
+7. Measuring success: what shows the story is done and right.
 
-Mỗi nhánh đóng bằng đúng một cách:
+Each branch closes in exactly one way:
 
-- Tự tra code trả lời được: ghi điều tra được kèm file:line vào khối `Looked up`.
-- Người dùng phải quyết định: hỏi bằng một câu theo `## Question card`.
-- Story không chạm nhánh đó: ghi `not applicable: <reason>`.
+- Code lookup answers it: record the finding with file:line in the `Looked up` block.
+- The user must decide: ask one question per `## Question card`.
+- The story does not touch it: record `not applicable: <reason>`.
 
 ## Choice rules
 
-- Các lựa chọn khác nhau về hướng, không chỉ về mức. Sáu điểm trên cùng một trục (gọn hơn, bền hơn) chỉ
-  nhìn một khung hẹp và hay bỏ sót lựa chọn tốt nhất.
-- Luôn có ít nhất 1 lựa chọn theo chuẩn đã đọc (chuẩn nền tảng và convention của repo). Hàng đó ghi rõ
-  nó theo chuẩn hay convention nào (tên chuẩn hoặc file:line).
-- Luôn có ít nhất 1 lựa chọn ngoài khung: đặt lại vấn đề, tách story, không làm, hoặc hướng khác hẳn
-  cách câu hỏi đang đặt. Lựa chọn ngoài khung trả lời khác câu hỏi đang đặt, không phải thêm một biến
-  thể của cùng câu trả lời.
-- Hai luật "ít nhất 1" trên áp dụng cho câu 6 lựa chọn. Câu chỉ có 2 lựa chọn thì một trong hai là
-  lựa chọn theo chuẩn, và câu đó nói vì sao không có hướng ngoài khung.
-- Không có hai lựa chọn chỉ khác nhau ở chi tiết. Hai hàng chỉ khác nhau ở một chi tiết người dùng thấy
-  (một dòng in, một nhãn, một tên cột) là cùng một hướng: gộp lại và tìm một hướng khác; và không có
-  hai hàng cùng nội dung ở cột What the user sees.
-- Mỗi hàng tự đứng được: không ô nào mô tả bằng tham chiếu tới hàng khác ("Như (x)", "giống (x)").
-- Lựa chọn nói về yêu cầu (người dùng thấy gì, làm tới đâu), không về cách code: việc đó của
-  `solution-brainstorm`. Câu mà các lựa chọn chỉ khác nhau ở cách code thì không hỏi ở đây.
-- Lựa chọn của mọi câu chỉ hiện dưới dạng bảng 5 cột
-  `Choice | Level | What the user sees | Impact on code and bug risk | When to choose`, kể cả câu 2 lựa chọn và câu
-  viết lại sau `<question>?`; không viết lựa chọn thành bullet hay văn xuôi.
-- Hàng xếp theo Level từ Low tới High, kể cả hàng ngoài khung. Level là phạm vi và công sức của lựa chọn:
-  Low, Mid hoặc High.
-- Đúng 1 hàng có ⭐, là lựa chọn trong dòng `➡️ Suggestion`.
+- Choices differ in direction, not just degree. Six points on one axis (leaner, sturdier) often miss
+  the best choice.
+- Always at least 1 choice following the standards read (platform standards and repo conventions). That row names the
+  standard or convention it follows (standard name or file:line).
+- Always at least 1 out-of-frame choice: reframe the problem, split the story, do nothing, or a direction unlike the
+  way the question is posed. It answers a different question, not one more variant of the same answer.
+- The two "at least 1" rules apply to 6-choice questions. With only 2 choices, one of them follows the standards, and
+  the question says why there is no out-of-frame direction.
+- No two choices differing only in detail. Two rows differing only in one detail the user sees (a printed line, a
+  label, a column name) are one direction: merge them and find another; no two rows with the same content in column
+  What the user sees.
+- Each row stands alone: no cell describes by referring to another row ("Like (x)", "same as (x)").
+- Choices are about requirements (what users see, how far to go), not code: that is `solution-brainstorm`'s
+  job. Do not ask a question whose choices differ only in code.
+- Choices of every question appear only as the 5-column table
+  `Choice | Level | What the user sees | Impact on code and bug risk | When to choose`, including 2-choice questions
+  and questions rewritten after `<question>?`; never as bullets or prose.
+- Rows go by Level from Low to High, including the out-of-frame row. Level is the choice's scope and effort: Low, Mid
+  or High.
+- Exactly 1 row has ⭐, the choice in the `➡️ Suggestion` line.
 
 ## Question card
 
-Mỗi câu đủ để trả lời mà không phải đi tìm thêm thông tin. Người trả lời có thể mới vào dự án, chưa biết bối
-cảnh và gần như không biết gì về code, nên viết bằng lời thường.
+Each question is answerable without hunting for more. The answerer may be new to the project, knowing little code,
+so write plainly.
 
-Mỗi vòng mở đầu bằng khối `Looked up`, một lần, trước câu đầu tiên: những gì bạn tự trả lời từ code trong vòng này, để
-người dùng gạt đi nếu sai. Vòng không tự trả lời được gì thì bỏ khối này.
+Each round opens with one `Looked up` block before the first question: what you answered from code this round, to be
+overruled if wrong. Nothing looked up: drop the block.
 
 ```markdown
 🔎 **Looked up** (say so if one is wrong, like `T2 wrong: ...`)
 
-- T1: <điều tra được, bằng lời thường> (<file:line>)
+- T1: <finding, in plain words> (<file:line>)
 ```
 
-Sau khối `Looked up` (nếu có) là Q1 ngay, không có bảng tóm tắt các câu.
+After the `Looked up` block (if any) comes Q1 directly, with no summary table of questions.
 
 ```markdown
-❓ **Q1** - **<tiêu đề>**
+❓ **Q1** - **<title>**
 
-- Decision to settle: <một câu>
-- Why it matters: chọn sai thì người dùng thấy hỏng gì
-- Context: <1-2 câu cho người mới vào dự án: story hay tính năng này là gì, ai dùng, vì sao đổi>; <1-2 câu lời
-  thường tả cái người dùng thấy hôm nay>; phần nào của hệ thống, hiện đang chạy ra sao (dẫn file:line hoặc màn hình).
+- Decision to settle: <one sentence>
+- Why it matters: what the user sees break on a wrong choice
+- Context: <1-2 sentences for a newcomer: what this story or feature is, who uses it, why change>; <1-2 plain
+  sentences on what the user sees today>; which part of the system, how it runs now (cite file:line or screen).
 
 | Choice | Level | What the user sees | Impact on code and bug risk | When to choose |
 |---|---|---|---|---|
@@ -91,48 +90,47 @@ Sau khối `Looked up` (nếu có) là Q1 ngay, không có bảng tóm tắt cá
 ➡️ Suggestion: <choice>, because <reason>.
 ```
 
-⭐ đặt ở hàng được đề xuất, hàng nào cũng được; khung đặt nó ở (c) chỉ làm ví dụ. Số hàng ở mỗi Level tuỳ
-câu, không cần đều.
+Put ⭐ on the recommended row, any row; (c) is only an example. Rows per Level vary by
+question, not necessarily even.
 
-Luật lời thường: mỗi thuật ngữ dự án (class, module, flag, tên màn hình) giải thích ở lần đầu xuất hiện hoặc thay bằng
-cái người dùng thấy. Mỗi ô trong bảng chỉ nói một ý, ngắn. Trong bảng, cột `What the user sees` bắt buộc có ví dụ cụ
-thể (màn hình, giá trị hoặc kịch bản).
+Plain words: explain each project term (class, module, flag, screen name) on first use or replace it with what the user
+sees. Each cell says one thing, briefly. Column `What the user sees` must give a concrete example (screen, value
+or scenario).
 
-Câu chỉ có 2 lựa chọn thì bảng có 2 hàng (a), (b), và dòng `Decision to settle` nói vì sao chỉ có 2.
+With only 2 choices the table has 2 rows (a), (b), and `Decision to settle` says why only 2.
 
-Trước khi gửi vòng, soát từng câu theo các luật ở `## Choice rules` và khung card trên, rồi soát thêm: card còn
-thuật ngữ dự án chưa giải thích, người mới vào dự án đọc card mà không trả lời được, hoặc người mới không phân biệt
-được các lựa chọn, hoặc lựa chọn không hiện dưới dạng bảng, thì viết lại câu đó.
+Before sending a round, check each question against `## Choice rules` and the card frame above, then also: if a card
+has an unexplained project term, a newcomer could not answer it or tell the choices apart, or the choices are not in a
+table, rewrite that question.
 
 ## Answer
 
-Ghi cú pháp trả lời một lần mỗi vòng, sau câu cuối của vòng, không lặp trong từng câu:
+State the answer syntax once per round, after the last question, not per question:
 
 ```markdown
-Answer: `yes` (take every suggestion), `<question><letter>` như `1c 2a` (chọn theo câu), `<question>?` như `2?`
-(chưa hiểu, giải thích thêm), hoặc trả lời tự do.
+Answer: `yes` (take every suggestion), `<question><letter>` like `1c 2a` (pick per question), `<question>?` like `2?`
+(not clear, explain more), or answer freely.
 ```
 
-Câu có `<question>?` được viết lại đơn giản hơn, không lặp nguyên văn, lựa chọn vẫn là bảng 5 cột, rồi hỏi lại ở
-vòng sau.
+A `<question>?` question is rewritten more simply, not verbatim, still a 5-column table, and asked next round.
 
 ## Handoff
 
-Chỉ dùng khi chạy riêng. Bản tóm tắt kết thúc bằng khối này, để người dùng xác nhận và chọn bước kế trong một lượt:
+Only when run alone. The summary ends with this block, to confirm and pick the next step at once:
 
 ```markdown
 Pick one to go on:
 
-- `1`: xác nhận rồi chạy `solution-brainstorm` (xem và so các cách làm, chưa code)
-- `2`: xác nhận rồi chạy `feature-workflow` (làm trọn quy trình tới commit local)
-- `3`: xác nhận rồi implement trực tiếp trong session này
-- `4`: sửa yêu cầu hoặc grill thêm
+- `1`: confirm, then run `solution-brainstorm` (see and compare approaches, no code yet)
+- `2`: confirm, then run `feature-workflow` (the whole process up to local commits)
+- `3`: confirm, then implement directly in this session
+- `4`: change the requirements or grill more
 
 Or answer freely.
 ```
 
-Đúng 1 lựa chọn trong `1`, `2`, `3` có ⭐ ngay sau số, kèm lý do một câu trên cùng dòng:
+Exactly 1 of `1`, `2`, `3` has ⭐ right after the number, with a one-sentence reason on its line:
 
-- `3` khi thay đổi nhỏ và cách làm đã rõ.
-- `1` khi còn nhiều cách giải đáng so trước khi code.
-- `2` còn lại.
+- `3` when the change is small and the approach is clear.
+- `1` when several solutions are worth comparing before coding.
+- `2` otherwise.
