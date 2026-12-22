@@ -3630,7 +3630,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "do not use `wait -n`",
             "wait for all builds to finish before recording",
             "`git worktree remove` each worktree when done, even on error",
-            "App already installed: use it",
+            "The app build to record is already installed: use it",
             "even once, do every build in a worktree",
         ):
             with self.subTest(token=token):

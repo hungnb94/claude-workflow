@@ -48,7 +48,7 @@ If a required input is missing, say what is missing and stop.
      image `xcrun simctl io booted screenshot <f>.png`.
    - Web: video Playwright `recordVideo`; image Playwright `page.screenshot`.
    - CLI/TUI: video `asciinema rec <f>.cast` or `script <f>.txt`; image: terminal output as `<f>.txt`.
-4. App already installed: use it. If it must be built, even once, do every build in
+4. The app build to record is already installed: use it. If it must be built, even once, do every build in
    a worktree: each variant in its own git worktree outside the repo (`mktemp -d`,
    `git worktree add --detach`), named with prefix `fw6-build.` (`mktemp -d -t fw6-build.XXXXXX`). Before the first
    build, clean up worktrees an interrupted run left (they may hold copied keystores or `.env`): for every
