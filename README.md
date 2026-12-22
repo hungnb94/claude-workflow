@@ -93,7 +93,7 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
 3. **B3 Plan**: a fresh `fw-3-plan` picks the option and writes the step table in `03-plan.md`, and B3 ends there.
    No agent reviews the plan: B6 reviews the diff against the acceptance criteria.
 4. **B4 Code**: one fresh `fw-4-implement` codes the step table test first,
-   one commit per row (about 9 rows per batch by default, more batches only when a batch is too heavy on context,
+   one commit per row (1 batch for a small or medium story; for a large one, 1 batch per 18 rows, rounded up, at most 3;
    batches run one after another). It runs no test, build, or lint: the tests it writes first run in B5.
    No diff check runs here: the B6 reviewer reads the whole `BASE..HEAD`.
 5. **B5 Verify**: a fresh `fw-5-verify` runs every build and test command once;

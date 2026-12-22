@@ -47,16 +47,25 @@ If an input is missing, say what is missing and stop.
    - a `## Design` section if `SOLUTION` lacks the option's detail (layers/files, skeleton);
    - `## Step table` with columns `| # | Goal | Expected files | Batch | Status |`, one row per change per commit,
      status `todo`; every AC has at least one row; a row changing behaviour an existing test checks names it;
-   - batch the rows in the `Batch` column and the `Batches` line (`Batches: <n> - <reason>`). Default batch count =
-     rows / 9 rounded to the nearest integer, at least 1: 9-13 rows give 1 batch, 14 rows give 2 batches of 7,
-     18 rows give 2 of 9. Under 9 rows is 1 batch; do not split or merge rows to reach 9: each row stays one change
-     per commit. Spread rows evenly across batches; rows that depend on each other or share a file go in the same
-     or an earlier batch. Only raise the batch count, never lower it, when a batch is estimated too heavy on
-     context (many files to read, long standards); then `<reason>` names the source of that weight. No cap on
-     batch count;
+   - batch the rows in the `Batch` column and the `Batches` line (`Batches: <n> - <reason>`); `<reason>` names the
+     story size and the row count. Take the batch count from `<batch-count>`. Do not split or merge rows to change it:
+     each row stays one change per commit. Spread rows evenly across batches; rows that depend on each other or share
+     a file go in the same or an earlier batch;
    - `## Follow-up work`: out-of-scope work found while planning, not done.
    `Batches`, `Step table` and `Follow-up work` follow the frame in `<plan-frame>`.
 </steps>
+
+<batch-count>
+By the `Story size` of `REQUIREMENTS`:
+
+| Story size | Step rows | Batches |
+|---|---|---|
+| small, medium | any | 1 |
+| large | 1-18 | 1 |
+| large | 19-36 | 2 |
+| large | 37 or more | 3 |
+
+</batch-count>
 
 <plan-frame>
 
