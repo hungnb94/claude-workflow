@@ -1537,10 +1537,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify plan-mode.md keeps B1-B3 in the plan file, gates on ExitPlanMode, then writes DIR and goes to B4."""
         plan_mode = flat(read("skills", "feature-workflow", "plan-mode.md"))
         for needle in ("`PLAN_FILE`", "`ExitPlanMode`", "`RETURN: text`", "`## 01-requirements.md`",
-                       "`## 02-solution.md`", "`## 03-plan.md`", "kể cả `auto pilot`", "Không tạo nhánh"):
+                       "`## 02-solution.md`", "`## 03-plan.md`", "even with `auto pilot`", "Create no branch"):
             with self.subTest(needle=needle):
                 self.assertIn(needle, plan_mode)
-        self.assertLess(plan_mode.index("`ExitPlanMode`"), plan_mode.index("sang B4"))
+        self.assertLess(plan_mode.index("`ExitPlanMode`"), plan_mode.index("go to B4"))
         self.assertIn("`PLAN_FILE: <path>`", flat(read("skills", "requirements-interview", "SKILL.md")))
         self.assertIn("`RETURN: text`", flat(read("agents", "fw-3-plan.md")))
         self.assertIn("plan mode", flat(section(read("skills", "feature-workflow", "resume.md"), "## Resume")))
@@ -2681,18 +2681,18 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("`${CLAUDE_SKILL_DIR}/agreed-requirements.md`", init)
         self.assertIn("do not call the skill; write the agreed requirements per `agreed-requirements.md`",
                       flat(section(skill, "## B1. Requirements")))
-        self.assertIn("Yêu cầu đã chốt (`agreed-requirements.md`): không gọi skill",
+        self.assertIn("Agreed requirements (`agreed-requirements.md`): do not call the skill",
                       flat(read("skills", "feature-workflow", "plan-mode.md")))
         route = flat(read("skills", "feature-workflow", "agreed-requirements.md"))
         for token in (
             marker,
-            "Đây là nguồn duy nhất của đường vào này",
-            "thiếu trường `UI`: bỏ dòng đánh dấu",
-            "`STORY` = mục tiêu của bản yêu cầu",
-            "Bỏ step 1 of B1: không gọi `requirements-interview`",
-            "mục `## 01-requirements.md` của `PLAN_FILE`",
-            "Làm step 2 of B1 như thường",
-            "bản tóm tắt chỉ gồm các dòng của bước 2",
+            "Only source for this entry path",
+            "no `UI` field: drop the marker line",
+            "`STORY` = the goal of the requirements",
+            "Skip step 1 of B1: do not call `requirements-interview`",
+            "into the `## 01-requirements.md` section of `PLAN_FILE`",
+            "Do step 2 of B1 as usual",
+            "the summary holds only the step 2 lines",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, route)
@@ -2714,18 +2714,18 @@ class TestVerifyIntegrity(unittest.TestCase):
         route = flat(read("skills", "feature-workflow", "chosen-solution.md"))
         for token in (
             marker,
-            "Đây là nguồn duy nhất của đường vào này",
-            "phần 4-6 của output brainstorm",
-            "dòng `User's pick: <label>`",
-            "bản yêu cầu đã chốt nếu có",
-            "giữ nguyên dòng đó",
-            "B1 chỉ xác nhận, theo `agreed-requirements.md`",
-            "B1 phỏng vấn đầy đủ như thường",
-            "hỏi đúng một câu \"giữ phương án `<label>` (`1`) hay so lại ở B2 (`2`)\"",
-            "Người dùng không sửa thì không hỏi",
-            "không gọi `solution-brainstorm`. Ghi phần 4-6 nhận được cùng dòng `User's pick: <label>` vào `02-solution.md`",
-            "B3 dùng phương án đó qua bước 0 có sẵn",
-            "Chọn so lại: B2 chạy như thường",
+            "Only source for this entry path",
+            "parts 4-6 of the brainstorm output",
+            "a `User's pick: <label>` line",
+            "agreed requirements if any",
+            "keep that line",
+            "B1 only confirms, per `agreed-requirements.md`",
+            "B1 runs the full interview as usual",
+            "ask exactly one question, \"keep option `<label>` (`1`) or compare again in B2 (`2`)\"",
+            "Without corrections, do not ask",
+            "do not call `solution-brainstorm`. Write the received parts 4-6 and the `User's pick: <label>` line into `02-solution.md`",
+            "B3, which uses that option through its step 0",
+            "Compare again: B2 runs as usual",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, route)
@@ -2736,13 +2736,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify plan mode writes the received option into the 02-solution.md section without calling brainstorm."""
         plan_mode = flat(read("skills", "feature-workflow", "plan-mode.md"))
         self.assertIn(
-            "Phương án đã chọn (`chosen-solution.md`): không gọi brainstorm, session chính ghi phần nhận được "
-            "và dòng `User's pick` vào mục `## 02-solution.md`",
+            "Chosen option (`chosen-solution.md`): do not call brainstorm; the main session writes the received parts "
+            "and the `User's pick` line into section `## 02-solution.md`",
             plan_mode,
         )
-        self.assertIn("Yêu cầu đã chốt (`agreed-requirements.md`): không gọi skill", plan_mode)
+        self.assertIn("Agreed requirements (`agreed-requirements.md`): do not call the skill", plan_mode)
         route = flat(read("skills", "feature-workflow", "chosen-solution.md"))
-        self.assertIn("(plan mode: mục `## 02-solution.md` của `PLAN_FILE`)", route)
+        self.assertIn("(plan mode: the `## 02-solution.md` section of `PLAN_FILE`)", route)
 
     def test_readme_describes_the_brainstorm_handoff(self):
         """Verify the README says a standalone brainstorm ends with a next-step choice and links the chosen-solution route."""
@@ -2834,11 +2834,11 @@ class TestVerifyIntegrity(unittest.TestCase):
         resume = read("skills", "feature-workflow", "resume.md").split("\n## Resume\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("theo mục `Moving an old ticket` của [`ticket-dir.md`](ticket-dir.md)", " ".join(resume.split()))
         flat_move_old = " ".join(move_old.split())
-        for token in ("`<repo root>/.workflows/<SLUG>/`", "hỏi người dùng có chuyển sang `DIR`", "Không tự chuyển", "không đọc song song"):
+        for token in ("`<repo root>/.workflows/<SLUG>/`", "ask the user whether to move them to `DIR`", "Never move on your own", "never read both places"):
             with self.subTest(token=token):
                 self.assertIn(token, flat_move_old)
-        self.assertIn("người dùng không chuyển thì đi tiếp như `DIR` trống", flat_move_old)
-        self.assertNotIn("không chuyển thì dừng", flat_move_old)
+        self.assertIn("if the user declines, go on with `DIR` empty", flat_move_old)
+        self.assertNotIn("declines, stop", flat_move_old)
         for token in ("`Status: done`", "git merge-base --is-ancestor", "nhánh ghi trong file đó", "stash hoặc bỏ, không commit", "`Final report`"):
             with self.subTest(token=token):
                 self.assertIn(token, resume)
@@ -2987,7 +2987,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         output = flat(interview_parts()[1])
         self.assertIn("The section is always present, always headed `## Applied standards`, even when the value is `none`", output)
         agreed = flat(read("skills", "feature-workflow", "agreed-requirements.md"))
-        self.assertIn("File luôn có mục heading `## Applied standards`, kể cả khi giá trị là `none`", agreed)
+        self.assertIn("The file always has a `## Applied standards` heading, even when the value is `none`", agreed)
         workflow = flat(section(read("README.md"), "## Feature Workflow"))
         self.assertIn("its `01-requirements.md` has no `## Applied standards` heading) is not resumed", workflow)
 
