@@ -10,6 +10,7 @@ import json
 import re
 import shutil
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -4772,6 +4773,60 @@ class TestVerifyIntegrity(unittest.TestCase):
             if folder.is_dir():
                 names = [p.name.lower() for p in folder.iterdir()]
                 self.assertEqual(len(names), len(set(names)), folder.name)
+
+
+class TestEnglishOnly(unittest.TestCase):
+    VIETNAMESE_LINE = "Tr\u1ea1ng th\u00e1i"
+
+    def setUp(self):
+        self.repo_root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.repo_root)
+
+    def _write(self, rel, data):
+        path = self.repo_root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data if isinstance(data, bytes) else data.encode("utf-8"))
+
+    def _check(self):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            passed = vi.check_english_only(self.repo_root)
+        return passed, output.getvalue()
+
+    def test_vietnamese_line_fails_with_file_and_line_until_removed(self):
+        for rel in ("skills/x/SKILL.md", "agents/fw-9-x.md", "skills/x/run.sh", "README.md"):
+            with self.subTest(file=rel):
+                self._write(rel, f"# Title\n{self.VIETNAMESE_LINE}\n")
+                passed, output = self._check()
+                self.assertFalse(passed)
+                self.assertIn(f"[FAIL] {rel}:2: Vietnamese text", output)
+                self._write(rel, "# Title\n")
+                self.assertTrue(self._check()[0])
+
+    def test_latin1_only_and_decomposed_lines_fail(self):
+        for label, line in (
+            ("latin-1 only", "kh\u00f4ng c\u00f3"),
+            ("upper case", "KH\u00d4NG"),
+            ("NFD", unicodedata.normalize("NFD", self.VIETNAMESE_LINE)),
+        ):
+            with self.subTest(label):
+                self._write("skills/x/SKILL.md", f"{line}\n")
+                self.assertFalse(self._check()[0])
+
+    def test_allowed_name_and_hidden_file_pass(self):
+        self._write("skills/x/references.md", "See the Di\u00e1taxis guide.\n")
+        self._write("skills/x/.hidden", f"{self.VIETNAMESE_LINE}\n")
+        self.assertTrue(self._check()[0])
+
+    def test_non_utf8_file_fails_with_its_name(self):
+        self._write("skills/x/data.md", b"\xff\xfe\n")
+        passed, output = self._check()
+        self.assertFalse(passed)
+        self.assertIn("[FAIL] skills/x/data.md", output)
+
+    def test_repository_holds_no_vietnamese_text(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertTrue(vi.check_english_only(ROOT_DIR))
 
 
 if __name__ == "__main__":
