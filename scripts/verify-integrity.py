@@ -462,6 +462,7 @@ SHARED_REFERENCE_FILES = {
     "comment-check.sh": "skills/solution-brainstorm/comment-check.sh",
     "standards-lookup.md": "skills/solution-brainstorm/standards-lookup.md",
     "direct-implement.md": "skills/solution-brainstorm/direct-implement.md",
+    "plan-mode-handoff.md": "skills/solution-brainstorm/plan-mode-handoff.md",
     "questions.md": "skills/requirements-interview/questions.md",
     "ticket-dir.md": "skills/feature-workflow/ticket-dir.md",
     "deliverable-routing.md": "skills/feature-workflow/deliverable-routing.md",

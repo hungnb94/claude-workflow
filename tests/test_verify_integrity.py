@@ -1272,14 +1272,14 @@ class TestVerifyIntegrity(unittest.TestCase):
             "người mới không phân biệt được các lựa chọn",
             "thì viết lại câu đó",
             "hoặc lựa chọn không hiện dưới dạng bảng",
-            "Mỗi vòng có ít nhất 1 câu thì có bảng tổng quan, một lần, sau khối `Tự tra` (nếu có) và trước Q1",
-            "cột `Level` là Mức của lựa chọn được đề xuất",
-            "| # | Question | Decision to make | ⭐ Recommendation | Level |",
-            "| Q1 | <tiêu đề> | <một câu> | (c) <lựa chọn> | <Low/Mid/High> |",
         ):
             with self.subTest(self_check=token):
                 self.assertIn(token, question_flat)
         self.assertEqual(question_flat.count("Trước khi gửi vòng"), 1)
+        self.assertIn("Sau khối `Tự tra` (nếu có) là Q1 ngay, không có bảng tóm tắt các câu", question_flat)
+        for gone in ("bảng tổng quan", "Decision to make", "| Q1 |"):
+            with self.subTest(gone=gone):
+                self.assertNotIn(gone, card)
         self.assertIn("⭐ đặt ở hàng được đề xuất, hàng nào cũng được", question_flat)
         self.assertIn("Số hàng ở mỗi Mức tuỳ câu, không cần đều", question_flat)
         self.assertIn("➡️ Đề xuất: <lựa chọn>, vì <lý do>.", question)
@@ -2564,6 +2564,36 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, out)
         self.assertNotIn("không commit khi người dùng chưa bảo", out)
         self.assertNotIn("ExitPlanMode", out)
+
+    def test_plan_mode_handoff_is_one_shared_rule_for_both_skills(self):
+        """Verify a standalone run in plan mode asks for the next step before the plan approval, by one rule both skills point to."""
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("plan-mode-handoff.md"),
+                         "skills/solution-brainstorm/plan-mode-handoff.md")
+        rule = flat(read("skills", "solution-brainstorm", "plan-mode-handoff.md"))
+        for token in (
+            "Nguồn duy nhất của luật",
+            "Chế độ caller hoặc ngoài plan mode: bỏ qua file này",
+            "không gọi `ExitPlanMode` và không ghi plan file",
+            "In đủ bản tóm tắt hoặc output brainstorm trong chat trước",
+            "gọi `AskUserQuestion` với một câu hỏi",
+            "đủ 4 bước `1` tới `4`",
+            "các bước cho phương án được đề xuất",
+            "gõ `<nhãn> <số>`, như `B 2`, vào ô trả lời tự do",
+            "Bước `3` bị ẩn thì menu cũng không có",
+            "Không có `AskUserQuestion`",
+            "in khối `Chuyển tiếp` dạng chữ rồi dừng chờ trả lời",
+            "Người dùng đóng menu mà không chọn: dừng",
+            "không tự chọn bước kế",
+            "làm bước đã chọn ngay trong lượt đó",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, rule)
+        out = flat(interview_parts()[1])
+        self.assertIn("`<Base directory của skill này>/../solution-brainstorm/plan-mode-handoff.md`", out)
+        self.assertIn("Glob `**/solution-brainstorm/plan-mode-handoff.md`", out)
+        step6 = flat(read("skills", "solution-brainstorm", "SKILL.md").split("### Step 6.", 1)[1])
+        self.assertIn("`plan-mode-handoff.md` (next to this file)", step6)
+        self.assertLess(step6.index("`plan-mode-handoff.md`"), step6.index("Act on a valid answer in the same turn"))
 
     def test_direct_implement_is_one_shared_rule_for_both_skills(self):
         """Verify the direct-implement rules live in one registered file that the interview points to."""

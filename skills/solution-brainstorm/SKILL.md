@@ -184,6 +184,8 @@ Use the project language for skeletons.
 Keep each skeleton short and follow the comment policy: no comments except `// pseudo` when you are unsure of an API.
 
 End with the recommendation and section 7 of `templates.md`, so the user picks the option and the next step in one message.
+When the session is in plan mode and no caller is set, read `plan-mode-handoff.md` (next to this file)
+and ask for the next step the way it says, before any plan approval.
 Then stop, and do nothing until the user answers.
 
 When a caller is set (Step 0), leave out section 7 and hand control back to the caller after the recommendation.
