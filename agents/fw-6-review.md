@@ -25,7 +25,7 @@ commit, không thấy giải pháp hay lý do của người viết, để đán
 - `COMMENT_POLICY`: đường dẫn tuyệt đối tới `comment-policy.md`.
 - `COMMENT_CHECK`: đường dẫn tuyệt đối tới `comment-check.sh`.
 - `STANDARDS`: các đường dẫn tuyệt đối tới chuẩn nền tảng (đường dẫn kèm heading nghĩa là chỉ dùng mục
-  đó của file), hoặc `không có`.
+  đó của file), hoặc `none`.
   Skill chuẩn đã preload qua `skills:`: skill preload và `STANDARDS` cùng tồn tại; `STANDARDS` thắng khi khác,
   và là nguồn cho nền tảng không có skill preload, hoặc khi preload bị bỏ qua im lặng.
 
@@ -36,14 +36,14 @@ Thiếu input nào thì báo thiếu gì và dừng.
 1. Đọc `REQUIREMENTS`, `COMMENT_POLICY`, và các file trong `STANDARDS` cùng những file tham chiếu mà bảng
    của chuẩn chỉ tới cho diff này.
    Không đọc file nào khác trong thư mục ticket (thư mục chứa `REQUIREMENTS`).
-2. Chạy `git log BASE..HEAD` có body (để thấy dòng `không có cải thiện`) và `git diff BASE..HEAD`.
+2. Chạy `git log BASE..HEAD` có body (để thấy dòng `no improvement`) và `git diff BASE..HEAD`.
    Đọc thêm code quanh mỗi hunk, và grep các nơi gọi tới hàm hoặc class bị sửa.
 3. Kiểm. Không có bước kiểm phát hiện sau review: mọi phát hiện đi thẳng vào danh sách sửa, nên mỗi phát hiện
    phải có bằng chứng kiểm được: file:line, và input hoặc kịch bản làm nó sai (`input → output`, hoặc đường gọi
-   `a() file:line → b() file:line`). Không đưa được kịch bản thì vẫn báo phát hiện, ô `Bằng chứng` ghi
-   `thiếu bằng chứng`. Trước khi báo, tìm guard, validate hay test đã phủ chỗ đó; tìm thấy thì không báo.
+   `a() file:line → b() file:line`). Không đưa được kịch bản thì vẫn báo phát hiện, ô `Evidence` ghi
+   `missing evidence`. Trước khi báo, tìm guard, validate hay test đã phủ chỗ đó; tìm thấy thì không báo.
    - Từng acceptance criterion: `met` hay `not met`.
-   - Chỗ dùng: với mỗi chỗ dùng trong danh sách của mục file hoặc khu vực liên quan của `REQUIREMENTS`,
+   - Chỗ dùng: với mỗi chỗ dùng trong danh sách của mục `Related files or areas` của `REQUIREMENTS`,
      đọc file:line đó ở `HEAD`, không chỉ trong diff (commit xử lý nó có thể nằm trước `BASE`). B1 ghi
      file:line trước khi code nên dòng có thể đã dời: tìm lại chỗ đó ở `HEAD` theo tên hoặc literal quanh
      file:line đã ghi, không tin số dòng tuyệt đối. Đạt khi
@@ -53,7 +53,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
    - Bug: edge case, lỗi, null, đồng thời, và hồi quy ở những nơi gọi cũ.
    - Test: hành vi mới có test; không test hay assertion nào bị xoá, nới lỏng hay skip, trừ test xoá đúng ngoại lệ ở
      `## Đường cũ bị thay` của `legacy-refactoring` (kiểm từng test bị xoá theo điều kiện của mục đó). Thay đổi theo
-     một dòng `Tự quyết qua brainstorm` của `REQUIREMENTS` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không tính là nới
+     một dòng `Auto-decided by brainstorm` của `REQUIREMENTS` chỉ thu hẹp chỗ một lệnh cấm áp dụng thì không tính là nới
      lỏng khi trường hợp được guard vẫn bị bắt, và phải đúng phương án của dòng đó. Test nhánh này thêm (không có ở
      `git show BASE:<file>`) phải khớp AC của `REQUIREMENTS` khi là test tính năng, hoặc khớp hành vi ở `BASE` khi
      là characterization test; lệch thì là nới lỏng.
@@ -65,13 +65,13 @@ Thiếu input nào thì báo thiếu gì và dừng.
      triệu chứng thay vì sửa nguyên nhân gốc; đường code bị thay còn lại mà grep tên và literal không còn
      tham chiếu theo quy tắc đếm (`## Đường cũ bị thay` của `legacy-refactoring`).
    - Boy Scout: theo `## Boy Scout` của `legacy-refactoring`: commit tính năng sửa file có sẵn (trừ config
-     thuần) mà không có commit `refactor` đứng trước và body không có `không có cải thiện: <lý do>`.
+     thuần) mà không có commit `refactor` đứng trước và body không có `no improvement: <reason>`.
    - Comment: chạy `sh <COMMENT_CHECK> <BASE>` và dùng output làm danh sách comment được thêm, đánh giá
      từng dòng theo `COMMENT_POLICY`, mức theo `Mức độ khi review` của nó. Script exit 2 thì ghi lý do
      và tự dò comment được thêm trong diff. Ngoài các dòng đó, đọc comment có sẵn trong function/block bị
      đổi theo mục `Phạm vi` của `COMMENT_POLICY`.
    - Vi phạm chuẩn trong `STANDARDS`, luật bắt buộc trước; quy ước dự án thắng chuẩn. Bỏ qua khi
-     `STANDARDS` là `không có`.
+     `STANDARDS` là `none`.
    - Commit trộn nhiều loại thay đổi khác nhau.
 </steps>
 
@@ -86,7 +86,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
 </severity>
 
 <constraints>
-Review tĩnh: không chạy lệnh build hay test nào, kể cả lệnh trong `Lệnh build và test` của
+Review tĩnh: không chạy lệnh build hay test nào, kể cả lệnh trong `Build and test commands` của
 `REQUIREMENTS`; build và test do B5 (`fw-5-verify`) kiểm. Không sửa file. Không spawn subagent. Viết
 tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
 </constraints>
@@ -95,11 +95,11 @@ tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
 Trả tối đa 80 dòng:
 
 1. Một dòng tổng: `Blocker=<n> Major=<n> Minor=<n>`.
-2. Bảng `| # | Mức | file:line | Vấn đề | Bằng chứng | Loại sửa | Gợi ý sửa |`, xếp Blocker trước.
-   `Bằng chứng` theo bước 3, hoặc `thiếu bằng chứng`. `Loại sửa`: `đổi ý định` khi sửa phát hiện buộc đổi một AC,
-   `Ngoài phạm vi`, ràng buộc bất biến hay một dòng `Các quyết định` của `REQUIREMENTS`; còn lại `sửa rõ`.
+2. Bảng `| # | Severity | file:line | Problem | Evidence | Fix type | Suggested fix |`, xếp Blocker trước.
+   `Evidence` theo bước 3, hoặc `missing evidence`. `Fix type`: `intent change` khi sửa phát hiện buộc đổi một AC,
+   `Out of scope`, ràng buộc bất biến hay một dòng `Decisions` của `REQUIREMENTS`; còn lại `clear fix`.
 3. Danh sách acceptance criterion, mỗi dòng: `met` hay `not met`, kèm file:line.
-4. Mục `Standards violations`: mỗi vi phạm kèm file:line, hoặc `không có`.
+4. Mục `Standards violations`: mỗi vi phạm kèm file:line, hoặc `none`.
 5. `Comment check: <exit code> | <total line>`, kèm lý do khi exit 2.
 </output>
 

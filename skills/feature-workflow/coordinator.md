@@ -11,10 +11,10 @@ chính ghi vào `DIR`.
 |---|---|---|---|
 | B3 viết `03-plan.md` | `fw-3-plan` | `03-plan.md` | agent; plan mode: session chính ghi vào plan file, từ text agent trả |
 | B4 code từng lô, `Vòng sửa` | `fw-4-implement` | không (commit; dòng `<#> done <hash>`) | session chính ghi vào `04-implementation.md` |
-| B5 build và test, B6 verify sau sửa | `fw-5-verify` | không (text exit code, dòng lỗi) | session chính ghi `05-verify.md` hoặc `## Verify sau sửa` của `06-review.md` |
+| B5 build và test, B6 verify sau sửa | `fw-5-verify` | không (text exit code, dòng lỗi) | session chính ghi `05-verify.md` hoặc `## Verify after fixes` của `06-review.md` |
 | B6 review | `fw-6-review` | không (text phát hiện) | session chính ghi `06-review.md` |
 | B7 bằng chứng | `fw-7-evidence` | `07-evidence.md` và `evidence/` | agent |
-| Blocker (`failed existing test needs a new expectation`, `failed cannot enter the test harness`, phát hiện `đổi ý định`) | `fw-0-blocker` | `blocker-<n>.md` | agent |
+| Blocker (`failed existing test needs a new expectation`, `failed cannot enter the test harness`, phát hiện `intent change`) | `fw-0-blocker` | `blocker-<n>.md` | agent |
 
 ## Khung trả về
 
@@ -27,7 +27,7 @@ Mọi agent `fw-*` mở đầu báo cáo bằng khung này (mục `## Return` c�
 `fw-4-implement` giữ các dòng `<#> done <hash>`, `<#> failed <reason>` và
 `<#> not fixed <reason>; evidence: <file:line>`
 dưới `Facts`,
-và giữ thêm khối `Cải thiện` dưới `Facts`.
+và giữ thêm khối `Improvements` dưới `Facts`.
 Session chính chỉ đọc khung và file trong `DIR`, không đọc lại output dài của agent.
 
 ## Trạng thái nằm trong file

@@ -22,18 +22,18 @@ Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính nă
 - Rồi refactor phần chạm tới về chuẩn thành commit `refactor` riêng, trước commit tính năng;
   commit tính năng chỉ thêm hành vi lên phần đã refactor.
 - Sửa tại chỗ tối thiểu (không refactor) chỉ khi người dùng đồng ý ở B1 của `/feature-workflow`,
-  tức `Các quyết định` của `01-requirements.md` có dòng `Sửa tại chỗ được đồng ý: <file hoặc vùng>` phủ phần chạm tới
+  tức `Decisions` của `01-requirements.md` có dòng `In-place fix agreed: <file or area>` phủ phần chạm tới
   (chạy riêng `/solution-brainstorm` thì hỏi ở Step 3); ghi nợ như cũ: `nợ SRP` theo mục Kiểm tra SRP,
   `nợ chưa test` theo mục Test đầy đủ cho code mới.
 - Phần chạm tới không đưa được vào harness: không refactor nó, ghi `nợ chưa test: <symbol>`.
   Chạy riêng `/solution-brainstorm` thì hỏi người dùng ở Step 3.
   Trong `/feature-workflow`, `fw-4-implement` không hỏi được người dùng:
-  có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu;
-  có dòng `Tự quyết qua brainstorm` phủ phần đó thì làm theo phương án của dòng đó;
+  có dòng `In-place fix agreed` phủ phần đó thì sửa tại chỗ tối thiểu;
+  có dòng `Auto-decided by brainstorm` phủ phần đó thì làm theo phương án của dòng đó;
   không có dòng nào thì ghi `<#> failed cannot enter the test harness: <file or area>` cho mục đó;
   session chính xử lý theo `## Quyết định khi bị chặn` của `feature-workflow/blocker-decision.md`.
 - Phần lệch chuẩn ngoài phạm vi chạm tới không refactor; ghi vào `Đề xuất refactor tiếp`
-  (trong `/feature-workflow`: `fw-4-implement` ghi vào `Việc phát sinh` kèm danh sách file, không ghi hai nơi).
+  (trong `/feature-workflow`: `fw-4-implement` ghi vào `Follow-up work` kèm danh sách file, không ghi hai nơi).
 - Luật không dựng abstraction mới khi <2 implementation (mục Quy ước chung) vẫn giữ:
   refactor về chuẩn không phải lý do dựng abstraction.
 
@@ -50,7 +50,7 @@ Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính nă
   đổi ngoài phạm vi chạm.
 - Commit `refactor` riêng, test xanh, đứng trước commit tính năng của mục.
   Mục cũng chạy `## Code cũ bị chạm` thì commit `refactor` của mục đó tính là cải thiện; không tạo commit thứ hai.
-- Không có gì đáng sửa: ghi `không có cải thiện: <lý do>`; không đổi chỉ để đủ luật.
+- Không có gì đáng sửa: ghi `no improvement: <reason>`; không đổi chỉ để đủ luật.
 
 ## Đường cũ bị thay
 
@@ -65,7 +65,7 @@ Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính nă
   symbol, literal đó. Test có assertion kiểm thứ khác thì không xoá; đi theo luật đổi kỳ vọng có sẵn.
 - Code chết có sẵn (diff không tạo ra): chỉ xoá trong phạm vi Boy Scout (hàm/class/section mục sửa), tính là cải
   thiện `## Boy Scout` loại "xoá code chết"; ngoài phạm vi thì không xoá, ghi vào `Đề xuất refactor tiếp` (trong
-  `/feature-workflow`: dòng pattern lỗi thời trong `Việc phát sinh`, dạng dòng ở mục 4 `<output>` của
+  `/feature-workflow`: dòng pattern lỗi thời trong `Follow-up work`, dạng dòng ở mục 4 `<output>` của
   `fw-4-implement`).
 
 ## Kiểm tra SRP
@@ -78,7 +78,7 @@ Luật mũ (Two Hats): mục `Mũ: feature` chỉ dành cho task thêm tính nă
 - Task sửa logic trong vùng lẫn: đích chưa có lưới test thì viết characterization test trước (mục Code cũ bị chạm);
   rồi Extract Method/Class (Fowler) phần chạm tới ở commit `refactor` riêng trước commit tính năng,
   code tách ra có unit test happy/edge/error, rồi mới sửa ở code mới.
-- Sửa tại chỗ tối thiểu chỉ khi người dùng đồng ý ở B1 (dòng `Sửa tại chỗ được đồng ý` như mục Code cũ bị chạm;
+- Sửa tại chỗ tối thiểu chỉ khi người dùng đồng ý ở B1 (dòng `In-place fix agreed` như mục Code cũ bị chạm;
   ví dụ phần tách vượt ngân sách story): ghi `nợ SRP: <đích> - <lý do không tách>`.
   Không Extract Class bằng tay trên code chưa có characterization test.
 - Chỉ tách trách nhiệm task chạm tới; trách nhiệm còn lại ghi vào `Đề xuất refactor tiếp` (trách nhiệm, file:line, kỹ thuật).

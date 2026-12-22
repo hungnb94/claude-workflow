@@ -6,37 +6,37 @@ trong `SKILL.md`.
 
 ## Chọn quy mô
 
-B1 ghi `Quy mô: <nhỏ|vừa|lớn> - <lý do>` vào bản tóm tắt và `01-requirements.md`; người dùng xác nhận
+B1 ghi `Story size: <small|medium|large> - <reason>` vào bản tóm tắt và `01-requirements.md`; người dùng xác nhận
 cùng bản tóm tắt.
 
-Ngay dưới dòng đó, B1 ghi dòng `Các bước: B1-B7; rút gọn: <tên các việc trong ## Rút gọn có cột Quy mô
-khớp quy mô đã chọn, hoặc không>; B7: <lấy bằng chứng UI | không yêu cầu bằng chứng | không có UI>` để người dùng
-thấy trước việc nào bị cắt bớt (`UI: không` thì `không có UI`; còn lại `Bằng chứng UI: không` thì
-`không yêu cầu bằng chứng`). Rút gọn của `mọi quy mô` tuỳ lúc chạy nên không liệt kê. Story loại `code` không bao giờ có
-dòng `Các bước` thiếu B4, B5 hay B6 (`## Không bao giờ bỏ`).
+Ngay dưới dòng đó, B1 ghi dòng `Planned steps: B1-B7; reductions: <tên các việc trong ## Rút gọn có cột Story size
+khớp quy mô đã chọn, hoặc không>; B7: <capture UI evidence | no evidence requested | no UI>` để người dùng
+thấy trước việc nào bị cắt bớt (`UI: none` thì `no UI`; còn lại `UI evidence: none` thì
+`no evidence requested`). Rút gọn của `every size` tuỳ lúc chạy nên không liệt kê. Story loại `code` không bao giờ có
+dòng `Planned steps` thiếu B4, B5 hay B6 (`## Không bao giờ bỏ`).
 
-| Quy mô | Khi nào |
+| Story size | Khi nào |
 |---|---|
-| `nhỏ` | Chạm tối đa 3 file, không đổi public API hay data (schema, format lưu, migration), rủi ro thấp: sai thì dễ thấy và dễ revert |
-| `vừa` | Không phải `nhỏ` hay `lớn` |
-| `lớn` | Chạm nhiều module, đổi public API hay data, hoặc rủi ro cao (bảo mật, tiền, mất dữ liệu) |
+| `small` | Chạm tối đa 3 file, không đổi public API hay data (schema, format lưu, migration), rủi ro thấp: sai thì dễ thấy và dễ revert |
+| `medium` | Không phải `small` hay `large` |
+| `large` | Chạm nhiều module, đổi public API hay data, hoặc rủi ro cao (bảo mật, tiền, mất dữ liệu) |
 
 Xét theo số file dự kiến chạm, có đổi public API hay data không, và rủi ro; một tiêu chí rơi vào mức cao
-hơn thì lấy mức cao hơn. Mặc định khi không rõ quy mô: `vừa` (giữ hành vi đầy đủ).
+hơn thì lấy mức cao hơn. Mặc định khi không rõ quy mô: `medium` (giữ hành vi đầy đủ).
 
-Một Blocker từ review (B6) nâng story lên `vừa` cho phần còn lại của run: ghi `Quy mô: vừa - nâng
-do Blocker <file:line>` vào file Ra của bước đó và không dùng các rút gọn chỉ dành cho `nhỏ` nữa. Một
-Blocker nâng story lên `vừa`, không hạ quy mô `lớn`.
+Một Blocker từ review (B6) nâng story lên `medium` cho phần còn lại của run: ghi `Story size: medium - raised
+by Blocker <file:line>` vào file Ra của bước đó và không dùng các rút gọn chỉ dành cho `small` nữa. Một
+Blocker nâng story lên `medium`, không hạ quy mô `large`.
 
 ## Rút gọn
 
-Mỗi dòng là một rút gọn; cột `Quy mô` ghi quy mô được dùng nó. Thêm một rút gọn mới là thêm một dòng.
+Mỗi dòng là một rút gọn; cột `Story size` ghi quy mô được dùng nó. Thêm một rút gọn mới là thêm một dòng.
 
-| Bước/việc | Quy mô | Rút gọn | Lý do ghi `bỏ qua:` |
+| Bước/việc | Story size | Rút gọn | Lý do ghi `skipped:` |
 |---|---|---|---|
-| B2 tìm giải pháp | `nhỏ` | Chạy profile `nhỏ` của `### Profiles` trong `solution-brainstorm` (chỉ lens `conventions`, không web, survey chỉ file yêu cầu), truyền qua dòng `SIZE:` ở args. B2 ở mọi quy mô đã chạy mode `inline` (0 subagent) của `### Execution` nhờ dòng `CALLER:`, nên rút gọn này chỉ bớt lens và web. Vẫn chạy B2, không bỏ | `—` |
-| B3 bước 1-2 (chọn phương án) | `nhỏ` | Chỉ có một phương án thì bỏ bước 1-2, dùng phương án đó | `bỏ qua: nhỏ, chỉ một phương án` |
-| B5 lệnh build và test | mọi quy mô | Chạy tập con lệnh chỉ khi `Lệnh build và test` có mapping đường dẫn → lệnh rõ ràng và mọi file của `git diff --name-only BASE..HEAD` khớp mapping; không có mapping hoặc không chắc thì chạy hết | `bỏ qua: <lệnh> không khớp file đổi` |
+| B2 tìm giải pháp | `small` | Chạy profile `small` của `### Profiles` trong `solution-brainstorm` (chỉ lens `conventions`, không web, survey chỉ file yêu cầu), truyền qua dòng `SIZE:` ở args. B2 ở mọi quy mô đã chạy mode `inline` (0 subagent) của `### Execution` nhờ dòng `CALLER:`, nên rút gọn này chỉ bớt lens và web. Vẫn chạy B2, không bỏ | `—` |
+| B3 bước 1-2 (chọn phương án) | `small` | Chỉ có một phương án thì bỏ bước 1-2, dùng phương án đó | `skipped: small, only one option` |
+| B5 lệnh build và test | every size | Chạy tập con lệnh chỉ khi `Build and test commands` có mapping đường dẫn → lệnh rõ ràng và mọi file của `git diff --name-only BASE..HEAD` khớp mapping; không có mapping hoặc không chắc thì chạy hết | `skipped: <command> matches no changed file` |
 
 ## Không bao giờ bỏ
 
@@ -48,13 +48,13 @@ Không chắc một rút gọn có áp dụng không thì không rút gọn.
 
 ## Ghi bỏ qua
 
-Mỗi việc bị bỏ ghi một dòng `bỏ qua: <lý do>` vào file Ra của bước đó (ví dụ `03-plan.md` cho B3,
-`06-review.md` cho B6), kèm tên việc. `Làm tiếp` coi việc đó là xong: dòng `bỏ qua:` thay cho kết quả của
+Mỗi việc bị bỏ ghi một dòng `skipped: <reason>` vào file Ra của bước đó (ví dụ `03-plan.md` cho B3,
+`06-review.md` cho B6), kèm tên việc. `Làm tiếp` coi việc đó là xong: dòng `skipped:` thay cho kết quả của
 việc, không chạy lại nó.
 
 ## Số subagent
 
-Số subagent tối đa cho một story `nhỏ`, giả định không UI và `fw-6-review` chạy đúng một lần (B6). B6 không có
+Số subagent tối đa cho một story `small`, giả định không UI và `fw-6-review` chạy đúng một lần (B6). B6 không có
 bước kiểm phát hiện: mọi phát hiện đi thẳng vào danh sách sửa. Không bước nào kiểm diff riêng: `fw-6-review` kiểm
 test bị xoá hay nới lỏng và file ngoài yêu cầu trong cùng lần review. B6 có sửa phát hiện thì thêm một
 `fw-4-implement` và một `fw-5-verify`. `fw-0-blocker` chỉ spawn khi có dòng bị chặn

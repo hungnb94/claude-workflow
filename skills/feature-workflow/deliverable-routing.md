@@ -43,6 +43,6 @@ chọn rồi dừng skill.
 
 ## Mâu thuẫn giữa run
 
-`01-requirements.md` ghi `Kết quả bàn giao: <loại>: <output cụ thể>`. Giữa run, một câu trả lời của
-người dùng mâu thuẫn với `Kết quả bàn giao` (ví dụ chỉ muốn ticket khi đang ở loại `code`) thì dừng trước
+`01-requirements.md` ghi `Deliverable: <type>: <concrete output>`. Giữa run, một câu trả lời của
+người dùng mâu thuẫn với `Deliverable` (ví dụ chỉ muốn ticket khi đang ở loại `code`) thì dừng trước
 bước kế tiếp, nói mâu thuẫn đó, và quay lại `## Phân loại`.

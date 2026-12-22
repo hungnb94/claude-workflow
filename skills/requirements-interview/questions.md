@@ -18,7 +18,7 @@ Mỗi story đi qua đủ 7 nhánh sau, kể cả khi story trông nhỏ:
 3. Lỗi và trạng thái rỗng: mất mạng, server lỗi, không có dữ liệu, thao tác bị huỷ giữa chừng.
 4. Quyền hoặc người dùng khác: ai được thấy hay làm gì, nhiều người hoặc nhiều thiết bị cùng lúc.
 5. Dữ liệu cũ và tương thích: dữ liệu, cấu hình hay phiên bản đang có thì sao sau khi đổi.
-6. Ngoài phạm vi: phần nào cố ý không làm trong story này.
+6. Out of scope: phần nào cố ý không làm trong story này.
 7. Cách đo thành công: dấu hiệu nào cho biết story đã xong và đúng.
 
 Mỗi nhánh đóng bằng đúng một cách:

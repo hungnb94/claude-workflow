@@ -52,10 +52,10 @@ This does not set the caller mode.
 
 ### Step 1. Survey and detect
 
-Profile `nhỏ` with a caller set (Step 0): survey only the requirements file and do not Read source.
-Take the code around the target from `File hoặc khu vực liên quan` and `Impact và rủi ro bug`,
+Profile `small` with a caller set (Step 0): survey only the requirements file and do not Read source.
+Take the code around the target from `Related files or areas` and `Impact and bug risk`,
 and the untested legacy mark, the SRP check, the owner scope check, and the outdated signals (Step 2)
-from `Impact và rủi ro bug` and `Các quyết định`.
+from `Impact and bug risk` and `Decisions`.
 When the file says nothing about a check, write the Assumption `chưa kiểm <check>: file yêu cầu không ghi`
 instead of reading code or dropping the check silently.
 
@@ -147,7 +147,7 @@ Score the kept options yourself, in one pass in label order (A first):
    Judge the mechanism, not the writing: a longer or more confident card earns nothing for its length.
 3. When a card makes a claim about the codebase that changes a score, check it.
    When a caller is set (Step 0), do not Read or Grep source: rely on the `file:line` in the card,
-   or on the requirements file when profile `nhỏ` does not Read source;
+   or on the requirements file when profile `small` does not Read source;
    a claim without evidence earns no points in criterion 1.
    Without a caller, check the claim with Read or Grep; a false claim lowers criterion 1 and says so in the Reason.
 4. Apply the cap in `## Weights` to an option that copies a pattern the standards in your Context notes name as an anti-pattern
@@ -170,7 +170,7 @@ before the feature commit (`## Code cũ bị chạm` in the `legacy-refactoring`
 SRP check fired: drop any option that puts a new responsibility into the target.
 A follows the check's cheapest reaction that still refactors the touched part.
 Keep an in-place option without that refactor only when the user agreed to it (`/feature-workflow` B1, or Step 3 here),
-which the requirements file records as a `Sửa tại chỗ được đồng ý` line;
+which the requirements file records as an `In-place fix agreed` line;
 it names its `nợ SRP` in its Reason cell and scores lower on criterion 7.
 
 Owner scope check fired: drop any option that reaches its owner through a wider object.
@@ -196,7 +196,7 @@ Act on a valid answer in the same turn, without asking again:
 - `<nhãn> 1`: implement that option by `direct-implement.md` (next to this file), writing the code by `comment-policy.md`.
 - `<nhãn> 2`: call `workflow:feature-workflow`.
   The first line of the args is `PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`.
-  Then parts 4-6 of this output, the line `Người dùng chọn: <nhãn>`,
+  Then parts 4-6 of this output, the line `User's pick: <label>`,
   and the agreed requirements if there are any, starting again with the line `YÊU CẦU ĐÃ CHỐT: requirements-interview`.
 - `<nhãn> 3`: call `workflow:requirements-interview` with the task and that option as context.
 - `4` or a free answer: ask what to change, then run again from Step 3.

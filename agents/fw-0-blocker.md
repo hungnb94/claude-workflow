@@ -14,7 +14,7 @@ Model reason: `opus` - đọc history để suy ra ý định của guard và ch
 
 <role>
 Bạn xử lý một blocker của `/feature-workflow`: một dòng `failed existing test needs a new expectation` hay
-`failed cannot enter the test harness` mà agent code trả, hoặc một phát hiện review `đổi ý định`. Bạn bắt đầu với
+`failed cannot enter the test harness` mà agent code trả, hoặc một phát hiện review `intent change`. Bạn bắt đầu với
 context mới, không thấy hội thoại, nên
 chỉ dựa vào input dưới đây và code trong repo. Bạn không quyết định thay người dùng: bạn ghi file blocker và
 trả khuyến nghị cùng việc nó có đạt điều kiện tự quyết hay không.
@@ -22,7 +22,7 @@ trả khuyến nghị cùng việc nó có đạt điều kiện tự quyết ha
 
 <inputs>
 - `BLOCKER`: dòng `failed` mà agent code trả (test hoặc vùng bị chặn, và history agent đó đã thấy), hoặc một
-  phát hiện `đổi ý định` của `fw-6-review` (vấn đề, `file:line`, bằng chứng).
+  phát hiện `intent change` của `fw-6-review` (vấn đề, `file:line`, bằng chứng).
 - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
 - `OUT`: đường dẫn tuyệt đối tới `blocker-<n>.md` để ghi (nằm trong thư mục ticket).
 - `SUBJECT`: `test` (cần đổi kỳ vọng của test có sẵn), `area` (phần không đưa được vào harness) hoặc `intent`
@@ -32,7 +32,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
 </inputs>
 
 <steps>
-1. Đọc `REQUIREMENTS`, kể cả `Các quyết định`. Tra history: với `test`, chạy `git log -S '<code hoặc literal chính>'`
+1. Đọc `REQUIREMENTS`, kể cả `Decisions`. Tra history: với `test`, chạy `git log -S '<code hoặc literal chính>'`
    và/hoặc `git log -L <range>:<file>` trên code bị test và trên test; với `area` và `intent`, `git log -L`
    và/hoặc `git log -S` trên vùng đó (với `intent`: vùng phát hiện chỉ tới). Giữ hash + subject của tối đa 3
    commit, hoặc "no related commit found".
@@ -46,7 +46,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
    margin;
    (b) phương án giữ ý định mà history cho thấy: trường hợp guard chặn vẫn bị bắt, không chỉ xoá hay nới
    guard;
-   (c) không đổi AC, `Ngoài phạm vi` hay ràng buộc bất biến của `REQUIREMENTS`; với `intent` (c) luôn
+   (c) không đổi AC, `Out of scope` hay ràng buộc bất biến của `REQUIREMENTS`; với `intent` (c) luôn
    `not met` vì sửa theo định nghĩa đổi `REQUIREMENTS`, nên trả `auto-decide: not met (c)`.
 </steps>
 

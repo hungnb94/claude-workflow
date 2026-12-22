@@ -32,7 +32,7 @@ Nội dung mỗi mục y như file thật, kể cả dòng `Status: done`. Luậ
   yêu cầu vào mục đó.
 - B2: session chính ghi output brainstorm vào mục `## 02-solution.md`. Người dùng vẫn chọn phương án như B2; `auto
   pilot` giữ luật cũ. Phương án đã chọn (`chosen-solution.md`): không gọi brainstorm, session chính ghi phần nhận được
-  và dòng `Người dùng chọn` vào mục `## 02-solution.md`.
+  và dòng `User's pick` vào mục `## 02-solution.md`.
 - B3: bước 0-3 như cũ. Bước 4 như B3 của `SKILL.md`, với `REQUIREMENTS`, `SOLUTION`, `PLAN` là `PLAN_FILE` kèm
   heading của mục, và `fw-3-plan` nhận thêm `RETURN: text`: agent trả toàn văn kế hoạch, session chính ghi vào mục
   `## 03-plan.md`.

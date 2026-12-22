@@ -15,7 +15,7 @@ với context mới, không viết code và không ghi file; chỉ chạy lệnh
 
 <inputs>
 - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
-- `CHECKS`: các lệnh trong mục `Lệnh build và test` của `REQUIREMENTS`, hoặc `không có`.
+- `CHECKS`: các lệnh trong mục `Build and test commands` của `REQUIREMENTS`, hoặc `none`.
 - `BASE`: commit gốc của nhánh.
 - `COMMENT_CHECK`: đường dẫn tuyệt đối tới `comment-check.sh`.
 
@@ -23,16 +23,16 @@ Thiếu input nào thì báo thiếu gì và dừng.
 </inputs>
 
 <steps>
-1. Đọc mục `Lệnh build và test` của `REQUIREMENTS`. Không đọc file nào khác
+1. Đọc mục `Build and test commands` của `REQUIREMENTS`. Không đọc file nào khác
    trong thư mục ticket (thư mục chứa `REQUIREMENTS`).
 2. `git status --porcelain` có thay đổi chưa commit: dừng và trả
    `error dirty working tree`. Ghi `HEAD` = `git rev-parse --short HEAD`.
 3. Chạy từng lệnh trong `CHECKS` theo thứ tự, mỗi lệnh một lần, từ thư mục gốc của repo, kể cả khi lệnh
-   trước đỏ, và ghi exit code của từng lệnh. `CHECKS` là `không có` thì ghi `no check commands`.
+   trước đỏ, và ghi exit code của từng lệnh. `CHECKS` là `none` thì ghi `no check commands`.
    Không ghi output vào file (`>`, `tee`); output dài thì lọc qua pipe (`tail`, `grep`) để lấy dòng tóm
    tắt và dòng lỗi.
 4. Sau các lệnh của bước 3, chạy `sh <COMMENT_CHECK> <BASE>` đúng một lần từ thư mục gốc của repo, kể cả
-   khi `CHECKS` là `không có` hoặc có lệnh đỏ. Ghi exit code và dòng tổng `comment-check: ...` của nó.
+   khi `CHECKS` là `none` hoặc có lệnh đỏ. Ghi exit code và dòng tổng `comment-check: ...` của nó.
    Kết quả của nó không đổi `Result`: hit (exit 1) và lỗi gọi (exit 2) chỉ được báo riêng.
 </steps>
 

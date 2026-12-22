@@ -18,8 +18,8 @@ Change a count, a criterion, or a weight here, not in `SKILL.md`.
 
 | Profile | Chọn khi | Lenses | Web | Survey (Step 1) |
 |---|---|---|---|---|
-| default | không có dòng `SIZE:`, hoặc `SIZE:` khác `nhỏ` | 2 | chỉ lens `industry`, tối đa **Industry web calls** | như Step 1 |
-| nhỏ | `SIZE: nhỏ` | 1 (`conventions`) | không | chỉ file yêu cầu khi có caller |
+| default | không có dòng `SIZE:`, hoặc `SIZE:` khác `small` | 2 | chỉ lens `industry`, tối đa **Industry web calls** | như Step 1 |
+| small | `SIZE: small` | 1 (`conventions`) | không | chỉ file yêu cầu khi có caller |
 
 Each picked lens fills an equal share of **Options**.
 

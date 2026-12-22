@@ -13,5 +13,5 @@ Luật cho mọi đề xuất đổi assertion hay expected value của một te
 3. Câu hỏi gửi người dùng trích các commit tìm được (hash + subject) và nói hành vi hiện tại có được đặt có
    chủ ý không; không có commit nào thì ghi "no related commit found".
 4. History cho thấy hành vi được đặt có chủ ý thì đề xuất mặc định là giữ, trừ khi story nói khác.
-5. Người dùng đồng ý đổi kỳ vọng thì ghi dòng `Đổi kỳ vọng được đồng ý: <test>` vào `Các quyết định` của
+5. Người dùng đồng ý đổi kỳ vọng thì ghi dòng `Expectation change agreed: <test>` vào `Decisions` của
    `01-requirements.md`, rồi giao lại như bước 3 của `## Quyết định khi bị chặn` của `blocker-decision.md`.

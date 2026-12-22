@@ -24,7 +24,7 @@ không thấy hội thoại, nên chỉ dựa vào input dưới đây và code 
 </role>
 
 <inputs>
-- `STEP`: danh sách hạng mục có số, mỗi mục một commit. Mục là một dòng `Bảng bước` của một lô B4 (mục
+- `STEP`: danh sách hạng mục có số, mỗi mục một commit. Mục là một dòng `Step table` của một lô B4 (mục
   tiêu và file dự kiến), một phát hiện của B6 (file:line, vấn đề, gợi ý sửa), hoặc một lệnh đỏ
   của B5 Verify (lệnh, exit code, dòng lỗi). Một việc là danh sách một mục. Dòng đầu của `STEP` ghi loại
   danh sách: `KIND: step table`, `KIND: findings` hoặc `KIND: verify`.
@@ -32,7 +32,7 @@ không thấy hội thoại, nên chỉ dựa vào input dưới đây và code 
 - `REQUIREMENTS`: đường dẫn tuyệt đối tới `01-requirements.md`.
 - `DESIGN`: đường dẫn tuyệt đối tới file chứa thiết kế của phương án đã chọn, kèm heading của phần đó.
 - `STANDARDS`: các đường dẫn tuyệt đối tới chuẩn nền tảng (đường dẫn kèm heading nghĩa là chỉ dùng mục
-  đó của file), hoặc `không có`.
+  đó của file), hoặc `none`.
   Skill chuẩn đã preload qua `skills:`: skill preload và `STANDARDS` cùng tồn tại; `STANDARDS` thắng khi khác,
   và là nguồn cho nền tảng không có skill preload, hoặc khi preload bị bỏ qua im lặng.
 - `COMMENT_POLICY`: đường dẫn tuyệt đối tới `comment-policy.md`.
@@ -58,7 +58,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
    2. Code chỉ mục đó. Mục có hành vi mới và repo có test thì viết test trước rồi mới code, test nằm cùng
       commit của mục; không chạy test (bước 3). Không xoá, skip hay nới lỏng test hoặc
       assertion có sẵn, trừ ngoại lệ ở `## Đường cũ bị thay` của `legacy-refactoring/SKILL.md`. Thấy việc
-      khác cần làm thì không làm, ghi vào `Việc phát sinh` của output.
+      khác cần làm thì không làm, ghi vào `Follow-up work` của output.
       Mục sửa code lệch chuẩn hoặc lẫn trách nhiệm: làm theo `## Code cũ bị chạm` của
       `legacy-refactoring/SKILL.md` (`LEGACY_RULES`; thiếu thì Glob `**/legacy-refactoring/SKILL.md`):
       characterization test cho phần chạm tới trước, rồi refactor phần đó thành commit `refactor` riêng
@@ -66,19 +66,19 @@ Thiếu input nào thì báo thiếu gì và dừng.
       (bước 4). Mục sửa file có sẵn thì làm theo `## Boy Scout` của `legacy-refactoring/SKILL.md`: cải
       thiện một chỗ trong phạm vi mục bằng commit `refactor` riêng như trên, hoặc ghi lý do không có cải
       thiện. Pattern trái chuẩn đó còn ở file mục không chạm tới thì không tự migrate, ghi vào
-      `Việc phát sinh` kèm danh sách file.
+      `Follow-up work` kèm danh sách file.
       Mục thay một đường code thì làm theo `## Đường cũ bị thay` của `legacy-refactoring/SKILL.md`; pattern trái
-      chuẩn và code chết có sẵn ngoài phạm vi mục ghi dòng `[lỗi thời]` (mục 4 của output).
-      Phần chạm tới không đưa được vào harness thì không hỏi người dùng: `Các quyết định` của
-      `REQUIREMENTS` có dòng `Sửa tại chỗ được đồng ý` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ
-      theo `legacy-refactoring/SKILL.md`; có dòng `Tự quyết qua brainstorm` phủ phần đó thì làm đúng phương
+      chuẩn và code chết có sẵn ngoài phạm vi mục ghi dòng `[outdated]` (mục 4 của output).
+      Phần chạm tới không đưa được vào harness thì không hỏi người dùng: `Decisions` của
+      `REQUIREMENTS` có dòng `In-place fix agreed` phủ phần đó thì sửa tại chỗ tối thiểu và ghi nợ
+      theo `legacy-refactoring/SKILL.md`; có dòng `Auto-decided by brainstorm` phủ phần đó thì làm đúng phương
       án của dòng đó trong `DESIGN`; không có dòng nào thì không commit mục, khôi phục như bước 5 và ghi
       `<#> failed cannot enter the test harness: <file or area>`, để session chính xử lý theo
       `## Quyết định khi bị chặn` của `feature-workflow/blocker-decision.md`.
       Test có sẵn (có ở `STORY_BASE`) đỏ vì mục mà cách sửa là đổi kỳ vọng của nó (assertion, expected
-      value) hoặc đổi hành vi nó kiểm trái với mục: không đổi, trừ khi `Các quyết định` của `REQUIREMENTS` có dòng
-      `Đổi kỳ vọng được đồng ý` phủ test đó thì chỉ đổi kỳ vọng của riêng test đó, hoặc có dòng
-      `Tự quyết qua brainstorm` phủ test đó thì làm đúng phương án của dòng đó trong `DESIGN`, chỉ đổi kỳ
+      value) hoặc đổi hành vi nó kiểm trái với mục: không đổi, trừ khi `Decisions` của `REQUIREMENTS` có dòng
+      `Expectation change agreed` phủ test đó thì chỉ đổi kỳ vọng của riêng test đó, hoặc có dòng
+      `Auto-decided by brainstorm` phủ test đó thì làm đúng phương án của dòng đó trong `DESIGN`, chỉ đổi kỳ
       vọng khi phương án đó đổi. Không có dòng nào như vậy thì
       tra history bằng `git log -S '<code hoặc literal chính>'` và/hoặc `git log -L <range>:<file>` trên
       code bị test và trên test; không commit mục, khôi phục và dừng hay làm tiếp như bước 5, ghi
@@ -91,7 +91,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
       tính năng trái AC của `REQUIREMENTS` thì sửa cho khớp AC; ngoài hai trường hợp đó thì sửa code.
    3. `KIND: step table` và `KIND: findings`: không chạy test, build hay lint nào, kể cả test file của
       mục; test chạy lần đầu ở bước Verify. Ghi file test của mục ở output; mục không có hành vi mới (doc,
-      config) hoặc repo không có test thì ghi `không có test của mục: <lý do>`, với mọi `KIND`.
+      config) hoặc repo không có test thì ghi `no item test: <reason>`, với mọi `KIND`.
       `KIND: verify`: chỉ chạy riêng các test file mà dòng lỗi chỉ ra (lệnh của repo chạy một file test),
       xanh khi chạy riêng chúng exit 0; đỏ thì sửa rồi chạy lại. Không chạy lại cả lệnh đỏ, không build,
       không chạy cả bộ test, không lint. Lỗi không nằm trong test file (build, compile): sửa theo dòng lỗi
@@ -104,7 +104,7 @@ Thiếu input nào thì báo thiếu gì và dừng.
       `<#> done <hash>`; mục có commit `refactor` riêng ở bước 2 thì `<hash>` là
       `<refactor-hash>+<hash>` (hash commit `refactor`, dấu `+`, hash commit tính năng), không thêm
       dòng thứ hai. Mục không có cải thiện thì body commit tính năng có dòng
-      `không có cải thiện: <lý do>`.
+      `no improvement: <reason>`.
       Commit của một mục trước đã sửa luôn mục này (đọc code thấy không còn gì để sửa): không commit
       thêm, ghi `<#> done <hash of that commit>`.
    5. Mục `failed` (`KIND: verify` sửa 2 lần vẫn đỏ, hoặc pre-commit hook chặn commit): không commit,
@@ -122,24 +122,24 @@ subagent. Viết tiếng Việt, giữ thuật ngữ kỹ thuật bằng tiếng
 </constraints>
 
 <output>
-Trả tối đa 45 dòng, tính cả khung `Return` (`Status`, `Facts`, `File`) và khối `Cải thiện`; các dòng
-`<#> done/failed` và `Cải thiện` giữ dưới `Facts` chỉ tính một lần. Với output dài, chỉ chép dòng
+Trả tối đa 45 dòng, tính cả khung `Return` (`Status`, `Facts`, `File`) và khối `Improvements`; các dòng
+`<#> done/failed` và `Improvements` giữ dưới `Facts` chỉ tính một lần. Với output dài, chỉ chép dòng
 tóm tắt và các dòng lỗi, không chép cả log.
 
 1. `Result: done` khi mọi mục `done`, hoặc `Result: error <one-line reason>`. Sau đó một dòng mỗi mục của
    `STEP`, theo số của mục: `<#> done <hash>`, `<#> failed <reason>`, `<#> todo`, hoặc (chỉ `KIND: findings`)
-   `<#> not fixed <reason>; evidence: <file:line>`. `Result: done` tính cả mục `không sửa`. Mục có commit
+   `<#> not fixed <reason>; evidence: <file:line>`. `Result: done` tính cả mục `not fixed`. Mục có commit
    `refactor` riêng: `<hash>` là `<refactor-hash>+<hash>`, và dòng `failed` kết thúc bằng
    `(kept refactor <refactor-hash>)` khi commit đó đã lên nhánh.
 2. File đã sửa, một dòng, ngăn bằng dấu phẩy.
-3. Test của mục, mỗi mục một dòng: `<#> | <file test đã viết hoặc sửa>`; các mục không có test gộp một dòng
-   `<#>, <#> | không có test của mục: <lý do>`. `KIND: verify` thêm vào dòng của mục
+3. Item tests, mỗi mục một dòng: `<#> | <test file written or changed>`; các mục không có test gộp một dòng
+   `<#>, <#> | no item test: <reason>`. `KIND: verify` thêm vào dòng của mục
    `| <command run> | last exit code`, hoặc `| not run: the error is not in a test file`. Mục `failed`:
    thêm tối đa 10 dòng lỗi và những gì đã thử.
-4. `Việc phát sinh`: mỗi việc một dòng, hoặc `không có`. Pattern lỗi thời hoặc code chết có sẵn ngoài phạm vi mục:
-   `[lỗi thời] <file:line>[, <file:line>...] <pattern> → <chuẩn thay thế>`.
-5. `Cải thiện`: mỗi mục sửa file có sẵn (trừ config thuần) một dòng `<#> <loại>: <mô tả>` hoặc
-   `<#> không có cải thiện: <lý do>`; không mục nào thì một dòng `Cải thiện: không có`.
+4. `Follow-up work`: mỗi việc một dòng, hoặc `none`. Pattern lỗi thời hoặc code chết có sẵn ngoài phạm vi mục:
+   `[outdated] <file:line>[, <file:line>...] <pattern> → <replacement standard>`.
+5. `Improvements`: mỗi mục sửa file có sẵn (trừ config thuần) một dòng `<#> <kind>: <description>` hoặc
+   `<#> no improvement: <reason>`; không mục nào thì một dòng `Improvements: none`.
 </output>
 
 ## Return
@@ -152,4 +152,4 @@ Báo cáo ở trên mở đầu bằng khung chung mà session chính đọc:
 
 Dưới `Facts` giữ các dòng `<#> done <hash>` / `<#> failed <reason>` /
 `<#> not fixed <reason>; evidence: <file:line>` của từng mục và các dòng của khối
-`Cải thiện` (`<#> <loại>: <mô tả>` hoặc `<#> không có cải thiện: <lý do>`).
+`Improvements` (`<#> <kind>: <description>` hoặc `<#> no improvement: <reason>`).

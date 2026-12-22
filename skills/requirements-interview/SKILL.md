@@ -23,7 +23,7 @@ những gì người dùng phải quyết định. Kết quả là bản yêu c�
 Trước câu hỏi đầu tiên, nhận diện nền tảng qua `platforms.md` theo `standards-lookup.md` (đường dẫn: `<Base directory
 của skill này>/../solution-brainstorm/standards-lookup.md`; không có thì Glob
 `**/solution-brainstorm/standards-lookup.md`) và đọc chuẩn tìm được, rồi đọc [`questions.md`](questions.md) (cùng
-thư mục, `${CLAUDE_SKILL_DIR}/questions.md`). Tự nhận diện và đọc chuẩn, rồi ghi đường dẫn vào `Chuẩn áp dụng`. File
+thư mục, `${CLAUDE_SKILL_DIR}/questions.md`). Tự nhận diện và đọc chuẩn, rồi ghi đường dẫn vào `Applied standards`. File
 `questions.md` giữ số câu mỗi vòng, số lựa chọn, luật lựa chọn, khung câu hỏi và cú pháp trả lời; mỗi câu hỏi viết theo
 `## Question card` của file đó.
 
@@ -41,14 +41,14 @@ vì kết quả tra quyết định câu hỏi kế. Người trả lời có th
   dùng gạt dòng nào thì dòng đó thành câu hỏi ở vòng sau.
 - Story sửa code lệch chuẩn hoặc lẫn trách nhiệm (`## Code cũ bị chạm` của `<Base directory của skill
   này>/../legacy-refactoring/SKILL.md`): mặc định là characterization test rồi refactor phần chạm tới. Chỉ khi người
-  dùng chọn sửa tại chỗ tối thiểu cho một vùng thì ghi vào `Các quyết định` dòng `Sửa tại chỗ được đồng ý: <file hoặc
-  vùng>`; không có dòng đó nghĩa là không đồng ý.
+  dùng chọn sửa tại chỗ tối thiểu cho một vùng thì ghi vào `Decisions` dòng `In-place fix agreed: <file or
+  area>`; không có dòng đó nghĩa là không đồng ý.
 - Với mỗi constant, flag, config key hay rule story đổi hoặc đặt sau toggle, grep **mọi** tham chiếu
   (production code, UI, service, test, config/JSON): tìm tên đầy đủ hoặc import trước, rồi literal value khi code
-  chép giá trị (ví dụ `5 * 60`, `300_000`). Ghi từng chỗ dùng kèm file:line vào mục file hoặc khu vực liên quan,
+  chép giá trị (ví dụ `5 * 60`, `300_000`). Ghi từng chỗ dùng kèm file:line vào mục `Related files or areas`,
   đánh dấu in scope hoặc out of scope kèm lý do.
 - Code nêu làm mẫu: đối chiếu mẫu với **Anti-patterns** và **Outdated signals** của nền tảng trong `platforms.md` và
-  chuẩn, và ghi file:line; mẫu lỗi thời ghi vào mục file hoặc khu vực liên quan với nhãn `không copy` kèm file:line.
+  chuẩn, và ghi file:line; mẫu lỗi thời ghi vào mục `Related files or areas` với nhãn `do not copy` kèm file:line.
 
 Trước khi trình bản tóm tắt, AC có từ như "giống", "đúng", "đẹp", "không bị đè" mà không có cách đo
 thì viết lại thành điều kiện đo được (con số, mốc so, kịch bản kiểm).
@@ -57,15 +57,15 @@ Story có UI khi nó đổi thứ người dùng thấy được: màn hình app
 trường `UI` khi code và story đã rõ nền tảng, màn hình hay luồng đổi và cách mở tới đó; thiếu điều nào thì hỏi người
 dùng.
 
-Trường `Bằng chứng UI` là `Bằng chứng UI: <không | video | ảnh>`, mặc định `không`: chỉ đặt `video` hay `ảnh`
+Trường `UI evidence` là `UI evidence: <none | video | screenshots>`, mặc định `none`: chỉ đặt `video` hay `screenshots`
 khi người dùng yêu cầu rõ quay video hay chụp ảnh trong `STORY` hoặc một câu trả lời; không có câu hỏi riêng
-cho trường này. `UI: không` thì luôn `Bằng chứng UI: không`.
+cho trường này. `UI: none` thì luôn `UI evidence: none`.
 
-Khi `Bằng chứng UI` khác `không`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài hay người
+Khi `UI evidence` khác `none`, hoặc một AC cần thiết bị, emulator, browser, tài khoản test, dịch vụ ngoài hay người
 kiểm, hỏi trong cùng vòng (mỗi câu theo `## Question card` của `questions.md`): thiết bị hoặc emulator nào (hay có
 sẵn không); tài khoản test hay môi trường nào; cách đưa config hoặc feature flag cho app (JSON local, remote config,
-build flag, ...). Ghi câu trả lời vào mục `Môi trường chạy`. Không ghi secret: chỉ ghi "người dùng cung cấp lúc chạy"
-hoặc tên env var. Story không cần gì trong số đó thì ghi `Môi trường chạy: không cần`.
+build flag, ...). Ghi câu trả lời vào mục `Run environment`. Không ghi secret: chỉ ghi "người dùng cung cấp lúc chạy"
+hoặc tên env var. Story không cần gì trong số đó thì ghi `Run environment: not needed`.
 
 Còn quyết định mở thì hỏi thêm vòng; câu trả lời mơ hồ cũng tính là quyết định còn mở: hỏi tiếp đúng câu đó, không
 đoán. Khi không còn quyết định nào mở và mọi nhánh bắt buộc đã đóng, trình bản tóm tắt yêu cầu và chờ người dùng
@@ -74,7 +74,7 @@ xác nhận.
 ## Bản tóm tắt
 
 Bản tóm tắt có dòng nền tảng và chuẩn đã nhận diện; người dùng sửa thì dùng chuẩn họ chọn, tìm đường dẫn tuyệt đối của
-nó theo bước 2 của `standards-lookup.md`. Bản tóm tắt có dòng `UI` và dòng `Bằng chứng UI` để người dùng xác nhận cùng.
+nó theo bước 2 của `standards-lookup.md`. Bản tóm tắt có dòng `UI` và dòng `UI evidence` để người dùng xác nhận cùng.
 Bản tóm tắt có danh sách chỗ dùng ở trên để người dùng thấy chỗ nào đổi, chỗ nào không. Bản tóm tắt có bảng `Nhánh |
 Cách đóng` đủ 7 nhánh bắt buộc, mỗi ô ghi câu hỏi đã chốt nó, dòng `Tự tra` kèm file:line, hoặc `không áp dụng:
 <lý do>`. Chạy riêng thì bản tóm tắt kết thúc bằng khối `## Chuyển tiếp` của `questions.md`; chế độ caller không có
@@ -82,19 +82,20 @@ khối đó vì caller tự chốt. Chưa xác nhận thì chưa xong.
 
 ## Output
 
-Bản yêu cầu gồm: mục tiêu; bảng AC theo khung dưới; trường `UI`; trường `Bằng chứng UI`; mục `Môi trường chạy`; ngoài
-phạm vi; các quyết định (câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi ro bug; file
-hoặc khu vực liên quan (kèm danh sách chỗ dùng ở trên và các mẫu `không copy`, nếu có); ràng buộc bất biến người dùng
-nêu, nếu có; mục `Chuẩn áp dụng` ghi những gì `standards-lookup.md` bảo ghi (nền tảng, đường dẫn tuyệt đối tới chuẩn
-hoặc `không có`, thứ tự ưu tiên).
+Bản yêu cầu gồm: `Goal`; bảng AC theo khung dưới; trường `UI`; trường `UI evidence`; mục `Run environment`;
+`Out of scope`;
+`Decisions` (câu hỏi và câu trả lời, kèm dòng `In-place fix agreed` nếu có); `Impact and bug risk`;
+`Related files or areas` (kèm danh sách chỗ dùng ở trên và các mẫu `do not copy`, nếu có); `Invariants` người dùng
+nêu, nếu có; mục `Applied standards` ghi những gì `standards-lookup.md` bảo ghi (nền tảng, đường dẫn tuyệt đối tới chuẩn
+hoặc `none`, thứ tự ưu tiên).
 
 ```markdown
 | # | AC |
 |---|---|
-| 1 | <điều kiện đo được> |
+| 1 | <measurable condition> |
 ```
 
-Trường `UI` là `UI: không`, hoặc `UI: <nền tảng>: <màn hình/luồng đổi>, <cách mở tới đó>`. Bảng AC còn ô trống, hoặc
+Trường `UI` là `UI: none`, hoặc `UI: <platform>: <changed screen or flow>, <how to open it>`. Bảng AC còn ô trống, hoặc
 thiếu trường `UI` thì chưa xong.
 
 Build và test không làm AC: chúng chạy riêng sau khi code xong. Bảng AC chỉ ghi hành vi thấy được.
@@ -104,7 +105,8 @@ Build và test không làm AC: chúng chạy riêng sau khi code xong. Bảng AC
   - `1` hoặc `2`: gọi Skill `solution-brainstorm` hoặc `feature-workflow` (trong plugin: `workflow:solution-brainstorm`,
     `workflow:feature-workflow`). Args có dòng đầu `YÊU CẦU ĐÃ CHỐT: requirements-interview`, rồi nguyên bản yêu cầu
     đã xác nhận.
-  - `3`: skill xong; session implement theo bản yêu cầu và `Chuẩn áp dụng`, làm theo `direct-implement.md` (đường dẫn:
+  - `3`: skill xong; session implement theo bản yêu cầu và `Applied standards`, làm theo `direct-implement.md` (đường
+    dẫn:
     `<Base directory của skill này>/../solution-brainstorm/direct-implement.md`; không có thì Glob
     `**/solution-brainstorm/direct-implement.md`): plan mode, nhánh, test trước, `atomic-commit`, rồi build và test.
     Viết code theo `comment-policy.md` (đường dẫn:

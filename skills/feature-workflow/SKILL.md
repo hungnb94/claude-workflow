@@ -63,8 +63,8 @@ Hội thoại dài sẽ bị tóm tắt và mất chi tiết; file trong `DIR` t
 - Giữ context của session chính nhỏ: từ B2 (B1: xem ngoại lệ ở mục coordinator), việc tìm kiếm hay đọc nhiều file giao
   subagent `Explore` và chỉ nhận về bản tóm tắt có file:line; output dài của lệnh chỉ giữ dòng tóm tắt và các dòng
   lỗi.
-- Trả lời giữa run mâu thuẫn với `Kết quả bàn giao`: theo `## Mâu thuẫn giữa run` của `deliverable-routing.md`.
-- Rút gọn theo `Quy mô` của B1: `${CLAUDE_SKILL_DIR}/story-size.md`; việc bỏ ghi `bỏ qua: <lý do>`,
+- Trả lời giữa run mâu thuẫn với `Deliverable`: theo `## Mâu thuẫn giữa run` của `deliverable-routing.md`.
+- Rút gọn theo `Story size` của B1: `${CLAUDE_SKILL_DIR}/story-size.md`; việc bỏ ghi `skipped: <reason>`,
   `Làm tiếp` coi là xong.
 - Retry trên Opus: giao lại cho `fw-4-implement` một dòng, phát hiện hay mục đã `failed` (ở B4, B6,
   `Vòng sửa`, `Làm tiếp` hay `Quyết định khi bị chặn`) thì spawn agent đó với tham số `model: "opus"`; mục
@@ -84,11 +84,12 @@ verify sau sửa của B6 gọi với `06-review.md`).
   mới, truyền như bước 5 của B4 với `STEP` là các mục đỏ của bước (mỗi mục kèm exit code và dòng lỗi),
   dòng đầu `KIND: verify` (`${CLAUDE_SKILL_DIR}/b4-code.md`).
 - Ghi lần sửa và các dòng agent trả (`<#> done <hash>`, `<#> failed <reason>`, chép nguyên `<hash>` kể cả dạng
-  `<refactor-hash>+<hash>`) vào file của bước, cùng khối `Cải thiện` của agent (mục `## Cải thiện` trong lần sửa của
-  file của bước) và từng dòng `Việc phát sinh` của agent, chép nguyên (giữ tag `[lỗi thời]`, mục `## Việc phát sinh`
+  `<refactor-hash>+<hash>`) vào file của bước, cùng khối `Improvements` của agent (mục `## Improvements` trong lần sửa
+  của
+  file của bước) và từng dòng `Follow-up work` của agent, chép nguyên (giữ tag `[outdated]`, mục `## Follow-up work`
   trong lần sửa của file của bước), rồi chạy lại verify của bước gọi bằng một `fw-5-verify` mới. Không kiểm diff
   giữa hai bước đó; session chính không đọc diff. Commit sửa của B5 được `fw-6-review` review ở B6; commit sửa
-  sau review B6 chỉ qua verify và được liệt kê ở dòng `chưa review` của `Báo cáo cuối`.
+  sau review B6 chỉ qua verify và được liệt kê ở dòng `not reviewed` của `Báo cáo cuối`.
   Agent sửa trả có mục `<#> failed` thì vẫn chạy lại để có kết quả mới; lần sửa đó vẫn tính vào giới hạn.
 - Tối đa 2 lần sửa, đếm trong file của bước. Sau 2 lần sửa vẫn đỏ thì dừng và báo người dùng lỗi kèm output.
 - Mục `failed cannot enter the test harness` hoặc `failed existing test needs a new expectation`: trước lần sửa sau, xử
@@ -112,7 +113,8 @@ Có đề xuất đổi assertion, expected value hay hành vi mà một test c�
 
 ## Quyết định khi bị chặn
 
-Dòng `failed existing test needs a new expectation`, `failed cannot enter the test harness` hay phát hiện `đổi ý định`:
+Dòng `failed existing test needs a new expectation`, `failed cannot enter the test harness` hay phát hiện
+`intent change`:
 đọc
 [`blocker-decision.md`](blocker-decision.md) (`${CLAUDE_SKILL_DIR}/blocker-decision.md`) trước khi hỏi người dùng.
 
@@ -125,24 +127,30 @@ Dòng `failed existing test needs a new expectation`, `failed cannot enter the t
    `questions.md` của nó, tự tra code theo ngoại lệ ở `## Session chính là coordinator`, và ghi phần yêu cầu của nó vào
    `01-requirements.md` (chưa có `Status: done`). Args có dòng đầu `YÊU CẦU ĐÃ CHỐT: requirements-interview`:
    không gọi skill, ghi yêu cầu đã chốt theo `agreed-requirements.md`.
-2. Skill trả quyền: session chính, vẫn theo ngoại lệ đó, ghi thêm vào `01-requirements.md` dòng `Kết quả bàn giao:
-   <loại>: <output cụ thể>` (theo `deliverable-routing.md`), dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` và dòng `Các bước`
-   (theo `story-size.md`), mục `Lệnh build và test` (mọi lệnh build, test và check của repo), và dòng `auto pilot` khi
+2. Skill trả quyền: session chính, vẫn theo ngoại lệ đó, ghi thêm vào `01-requirements.md` dòng
+   `Deliverable: <type>: <concrete
+   output>` (theo `deliverable-routing.md`), dòng `Story size: <small|medium|large> - <reason>` và dòng `Planned steps`
+   (theo `story-size.md`), mục `Build and test commands` (mọi lệnh build, test và check của repo), và dòng `auto pilot`
+   khi
    một câu trả lời bật nó (`## Khởi tạo`).
 3. Trình một bản tóm tắt gồm phần của skill (theo `## Bản tóm tắt` của skill) và các dòng ở bước 2, rồi chờ người dùng
-   xác nhận. Bản tóm tắt có dòng `Kết quả bàn giao: <loại>: <output cụ thể>`, dòng `Quy mô: <nhỏ|vừa|lớn> - <lý do>` và
-   dòng `Các bước` (theo `story-size.md`) để người dùng xác nhận cùng. Người dùng sửa thì cập nhật file; câu trả lời mở
+   xác nhận. Bản tóm tắt có dòng `Deliverable: <type>: <concrete output>`, dòng
+   `Story size: <small|medium|large> - <reason>` và
+   dòng `Planned steps` (theo `story-size.md`) để người dùng xác nhận cùng. Người dùng sửa thì cập nhật file; câu trả
+   lời mở
    thêm quyết định thì hỏi tiếp theo `questions.md` của skill. Chưa xác nhận thì không sang B2.
 
-**Ra:** `01-requirements.md` gồm: mục tiêu; dòng `Kết quả bàn giao: <loại>: <output cụ thể>`; trường `Quy mô:
-<nhỏ|vừa|lớn> - <lý do>`; dòng `Các bước`; bảng AC; trường `UI`; trường `Bằng chứng UI`; mục `Môi trường chạy`; ngoài
-phạm vi; các quyết định (câu hỏi và câu trả lời, kèm dòng `Sửa tại chỗ được đồng ý` nếu có); impact và rủi ro bug; file
-hoặc khu vực liên quan (kèm danh sách chỗ dùng và các mẫu `không copy`, nếu có); mục `Lệnh build và test`; ràng buộc bất
-biến người dùng nêu, nếu có; mục `Chuẩn áp dụng`. Khung các mục của skill nằm ở `## Output` của nó.
+**Ra:** `01-requirements.md` gồm: `Goal`; dòng `Deliverable: <type>: <concrete output>`; trường `Story size:
+<small|medium|large> - <reason>`; dòng `Planned steps`; bảng AC; trường `UI`; trường `UI evidence`; mục `Run
+environment`; `Out of scope`;
+`Decisions` (câu hỏi và câu trả lời, kèm dòng `In-place fix agreed` nếu có); `Impact and bug risk`;
+`Related files or areas` (kèm danh sách chỗ dùng và các mẫu `do not copy`, nếu có); mục `Build and test commands`;
+`Invariants`
+người dùng nêu, nếu có; mục `Applied standards`. Khung các mục của skill nằm ở `## Output` của nó.
 
-B7 dựa vào trường `UI` và `Bằng chứng UI` để quyết định có lấy bằng chứng UI hay không. Bảng AC còn ô trống, hoặc thiếu
-trường `UI` thì chưa ghi `Status: done` và chưa sang B2. Build và test không làm AC: chúng thuộc mục `Lệnh build và
-test`, chạy riêng một lần sau khi code xong.
+B7 dựa vào trường `UI` và `UI evidence` để quyết định có lấy bằng chứng UI hay không. Bảng AC còn ô trống, hoặc thiếu
+trường `UI` thì chưa ghi `Status: done` và chưa sang B2. Build và test không làm AC: chúng thuộc mục `Build and test
+commands`, chạy riêng một lần sau khi code xong.
 
 ## B2. Tìm giải pháp
 
@@ -151,24 +159,24 @@ test`, chạy riêng một lần sau khi code xong.
 Args có dòng đầu `PHƯƠNG ÁN ĐÃ CHỌN: solution-brainstorm`: không gọi skill, làm B2 theo `chosen-solution.md`.
 
 Gọi Skill `solution-brainstorm` (trong plugin: `workflow:solution-brainstorm`). Dòng đầu của args là
-`CALLER: feature-workflow`; tiếp theo là dòng `SIZE: <nhỏ|vừa|lớn>` (chỉ mức của dòng `Quy mô` trong
+`CALLER: feature-workflow`; tiếp theo là dòng `SIZE: <small|medium|large>` (chỉ mức của dòng `Story size` trong
 `01-requirements.md`, phần trước ` - `, không kèm lý do), rồi tóm tắt yêu cầu và đường dẫn tuyệt đối tới
 `01-requirements.md`.
-Rút gọn theo `Quy mô`: `story-size.md`.
+Rút gọn theo `Story size`: `story-size.md`.
 
 Sau khi ghi `02-solution.md`: `01-requirements.md` có dòng `auto pilot` thì sang B3 không dừng (B3 bước 1 chọn theo
 luật). Không có thì dừng, trình các phương án giữ lại (tên, Total, đánh đổi chính, `Recommendation`) và hỏi người dùng
 chọn một. Trả lời không phải một phương án thì hỏi lại; không trả lời thì dừng và báo cáo, không dùng luật của B3 bước 1
-thay. Khi chọn, ghi `Người dùng chọn: <phương án>` vào `02-solution.md`; chưa có dòng đó thì chưa sang B3.
+thay. Khi chọn, ghi `User's pick: <option>` vào `02-solution.md`; chưa có dòng đó thì chưa sang B3.
 
 **Ra:** `02-solution.md` gồm: bảng các phương án giữ lại kèm Total, bảng điểm theo tiêu chí, các phương án chi tiết, và
-khuyến nghị, chép từ output của brainstorm; cộng dòng `Người dùng chọn: <phương án>` khi không có `auto pilot`.
+khuyến nghị, chép từ output của brainstorm; cộng dòng `User's pick: <option>` khi không có `auto pilot`.
 
 ## B3. Lập kế hoạch
 
-**Vào:** `02-solution.md`, và `01-requirements.md` để lấy acceptance criteria, `Chuẩn áp dụng` và `Quy mô`.
+**Vào:** `02-solution.md`, và `01-requirements.md` để lấy acceptance criteria, `Applied standards` và `Story size`.
 
-0. `02-solution.md` có dòng `Người dùng chọn: <phương án>`: dùng phương án đó, bỏ bước 1, dù nó khác
+0. `02-solution.md` có dòng `User's pick: <option>`: dùng phương án đó, bỏ bước 1, dù nó khác
    `Recommendation`. Không có dòng đó và không `auto pilot`: quay lại B2, không chọn thay người dùng.
 1. Trong các phương án có tiêu chí #4 (Extensibility) và #7 (Maintainability) đều ≥ 4, chọn phương án có #4+#7 cao nhất;
   hoà thì Total cao hơn thắng, vẫn hoà thì theo luật hoà ở `## Weights` của `<Base directory của skill
@@ -180,23 +188,23 @@ khuyến nghị, chép từ output của brainstorm; cộng dòng `Người dùn
    trước khi lập bảng bước.
 4. Giao một `fw-3-plan` mới (trong plugin: `workflow:fw-3-plan`), không dùng `subagent_type: "fork"`, viết
    `03-plan.md` cùng bước 1-3 và chia lô; truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`),
-   `SOLUTION` (`02-solution.md`), `PLAN` (`03-plan.md`) và `STANDARDS` (các đường dẫn trong `Chuẩn áp dụng`, hoặc
-   `không có`). Agent trả `Status: done` thì ghi `Status: done` vào dòng đầu của `03-plan.md`; agent trả
+   `SOLUTION` (`02-solution.md`), `PLAN` (`03-plan.md`) và `STANDARDS` (các đường dẫn trong `Applied standards`, hoặc
+   `none`). Agent trả `Status: done` thì ghi `Status: done` vào dòng đầu của `03-plan.md`; agent trả
    `failed` hoặc `error` thì dừng và báo người dùng, không sang B4.
    Plan mode: xong bước này thì gọi `ExitPlanMode` và chờ duyệt theo `plan-mode.md` trước khi sang B4.
 
-**Ra:** `03-plan.md` gồm: phương án đã chọn và điểm; đánh giá maintain và mở rộng; thiết kế nếu phải tự viết; dòng `Số
-lô`; `Bảng bước`; `Việc phát sinh`.
+**Ra:** `03-plan.md` gồm: phương án đã chọn và điểm; đánh giá maintain và mở rộng; thiết kế nếu phải tự viết; dòng
+`Batches`; `Step table`; `Follow-up work`.
 
 ## B4. Code
 
-**Vào:** `03-plan.md`, và `01-requirements.md` để lấy acceptance criteria, ràng buộc, `Chuẩn áp dụng` và
-mục `Lệnh build và test`.
+**Vào:** `03-plan.md`, và `01-requirements.md` để lấy acceptance criteria, ràng buộc, `Applied standards` và
+mục `Build and test commands`.
 
 Làm theo [`b4-code.md`](b4-code.md) (`${CLAUDE_SKILL_DIR}/b4-code.md`) khi vào bước này.
 
-**Ra:** `04-implementation.md` gồm: phương án đã chọn; nhánh; `BASE`; dòng `Số lô`; `Bảng bước` với mọi dòng
-`done`; `Việc phát sinh`; `## Test của mục`; `## Cải thiện`; danh sách commit (`git log --oneline BASE..HEAD`).
+**Ra:** `04-implementation.md` gồm: phương án đã chọn; nhánh; `BASE`; dòng `Batches`; `Step table` với mọi dòng
+`done`; `Follow-up work`; `## Item tests`; `## Improvements`; danh sách commit (`git log --oneline BASE..HEAD`).
 Test đã viết ở B4 chưa chạy lần nào; chúng chạy lần đầu ở B5.
 
 ## B5. Verify
@@ -206,7 +214,7 @@ Test đã viết ở B4 chưa chạy lần nào; chúng chạy lần đầu ở 
 Làm theo [`b5-verify.md`](b5-verify.md) (`${CLAUDE_SKILL_DIR}/b5-verify.md`) khi vào bước này.
 
 **Ra:** `05-verify.md` gồm: các lần chạy (`HEAD`, lệnh, exit code, dòng tóm tắt, dòng lỗi, comment check) và các
-lần sửa (mốc, dòng agent trả, `## Cải thiện`, `## Việc phát sinh`). Ghi `Status: done` khi lần
+lần sửa (mốc, dòng agent trả, `## Improvements`, `## Follow-up work`). Ghi `Status: done` khi lần
 chạy mới nhất không có lệnh đỏ. Lần chạy mới có lệnh đỏ thì bỏ dòng `Status: done` đã ghi.
 
 ## B6. Review và sửa
@@ -215,14 +223,15 @@ chạy mới nhất không có lệnh đỏ. Lần chạy mới có lệnh đỏ
 
 Làm theo [`b6-review.md`](b6-review.md) (`${CLAUDE_SKILL_DIR}/b6-review.md`) khi vào bước này.
 
-**Ra:** `06-review.md` gồm: mục `## Phát hiện` theo khung trong `b6-review.md`, mỗi phát hiện của reviewer
-một dòng với bằng chứng (hoặc `thiếu bằng chứng`), `Loại sửa` và trạng thái: đã sửa (commit nào), `failed` (lý do)
-hay không sửa (lý do), cột `#` giữ đúng số
-`#` reviewer đặt (cũng là số trong `STEP`); mục `## Phát hiện bị bác` (các dòng `không sửa` của agent sửa);
-dòng `Mốc sửa: <hash>` khi có commit
-sửa; `## Cải thiện`; `## Việc phát sinh`; `## Verify sau sửa` (các lần chạy và các lần sửa). Ghi `Status: done` khi
-không có commit sửa (`HEAD` bằng `Mốc sửa`, hoặc không có `Mốc sửa`),
-hoặc lần chạy mới nhất trong `## Verify sau sửa` không có lệnh đỏ.
+**Ra:** `06-review.md` gồm: mục `## Findings` theo khung trong `b6-review.md`, mỗi phát hiện của reviewer
+một dòng với bằng chứng (hoặc `missing evidence`), `Fix type` và trạng thái: đã sửa (commit nào), `failed` (lý do)
+hay `not fixed` (lý do), cột `#` giữ đúng số
+`#` reviewer đặt (cũng là số trong `STEP`); mục `## Rejected findings` (các dòng `not fixed` của agent sửa);
+dòng `Fix base: <hash>` khi có commit
+sửa; `## Improvements`; `## Follow-up work`; `## Verify after fixes` (các lần chạy và các lần sửa). Ghi `Status: done`
+khi
+không có commit sửa (`HEAD` bằng `Fix base`, hoặc không có `Fix base`),
+hoặc lần chạy mới nhất trong `## Verify after fixes` không có lệnh đỏ.
 
 ## B7. Bằng chứng
 
@@ -230,7 +239,7 @@ hoặc lần chạy mới nhất trong `## Verify sau sửa` không có lệnh �
 
 Làm theo [`b7-evidence.md`](b7-evidence.md) (`${CLAUDE_SKILL_DIR}/b7-evidence.md`) khi vào bước này.
 
-**Ra:** `07-evidence.md` gồm: các lần chạy (`HEAD`, `RUN_DIR` nếu có, trạng thái B7, các file, dòng `Thời gian` và
+**Ra:** `07-evidence.md` gồm: các lần chạy (`HEAD`, `RUN_DIR` nếu có, trạng thái B7, các file, dòng `Timing` và
 thời gian boot). Ghi `Status: done` khi đã ghi lần chạy.
 
 ## Không làm
@@ -241,25 +250,25 @@ thay đổi code do `fw-4-implement` làm, mỗi lần một agent.
 ## Báo cáo cuối
 
 Chạy sau B7, kể cả khi B6 không sửa gì, rồi báo người dùng: nhánh, `BASE`, danh sách commit, từng lệnh và exit code
-của lần verify mới nhất (`## Verify sau sửa` của `06-review.md` nếu có, không thì `05-verify.md`),
+của lần verify mới nhất (`## Verify after fixes` của `06-review.md` nếu có, không thì `05-verify.md`),
 kết quả comment check của lần verify mới nhất (exit code, số hit, các
 dòng hit), trạng thái B7 của lần chạy B7 mới nhất (từ `07-evidence.md`) kèm đường dẫn tuyệt đối tới từng file video
-hoặc ảnh để người dùng tự xem, các commit sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và của B6 (từ `Mốc sửa` tới
-`HEAD`), dòng `chưa review: <Mốc sửa>..HEAD` khi `06-review.md` có `Mốc sửa` khác `HEAD` (commit sửa sau review B6
+hoặc ảnh để người dùng tự xem, các commit sửa của B5 (từ mốc lần sửa đầu tới `HEAD`) và của B6 (từ `Fix base` tới
+`HEAD`), dòng `not reviewed: <Fix base>..HEAD` khi `06-review.md` có `Fix base` khác `HEAD` (commit sửa sau review B6
 chỉ qua verify, không qua review nào; người dùng tự xem trước khi push), Blocker hoặc Major còn lại (không tính
-phát hiện bị bác), Minor đã bỏ qua (các Minor `failed` và `không sửa` trong
-mục `## Phát hiện` của `06-review.md`, trừ `không sửa: bị bác`), "Phát hiện bị bác" (các dòng trong mục
-`## Phát hiện bị bác` của `06-review.md`, kèm bằng chứng bác, để người dùng tự xem lại), "Phát hiện thiếu bằng
-chứng" (các dòng `thiếu bằng chứng` trong `## Phát hiện`, kèm trạng thái, để người dùng tự xem lại), `Việc phát sinh`,
-`Cải thiện` (các dòng `## Cải thiện` của `04-implementation.md`, `06-review.md` và các lần sửa của
+phát hiện bị bác), Skipped Minors (các Minor `failed` và `not fixed` trong
+mục `## Findings` của `06-review.md`, trừ `not fixed: rejected`), "Rejected findings" (các dòng trong mục
+`## Rejected findings` của `06-review.md`, kèm bằng chứng bác, để người dùng tự xem lại), "Findings with missing
+evidence" (các dòng `missing evidence` trong `## Findings`, kèm trạng thái, để người dùng tự xem lại), `Follow-up work`,
+`Improvements` (các dòng `## Improvements` của `04-implementation.md`, `06-review.md` và các lần sửa của
 `05-verify.md`, mỗi cải thiện một dòng),
-các dòng `đổi ý định: <phương án> (người dùng chọn)`, đường dẫn `DIR`, và lệnh `git push -u origin <nhánh>` để họ
-tự push. Báo cáo có một khối riêng chép nguyên mọi dòng `Tự quyết qua brainstorm` trong `Các quyết định` của
+các dòng `intent change: <option> (user's pick)`, đường dẫn `DIR`, và lệnh `git push -u origin <nhánh>` để họ
+tự push. Báo cáo có một khối riêng chép nguyên mọi dòng `Auto-decided by brainstorm` trong `Decisions` của
 `01-requirements.md`, kèm history, để người dùng chép vào PR
 body.
-Trạng thái B7 là `chưa kiểm: <lý do>` thì báo "chờ kiểm UI" kèm lý do, không báo xong.
-`Việc phát sinh` của `04-implementation.md`, `06-review.md` và các lần sửa của `05-verify.md` có dòng
-bắt đầu bằng `[lỗi thời]` thì ghi `DIR/cleanup-issue.md` theo khung `## Task / Chore` của
+Trạng thái B7 là `unchecked: <reason>` thì báo "waiting for a UI check" kèm lý do, không báo xong.
+`Follow-up work` của `04-implementation.md`, `06-review.md` và các lần sửa của `05-verify.md` có dòng
+bắt đầu bằng `[outdated]` thì ghi `DIR/cleanup-issue.md` theo khung `## Task / Chore` của
 `<Base directory của skill này>/../issue-writing/templates.md`, dòng đầu `# <Title>` (động từ + đối tượng), thân
 lấy file, pattern, chuẩn thay thế từ các dòng đó, rồi báo đường dẫn và tiêu đề; không có dòng nào thì không ghi
 file và không có dòng đó. Không tự tạo issue.

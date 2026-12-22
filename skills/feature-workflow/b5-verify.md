@@ -8,9 +8,9 @@ Hit của comment check không làm B5 đỏ và không mở `Vòng sửa`.
 
 1. Spawn một agent `fw-5-verify` mới (trong plugin: `workflow:fw-5-verify`), không dùng
    `subagent_type: "fork"`. Truyền `REQUIREMENTS` (đường dẫn tuyệt đối tới `01-requirements.md`), `CHECKS` (các
-   lệnh trong `Lệnh build và test`, hoặc `không có`), `BASE` và `COMMENT_CHECK`
+   lệnh trong `Build and test commands`, hoặc `none`), `BASE` và `COMMENT_CHECK`
    (`<Base directory của skill này>/../solution-brainstorm/comment-check.sh`). Session chính không tự chạy lệnh
-   kiểm, chỉ chép kết quả agent trả. Rút gọn theo `Quy mô`: `story-size.md`.
+   kiểm, chỉ chép kết quả agent trả. Rút gọn theo `Story size`: `story-size.md`.
 2. Ghi lần chạy vào `05-verify.md` ngay khi agent trả về: `HEAD` lúc chạy, từng lệnh, exit code, dòng tóm tắt chép
    từ output, dòng lỗi của lệnh đỏ, và kết quả comment check (exit code, số hit, các dòng hit). Agent ghi
    `no check commands` thì nói rõ trong báo cáo cuối là chưa có lần chạy nào.
