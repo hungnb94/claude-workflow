@@ -83,7 +83,7 @@ Hat rule (Two Hats): `Hat: feature` is only for feature tasks; a pure refactor
 - Minimal in-place fix only if the user agreed at B1 (an `In-place fix agreed` line, as in Touched legacy code;
   e.g. the split exceeds story budget): record `SRP debt: <target> - <reason it is not split>`.
   No hand-made Extract Class without characterization tests.
-- Split only responsibilities the task touches; record the rest in `Follow-up refactors`
+- Split only responsibilities the task touches; record others in `Follow-up refactors`
   (responsibility, file:line, technique).
 
 ## Owner scope check
