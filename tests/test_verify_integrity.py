@@ -2799,7 +2799,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         init = body.split("## Setup", 1)[1].split("\n## ", 1)[0]
         self.assertIn("resume (per `Resume` of\n  `resume.md`)", init)
         flat_init = " ".join(init.split())
-        self.assertIn("a folder name in `<ROOT><PROJECT>/` or `<repo root>/.workflows/` that `STORY` names", flat_init)
+        self.assertIn("if `STORY` equals a folder name in `<ROOT><PROJECT>/` or `<repo root>/.workflows/`, that name", flat_init)
         self.assertLess(flat_init.index("- `DIR`:"), flat_init.index("- `SLUG`:"))
         self.assertIn("using the `SLUG` below", flat_init)
         self.assertIn("`DIR`: per [`ticket-dir.md`](ticket-dir.md)", init)

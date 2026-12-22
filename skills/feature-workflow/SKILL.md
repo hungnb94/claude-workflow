@@ -29,8 +29,8 @@ The output follows the user's language. Keep technical terms in English. Fixed l
 - In plan mode: B1-B3 go in the plan file and end at `ExitPlanMode`, per [`plan-mode.md`](plan-mode.md)
   (`${CLAUDE_SKILL_DIR}/plan-mode.md`); it overrides the `DIR` writes below.
 - `DIR`: per [`ticket-dir.md`](ticket-dir.md) (`${CLAUDE_SKILL_DIR}/ticket-dir.md`), using the `SLUG` below.
-- `SLUG`: the Jira key if any; else a folder name in `<ROOT><PROJECT>/` or `<repo root>/.workflows/` that `STORY`
-  names; else kebab-case, at most 4 words. If `DIR` has no files, first follow `Moving an old ticket` of
+- `SLUG`: the Jira key if any; else, if `STORY` equals a folder name in `<ROOT><PROJECT>/` or
+  `<repo root>/.workflows/`, that name; else kebab-case, at most 4 words. If `DIR` has no files, first follow `Moving an old ticket` of
   `ticket-dir.md`. If `DIR` has files, or branch `feature/<SLUG>` exists: ask whether to resume (per `Resume` of
   `resume.md`), use a new slug, or rerun from scratch (overwrites files; the user deletes or renames the old branch
   first). On a rerun, if the old `04-implementation.md` has `BASE` and the current branch still has commits in
