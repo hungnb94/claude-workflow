@@ -5,11 +5,11 @@ description: Kotlin Multiplatform (KMP) coding standards for source sets, expect
 
 # Kotlin Multiplatform standards
 
-Standards for writing, planning, and reviewing Kotlin Multiplatform code. Examples (`Clock`, plugin and module
+Standards for writing, planning, and reviewing KMP code. Examples (`Clock`, plugin and module
 names...) are generic, tied to no real project's module, class, or target.
 
 Precedence: the open project's **settled** KMP conventions (`AGENTS.md`, `CLAUDE.md`, `docs/adr/`, architecture
-docs), then these standards, then general Kotlin/JetBrains community best practice. On a conflict, follow the
+docs), then these standards, then Kotlin/JetBrains community best practice. On a conflict, follow the
 project and say so; never change a project convention yourself. Otherwise these standards are the default.
 
 The output follows the user's language. Keep technical terms in English.
@@ -77,7 +77,7 @@ class IosClock : Clock { override fun nowMillis() = NSDate().timeIntervalSince19
   plugins in `build-logic` (included build); consuming modules only need `plugins { id(...) }`. [6,7]
 - Declare targets explicitly and keep only those you ship; drop `iosX64` from the XCFramework build set unless
   you need the iOS Simulator on Intel Macs. [8]
-- Do not cross-configure modules with `allprojects`/`subprojects`. [6]
+- Do not cross-configure via `allprojects`/`subprojects`. [6]
 - Enable `org.gradle.caching`/`org.gradle.configuration-cache`/`org.gradle.parallel` for faster builds, but check
   configuration cache compatibility with iOS targets on the exact Kotlin Gradle Plugin version in use before
   enforcing it on CI; do not recommend it unconditionally for every project. [14]
