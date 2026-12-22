@@ -111,6 +111,9 @@ Build và test không làm AC: chúng chạy riêng sau khi code xong. Bảng AC
     `<Base directory của skill này>/../solution-brainstorm/comment-policy.md`; không có thì Glob
     `**/solution-brainstorm/comment-policy.md`).
   - `4` hoặc trả lời tự do: hỏi thêm vòng, rồi trình lại bản tóm tắt cùng khối `## Chuyển tiếp`.
+  - Session đang ở plan mode: trước khi trình bản tóm tắt, đọc `plan-mode-handoff.md` (đường dẫn:
+    `<Base directory của skill này>/../solution-brainstorm/plan-mode-handoff.md`; không có thì Glob
+    `**/solution-brainstorm/plan-mode-handoff.md`) và hỏi bước kế theo file đó, trước mọi màn duyệt kế hoạch.
 - Chế độ caller: khi không còn quyết định nào mở, ghi bản yêu cầu vào `<DIR>/01-requirements.md`, không ghi dòng
   `Trạng thái: xong` và không tự trình bản tóm tắt; trả quyền cho caller. Có `PLAN_FILE`: ghi vào mục của plan
   file theo `## Đầu vào`. Caller thêm trường của nó, trình bản tóm tắt và chờ người dùng xác nhận.
