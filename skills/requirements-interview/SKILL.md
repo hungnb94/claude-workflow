@@ -110,8 +110,8 @@ Build and tests are not AC: they run after coding. The AC table records only vis
     `AGREED REQUIREMENTS: requirements-interview`, then the confirmed requirements verbatim.
   - `3`: skill done; the session implements the requirements and `Applied standards`, following
     `direct-implement.md` (path: `<Base directory of this skill>/../solution-brainstorm/direct-implement.md`; else
-    Glob `**/solution-brainstorm/direct-implement.md`): plan mode, branch, tests first, `atomic-commit`, then build
-    and test. Write code per `comment-policy.md` (path:
+    Glob `**/solution-brainstorm/direct-implement.md`): plan mode, branch, tests first,
+    one `atomic-commit` per finished change, then build and test. Write code per `comment-policy.md` (path:
     `<Base directory of this skill>/../solution-brainstorm/comment-policy.md`; else Glob
     `**/solution-brainstorm/comment-policy.md`).
   - `4` or a free answer: ask another round, then re-show summary and `## Handoff`.
