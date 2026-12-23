@@ -4,7 +4,7 @@
 
 A Claude Code plugin (`workflow`) with a seven-step feature workflow that agrees the requirements before code,
 scores options before choosing one, keeps every commit green, and reviews with an agent that never saw the plan.
-It also ships platform standards for Android and Kotlin Multiplatform, ten smaller skills for everyday work
+It also ships platform standards for Android and Kotlin Multiplatform, eleven smaller skills for everyday work
 (issues, PRs, commits, research, learning, status line), desktop notifications, and a ktlint hook.
 
 ## Installation
@@ -43,6 +43,7 @@ the others can also be loaded by the model when the request fits.
 | [`/android-standards`](skills/android-standards/SKILL.md) | Android and Kotlin standards (coroutines, Flow, Clean Architecture, MVVM, Hilt, Compose, testing, Java to Kotlin migration). Loaded on its own when an Android project is detected. |
 | [`/kmp-standards`](skills/kmp-standards/SKILL.md) | Kotlin Multiplatform standards (source sets, expect/actual, Gradle, cross-target coroutines, performance). Loaded on its own when a KMP project is detected. |
 | [`/legacy-refactoring`](skills/legacy-refactoring/SKILL.md) | Rules for changing untested or legacy code (characterization tests, Boy Scout rule, Sprout/Wrap, seams, cost ladder, SRP and owner scope checks, Mikado). Loaded on its own when a task touches legacy code; `/solution-brainstorm` and `/feature-workflow` read it. |
+| [`/mikado-method`](skills/mikado-method/SKILL.md) | Fits a feature part or refactor into tangled code: you approve one goal, then it tries the change, records what broke in a graph outside the repo, undoes the attempt, and commits prerequisites leaf by leaf on a local branch until the goal works or it stops making progress. Resumes in a new session. |
 | [`/issue-writing`](skills/issue-writing/SKILL.md) | Drafts or improves a Jira or GitHub story, bug, task, or spike from templates; marks missing data as TBD. Drafts text only. |
 | [`/pr-explainer`](skills/pr-explainer/SKILL.md) | Explains a PR twice from the same facts: a plain-language metaphor version and a technical one with root cause, fix, and checks that ran. Output in English. |
 | [`/atomic-commit`](skills/atomic-commit/SKILL.md) | Splits uncommitted changes into atomic Conventional Commits, shows a plan first, and never pushes. |

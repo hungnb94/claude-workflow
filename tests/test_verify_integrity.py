@@ -4805,6 +4805,58 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(url, references)
         self.assertNotIn("docs/research", references + skill)
 
+    def test_mikado_method_files_and_single_limit(self):
+        """Verify mikado-method links each reference file and keeps its attempt limit in templates.md only."""
+        base = ROOT_DIR / "skills" / "mikado-method"
+        skill = (base / "SKILL.md").read_text(encoding="utf-8")
+        self.assertEqual({p.name for p in base.glob("*.md")}, {"SKILL.md", "templates.md", "references.md"})
+        for name in ("templates.md", "references.md"):
+            with self.subTest(reference=name):
+                self.assertIn(f"${{CLAUDE_SKILL_DIR}}/{name}", skill)
+        description = vi.parse_frontmatter(skill)["description"]
+        self.assertIn("Use when", description)
+        self.assertIn("Do not use", description)
+
+        templates = (base / "templates.md").read_text(encoding="utf-8")
+        self.assertIn("- Attempts without a finished node: 9\n", templates)
+        self.assertNotRegex(skill, r"\b(9|nine)\b")
+
+    def test_mikado_method_state_template_supports_resume(self):
+        """Verify the mikado.md template records what a new session needs to undo and resume."""
+        templates = read("skills", "mikado-method", "templates.md")
+        state = templates.split("## State file", 1)[1].split("\n## Goal approval", 1)[0]
+        for field in ("Done when:", "Check:", "Branch:", "Base:", "Attempts without a finished node:",
+                      "Current attempt:", "## Graph", "## Later", "- [ ]", "- [x]", "error:"):
+            with self.subTest(field=field):
+                self.assertIn(field, state)
+
+    def test_mikado_method_undoes_by_path(self):
+        """Verify the undo touches only the attempt's files and names the broad commands it must not run."""
+        undo = flat(section(read("skills", "mikado-method", "SKILL.md"), "## Undo an attempt"))
+        self.assertIn("git restore --staged --worktree -- <file>", undo)
+        self.assertIn("git status --porcelain", undo)
+        banned = undo.split("Never run", 1)[1]
+        for command in ("git checkout -- .", "git reset --hard", "git stash", "git clean"):
+            with self.subTest(command=command):
+                self.assertIn(f"`{command}`", banned)
+
+    def test_mikado_method_sources_stay_out_of_the_weekly_update(self):
+        """Verify sources are a table, so update-standards does not pick a skill whose method rarely changes."""
+        references = read("skills", "mikado-method", "references.md")
+        self.assertNotRegex(references, r"(?m)^\d+\. ")
+        self.assertIn("Repo choice", references)
+        for source in ("methodsandtools.com", "understandlegacycode.com", "matthiasnoback.nl"):
+            with self.subTest(source=source):
+                self.assertIn(source, references)
+
+    def test_legacy_catalog_points_to_mikado_method(self):
+        """Verify the legacy catalog hands the full loop to mikado-method and names the current plan file."""
+        entry = read("skills", "legacy-refactoring", "techniques.md").split("\n### Mikado Method\n", 1)[1]
+        self.assertIn("skill `mikado-method`", entry)
+        self.assertIn("`03-plan.md`", entry)
+        self.assertNotIn("04-plan.md", entry)
+        self.assertIn("(skills/mikado-method/SKILL.md)", read("README.md"))
+
     def test_skill_file_names_are_case_unique(self):
         """Verify no skill folder has two files whose names differ only by case (they collide on macOS)."""
         for folder in (ROOT_DIR / "skills").iterdir():

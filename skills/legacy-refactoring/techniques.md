@@ -127,12 +127,10 @@ Tests: `test_tax_for_known_region`, `test_tax_for_zero_amount`, `test_tax_for_un
 - Rung: overlay
 - Hat: any
 - Use when: one step breaks many places outside the expected area.
-  Set the goal, try the naive change; if it breaks (unexpected red build/test), revert it all,
-  record prerequisites as child nodes, repeat, work leaves to goal, each leaf green.
 - Climb when: not applicable, Mikado goes with the chosen rung.
-- Steps: record the graph as a nested checklist `- [ ] Goal` / `- [ ] Prereq` / `- [x] ... (green)`;
-  undo as the workflow does; fw records the graph in `04-plan.md` section `### Mikado graph`;
-  a graph found during execution goes in the impl output.
+- Steps: outside `/feature-workflow`, run the skill `mikado-method`; it holds the full loop, undo, and stop rules.
+  In `/feature-workflow`, plan with the known prerequisites as a nested checklist, leaves first, in `03-plan.md`
+  section `### Mikado graph`; a prerequisite found during execution goes in the impl output.
 - Required tests: each leaf green before the next;
   review checks the diff for failed-attempt leftovers (half-migrated call sites, dead code, temporary TODOs).
 - Remaining debt: none if every leaf is green.
