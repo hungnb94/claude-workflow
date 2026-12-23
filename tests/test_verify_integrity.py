@@ -2641,13 +2641,24 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`comment-policy.md`",
             "Write tests before code",
             "characterization test",
-            "Commit with the `atomic-commit` skill (the user approves the commit plan)",
-            "run the repo's build and tests",
-            "commit the fix with `atomic-commit` as a new commit, no amend",
+            "On the main branch (`main`, `master` or the repo default) or a detached HEAD",
+            "Record the baseline in a temp folder outside the repo",
+            "Commit each logical change, with its test, before you start the next one",
+            "Never ask the user to approve a commit or a commit plan",
+            "`git commit --only -- <files>`",
+            "commit only your difference from the copy",
+            "refresh the copy after that commit",
+            "leave it uncommitted and report it",
+            "merge the groups and report why",
+            "After the last commit, run the repo's build and tests",
+            "nothing was pushed",
+            "commit the fix by `## Commit` as a new commit, no amend",
             "Still red after 2 fixes: stop and report the error with the failing command's output",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, rule)
+        self.assertNotIn("the user approves the commit plan", rule)
+        self.assertIn("one `atomic-commit` per finished change, then build and test", flat(interview_parts()[1]))
 
     def test_solution_brainstorm_step_zero_takes_agreed_requirements(self):
         """Verify Step 0 reads the agreed-requirements marker the interview sends and keeps it out of caller mode."""
