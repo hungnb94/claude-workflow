@@ -2555,15 +2555,24 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Build and test are not AC: they belong to `Build and test commands`", b1)
 
     def test_requirements_interview_closes_required_branches(self):
-        """Verify the interview follows each answer down the tree, closes all 7 required branches, and only then summarizes."""
+        """Verify the interview follows each answer down the tree, closes all 8 required branches, and only then summarizes."""
         card = read("skills", "requirements-interview", "questions.md")
         branches = section(card, "## Required branches")
         names = re.findall(r"^\d\. ([^:]+):", branches, flags=re.MULTILINE)
         self.assertEqual(names, [
             "Main flow", "Edge cases", "Errors and empty states", "Permissions or other users",
-            "Existing data and compatibility", "Out of scope", "Measuring success",
+            "Existing data and compatibility", "Performance", "Out of scope", "Measuring success",
         ])
         flat_branches = flat(branches)
+        for token in (
+            "goes through all 8 branches",
+            "a list, startup, a chart, a network call, or a large amount of data",
+            "settle how much data there is and how fast it must feel",
+            "at least one AC that can be measured or checked",
+            "close it with `not applicable: <reason>` and ask nothing",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, flat_branches)
         for way in ("in the `Looked up` block", "`## Question card`", "`not applicable: <reason>`"):
             with self.subTest(way=way):
                 self.assertIn(way, flat_branches)
@@ -2574,7 +2583,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             "ask until no child is left",
             "`## Required branches` of `questions.md`",
             "When no decision is open and all required branches are closed, show the requirements summary",
-            "`Branch | How it closed` table with all 7 required branches",
+            "`Branch | How it closed` table with all 8 required branches",
+            "`Measure command: <command>`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, intake)
