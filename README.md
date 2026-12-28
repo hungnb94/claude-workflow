@@ -96,6 +96,8 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
 4. **B4 Code**: one fresh `fw-4-implement` codes the step table test first,
    one commit per row (1 batch for a small or medium story; for a large one, 1 batch per 18 rows, rounded up, at most 3;
    batches run one after another). It runs no test, build, or lint: the tests it writes first run in B5.
+   It runs only the project's benchmark, when the requirements name one and an optimization makes code harder to read
+   ([`performance-policy.md`](skills/solution-brainstorm/performance-policy.md)).
    No diff check runs here: the B6 reviewer reads the whole `BASE..HEAD`.
 5. **B5 Verify**: a fresh `fw-5-verify` runs every build and test command once;
    red commands go back to `fw-4-implement`, which reruns only the red test files, at most 2 fix rounds;

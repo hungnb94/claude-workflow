@@ -21,6 +21,7 @@ Read by `/feature-workflow` when entering B4.
    - `DESIGN`: absolute path to `03-plan.md` with heading `## Design`.
    - `STANDARDS`: the paths in `Applied standards`, or `none`.
    - `COMMENT_POLICY`: `<Base directory of this skill>/../solution-brainstorm/comment-policy.md`.
+   - `PERFORMANCE_POLICY`: `<Base directory of this skill>/../solution-brainstorm/performance-policy.md`.
    - `COMMIT_STYLE`: `<Base directory of this skill>/../atomic-commit/SKILL.md`.
    - `LEGACY_RULES`: `<Base directory of this skill>/../legacy-refactoring/SKILL.md`.
    - `STORY_BASE`: `BASE` in `04-implementation.md`.
@@ -28,6 +29,8 @@ Read by `/feature-workflow` when entering B4.
    For each row in order the agent writes the test first if the repo has tests, then the code, runs no test,
    build or lint (tests it wrote first run in B5), and commits the row itself (only `git add -- <file>`, no
    `--no-verify`). A commit may hold red tests until B5 and the `Fix loop` fix them.
+   One exception: the `Measure command` of `01-requirements.md`, before and after an optimization that makes code
+   harder to read (`PERFORMANCE_POLICY`).
 6. When the agent returns, write each `Step table` row at once from its line: `<#> done <hash>` becomes
    `done <commit>`, `<#> failed <reason>` becomes `failed <reason>`, `<#> todo` stays `todo`. Copy `<hash>` into
    `<commit>` as is, including `<refactor-hash>+<hash>` (a row with its own `refactor` commit), and `<reason>`,

@@ -178,8 +178,8 @@ copied from the brainstorm output; plus `User's pick: <option>` when not on `aut
    No such line and no `auto pilot`: go back to B2; never pick for the user.
 1. Among options scoring at least 4 on both criterion #4 (Extensibility) and #7 (Maintainability) and at least 3 on #6
    (Performance), pick the highest #4+#7; on a tie the higher Total wins; still tied, use the tie rule in
-   `## Weights` of
-   `<Base directory of this skill>/../solution-brainstorm/templates.md`. No option qualifies: stop and ask the user.
+   `## Weights` of `<Base directory of this skill>/../solution-brainstorm/templates.md`.
+   No option qualifies: stop and ask the user.
 2. Write a 3-5 sentence assessment: why this option keeps the project maintainable and extensible long term, and
    where it may become debt. If the step 1 pick differs from the one in `Recommendation` of `02-solution.md`, add one
    sentence giving the reason for the deviation; the step 1 rule does not change.
@@ -246,7 +246,7 @@ time.
 
 After B7, even if B6 fixed nothing, report:
 
-- Branch, `BASE`, commit list.
+- Branch, `BASE`, commit list, and each `measured:` or `not measured:` line in the commit bodies.
 - Each command and exit code of the latest verify (`## Verify after fixes` of `06-review.md` if present, else
   `05-verify.md`), and that run's comment check (exit code, hit count, hit lines).
 - The B7 status of the latest B7 run (from `07-evidence.md`), with the absolute path of each video or screenshot.

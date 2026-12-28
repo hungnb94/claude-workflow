@@ -3391,7 +3391,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         reviewer = read("agents", f"{AGENTS['review']}.md")
         inputs = reviewer.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
-        self.assertEqual(declared, {"REQUIREMENTS", "BASE", "COMMENT_POLICY", "COMMENT_CHECK", "STANDARDS"})
+        self.assertEqual(declared, {"REQUIREMENTS", "BASE", "COMMENT_POLICY", "COMMENT_CHECK", "PERFORMANCE_POLICY", "STANDARDS"})
 
         body = workflow_text().split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
@@ -4656,6 +4656,36 @@ class TestVerifyIntegrity(unittest.TestCase):
         rules = read("skills", "kmp-standards", "performance.md")
         self.assertEqual(re.findall(r"(?m)^## (.+)$", rules),
                          ["Allocation", "Collections", "Coroutines and Flow", "Measure"])
+
+    def test_coding_and_review_follow_the_performance_policy(self):
+        """Verify the implementer measures per the policy as its only command exception, the reviewer checks speed and structure, and direct implementation follows the same file."""
+        path = "`<Base directory of this skill>/../solution-brainstorm/performance-policy.md`"
+        self.assertIn(f"`PERFORMANCE_POLICY`: {path}", flat(read("skills", "feature-workflow", "b4-code.md")))
+        self.assertIn(path, flat(read("skills", "feature-workflow", "b6-review.md")))
+        implementer = read("agents", f"{AGENTS['implement']}.md")
+        self.assertIn("- `PERFORMANCE_POLICY`:", implementer)
+        steps = flat(implementer.split("<steps>", 1)[1].split("</steps>", 1)[0])
+        for token in (
+            "follow `PERFORMANCE_POLICY`",
+            "the only command allowed here",
+            "`Measure command` of `REQUIREMENTS`",
+            "`measured:` or `not measured:` line in the commit body",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, steps)
+        reviewer = read("agents", f"{AGENTS['review']}.md")
+        review = reviewer.split("<steps>", 1)[1].split("</steps>", 1)[0]
+        speed = flat(review.split("- Performance:", 1)[1].split("\n   - ", 1)[0])
+        for token in ("per `PERFORMANCE_POLICY`", "how much data or how often it runs", "`Review severity`"):
+            with self.subTest(token=token):
+                self.assertIn(token, speed)
+        structure = flat(review.split("- Structure:", 1)[1].split("\n   - ", 1)[0])
+        for token in ("business purpose", "one job", "one way"):
+            with self.subTest(token=token):
+                self.assertIn(token, structure)
+        self.assertIn("slow work on a hot path", flat(reviewer.split("<severity>", 1)[1].split("</severity>", 1)[0]))
+        direct = read("skills", "solution-brainstorm", "direct-implement.md")
+        self.assertIn("`performance-policy.md`", direct)
 
     def test_performance_policy_is_single_source(self):
         """Verify one registered file holds the speed order, hot path, trade-off, measuring, and severity rules."""
