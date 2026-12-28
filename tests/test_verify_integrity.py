@@ -1198,10 +1198,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("`Standards violations`", reviewer.split("<output>", 1)[1])
 
         self.assertIn("`01-requirements.md`", steps[2].split("\n1. Among options", 1)[0])
-        self.assertIn("at least 4 on both criterion #4 (Extensibility) and #7 (Maintainability)", steps[2])
+        self.assertIn("at least 4 on both criterion #4 (Extensibility) and #7 (Maintainability)", flat(steps[2]))
         pick = steps[2].split("\n1. ", 1)[1].split("\n2. ", 1)[0]
         pick_flat = " ".join(pick.split())
-        self.assertIn("Among options scoring at least 4 on both criterion #4 (Extensibility) and #7 (Maintainability), pick the highest #4+#7", pick_flat)
+        self.assertIn("Among options scoring at least 4 on both criterion #4 (Extensibility) and #7 (Maintainability) and at least 3 on #6 (Performance), pick the highest #4+#7", pick_flat)
         self.assertIn("on a tie the higher Total wins", pick_flat)
         self.assertIn("tie rule in `## Weights` of `<Base directory of this skill>/../solution-brainstorm/templates.md`", pick_flat)
         self.assertIn("No option qualifies: stop and ask the user", pick_flat)
@@ -1749,7 +1749,7 @@ class TestVerifyIntegrity(unittest.TestCase):
 
         self.assertIn("Legacy technique & tests", templates)
         self.assertIn("Always one row per option", templates)
-        self.assertIn("**Total (/45)**", templates)
+        self.assertIn("**Total (/50)**", templates)
         self.assertIn("does not have the highest Total", templates)
         criteria = re.findall(r"^(\d+)\. ", templates.split("## Output", 1)[0], flags=re.MULTILINE)
         self.assertEqual(criteria, ["1", "2", "3", "4", "5", "6", "7"])
@@ -1757,7 +1757,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("[`/legacy-refactoring`](skills/legacy-refactoring/SKILL.md)", readme)
         self.assertIn("legacy-refactoring/ holds the shared legacy rules: SKILL.md, techniques.md, references.md", readme)
         self.assertIn("cost ladder", readme)
-        self.assertIn("weighted total out of 45", readme)
+        self.assertIn("weighted total out of 50", readme)
         self.assertIn("owner scope dependency", templates)
 
     def test_solution_brainstorm_caller_mode(self):
@@ -1827,7 +1827,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         recommendation = flat(templates.split("### 6. Recommendation", 1)[1])
         self.assertIn(
             "<only if a caller is set (`SKILL.md` Step 0): one line "
-            "`Top 2: <X> <Total>/45, <Y> <Total>/45`",
+            "`Top 2: <X> <Total>/50, <Y> <Total>/50`",
             recommendation,
         )
         self.assertNotIn("Ordering 1:", recommendation)
@@ -1913,31 +1913,31 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(len(blocks), 2)
         full_block, short_block = blocks
         for block in blocks:
-            self.assertRegex(block.splitlines()[0], r"^#### Option <label>.*\(<Total>/45\)$")
+            self.assertRegex(block.splitlines()[0], r"^#### Option <label>.*\(<Total>/50\)$")
         self.assertIn("⭐ top", full_block.splitlines()[0])
         for field in ("Layers/files", "Skeleton"):
             self.assertIn(field, full_block)
             self.assertNotIn(field, short_block)
 
-        self.assertIn("**Recommendation:** Option <X> (<Total>/45)", recommendation)
+        self.assertIn("**Recommendation:** Option <X> (<Total>/50)", recommendation)
 
     def test_solution_brainstorm_weighted_rubric(self):
-        """Verify the Total weights Extensibility and Maintainability double, ties favor durable options, and copied anti-patterns are capped."""
+        """Verify the Total weights Extensibility, Performance, and Maintainability double, ties favor fast then durable options, and copied anti-patterns are capped."""
 
         templates = read("skills", "solution-brainstorm", "templates.md")
         criteria = templates.split("\n## Criteria\n", 1)[1].split("\n## ", 1)[0]
         weights = templates.split("\n## Weights\n", 1)[1].split("\n## ", 1)[0]
         rows = dict(re.findall(r"(?m)^\| (\d+|others) \|[^|]*\| (\d+) \|$", weights))
-        self.assertEqual(rows, {"4": "2", "7": "2", "others": "1"})
+        self.assertEqual(rows, {"4": "2", "6": "2", "7": "2", "others": "1"})
         count = len(re.findall(r"(?m)^\d+\. ", criteria))
         maximum = 5 * sum(int(rows.get(str(n), rows["others"])) for n in range(1, count + 1))
-        self.assertEqual(maximum, 45)
+        self.assertEqual(maximum, 50)
         self.assertIn(f"Total = sum of score x weight, out of {maximum}", weights)
-        self.assertIn("Tie: the higher #4 + #7 goes first, then the higher investment, then the earlier label.", weights)
+        self.assertIn("Tie: the higher #6 goes first, then the higher #4 + #7, then the higher investment, then the earlier label.", weights)
         self.assertIn("Cap: an option that copies a pattern the standards name as an anti-pattern or outdated scores #1 ≤ 2 and #7 ≤ 2", weights)
         counts = templates.split("## Counts", 1)[1].split("## Criteria", 1)[0]
         self.assertIn("Always keep at least one option that follows the platform standards", counts)
-        self.assertIn("Total is the weighted sum of the option's scores by `## Weights`, out of 45.", templates)
+        self.assertIn("Total is the weighted sum of the option's scores by `## Weights`, out of 50.", templates)
         self.assertIn("1. Fit with written rules and standards\n", criteria)
         rubric = templates.split("\n## Judge rubric\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("- **Fit**: 5 = follows every written project rule (CLAUDE.md, AGENTS.md, docs/adr) and the platform standards in the brief", flat(rubric))
@@ -1960,7 +1960,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         step5 = skill.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0]
         self.assertIn("include at least one option that follows the platform standards", step5)
         self.assertIn("weights and cap in `## Weights` of `templates.md`", step5)
-        self.assertIn("weighted total out of 45 ([`## Weights` in `templates.md`](skills/solution-brainstorm/templates.md))", read("README.md"))
+        self.assertIn("weighted total out of 50 ([`## Weights` in `templates.md`](skills/solution-brainstorm/templates.md))", read("README.md"))
 
         scanned = [ROOT_DIR / "README.md", *ROOT_DIR.glob("skills/**/*.md"), *ROOT_DIR.glob("agents/*.md")]
         for path in scanned:
@@ -1968,6 +1968,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             for old in (
                 "/35",
                 "out of 35",
+                "/45",
+                "out of 45",
                 "lower investment goes first",
                 "Fit with current architecture and conventions",
                 "follows every convention in the brief",
@@ -1976,6 +1978,27 @@ class TestVerifyIntegrity(unittest.TestCase):
             ):
                 with self.subTest(path=path.name, old=old):
                     self.assertNotIn(old, text)
+
+    def test_slow_option_is_never_recommended_or_auto_picked(self):
+        """Verify an option under the speed floor stays listed but is kept out of the recommendation, the auto-decide line, and the B3 pick."""
+        templates = read("skills", "solution-brainstorm", "templates.md")
+        weights = flat(templates.split("\n## Weights\n", 1)[1].split("\n## ", 1)[0])
+        for token in (
+            "Speed floor: an option scoring #6 below 3 stays in the list with its scores",
+            "is never the recommended option",
+            "stays out of the `Top 2:` line",
+            "`Top 2: none`",
+            "recommend none and ask the user",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, weights)
+        self.assertIn("`performance-policy.md`", flat(templates.split("\n## Judge rubric\n", 1)[1].split("\n## ", 1)[0]))
+        skill = flat(read("skills", "solution-brainstorm", "SKILL.md"))
+        self.assertIn("Use only the architecture, pattern, migration, and performance rules of the standards", skill)
+        self.assertIn("speed floor in `## Weights`", skill)
+        planner = flat(read("agents", f"{AGENTS['plan']}.md"))
+        self.assertIn("and at least 3 on #6 (Performance), pick the highest #4+#7", planner)
+        self.assertIn("`error: no option reaches #4 and #7 ≥ 4 with #6 ≥ 3`", planner)
 
     def test_solution_brainstorm_caps_copy_to_mirror(self):
         """Verify the rubric caps an option that copies existing code to follow a pattern, unless the card says why."""
@@ -3247,7 +3270,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in (
             "written project rules (CLAUDE.md, AGENTS.md, docs/adr), then platform standards, then general best practice",
             "(skills/solution-brainstorm/standards-lookup.md)",
-            "out of 45",
+            "out of 50",
             "(skills/solution-brainstorm/templates.md)",
             "characterization tests first",
             "`refactor` commit",

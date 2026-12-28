@@ -176,8 +176,9 @@ copied from the brainstorm output; plus `User's pick: <option>` when not on `aut
 
 0. `02-solution.md` has `User's pick: <option>`: use it and skip step 1, even if it differs from `Recommendation`.
    No such line and no `auto pilot`: go back to B2; never pick for the user.
-1. Among options scoring at least 4 on both criterion #4 (Extensibility) and #7 (Maintainability), pick the highest
-   #4+#7; on a tie the higher Total wins; still tied, use the tie rule in `## Weights` of
+1. Among options scoring at least 4 on both criterion #4 (Extensibility) and #7 (Maintainability) and at least 3 on #6
+   (Performance), pick the highest #4+#7; on a tie the higher Total wins; still tied, use the tie rule in
+   `## Weights` of
    `<Base directory of this skill>/../solution-brainstorm/templates.md`. No option qualifies: stop and ask the user.
 2. Write a 3-5 sentence assessment: why this option keeps the project maintainable and extensible long term, and
    where it may become debt. If the step 1 pick differs from the one in `Recommendation` of `02-solution.md`, add one

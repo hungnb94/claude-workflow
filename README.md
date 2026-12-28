@@ -155,9 +155,10 @@ over one that copies whatever the repo already does:
 - **Source priority**: written project rules (CLAUDE.md, AGENTS.md, docs/adr),
   then platform standards, then general best practice;
   a pattern found only in code comes last ([`standards-lookup.md`](skills/solution-brainstorm/standards-lookup.md)).
-- **Weighted score**: Extensibility and Maintainability count double,
-  for a weighted total out of 45 ([`## Weights` in `templates.md`](skills/solution-brainstorm/templates.md));
-  B3 picks among options that score at least 4 on both.
+- **Weighted score**: Extensibility, Performance, and Maintainability count double,
+  for a weighted total out of 50 ([`## Weights` in `templates.md`](skills/solution-brainstorm/templates.md));
+  a tie goes to the faster option, and an option that scores below 3 on Performance is never recommended.
+  B3 picks among options that score at least 4 on Extensibility and Maintainability and at least 3 on Performance.
 - **Touched legacy code**: characterization tests first, then a separate `refactor` commit,
   using the cost ladder in [`legacy-refactoring`](skills/legacy-refactoring/SKILL.md).
   Untouched files are listed as follow-up work, not migrated.
