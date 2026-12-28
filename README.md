@@ -231,7 +231,7 @@ then `export` in the shell that starts Claude Code.
 agents/           subagents listed above
 hooks/            hooks.json, notify.sh, focus-terminal.sh, ktlint-format.sh
 skills/           one folder per skill; solution-brainstorm/ also holds the shared
-                  platforms.md, standards-lookup.md, comment-policy.md,
+                  platforms.md, standards-lookup.md, comment-policy.md, performance-policy.md,
                   and comment-check.sh with its comment-added-lines.sh and comment-classify.sh
                   statusline-setup/ also holds statusline.sh and install.sh
                   legacy-refactoring/ holds the shared legacy rules: SKILL.md, techniques.md, references.md

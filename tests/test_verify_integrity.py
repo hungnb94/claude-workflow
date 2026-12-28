@@ -4598,6 +4598,28 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("comment-policy.md", vi.SHARED_REFERENCE_FILES)
         self.assertIn("comment-policy.md", read("README.md"))
 
+    def test_performance_policy_is_single_source(self):
+        """Verify one registered file holds the speed order, hot path, trade-off, measuring, and severity rules."""
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("performance-policy.md"),
+                         "skills/solution-brainstorm/performance-policy.md")
+        policy = read("skills", "solution-brainstorm", "performance-policy.md")
+        self.assertEqual(re.findall(r"(?m)^## (.+)$", policy),
+                         ["Priority", "Hot path", "Default", "Trade-off", "Measure", "Review severity"])
+        rules = flat(policy)
+        for token in (
+            "Correct result, then speed, then readability.",
+            "choose speed",
+            "behind a well-named function or class",
+            "`measured: <metric> <before> -> <after>`",
+            "`not measured: <reason>`",
+            "Not faster: drop the optimization",
+            "Never say code is faster without a measurement",
+            "| Major | Slow work on a hot path",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, rules)
+        self.assertIn("performance-policy.md", read("README.md"))
+
     def test_comment_policy_narrows_kept_list_and_rechecks_old_comments(self):
         """Verify the policy orders WHY replacements, narrows what is kept, rechecks old comments, and names the script."""
 
