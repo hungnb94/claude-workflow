@@ -1305,6 +1305,11 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, checks)
         router = section(skill, "## Read when needed")
         self.assertRegex(router, r"(?m)^\|.*`unsafe` for speed.*\| `performance\.md` \|$")
+        template = skill.split("```toml\n", 1)[1].split("```", 1)[0]
+        for lint in ("redundant_clone", "needless_collect"):
+            with self.subTest(nursery_lint=lint):
+                self.assertNotIn(lint, template)
+                self.assertIn(f"`clippy::{lint}`, nursery", flat(skill))
         approved = section((base / "performance.md").read_text(encoding="utf-8"), "## Approved crates")
         rows = re.findall(r"(?m)^\| `([a-z0-9_-]+)` \| [^|]+ \| \[[0-9, ]+\] \|$", approved)
         self.assertEqual(rows, ["memchr", "aho-corasick", "rayon", "rustc-hash", "smallvec", "bumpalo", "bytes",

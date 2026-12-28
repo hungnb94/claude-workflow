@@ -34,12 +34,12 @@ The output follows the user's language. Keep technical terms in English.
 
 - Take `&str` and `&[T]`, not `&String` or `&Vec<T>` (`clippy::ptr_arg`). [1]
 - Take ownership only when the function needs to own the value; do not borrow and then clone inside. [11]
-- On a hot path, remove a `clone` whose value is not used again (`clippy::redundant_clone`), or use `clone_from`
-  to reuse the target's allocation. [1,2]
+- On a hot path, remove a `clone` whose value is not used again (`clippy::redundant_clone`, nursery), or use
+  `clone_from` to reuse the target's allocation. [1,2]
 - Create a `Vec`, `String`, or map with `with_capacity` when the size is known or can be estimated. [2]
 - Reuse one buffer across loop iterations instead of allocating one for each item. [2]
-- Do not `collect` into a temporary only to iterate it again (`clippy::needless_collect`). Append with `extend`.
-  [1,3]
+- Do not `collect` into a temporary only to iterate it again (`clippy::needless_collect`, nursery). Append with
+  `extend`. [1,3]
 - For many small reads or writes on a file or socket, use `BufReader` or `BufWriter`, and call `flush` so that a
   write error is not ignored. [4]
 - Use `Cow` when a value usually needs no change and only sometimes an owned copy. [5]
@@ -91,8 +91,6 @@ Add the templates below only when the user agrees. They change how the project b
 ```toml
 [lints.clippy]
 undocumented_unsafe_blocks = "warn"
-redundant_clone = "warn"
-needless_collect = "warn"
 
 [profile.release]
 lto = "fat"
