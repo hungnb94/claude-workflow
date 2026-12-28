@@ -1251,6 +1251,29 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(stale_reference=path.name):
                 self.assertNotIn("standards-workflow", path.read_text(encoding="utf-8"))
 
+    def test_rust_standards_rules(self):
+        """Verify the rust-standards skill states its priority order, checks, and gated config templates."""
+        base = ROOT_DIR / "skills" / "rust-standards"
+        skill = (base / "SKILL.md").read_text(encoding="utf-8")
+        frontmatter = vi.parse_frontmatter(skill)
+        self.assertEqual(frontmatter["name"], "rust-standards")
+        self.assertNotIn("disable-model-invocation", frontmatter)
+        for token in ("Use when", "Do not use"):
+            self.assertIn(token, frontmatter["description"])
+        self.assertLess(len(skill.splitlines()), 500)
+        self.assertIn("## Read when needed", skill)
+        mandatory = flat(section(skill, "## Mandatory rules"))
+        self.assertIn("correct result, then speed, then brevity", mandatory)
+        self.assertIn("new code and code the task touches", mandatory)
+        for heading in ("Ownership and allocation", "Errors", "API and types", "Parallelism", "Tests",
+                        "Cargo, lints, and checks"):
+            with self.subTest(section=heading):
+                self.assertRegex(skill, rf"(?m)^## \d\. {re.escape(heading)}$")
+        for token in ("`cargo fmt --check`", "`cargo clippy --all-targets -- -D warnings`", "`cargo test`",
+                      "[lints", "[profile.release]", "only when the user agrees"):
+            with self.subTest(token=token):
+                self.assertIn(token, skill)
+
     def test_feature_workflow_b1_question_card(self):
         """Verify the interview keeps its counts, choice rules, question card, and answer syntax in questions.md, each under its own heading, and SKILL.md only points to it."""
         card = read("skills", "requirements-interview", "questions.md")
@@ -2990,7 +3013,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify every skill with translated text tells Claude to answer in the user's language, and the workflow skills keep fixed labels in English."""
         language = "The output follows the user's language. Keep technical terms in English."
         for name in ("android-standards", "feature-workflow", "grounded-answer", "jira-lookup", "kmp-standards",
-                     "learning-coach", "legacy-refactoring", "requirements-interview", "solution-brainstorm"):
+                     "learning-coach", "legacy-refactoring", "requirements-interview", "rust-standards",
+                     "solution-brainstorm"):
             with self.subTest(skill=name):
                 self.assertIn(language, flat(read("skills", name, "SKILL.md")))
         for name in ("feature-workflow", "requirements-interview", "solution-brainstorm"):
