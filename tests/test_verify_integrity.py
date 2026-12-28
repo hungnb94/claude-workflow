@@ -1310,6 +1310,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(nursery_lint=lint):
                 self.assertNotIn(lint, template)
                 self.assertIn(f"`clippy::{lint}`, nursery", flat(skill))
+        self.assertIn("no safe equivalent, test the wrapper's behavior and say that there is no comparison version",
+                      unsafe)
         approved = section((base / "performance.md").read_text(encoding="utf-8"), "## Approved crates")
         rows = re.findall(r"(?m)^\| `([a-z0-9_-]+)` \| [^|]+ \| \[[0-9, ]+\] \|$", approved)
         self.assertEqual(rows, ["memchr", "aho-corasick", "rayon", "rustc-hash", "smallvec", "bumpalo", "bytes",

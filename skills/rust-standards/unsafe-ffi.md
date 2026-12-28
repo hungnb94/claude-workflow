@@ -12,7 +12,8 @@ Every `unsafe` block or function meets all four:
    `unsafe fn` has a `# Safety` section that states what the caller must uphold
    (`clippy::missing_safety_doc`). [1,12]
 3. A test compares its result with a simple version written in safe code, including length 0, boundary lengths,
-   and misaligned start addresses.
+   and misaligned start addresses. For an FFI call with no safe equivalent, test the wrapper's behavior and say
+   that there is no comparison version.
 4. Run `cargo +nightly miri test`. [50]
 
 The soundness of an `unsafe` block also depends on the safe code around it, so review the whole module when you
