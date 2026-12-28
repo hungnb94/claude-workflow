@@ -78,9 +78,11 @@ class IosClock : Clock { override fun nowMillis() = NSDate().timeIntervalSince19
 - Declare targets explicitly and keep only those you ship; drop `iosX64` from the XCFramework build set unless
   you need the iOS Simulator on Intel Macs. [8]
 - Do not cross-configure via `allprojects`/`subprojects`. [6]
-- Enable `org.gradle.caching`/`org.gradle.configuration-cache`/`org.gradle.parallel` for faster builds, but check
-  configuration cache compatibility with iOS targets on the exact Kotlin Gradle Plugin version in use before
-  enforcing it on CI; do not recommend it unconditionally for every project. [14]
+- Enable `org.gradle.caching`/`org.gradle.configuration-cache`/`org.gradle.parallel` for faster builds; the
+  configuration cache is Gradle's preferred mode of execution since Gradle 9.0, and the Kotlin Gradle Plugin uses
+  it automatically once enabled. Before enforcing it on CI, check that every plugin in the build is compatible
+  (for example with the Android Studio Build Analyzer) on the exact Kotlin Gradle Plugin version in use; use
+  `org.gradle.configuration-cache.problems=warn` only as a short-term step, not as the adoption path. [6,14,20,21]
 - To ship a Kotlin/Native framework to an **already existing** (not new) iOS app via Swift Package
   Manager/CocoaPods, consider a packaging tool such as KMMBridge over manually copying the framework each build;
   optional reading, not part of the required baseline. [17]
@@ -123,8 +125,8 @@ class IosClock : Clock { override fun nowMillis() = NSDate().timeIntervalSince19
 
 - Version catalog + convention plugins (section 3) are the base; add build cache/parallel execution to reuse task
   output between builds. [14]
-- Configuration cache speeds up the configuration phase, but verify Kotlin/Native task compatibility with the
-  Kotlin Gradle Plugin version before enforcing it on CI. [14]
+- Configuration cache speeds up the configuration phase and is Gradle's preferred mode since Gradle 9.0, but verify
+  plugin and Kotlin/Native task compatibility with the Kotlin Gradle Plugin version before enforcing it on CI. [6,14,20,21]
 
 ### 5.4 Interop overhead (Objective-C/Swift, cinterop)
 
