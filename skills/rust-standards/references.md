@@ -2,6 +2,12 @@
 
 Read by `rust-standards` for a rule's source. Numbers match `[n]` in the skill files.
 
+## Contents
+
+- Sources
+
+## Sources
+
 1. Clippy lints - [rust-lang.github.io/rust-clippy/master](https://rust-lang.github.io/rust-clippy/master/index.html)
     Org: Rust Project. Accessed 2026-12-28
 2. The Rust Performance Book - Heap Allocations - [nnethercote.github.io/perf-book/heap-allocations.html](https://nnethercote.github.io/perf-book/heap-allocations.html)
@@ -96,3 +102,13 @@ Read by `rust-standards` for a rule's source. Numbers match `[n]` in the skill f
     Org: Microsoft. Accessed 2026-12-28
 47. criterion crate documentation - [docs.rs/criterion/latest/criterion](https://docs.rs/criterion/latest/criterion/)
     Org: Criterion.rs. Library: criterion, Version 0.8.2. Accessed 2026-12-28
+48. The Rustonomicon - Working with Unsafe - [doc.rust-lang.org/nomicon/working-with-unsafe.html](https://doc.rust-lang.org/nomicon/working-with-unsafe.html)
+    Org: Rust Project. Accessed 2026-12-28
+49. The Rustonomicon - Foreign Function Interface - [doc.rust-lang.org/nomicon/ffi.html](https://doc.rust-lang.org/nomicon/ffi.html)
+    Org: Rust Project. Accessed 2026-12-28
+50. Miri README - [github.com/rust-lang/miri](https://github.com/rust-lang/miri)
+    Org: Rust Project. Accessed 2026-12-28
+51. std::slice::from_raw_parts - [doc.rust-lang.org/std/slice/fn.from_raw_parts.html](https://doc.rust-lang.org/std/slice/fn.from_raw_parts.html)
+    Org: Rust Project. Accessed 2026-12-28
+52. std::ffi::CString - [doc.rust-lang.org/std/ffi/struct.CString.html](https://doc.rust-lang.org/std/ffi/struct.CString.html)
+    Org: Rust Project. Accessed 2026-12-28

@@ -1279,6 +1279,11 @@ class TestVerifyIntegrity(unittest.TestCase):
                       "fallback", "`target-cpu=native`", "`#[global_allocator]`", "ask the user"):
             with self.subTest(token=token):
                 self.assertIn(token, performance)
+        unsafe = flat((base / "unsafe-ffi.md").read_text(encoding="utf-8"))
+        for token in ("`// SAFETY:`", "safe function", "simple version", "`cargo +nightly miri test`", "FFI",
+                      "Miri not run", "`repr(C)`"):
+            with self.subTest(token=token):
+                self.assertIn(token, unsafe)
         approved = section((base / "performance.md").read_text(encoding="utf-8"), "## Approved crates")
         rows = re.findall(r"(?m)^\| `([a-z0-9_-]+)` \| [^|]+ \| \[[0-9, ]+\] \|$", approved)
         self.assertEqual(rows, ["memchr", "aho-corasick", "rayon", "rustc-hash", "smallvec", "bumpalo", "bytes",
