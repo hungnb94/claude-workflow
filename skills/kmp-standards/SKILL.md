@@ -24,6 +24,7 @@ The output follows the user's language. Keep technical terms in English.
 
 | Task | Read |
 |---|---|
+| Touch shared code on a hot path, a large collection, a fast stream, or a benchmark | `performance.md` |
 | Need the source of a rule (the `[n]` at the end of a line) | `references.md` |
 
 ## 1. Source sets and shared code
@@ -103,6 +104,9 @@ class IosClock : Clock { override fun nowMillis() = NSDate().timeIntervalSince19
 
 ## 5. Performance by target
 
+Priority: correct, then fast, then readable. `../solution-brainstorm/performance-policy.md` says what a hot path is and
+what to do when speed costs readability. Rules for shared Kotlin code are in `performance.md`.
+
 ### 5.1 Kotlin/Native memory manager (GC)
 
 - By default Concurrent Mark & Sweep runs on its own thread, marking in parallel with application threads to
@@ -143,3 +147,17 @@ class IosClock : Clock { override fun nowMillis() = NSDate().timeIntervalSince19
   `iosSimulatorArm64Test`) to iterate quickly on one platform. [16]
 - Prefer fakes implementing the interface (matching section 2) over JVM-only mock frameworks, which do not run on
   Native targets, a direct consequence of interface + DI in section 2. [3,4]
+
+## 7. Structure that shows the product
+
+A newcomer should learn what the product does from the folder tree and the class names. For new code:
+
+- Group shared code by feature first, with the package path as the folder path; name a feature after what the user does
+  (`appointment`, `heartrate`), not after a technique. Follow the module layout the project already has. [7,29]
+- Name a class for its business purpose, and its file after the class. Avoid words that say nothing, such as `Util`,
+  `Manager`, or `Wrapper`. A platform file with top-level declarations ends with its source set
+  (`Clock.android.kt`, `Clock.ios.kt`). [29]
+- Give each class and module one job. Start with one shared module; split by feature when it grows, and export the
+  features to iOS through one umbrella module. [30]
+- Keep data flowing one way: the platform UI calls shared logic, shared logic calls repositories, and results come back
+  as `Flow` or return values. Add no new layer for looks. [1,31]

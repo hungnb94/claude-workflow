@@ -1,6 +1,6 @@
 # References
 
-Read by `kmp-standards` for a rule's source. Numbers match `[n]` in `SKILL.md`.
+Read by `kmp-standards` for a rule's source. Numbers match `[n]` in `SKILL.md` and `performance.md`.
 
 1. Hierarchical project structure - [kotlinlang.org/docs/multiplatform/multiplatform-hierarchy.html](https://kotlinlang.org/docs/multiplatform/multiplatform-hierarchy.html)
     Accessed 2026-09-28
@@ -46,4 +46,24 @@ Read by `kmp-standards` for a rule's source. Numbers match `[n]` in `SKILL.md`.
 20. Gradle - Configuration cache - [docs.gradle.org/current/userguide/configuration_cache.html](https://docs.gradle.org/current/userguide/configuration_cache.html)
     Org: Gradle. Accessed 2026-12-28
 21. Android - Optimize your build speed - [developer.android.com/build/optimize-your-build](https://developer.android.com/build/optimize-your-build)
+    Org: Google. Accessed 2026-12-28
+22. Sequences - [kotlinlang.org/docs/sequences.html](https://kotlinlang.org/docs/sequences.html)
+    Org: JetBrains. Accessed 2026-12-28
+23. Inline value classes - [kotlinlang.org/docs/inline-classes.html](https://kotlinlang.org/docs/inline-classes.html)
+    Org: JetBrains. Accessed 2026-12-28
+24. Inline functions - [kotlinlang.org/docs/inline-functions.html](https://kotlinlang.org/docs/inline-functions.html)
+    Org: JetBrains. Accessed 2026-12-28
+25. kotlinx-benchmark - [github.com/Kotlin/kotlinx-benchmark](https://github.com/Kotlin/kotlinx-benchmark)
+    Org: JetBrains. Library: org.jetbrains.kotlinx:kotlinx-benchmark-runtime, Version 0.6.0. Accessed 2026-12-28
+26. Flow operators - [kotlinlang.org/docs/coroutines-flow-operators.html](https://kotlinlang.org/docs/coroutines-flow-operators.html)
+    Org: JetBrains. Accessed 2026-12-28
+27. Arrays - [kotlinlang.org/docs/arrays.html](https://kotlinlang.org/docs/arrays.html)
+    Org: JetBrains. Accessed 2026-12-28
+28. Shared mutable state and concurrency - [kotlinlang.org/docs/shared-mutable-state-and-concurrency.html](https://kotlinlang.org/docs/shared-mutable-state-and-concurrency.html)
+    Org: JetBrains. Accessed 2026-12-28
+29. Kotlin coding conventions - [kotlinlang.org/docs/coding-conventions.html](https://kotlinlang.org/docs/coding-conventions.html)
+    Org: JetBrains. Accessed 2026-12-28
+30. Multiplatform project configuration - [kotlinlang.org/docs/multiplatform/multiplatform-project-configuration.html](https://kotlinlang.org/docs/multiplatform/multiplatform-project-configuration.html)
+    Org: JetBrains. Accessed 2026-12-28
+31. App architecture guide (unidirectional data flow) - [developer.android.com/topic/architecture](https://developer.android.com/topic/architecture)
     Org: Google. Accessed 2026-12-28

@@ -1,6 +1,6 @@
 # References
 
-Read by `android-standards` for a rule's source. Numbers match `[n]` in `SKILL.md` and `migration.md`.
+Read by `android-standards` for a rule's source. Numbers match `[n]` in `SKILL.md`, `migration.md`, and `performance.md`.
 
 ## Contents
 
