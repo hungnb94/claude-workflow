@@ -13,7 +13,7 @@ Read by `kmp-standards` for a rule's source. Numbers match `[n]` in `SKILL.md`.
 5. klibs.io - [klibs.io](https://klibs.io)
     Accessed 2026-09-28
 6. Gradle best practices - [kotlinlang.org/docs/gradle-best-practices.html](https://kotlinlang.org/docs/gradle-best-practices.html)
-    Accessed 2026-09-28
+    Org: JetBrains. Accessed 2026-09-28
 7. Now in Android (Google reference app) - [github.com/android/nowinandroid](https://github.com/android/nowinandroid)
     Org: Google. Accessed 2026-09-28
 8. Build final native binaries - [kotlinlang.org/docs/multiplatform/multiplatform-build-native-binaries.html](https://kotlinlang.org/docs/multiplatform/multiplatform-build-native-binaries.html)
@@ -29,7 +29,7 @@ Read by `kmp-standards` for a rule's source. Numbers match `[n]` in `SKILL.md`.
 13. Native binary options - [kotlinlang.org/docs/native-binary-options.html](https://kotlinlang.org/docs/native-binary-options.html)
     Accessed 2026-09-28
 14. Compilation and caches in the Kotlin Gradle plugin - [kotlinlang.org/docs/gradle-compilation-and-caches.html](https://kotlinlang.org/docs/gradle-compilation-and-caches.html)
-    Accessed 2026-09-28
+    Org: JetBrains. Accessed 2026-09-28
 15. Interoperability with Swift/Objective-C - [kotlinlang.org/docs/native-objc-interop.html](https://kotlinlang.org/docs/native-objc-interop.html)
     Accessed 2026-09-28
 16. Test your multiplatform app - [kotlinlang.org/docs/multiplatform/multiplatform-run-tests.html](https://kotlinlang.org/docs/multiplatform/multiplatform-run-tests.html)
@@ -43,3 +43,7 @@ Read by `kmp-standards` for a rule's source. Numbers match `[n]` in `SKILL.md`.
     conditional branching -
     [martinfowler.com/articles/feature-toggles.html](https://martinfowler.com/articles/feature-toggles.html)
     Org: Thoughtworks. Accessed 2026-12-17
+20. Gradle - Configuration cache - [docs.gradle.org/current/userguide/configuration_cache.html](https://docs.gradle.org/current/userguide/configuration_cache.html)
+    Org: Gradle. Accessed 2026-12-28
+21. Android - Optimize your build speed - [developer.android.com/build/optimize-your-build](https://developer.android.com/build/optimize-your-build)
+    Org: Google. Accessed 2026-12-28
