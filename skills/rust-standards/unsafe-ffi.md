@@ -14,7 +14,7 @@ Every `unsafe` block or function meets all four:
 3. A test compares its result with a simple version written in safe code, including length 0, boundary lengths,
    and misaligned start addresses. For an FFI call with no safe equivalent, test the wrapper's behavior and say
    that there is no comparison version.
-4. Run `cargo +nightly miri test`. [50]
+4. Run `cargo +nightly miri test`, after the check in `## When Miri cannot run`. [50]
 
 The soundness of an `unsafe` block also depends on the safe code around it, so review the whole module when you
 change either. [48]
@@ -23,7 +23,13 @@ change either. [48]
 
 - Miri needs a nightly toolchain, and has no access to most platform APIs or FFI. [50]
 - It supports only some SIMD intrinsics, and checks only the code paths that the tests run. [50]
-- If it cannot run, write "Miri not run" with the reason. Do not install a toolchain yourself.
+- `cargo +nightly` can make rustup download a missing nightly toolchain, and `cargo miri` can add a missing
+  `rust-src` component. [63,64]
+- Before the Miri command, run `rustup toolchain list`; only when it lists `nightly`, run
+  `rustup component list --toolchain nightly --installed` and look for `miri` and `rust-src`.
+- If one of the three is missing, do not run the Miri command. Write "Miri not run" with the reason. Do not install
+  anything yourself.
+- If Miri cannot run for another reason, write "Miri not run" with that reason.
 - The tests still check the fallback path, even when Miri cannot run the SIMD path.
 
 ## FFI

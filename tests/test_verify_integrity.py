@@ -1312,6 +1312,12 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(f"`clippy::{lint}`, nursery", flat(skill))
         self.assertIn("no safe equivalent, test the wrapper's behavior and say that there is no comparison version",
                       unsafe)
+        miri = flat(section((base / "unsafe-ffi.md").read_text(encoding="utf-8"), "## When Miri cannot run"))
+        for token in ("`rustup toolchain list`", "only when it lists `nightly`",
+                      "`rustup component list --toolchain nightly --installed`", "`miri` and `rust-src`",
+                      "do not run the Miri command", "\"Miri not run\""):
+            with self.subTest(token=token):
+                self.assertIn(token, miri)
         approved = section((base / "performance.md").read_text(encoding="utf-8"), "## Approved crates")
         rows = re.findall(r"(?m)^\| `([a-z0-9_-]+)` \| [^|]+ \| \[[0-9, ]+\] \|$", approved)
         self.assertEqual(rows, ["memchr", "aho-corasick", "rayon", "rustc-hash", "smallvec", "bumpalo", "bytes",
