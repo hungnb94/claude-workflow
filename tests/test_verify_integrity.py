@@ -1274,6 +1274,16 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, skill)
 
+        performance = flat((base / "performance.md").read_text(encoding="utf-8"))
+        for token in ("before and after", "SIMD, `unsafe`, and allocator", "is_x86_feature_detected!",
+                      "fallback", "`target-cpu=native`", "`#[global_allocator]`", "ask the user"):
+            with self.subTest(token=token):
+                self.assertIn(token, performance)
+        approved = section((base / "performance.md").read_text(encoding="utf-8"), "## Approved crates")
+        rows = re.findall(r"(?m)^\| `([a-z0-9_-]+)` \| [^|]+ \| \[[0-9, ]+\] \|$", approved)
+        self.assertEqual(rows, ["memchr", "aho-corasick", "rayon", "rustc-hash", "smallvec", "bumpalo", "bytes",
+                                "bytemuck", "itoa", "crossbeam-channel", "tokio", "mimalloc", "criterion"])
+
     def test_feature_workflow_b1_question_card(self):
         """Verify the interview keeps its counts, choice rules, question card, and answer syntax in questions.md, each under its own heading, and SKILL.md only points to it."""
         card = read("skills", "requirements-interview", "questions.md")

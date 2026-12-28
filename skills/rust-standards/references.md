@@ -52,3 +52,47 @@ Read by `rust-standards` for a rule's source. Numbers match `[n]` in the skill f
     Org: Rust Project. Accessed 2026-12-28
 25. The Rust Performance Book - Build Configuration - [nnethercote.github.io/perf-book/build-configuration.html](https://nnethercote.github.io/perf-book/build-configuration.html)
     Org: Nicholas Nethercote. Accessed 2026-12-28
+26. The Rust Performance Book - Benchmarking - [nnethercote.github.io/perf-book/benchmarking.html](https://nnethercote.github.io/perf-book/benchmarking.html)
+    Org: Nicholas Nethercote. Accessed 2026-12-28
+27. Pragmatic Rust Guidelines - Performance - [microsoft.github.io/rust-guidelines/guidelines/performance/index.html](https://microsoft.github.io/rust-guidelines/guidelines/performance/index.html)
+    Org: Microsoft. Accessed 2026-12-28
+28. std::arch - [doc.rust-lang.org/std/arch/index.html](https://doc.rust-lang.org/std/arch/index.html)
+    Org: Rust Project. Accessed 2026-12-28
+29. std::simd - [doc.rust-lang.org/std/simd/index.html](https://doc.rust-lang.org/std/simd/index.html)
+    Org: Rust Project. Accessed 2026-12-28
+30. The rustc book - Codegen Options - [doc.rust-lang.org/rustc/codegen-options/index.html](https://doc.rust-lang.org/rustc/codegen-options/index.html)
+    Org: Rust Project. Accessed 2026-12-28
+31. std::alloc - [doc.rust-lang.org/std/alloc/index.html](https://doc.rust-lang.org/std/alloc/index.html)
+    Org: Rust Project. Accessed 2026-12-28
+32. The Rust Performance Book - Type Sizes - [nnethercote.github.io/perf-book/type-sizes.html](https://nnethercote.github.io/perf-book/type-sizes.html)
+    Org: Nicholas Nethercote. Accessed 2026-12-28
+33. memchr crate documentation - [docs.rs/memchr/latest/memchr](https://docs.rs/memchr/latest/memchr/)
+    Org: BurntSushi. Library: memchr, Version 2.8.4. Accessed 2026-12-28
+34. AoS and SoA - [en.wikipedia.org/wiki/AoS_and_SoA](https://en.wikipedia.org/wiki/AoS_and_SoA)
+    Org: Wikipedia. Accessed 2026-12-28
+35. aho-corasick crate documentation - [docs.rs/aho-corasick/latest/aho_corasick](https://docs.rs/aho-corasick/latest/aho_corasick/)
+    Org: BurntSushi. Library: aho-corasick, Version 1.1.5. Accessed 2026-12-28
+36. rustc-hash crate documentation - [docs.rs/rustc-hash/latest/rustc_hash](https://docs.rs/rustc-hash/latest/rustc_hash/)
+    Org: Rust Project. Library: rustc-hash, Version 2.1.5. Accessed 2026-12-28
+37. The Rust Performance Book - Hashing - [nnethercote.github.io/perf-book/hashing.html](https://nnethercote.github.io/perf-book/hashing.html)
+    Org: Nicholas Nethercote. Accessed 2026-12-28
+38. smallvec crate documentation - [docs.rs/smallvec/latest/smallvec](https://docs.rs/smallvec/latest/smallvec/)
+    Org: smallvec. Library: smallvec, Version 2.0.0. Accessed 2026-12-28
+39. bumpalo crate documentation - [docs.rs/bumpalo/latest/bumpalo](https://docs.rs/bumpalo/latest/bumpalo/)
+    Org: fitzgen. Library: bumpalo, Version 3.20.4. Accessed 2026-12-28
+40. bytes crate documentation - [docs.rs/bytes/latest/bytes](https://docs.rs/bytes/latest/bytes/)
+    Org: Tokio. Library: bytes, Version 1.12.2. Accessed 2026-12-28
+41. bytemuck crate documentation - [docs.rs/bytemuck/latest/bytemuck](https://docs.rs/bytemuck/latest/bytemuck/)
+    Org: Lokathor. Library: bytemuck, Version 1.25.2. Accessed 2026-12-28
+42. itoa crate documentation - [docs.rs/itoa/latest/itoa](https://docs.rs/itoa/latest/itoa/)
+    Org: David Tolnay. Library: itoa, Version 1.0.19. Accessed 2026-12-28
+43. crossbeam-channel crate documentation - [docs.rs/crossbeam-channel/latest/crossbeam_channel](https://docs.rs/crossbeam-channel/latest/crossbeam_channel/)
+    Org: Crossbeam. Library: crossbeam-channel, Version 0.5.17. Accessed 2026-12-28
+44. tokio crate documentation - [docs.rs/tokio/latest/tokio](https://docs.rs/tokio/latest/tokio/)
+    Org: Tokio. Library: tokio, Version 1.55.1. Accessed 2026-12-28
+45. mimalloc crate documentation - [docs.rs/mimalloc/latest/mimalloc](https://docs.rs/mimalloc/latest/mimalloc/)
+    Org: Microsoft. Library: mimalloc, Version 3.7.3. Accessed 2026-12-28
+46. Pragmatic Rust Guidelines - Applications - [microsoft.github.io/rust-guidelines/guidelines/apps/index.html](https://microsoft.github.io/rust-guidelines/guidelines/apps/index.html)
+    Org: Microsoft. Accessed 2026-12-28
+47. criterion crate documentation - [docs.rs/criterion/latest/criterion](https://docs.rs/criterion/latest/criterion/)
+    Org: Criterion.rs. Library: criterion, Version 0.8.2. Accessed 2026-12-28
