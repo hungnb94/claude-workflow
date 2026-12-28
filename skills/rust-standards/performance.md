@@ -1,7 +1,7 @@
 # Performance
 
-Read by `rust-standards` when a task has a hot path, writes SIMD, changes the allocator or a data layout, or adds
-a performance crate.
+Read by `rust-standards` when a task has a hot path, writes SIMD or `unsafe` for speed, changes the allocator or a
+data layout, or adds a performance crate.
 
 ## Measure
 

@@ -1303,6 +1303,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("`--workspace`", "`--all`", "`-p`"):
             with self.subTest(token=token):
                 self.assertIn(token, checks)
+        router = section(skill, "## Read when needed")
+        self.assertRegex(router, r"(?m)^\|.*`unsafe` for speed.*\| `performance\.md` \|$")
         approved = section((base / "performance.md").read_text(encoding="utf-8"), "## Approved crates")
         rows = re.findall(r"(?m)^\| `([a-z0-9_-]+)` \| [^|]+ \| \[[0-9, ]+\] \|$", approved)
         self.assertEqual(rows, ["memchr", "aho-corasick", "rayon", "rustc-hash", "smallvec", "bumpalo", "bytes",
