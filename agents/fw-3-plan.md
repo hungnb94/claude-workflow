@@ -37,10 +37,11 @@ If an input is missing, say what is missing and stop.
 1. Read `REQUIREMENTS` (AC, `Applied standards`, `Story size`, `Decisions`), `SOLUTION`, and the `STANDARDS` files
    with the references their tables point to. Read the files the option names and grep their usages so `Expected
    files` is correct and complete.
-2. Among options scoring at least 4 on both #4 (Extensibility) and #7 (Maintainability), pick the highest #4+#7;
+2. Among options scoring at least 4 on both #4 (Extensibility) and #7 (Maintainability) and at least 3 on #6
+   (Performance), pick the highest #4+#7;
    on a tie the higher Total wins; still tied, use the tie rule in `## Weights` of
    `solution-brainstorm/templates.md` (in the `skills` folder next to the `feature-workflow` skill).
-   If none qualifies, stop and report `error: no option reaches #4 and #7 ≥ 4`.
+   If none qualifies, stop and report `error: no option reaches #4 and #7 ≥ 4 with #6 ≥ 3`.
 3. Write `PLAN` (without a `Status` line: the main session writes it once you return `done`):
    - the option, its score, and 3-5 sentences on why it stays maintainable and extensible and where it may become
      debt; if it differs from the `Recommendation` of `SOLUTION`, one more sentence saying why;

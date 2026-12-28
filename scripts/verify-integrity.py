@@ -460,6 +460,7 @@ SHARED_REFERENCE_FILES = {
     "legacy-refactoring/techniques.md": "skills/legacy-refactoring/techniques.md",
     "legacy-refactoring/references.md": "skills/legacy-refactoring/references.md",
     "comment-policy.md": "skills/solution-brainstorm/comment-policy.md",
+    "performance-policy.md": "skills/solution-brainstorm/performance-policy.md",
     "comment-check.sh": "skills/solution-brainstorm/comment-check.sh",
     "standards-lookup.md": "skills/solution-brainstorm/standards-lookup.md",
     "direct-implement.md": "skills/solution-brainstorm/direct-implement.md",

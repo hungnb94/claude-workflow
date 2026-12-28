@@ -38,10 +38,10 @@ the others can also be loaded by the model when the request fits.
 | Skill | What it does |
 |---|---|
 | [`/feature-workflow`](skills/feature-workflow/SKILL.md) | Takes one story from requirements to reviewed, verified local commits in seven steps (see below). |
-| [`/requirements-interview`](skills/requirements-interview/SKILL.md) | Grills you with plain question cards, following each answer down the decision tree and closing seven required branches (edge cases, errors, permissions, old data, ...), until the requirements and measurable acceptance criteria are agreed. Looks up the code itself and shows what it found so you can correct it. Run alone, the summary ends with a choice to go on to `/solution-brainstorm`, `/feature-workflow`, direct implementation, or more questions; direct implementation commits with `atomic-commit` and then runs the build and tests; `/feature-workflow` B1 runs it in caller mode. Never edits code itself. |
+| [`/requirements-interview`](skills/requirements-interview/SKILL.md) | Grills you with plain question cards, following each answer down the decision tree and closing eight required branches (performance, edge cases, errors, permissions, old data, ...), until the requirements and measurable acceptance criteria are agreed. Looks up the code itself and shows what it found so you can correct it. Run alone, the summary ends with a choice to go on to `/solution-brainstorm`, `/feature-workflow`, direct implementation, or more questions; direct implementation commits with `atomic-commit` and then runs the build and tests; `/feature-workflow` B1 runs it in caller mode. Never edits code itself. |
 | [`/solution-brainstorm`](skills/solution-brainstorm/SKILL.md) | Reads the codebase, lists 18 options itself, working through two knowledge lenses, narrows them to 9, scores them on a fixed rubric, details the top 5, and asks you to choose. Run alone, it ends with one choice of option and next step (implement directly, `/feature-workflow`, `/requirements-interview`, or brainstorm again); it edits nothing until you pick. |
-| [`/android-standards`](skills/android-standards/SKILL.md) | Android and Kotlin standards (coroutines, Flow, Clean Architecture, MVVM, Hilt, Compose, testing, Java to Kotlin migration). Loaded on its own when an Android project is detected. |
-| [`/kmp-standards`](skills/kmp-standards/SKILL.md) | Kotlin Multiplatform standards (source sets, expect/actual, Gradle, cross-target coroutines, performance). Loaded on its own when a KMP project is detected. |
+| [`/android-standards`](skills/android-standards/SKILL.md) | Android and Kotlin standards (coroutines, Flow, Clean Architecture, MVVM, Hilt, Compose, performance, readable structure, testing, Java to Kotlin migration). Loaded on its own when an Android project is detected. |
+| [`/kmp-standards`](skills/kmp-standards/SKILL.md) | Kotlin Multiplatform standards (source sets, expect/actual, Gradle, cross-target coroutines, performance, readable structure). Loaded on its own when a KMP project is detected. |
 | [`/legacy-refactoring`](skills/legacy-refactoring/SKILL.md) | Rules for changing untested or legacy code (characterization tests, Boy Scout rule, Sprout/Wrap, seams, cost ladder, SRP and owner scope checks, Mikado). Loaded on its own when a task touches legacy code; `/solution-brainstorm` and `/feature-workflow` read it. |
 | [`/mikado-method`](skills/mikado-method/SKILL.md) | Fits a feature part or refactor into tangled code: you approve one goal, then it tries the change, records what broke in a graph outside the repo, undoes the attempt, and commits prerequisites leaf by leaf on a local branch until the goal works or it stops making progress. Resumes in a new session. |
 | [`/issue-writing`](skills/issue-writing/SKILL.md) | Drafts or improves a Jira or GitHub story, bug, task, or spike from templates; marks missing data as TBD. Drafts text only. |
@@ -96,6 +96,8 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
 4. **B4 Code**: one fresh `fw-4-implement` codes the step table test first,
    one commit per row (1 batch for a small or medium story; for a large one, 1 batch per 18 rows, rounded up, at most 3;
    batches run one after another). It runs no test, build, or lint: the tests it writes first run in B5.
+   It runs only the project's benchmark, when the requirements name one and an optimization makes code harder to read
+   ([`performance-policy.md`](skills/solution-brainstorm/performance-policy.md)).
    No diff check runs here: the B6 reviewer reads the whole `BASE..HEAD`.
 5. **B5 Verify**: a fresh `fw-5-verify` runs every build and test command once;
    red commands go back to `fw-4-implement`, which reruns only the red test files, at most 2 fix rounds;
@@ -155,9 +157,10 @@ over one that copies whatever the repo already does:
 - **Source priority**: written project rules (CLAUDE.md, AGENTS.md, docs/adr),
   then platform standards, then general best practice;
   a pattern found only in code comes last ([`standards-lookup.md`](skills/solution-brainstorm/standards-lookup.md)).
-- **Weighted score**: Extensibility and Maintainability count double,
-  for a weighted total out of 45 ([`## Weights` in `templates.md`](skills/solution-brainstorm/templates.md));
-  B3 picks among options that score at least 4 on both.
+- **Weighted score**: Extensibility, Performance, and Maintainability count double,
+  for a weighted total out of 50 ([`## Weights` in `templates.md`](skills/solution-brainstorm/templates.md));
+  a tie goes to the faster option, and an option that scores below 3 on Performance is never recommended.
+  B3 picks among options that score at least 4 on Extensibility and Maintainability and at least 3 on Performance.
 - **Touched legacy code**: characterization tests first, then a separate `refactor` commit,
   using the cost ladder in [`legacy-refactoring`](skills/legacy-refactoring/SKILL.md).
   Untouched files are listed as follow-up work, not migrated.
@@ -231,7 +234,7 @@ then `export` in the shell that starts Claude Code.
 agents/           subagents listed above
 hooks/            hooks.json, notify.sh, focus-terminal.sh, ktlint-format.sh
 skills/           one folder per skill; solution-brainstorm/ also holds the shared
-                  platforms.md, standards-lookup.md, comment-policy.md,
+                  platforms.md, standards-lookup.md, comment-policy.md, performance-policy.md,
                   and comment-check.sh with its comment-added-lines.sh and comment-classify.sh
                   statusline-setup/ also holds statusline.sh and install.sh
                   legacy-refactoring/ holds the shared legacy rules: SKILL.md, techniques.md, references.md

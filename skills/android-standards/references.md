@@ -1,6 +1,12 @@
 # References
 
-Read by `android-standards` for a rule's source. Numbers match `[n]` in `SKILL.md` and `migration.md`.
+Read by `android-standards` for a rule's source. Numbers match `[n]` in `SKILL.md`, `migration.md`, and `performance.md`.
+
+## Contents
+
+- Sources: 1-30 language, architecture, UI state, text input, and testing; 31-39 performance; 40-41 structure
+
+## Sources
 
 1. Kotlin coroutines best practices - [developer.android.com/kotlin/coroutines/coroutines-best-practices](https://developer.android.com/kotlin/coroutines/coroutines-best-practices)
     Org: Google. Accessed 2026-12-21
@@ -79,3 +85,36 @@ Read by `android-standards` for a rule's source. Numbers match `[n]` in `SKILL.m
     Org: Google. Accessed 2026-12-21
 30. kotlinx-coroutines-test - [kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/)
     Org: JetBrains. Accessed 2026-12-21
+31. Follow best practices (Compose performance) -
+    [developer.android.com/develop/ui/compose/performance/bestpractices](https://developer.android.com/develop/ui/compose/performance/bestpractices)
+    Org: Google. Accessed 2026-12-28
+32. Lazy lists and lazy grids -
+    [developer.android.com/develop/ui/compose/lists](https://developer.android.com/develop/ui/compose/lists)
+    Org: Google. Accessed 2026-12-28
+33. Jetpack Compose performance -
+    [developer.android.com/develop/ui/compose/performance](https://developer.android.com/develop/ui/compose/performance)
+    Org: Google. Accessed 2026-12-28
+34. App startup time -
+    [developer.android.com/topic/performance/vitals/launch-time](https://developer.android.com/topic/performance/vitals/launch-time)
+    Org: Google. Accessed 2026-12-28
+35. Macrobenchmark overview -
+    [developer.android.com/topic/performance/benchmarking/macrobenchmark-overview](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview)
+    Org: Google. Accessed 2026-12-28
+36. Baseline Profiles overview -
+    [developer.android.com/topic/performance/baselineprofiles/overview](https://developer.android.com/topic/performance/baselineprofiles/overview)
+    Org: Google. Accessed 2026-12-28
+37. ANRs -
+    [developer.android.com/topic/performance/vitals/anr](https://developer.android.com/topic/performance/vitals/anr)
+    Org: Google. Accessed 2026-12-28
+38. Slow rendering -
+    [developer.android.com/topic/performance/vitals/render](https://developer.android.com/topic/performance/vitals/render)
+    Org: Google. Accessed 2026-12-28
+39. Stability in Compose -
+    [developer.android.com/develop/ui/compose/performance/stability](https://developer.android.com/develop/ui/compose/performance/stability)
+    Org: Google. Accessed 2026-12-28
+40. Common modularization patterns -
+    [developer.android.com/topic/modularization/patterns](https://developer.android.com/topic/modularization/patterns)
+    Org: Google. Accessed 2026-12-28
+41. Kotlin coding conventions -
+    [kotlinlang.org/docs/coding-conventions.html](https://kotlinlang.org/docs/coding-conventions.html)
+    Org: JetBrains. Accessed 2026-12-28
