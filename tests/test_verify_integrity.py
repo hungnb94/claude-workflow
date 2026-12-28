@@ -1284,6 +1284,11 @@ class TestVerifyIntegrity(unittest.TestCase):
                       "Miri not run", "`repr(C)`"):
             with self.subTest(token=token):
                 self.assertIn(token, unsafe)
+        asynchronous = flat((base / "async.md").read_text(encoding="utf-8"))
+        for token in ("`spawn_blocking`", "`oneshot`", "semaphore", "`clippy::await_holding_lock`", "`JoinError`",
+                      "`select!`", "CPU-bound"):
+            with self.subTest(token=token):
+                self.assertIn(token, asynchronous)
         approved = section((base / "performance.md").read_text(encoding="utf-8"), "## Approved crates")
         rows = re.findall(r"(?m)^\| `([a-z0-9_-]+)` \| [^|]+ \| \[[0-9, ]+\] \|$", approved)
         self.assertEqual(rows, ["memchr", "aho-corasick", "rayon", "rustc-hash", "smallvec", "bumpalo", "bytes",

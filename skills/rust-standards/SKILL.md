@@ -27,6 +27,7 @@ The output follows the user's language. Keep technical terms in English.
 |---|---|
 | Optimize a hot path, write SIMD, change the allocator or a data layout, or add a crate | `performance.md` |
 | Write or review `unsafe` code, raw pointers, or FFI | `unsafe-ffi.md` |
+| Write or review `async` code or code on a Tokio runtime | `async.md` |
 | Need the source of a rule (the `[n]` at the end of a line) | `references.md` |
 
 ## 1. Ownership and allocation

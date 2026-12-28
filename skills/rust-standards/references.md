@@ -112,3 +112,21 @@ Read by `rust-standards` for a rule's source. Numbers match `[n]` in the skill f
     Org: Rust Project. Accessed 2026-12-28
 52. std::ffi::CString - [doc.rust-lang.org/std/ffi/struct.CString.html](https://doc.rust-lang.org/std/ffi/struct.CString.html)
     Org: Rust Project. Accessed 2026-12-28
+53. tokio spawn_blocking - [docs.rs/tokio/latest/tokio/task/fn.spawn_blocking.html](https://docs.rs/tokio/latest/tokio/task/fn.spawn_blocking.html)
+    Org: Tokio. Library: tokio, Version 1.55.1. Accessed 2026-12-28
+54. tokio Semaphore - [docs.rs/tokio/latest/tokio/sync/struct.Semaphore.html](https://docs.rs/tokio/latest/tokio/sync/struct.Semaphore.html)
+    Org: Tokio. Library: tokio, Version 1.55.1. Accessed 2026-12-28
+55. Tokio tutorial - Channels - [tokio.rs/tokio/tutorial/channels](https://tokio.rs/tokio/tutorial/channels)
+    Org: Tokio. Accessed 2026-12-28
+56. Tokio tutorial - Shared state - [tokio.rs/tokio/tutorial/shared-state](https://tokio.rs/tokio/tutorial/shared-state)
+    Org: Tokio. Accessed 2026-12-28
+57. tokio JoinError - [docs.rs/tokio/latest/tokio/task/struct.JoinError.html](https://docs.rs/tokio/latest/tokio/task/struct.JoinError.html)
+    Org: Tokio. Library: tokio, Version 1.55.1. Accessed 2026-12-28
+58. tokio timeout - [docs.rs/tokio/latest/tokio/time/fn.timeout.html](https://docs.rs/tokio/latest/tokio/time/fn.timeout.html)
+    Org: Tokio. Library: tokio, Version 1.55.1. Accessed 2026-12-28
+59. tokio select! - [docs.rs/tokio/latest/tokio/macro.select.html](https://docs.rs/tokio/latest/tokio/macro.select.html)
+    Org: Tokio. Library: tokio, Version 1.55.1. Accessed 2026-12-28
+60. Tokio - Graceful Shutdown - [tokio.rs/tokio/topics/shutdown](https://tokio.rs/tokio/topics/shutdown)
+    Org: Tokio. Accessed 2026-12-28
+61. Tokio tutorial - [tokio.rs/tokio/tutorial](https://tokio.rs/tokio/tutorial)
+    Org: Tokio. Accessed 2026-12-28
