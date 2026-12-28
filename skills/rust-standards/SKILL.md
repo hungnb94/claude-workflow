@@ -83,6 +83,9 @@ Run these before you say done:
 - `cargo clippy --all-targets -- -D warnings` [21]
 - `cargo test`, which runs unit, integration, and documentation tests. [22]
 
+In a workspace, these can skip the edited crate. Add `--workspace` to clippy and test and `--all` to fmt, or
+select the edited crate with `-p`. [20,21,22]
+
 Add the templates below only when the user agrees. They change how the project builds and lints.
 
 ```toml
