@@ -1242,8 +1242,8 @@ class TestVerifyIntegrity(unittest.TestCase):
                 for reference in references:
                     self.assertIn(f"Read by `{name}`", (base / reference).read_text(encoding="utf-8"))
 
-                section = platforms.split(f"{heading}\n", 1)[1].split("\n## ", 1)[0]
-                self.assertIn(f"`{name}`", section)
+                platform_section = platforms.split(f"{heading}\n", 1)[1].split("\n## ", 1)[0]
+                self.assertIn(f"`{name}`", platform_section)
 
         self.assertIn("migration.md", (ROOT_DIR / "skills" / "android-standards" / "SKILL.md").read_text(encoding="utf-8"))
         scanned = [ROOT_DIR / "README.md", *ROOT_DIR.glob(".claude-plugin/*.json"), *ROOT_DIR.glob("skills/*/*.md"), *ROOT_DIR.glob("agents/*.md")]
