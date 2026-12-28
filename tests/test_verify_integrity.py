@@ -4631,6 +4631,19 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("comment-policy.md", vi.SHARED_REFERENCE_FILES)
         self.assertIn("comment-policy.md", read("README.md"))
 
+    def test_android_standards_cover_performance_and_structure(self):
+        """Verify the Android rules cover the agreed performance topics in performance.md and the readable structure in SKILL.md."""
+        skill = read("skills", "android-standards", "SKILL.md")
+        self.assertIn("| `performance.md` |", skill)
+        self.assertIn("solution-brainstorm/performance-policy.md", skill)
+        structure = flat(section(skill, "## Structure that shows the product"))
+        for token in ("by feature first", "`Util`", "one job", "Add no new layer"):
+            with self.subTest(token=token):
+                self.assertIn(token, structure)
+        rules = read("skills", "android-standards", "performance.md")
+        self.assertEqual(re.findall(r"(?m)^## (.+)$", rules),
+                         ["Startup", "Recomposition", "Long lists", "Main thread", "Measure"])
+
     def test_performance_policy_is_single_source(self):
         """Verify one registered file holds the speed order, hot path, trade-off, measuring, and severity rules."""
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("performance-policy.md"),

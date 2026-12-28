@@ -1,6 +1,6 @@
 ---
 name: android-standards
-description: Android and Kotlin coding standards for coroutines, Flow, Clean Architecture, MVVM, Hilt, Compose, testing, and Java to Kotlin migration. Use when writing, reviewing, or planning Android code in Kotlin or Java, when the user asks for Android best practice, or when a workflow names it as platform standards. Do not use for shared KMP code (use kmp-standards) or non-Android code.
+description: Android and Kotlin coding standards for coroutines, Flow, Clean Architecture, MVVM, Hilt, Compose, performance, testing, and Java to Kotlin migration. Use when writing, reviewing, or planning Android code in Kotlin or Java, when the user asks for Android best practice, or when a workflow names it as platform standards. Do not use for shared KMP code (use kmp-standards) or non-Android code.
 ---
 
 # Android/Kotlin standards
@@ -28,6 +28,7 @@ The output follows the user's language. Keep technical terms in English.
 | Task | Read |
 |---|---|
 | Touch Java code, migrate Java -> Kotlin, bridge Flow/coroutines to Java, or touch a value-based text field | `migration.md` |
+| Touch startup, a composable that updates often, a list that can grow, main-thread work, or a benchmark | `performance.md` |
 | Need the source of a rule (the `[n]` at the end of a line) | `references.md` |
 
 ## Kotlin Coroutine
@@ -87,6 +88,27 @@ The output follows the user's language. Keep technical terms in English.
   has grown too complex. [3]
 - UI/ViewModel never call a DataSource directly; always go through a Repository (one Single Source of Truth per
   data type). [3]
+
+## Structure that shows the product
+
+A newcomer should learn what the app does from the folder tree and the class names. For new code:
+
+- Group code by feature first; a feature folder is named after what the user does (`appointment`, `heartrate`), not
+  after a technique. Follow the module layout the project already has. [11,40]
+- Name a class for its business purpose, and its file after the class. Avoid words that say nothing, such as `Util`,
+  `Manager`, or `Wrapper`. [41]
+- Give each class and module one job, and expose only what callers need: `internal` or `private` by default, a
+  repository as the public API of a data module. [40]
+- Keep the reading order the same as the data flow: UI -> ViewModel -> (UseCase) -> Repository -> DataSource, with
+  state coming back the other way. Add no new layer for looks. [3]
+
+## Performance
+
+- Priority: correct, then fast, then readable. `../solution-brainstorm/performance-policy.md` says what a hot path is
+  and what to do when speed costs readability.
+- Do no blocking or heavy work on the main thread. [1,37]
+- Show data that can grow in a lazy layout, with a stable `key` per item. [31,32]
+- For the full rules, read `performance.md`.
 
 ## MVVM and unidirectional data flow (UDF)
 
