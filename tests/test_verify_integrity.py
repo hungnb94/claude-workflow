@@ -1221,7 +1221,8 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_standards_skills_guardrails(self):
         """Verify each platform standards skill is model-invocable, routes to its reference files, and replaced the old wrappers."""
         platforms = (ROOT_DIR / "skills" / "solution-brainstorm" / "platforms.md").read_text(encoding="utf-8")
-        for name, heading in (("android-standards", "## Android"), ("kmp-standards", "## Kotlin Multiplatform")):
+        for name, heading in (("android-standards", "## Android"), ("kmp-standards", "## Kotlin Multiplatform"),
+                              ("rust-standards", "## Rust")):
             with self.subTest(skill=name):
                 base = ROOT_DIR / "skills" / name
                 skill = (base / "SKILL.md").read_text(encoding="utf-8")
@@ -1244,6 +1245,11 @@ class TestVerifyIntegrity(unittest.TestCase):
 
                 platform_section = platforms.split(f"{heading}\n", 1)[1].split("\n## ", 1)[0]
                 self.assertIn(f"`{name}`", platform_section)
+
+        rust = flat(section(platforms, "## Rust"))
+        for token in ("`Cargo.toml`", "`## Backend`", "this section wins", "**Outdated signals**"):
+            with self.subTest(token=token):
+                self.assertIn(token, rust)
 
         self.assertIn("migration.md", (ROOT_DIR / "skills" / "android-standards" / "SKILL.md").read_text(encoding="utf-8"))
         scanned = [ROOT_DIR / "README.md", *ROOT_DIR.glob(".claude-plugin/*.json"), *ROOT_DIR.glob("skills/*/*.md"), *ROOT_DIR.glob("agents/*.md")]

@@ -87,6 +87,17 @@ Every section has a **Detect** line. A section is either:
   Create React App tooling; jQuery-driven DOM updates;
   JavaScript without types in a project that already uses TypeScript elsewhere.
 
+## Rust
+
+- **Detect**: a `Cargo.toml`; `.rs` sources.
+  When `## Backend` also matches, this section wins and Backend is secondary context.
+  When the `Cargo.toml` sits inside an app of another platform,
+  the section of the code the task changes wins.
+- **Standards**: skill `rust-standards`.
+- **Outdated signals**: `lazy_static` or `once_cell` where the MSRV has `std::sync::LazyLock` (1.80) or
+  `OnceLock` (1.70); `extern crate` that the edition no longer needs; `static mut`; `async-std` (discontinued);
+  `try!` instead of `?`.
+
 ## Backend
 
 - **Detect**: a server framework dependency; controllers, routes or handlers; database migrations;
