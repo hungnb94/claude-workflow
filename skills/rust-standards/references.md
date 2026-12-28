@@ -130,3 +130,5 @@ Read by `rust-standards` for a rule's source. Numbers match `[n]` in the skill f
     Org: Tokio. Accessed 2026-12-28
 61. Tokio tutorial - [tokio.rs/tokio/tutorial](https://tokio.rs/tokio/tutorial)
     Org: Tokio. Accessed 2026-12-28
+62. The Cargo Book - Workspaces - [doc.rust-lang.org/cargo/reference/workspaces.html](https://doc.rust-lang.org/cargo/reference/workspaces.html)
+    Org: Rust Project. Accessed 2026-12-28

@@ -83,7 +83,7 @@ Run these before you say done:
 - `cargo clippy --all-targets -- -D warnings` [21]
 - `cargo test`, which runs unit, integration, and documentation tests. [22]
 
-Add the templates below only when the user agrees. They change how the whole workspace builds and lints.
+Add the templates below only when the user agrees. They change how the project builds and lints.
 
 ```toml
 [lints.clippy]
@@ -96,7 +96,9 @@ lto = "fat"
 codegen-units = 1
 ```
 
-- The `[lints]` section sets lint levels in `Cargo.toml`. [1,23]
+- `[profile.release]` goes in the root `Cargo.toml`: Cargo ignores profiles in member manifests. [24,62]
+- `[lints]` applies only to its own package. In a workspace, put `[workspace.lints.clippy]` in the root
+  `Cargo.toml` and `[lints] workspace = true` in each member. [23,62]
 - `lto` and `codegen-units = 1` can make the program faster at the cost of a longer build. [25]
 - A library does not set `panic`: profile settings in a dependency are ignored, so the final binary decides.
   [24]

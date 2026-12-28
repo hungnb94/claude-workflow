@@ -1295,6 +1295,11 @@ class TestVerifyIntegrity(unittest.TestCase):
                       "`select!`", "CPU-bound"):
             with self.subTest(token=token):
                 self.assertIn(token, asynchronous)
+        checks = flat(section(skill, "## 6. Cargo, lints, and checks"))
+        for token in ("`[profile.release]` goes in the root `Cargo.toml`", "`[workspace.lints.clippy]`",
+                      "`[lints] workspace = true`"):
+            with self.subTest(token=token):
+                self.assertIn(token, checks)
         approved = section((base / "performance.md").read_text(encoding="utf-8"), "## Approved crates")
         rows = re.findall(r"(?m)^\| `([a-z0-9_-]+)` \| [^|]+ \| \[[0-9, ]+\] \|$", approved)
         self.assertEqual(rows, ["memchr", "aho-corasick", "rayon", "rustc-hash", "smallvec", "bumpalo", "bytes",
