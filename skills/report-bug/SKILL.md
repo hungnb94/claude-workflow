@@ -85,7 +85,7 @@ and ask the user to choose one:
 
 - Comment on that issue: write the new facts to `comment.md` in the draft folder, under the same rules as the body.
 - Create a new issue.
-- Stop.
+- Stop: send nothing for this draft, and go on with the next one.
 
 When a search fails, say that duplicates were not checked, and go on to Step 6.
 Only when `gh` is missing or not logged in, follow [When sending fails](#when-sending-fails)

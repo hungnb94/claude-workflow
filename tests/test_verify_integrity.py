@@ -4989,7 +4989,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "only lowercase letters, digits, and spaces",
             "Comment on that issue",
             "Create a new issue",
-            "- Stop.",
+            "- Stop: send nothing for this draft, and go on with the next one.",
             "duplicates were not checked",
         ):
             with self.subTest(token=token):
