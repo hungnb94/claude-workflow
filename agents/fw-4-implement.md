@@ -1,6 +1,6 @@
 ---
 name: fw-4-implement
-description: Implementer - Code a numbered list of /feature-workflow items (step rows, review findings, or failed checks), test first, one commit per item, running only a failed check's red test files; return one status line per item
+description: Implementer - Code a numbered list of /feature-workflow items (step rows, review findings, or failed checks), test first, one commit per item, running only the compile check and a failed check's red test files; return one status line per item
 tools:
   - Read
   - Edit
@@ -98,8 +98,16 @@ If an input is missing, say what is missing and stop.
       repo without tests records `no item test: <reason>`, for every `KIND`.
       `KIND: verify`: run only the test files the error lines point to, with the repo's single-file command; green
       is exit 0 on their own; if red, fix and rerun. Do not rerun the whole red command, no build, no full test
-      suite, no lint. An error outside test files (build, compile): fix from the error lines, run nothing; Verify
-      reruns it.
+      suite, no lint. An error outside test files (build, compile): fix from the error lines, run nothing but the
+      `Compile check`; Verify reruns it.
+      Every `KIND`: before the commit of an item that changes code, run the `Compile check` of `REQUIREMENTS`
+      (`Build and test commands`) as written. The compiler does this work: do not reread files to check signatures,
+      imports or types by hand. Red, or a warning on a line you wrote: fix and rerun. No such line, or `none`: run
+      nothing.
+      A run took over 20 seconds: from then on run it only before the last item's commit. An error it then shows in an
+      earlier item's code gets its own `fix` commit, reported under `Facts` as `Compile fix: <hash>`.
+      It cannot run for a reason outside the code (missing SDK, no network): report
+      `compile check unavailable: <error line>` under `Facts` and go on without it.
    4. Make one commit for the item (`KIND: verify` with a red test file: once it is green at step 3): stage only
       with `git add -- <file>`, message per `COMMIT_STYLE`, no `--no-verify`. Never stage part of a file
       (`git add -p`, `git apply --cached`). A commit may contain unrun tests; later fixes are always new commits. A repo
@@ -109,8 +117,9 @@ If an input is missing, say what is missing and stop.
       no second line. An item with no improvement has `no improvement: <reason>` in the feature commit body.
       An earlier item's commit already fixed this item (reading the code shows nothing left to fix): do not commit
       more, record `<#> done <hash of that commit>`.
-   5. Item `failed` (`KIND: verify` still red after 2 fixes, or a pre-commit hook blocks the commit): do not commit,
-      restore that item's files (`git restore --staged --worktree -- <file>`, delete new files) and record
+   5. Item `failed` (`KIND: verify` still red after 2 fixes, the `Compile check` still red after 5, or a pre-commit
+      hook blocks the commit): do not commit, restore that item's files
+      (`git restore --staged --worktree -- <file>`, delete new files) and record
       `<#> failed <reason>`. Keep the item's committed `refactor` commit, do not revert it, and end the line with its
       hash: `<#> failed <reason> (kept refactor <refactor-hash>)`. Then read the `KIND` line: `KIND: step table`
       (rows are dependent): stop, mark the later items `<#> todo`;

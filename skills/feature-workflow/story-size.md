@@ -42,7 +42,8 @@ Column `Story size` is the size that may use the reduction. Add one as a row, wi
 B2 is never dropped, at any size. B4, B5 and B6 are never skipped when code changes, at any size: reductions
 only narrow their scope (commits reviewed, commands run), never drop a whole step.
 B4 runs no test, build or lint at any size: tests written in B4 first run in B5, so B5 is the first check of the code,
-not a reduction to drop. The `Measure command` exception is in `b4-code.md`.
+not a reduction to drop. The `Compile check` and `Measure command` exceptions are in
+`b4-code.md`.
 Unsure whether a reduction applies: do not apply it.
 
 ## Recording a skip

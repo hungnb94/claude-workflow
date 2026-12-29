@@ -98,6 +98,8 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
 4. **B4 Code**: one fresh `fw-4-implement` codes the step table test first,
    one commit per row (1 batch for a small or medium story; for a large one, 1 batch per 18 rows, rounded up, at most 3;
    batches run one after another). It runs no test, build, or lint: the tests it writes first run in B5.
+   Before each code commit it runs the `Compile check` that B1 recorded, the repo's fastest compile or type check,
+   so it does not check signatures and imports by reading; a slow one (over 20 seconds) runs once per batch.
    It runs only the project's benchmark, when the requirements name one and an optimization makes code harder to read
    ([`performance-policy.md`](skills/solution-brainstorm/performance-policy.md)).
    No diff check runs here: the B6 reviewer reads the whole `BASE..HEAD`.

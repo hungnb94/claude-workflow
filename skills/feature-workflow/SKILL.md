@@ -105,8 +105,8 @@ result or self-assessment. The step file is that of the calling step (`05-verify
   do not commit them; rerun with a new agent only once the tree is clean. Other errors: rerun once with a new agent;
   if it still fails, stop and tell the user.
 - No "should pass" or "looks correct" without output. Lint passing clean replaces neither build nor test.
-  B4 and B6 finding fixes run no tests; under `KIND: verify` the code agent runs only the red test files, which does
-  not replace the verify rerun; `fw-6-review` reviews statically and runs no build or test command.
+  B4 and B6 finding fixes run no tests; under `KIND: verify` the code agent runs only the red test files. Neither these
+  nor the `Compile check` replaces the verify rerun; `fw-6-review` reviews statically and runs no build or test command.
 
 ## Changing an existing test expectation
 
@@ -131,8 +131,11 @@ finding: before asking the user, read [`blocker-decision.md`](blocker-decision.m
 2. Then the main session, still under that exception, adds to `01-requirements.md`: a
    `Deliverable: <type>: <concrete output>` line (per `deliverable-routing.md`), a
    `Story size: <small|medium|large> - <reason>` line and a `Planned steps` line (per `story-size.md`), a
-   `Build and test commands` section (every build, test and check command of the repo), and `auto pilot` if an answer
-   turned it on (`## Setup`).
+   `Build and test commands` section (every build, test and check command of the repo) with a
+   `Compile check: <command>` line, and `auto pilot` if an answer turned it on (`## Setup`). The compile check is the
+   repo's fastest command that compiles or type checks code and test sources without running tests, linting or packaging
+   (like `cargo check --all-targets`, `tsc --noEmit`, `./gradlew :app:compileDebugUnitTestKotlin`), or
+   `Compile check: none`.
 3. Show a summary, the skill's part (per its `## Summary`) plus the step 2 lines, and wait for the user's
    confirmation. The summary has the `Deliverable: <type>: <concrete output>` line, the
    `Story size: <small|medium|large> - <reason>` line and the `Planned steps` line (per `story-size.md`) so the user

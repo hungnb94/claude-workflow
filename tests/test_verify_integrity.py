@@ -3566,7 +3566,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`KIND: verify`: run only the test files the error lines point to",
             "green is exit 0 on their own",
             "Do not rerun the whole red command, no build, no full test suite, no lint",
-            "An error outside test files (build, compile): fix from the error lines, run nothing",
+            "An error outside test files (build, compile): fix from the error lines, run nothing but the `Compile check`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, run)
@@ -3581,7 +3581,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, commit)
         failed = " ".join(steps.split("\n   5. ", 1)[1].split())
-        self.assertIn("Item `failed` (`KIND: verify` still red after 2 fixes, or a pre-commit hook blocks the commit)", failed)
+        self.assertIn("Item `failed` (`KIND: verify` still red after 2 fixes, the `Compile check` still red after 5, or a pre-commit hook blocks the commit)", failed)
         output = " ".join(implementer.split("<output>", 1)[1].split())
         for token in (
             "Item tests, one line per item: `<#> | <test file written or changed>`",
@@ -3590,7 +3590,33 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, output)
-        self.assertIn("running only a failed check's red test files", vi.parse_frontmatter(implementer)["description"])
+        self.assertIn("running only the compile check and a failed check's red test files", vi.parse_frontmatter(implementer)["description"])
+
+    def test_implementer_runs_the_compile_check_before_each_commit(self):
+        """Verify B1 records one fast compile check, the implementer runs it before each code commit in every KIND, a slow or unavailable one cannot stall the batch, and Verify does not repeat it."""
+        b1 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B1. Requirements"))
+        for token in ("`Compile check: <command>`", "without running tests, linting or packaging", "or `Compile check: none`"):
+            with self.subTest(b1=token):
+                self.assertIn(token, b1)
+        steps = section_of_tag(read("agents", f"{AGENTS['implement']}.md"), "steps")
+        run = flat(steps.split("\n   3. ", 1)[1].split("\n   4. ", 1)[0])
+        for token in (
+            "Every `KIND`: before the commit of an item that changes code, run the `Compile check` of `REQUIREMENTS`",
+            "do not reread files to check signatures, imports or types by hand",
+            "No such line, or `none`: run nothing",
+            "over 20 seconds: from then on run it only before the last item's commit",
+            "`Compile fix: <hash>`",
+            "`compile check unavailable: <error line>`",
+        ):
+            with self.subTest(implement=token):
+                self.assertIn(token, run)
+        b4 = flat(read("skills", "feature-workflow", "b4-code.md"))
+        self.assertIn("Two exceptions: the `Compile check`", b4)
+        self.assertIn("except its `Compile check` line", flat(read("skills", "feature-workflow", "b5-verify.md")))
+        self.assertIn("The `Compile check` and `Measure command` exceptions are in `b4-code.md`",
+                      flat(read("skills", "feature-workflow", "story-size.md")))
+        b4_readme = flat(read("README.md")).split("**B4 Code**", 1)[1].split("**B5 Verify**", 1)[0]
+        self.assertIn("`Compile check`", b4_readme)
 
     def test_implementer_may_fix_tests_the_story_added(self):
         """Verify a failed check may fix a test added after STORY_BASE only to match BASE behaviour or the AC, while a test that existed at STORY_BASE keeps the blocker flow."""
