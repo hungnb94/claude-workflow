@@ -5048,6 +5048,18 @@ class TestVerifyIntegrity(unittest.TestCase):
         workflow = flat(section(read("skills", "report-bug", "SKILL.md"), "## Workflow"))
         self.assertIn("inside a four-backtick block", workflow.split("### Step 6.", 1)[1].split("### Step 7.", 1)[0])
 
+    def test_report_bug_runs_short_duplicate_searches(self):
+        """Verify report-bug runs at least two short searches, because GitHub needs every word to match."""
+        workflow = flat(section(read("skills", "report-bug", "SKILL.md"), "## Workflow"))
+        step = workflow.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0]
+        for token in (
+            "GitHub returns only issues that match every word, so a long query misses duplicates",
+            "Use 2 to 3 keywords in each search, and run at least 2 searches",
+            "one for the component name, one for the symptom",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, step)
+
     def test_readme_lists_report_bug_as_a_manual_skill(self):
         """Verify the README skill table links report-bug and marks it manual."""
         table = section(read("README.md"), "## Skills")

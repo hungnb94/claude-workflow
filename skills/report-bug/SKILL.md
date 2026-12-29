@@ -69,13 +69,16 @@ Then do the second read from `redaction.md` on both files.
 
 ### Step 5. Look for duplicates
 
-Each draft gets its own search, over open and closed issues:
+Each draft gets its own searches, over open and closed issues:
 
 ```bash
 gh issue list --repo hungnb94/claude-workflow --state all --search "<keywords>" --json number,title,state,url
 ```
 
 Take the keywords from the redacted draft. Use only lowercase letters, digits, and spaces.
+GitHub returns only issues that match every word, so a long query misses duplicates.
+Use 2 to 3 keywords in each search, and run at least 2 searches:
+one for the component name, one for the symptom.
 
 When an issue looks like the same bug, show its number, title, state, and link,
 and ask the user to choose one:
