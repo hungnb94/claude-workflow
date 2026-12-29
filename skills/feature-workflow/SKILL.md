@@ -83,21 +83,19 @@ Its step 1 stops a run made by an older plugin (`01-requirements.md` has no `## 
 
 ## Fix loop
 
-For red commands in a verify after the B6 fix round, and Blocker or Major findings of the second B6 review. A red
-command in `05-verify.md` goes to the B6 fix round first; B7 has no fix loop. "Done", "green" and "fixed"
-hold only after a fresh run, not an old result or self-assessment. The step file is `06-review.md`, section
-`## Verify after fixes`.
+For red commands in a verify after the B6 fix round. A red command in `05-verify.md` goes to the B6 fix round first;
+B7 has no fix loop. "Done", "green" and "fixed" hold only after a fresh run, not an old result or self-assessment. The step
+file is `06-review.md`, section `## Verify after fixes`.
 
 - Write the current `HEAD` into the step file as this round's fix base, then spawn a new
   `fw-4-implement` with the inputs of step 5 of B4, `STEP` = the step's red items (each with exit code and error
-  lines), first line `KIND: verify` (`${CLAUDE_SKILL_DIR}/b4-code.md`), then any such findings in a `KIND: findings`
-  block.
+  lines), first line `KIND: verify` (`${CLAUDE_SKILL_DIR}/b4-code.md`).
 - In the step file, record the fix round, the agent's lines (`<#> done <hash>`, `<#> failed <reason>`, copying
   `<hash>` verbatim, including `<refactor-hash>+<hash>`), its `Improvements` block (under `## Improvements` in the fix
   round) and each of its `Follow-up work` lines verbatim (keep the `[outdated]` tag, under `## Follow-up work` in the
   fix round). Then rerun verify with a new `fw-5-verify`. No diff check between the two; the main
   session reads no diff. Commits of this loop only pass verify and are listed in the `not reviewed` line of
-  `Final report`.
+  `Final report`, unless the second B6 review covers them.
   On an `<#> failed` item from the fix agent, still rerun for a fresh result; the round counts.
 - At most 2 fix rounds, counted in the step file. Still red after 2: stop and report the error with its output.
 - Item `failed cannot enter the test harness` or `failed existing test needs a new expectation`: before the next
@@ -139,7 +137,8 @@ finding: before asking the user, read [`blocker-decision.md`](blocker-decision.m
    `Compile check: <command>` line, and `auto pilot` if an answer turned it on (`## Setup`). The compile check is the
    repo's fastest command that compiles or type checks code and test sources without running tests, linting or packaging
    (like `cargo check --all-targets`, `tsc --noEmit`, `./gradlew :app:compileDebugUnitTestKotlin`), or
-   `Compile check: none`.
+   `Compile check: none`. When it is also one of the repo's checks, list it as a normal command too, since B5 skips this
+   line.
 3. Show a summary, the skill's part (per its `## Summary`) plus the step 2 lines, and wait for the user's
    confirmation. The summary has the `Deliverable: <type>: <concrete output>` line, the
    `Story size: <small|medium|large> - <reason>` line and the `Planned steps` line (per `story-size.md`) so the user
@@ -232,8 +231,9 @@ evidence (or `missing evidence`), `Fix type` and status: fixed (which commit), `
 (reason); column `#` keeps the reviewer's `#` (also the number in `STEP`). Section `## Rejected findings` (the fix
 agent's `not fixed` lines); a `Fix base: <hash>` line when there are fix commits; `## Red commands` when B5 had one;
 `## Improvements`; `## Follow-up work`; `## Verify after fixes` (runs and fix rounds). Write `Status: done` when there
-is no fix commit (`HEAD` equals `Fix base`, or no `Fix base`) and `05-verify.md` has no red command, or when the latest
-run in `## Verify after fixes` has no red command and no finding waits for a `Fix loop` round.
+is no fix commit (`HEAD` equals `Fix base`, or no `Fix base`) and the latest run of `05-verify.md` has no red command,
+or when the latest run in `## Verify after fixes` has no red command. With a row in `## Red commands`, the
+`Second review:` line of step 5 (`${CLAUDE_SKILL_DIR}/b6-review.md`) must be there too.
 
 ## B7. Evidence
 
@@ -260,23 +260,23 @@ After B7, even if B6 fixed nothing, report:
 - Time per step, waiting time and total against the target, per `## Report` of `run-time.md`.
 - Fix commits (from `Fix base` to `HEAD`); the line
   `not reviewed: <Fix base>..HEAD` when `06-review.md` has a `Fix base` other than `HEAD` (fixes after the B6 review
-  were only verified; the user reads them before pushing). With a `Fixes reviewed to: <hash>` line, the range starts at
-  that hash; no line when it equals `HEAD`.
+  were only verified; the user reads them before pushing). With a `Second review: <hash>` line, the range starts at that
+  hash; no line when it equals `HEAD`.
 - Remaining Blocker or Major findings (rejected ones do not count).
 - Skipped Minors: Minor `failed` and `not fixed` in `## Findings` of `06-review.md`, except `not fixed: rejected`.
 - "Rejected findings": the lines of `## Rejected findings` of `06-review.md`, with the rejecting evidence, and
   "Findings with missing evidence": the `missing evidence` rows of `## Findings`, with status; both for
   the user to check.
 - `Follow-up work`; `Improvements` (the `## Improvements` lines of `04-implementation.md` and `06-review.md`, one per
-  improvement).
+  improvement). Fix rounds that an older plugin version left in `05-verify.md` count as a source for both.
 - The `intent change: <option> (user's pick)` lines, the `DIR` path, and `git push -u origin <branch>` for the user to
   push.
 - A separate block copying verbatim every `Auto-decided by brainstorm` line in `Decisions` of `01-requirements.md`,
   with history, for the user to paste into the PR body.
 
 If the B7 status is `unchecked: <reason>`, report "waiting for a UI check" with the reason, not done.
-If `Follow-up work` in `04-implementation.md` or `06-review.md` has a line starting with `[outdated]`: write
-`DIR/cleanup-issue.md` in the `## Task / Chore` frame of
+If `Follow-up work` in `04-implementation.md` or `06-review.md` (or old fix rounds in `05-verify.md`) has a line
+starting with `[outdated]`: write `DIR/cleanup-issue.md` in the `## Task / Chore` frame of
 `<Base directory of this skill>/../issue-writing/templates.md`, first line `# <Title>` (verb + object), body with the
 file, pattern and replacement standard from those lines, then report its path and title. With no such line, write no
 file and omit this. Do not create the issue yourself.

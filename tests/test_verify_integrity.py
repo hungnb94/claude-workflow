@@ -4148,7 +4148,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         resume = read("skills", "feature-workflow", "resume.md").split("\n## Resume\n", 1)[1].split("\n## ", 1)[0]
         resume_b6 = flat(resume.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
         rows = (
-            "With `Fix base` and `HEAD` other than `Fix base` (there are fix commits, even with no `done` line), and no run yet in `## Verify after fixes`: a new `fw-5-verify`",
+            "With `Fix base` and `HEAD` other than `Fix base` (there are fix commits, even with no `done` line), and no run yet in `## Verify after fixes`, or none with the current `HEAD`",
             "Latest run in `## Verify after fixes` red: `Fix loop` with step file `06-review.md`",
             "never spawn `fw-6-review`",
         )
@@ -4168,22 +4168,29 @@ class TestVerifyIntegrity(unittest.TestCase):
         fix = flat(review.split("\n3. ", 1)[1].split("\n4. ", 1)[0])
         for token in (
             f"Start once both agents of step 1 have returned and `{TICKET['verify']}` has `Status: done`",
-            f"A red command of `{TICKET['verify']}` counts as an entry of that list and goes to the same agent",
+            f"A red command in the latest run of `{TICKET['verify']}` counts as an entry of that list and goes to the same agent",
             "section `## Red commands` of `06-review.md`",
         ):
             with self.subTest(fix=token):
                 self.assertIn(token, fix)
-        again = flat(review.split("\n4. ", 1)[1].split("**Out:**", 1)[0])
+        again = flat(review.split("\n5. ", 1)[1].split("**Out:**", 1)[0])
         for token in (
-            f"Step 3 had a red command and there are fix commits: in the same message as that verify, also spawn a new `{AGENTS['review']}`",
-            "except `BASE` = `Fix base`",
-            "`Fixes reviewed to: <HEAD>`",
+            "once, only when `## Red commands` has a row and the latest verify has no red command",
+            f"Spawn a new `{AGENTS['review']}` with the inputs of step 1, except `BASE` = `Fix base`",
+            "`Second review: <hash of the HEAD it read>`",
+            "There is no third review",
         ):
             with self.subTest(again=token):
                 self.assertIn(token, again)
         skill = read("skills", "feature-workflow", "SKILL.md")
         self.assertIn(f"Exception: the {STEPS['review']} review starts together with {STEPS['verify']}", flat(skill))
-        self.assertIn("With a `Fixes reviewed to: <hash>` line, the range starts at that hash", flat(skill))
+        self.assertIn("With a `Second review: <hash>` line, the range starts at that hash", flat(skill))
+        out = flat(section(skill, f"## {STEPS['review']}. Review and fix").split("**Out:**", 1)[1])
+        self.assertIn("With a row in `## Red commands`, the `Second review:` line of step 5", out)
+        fix_loop = section(skill, "## Fix loop")
+        self.assertNotIn("KIND: findings", fix_loop)
+        resume = flat(read("skills", "feature-workflow", "resume.md"))
+        self.assertIn(f"Latest run green, `## Red commands` has a row and there is no `Second review:` line: step 5 of {STEPS['review']}", resume)
         self.assertIn(f"at the same time as the {STEPS['review']} review", flat(read("README.md")))
 
     def test_run_time_is_estimated_recorded_and_reported(self):
@@ -4239,7 +4246,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         body = skill.split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
         self.assertNotIn("Fix a Minor when the fix is small", body)
-        self.assertNotIn("\n5. ", b4)
+        self.assertNotIn("\n6. ", b4)
         self.assertNotIn("wait for the last round", b4)
         self.assertNotIn("final Minor pass", b4)
         fix_step = b4.split("\n3. ", 1)[1].split("\n4. ", 1)[0]

@@ -116,7 +116,7 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
    through the blocker flow). There is no separate finding check: one fresh `fw-4-implement` fixes the findings,
    and may reject a wrong one with `not fixed` and file:line evidence instead of fixing it.
    Rejected findings and findings without evidence are listed in the final report.
-   Only fixes of a red B5 command get a second review; other fix commits are not reviewed again.
+   Fixes of a red B5 command get a second review once verify is green; other fix commits are not reviewed again.
    A fresh `fw-5-verify` runs again, its runs go to `## Verify after fixes` of `06-review.md`, and the final report
    lists the others as `not reviewed: <Fix base>..HEAD` for you to read before push.
 7. **B7 Evidence**: only on a green latest verify (B5, or the verify after the B6 fixes) at the current

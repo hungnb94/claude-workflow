@@ -17,7 +17,7 @@ Read by `/feature-workflow` from the end of B2 to `Final report`. The clock, rat
   ```
 
 - One row per step and per B4 batch; the B6 fix round and each `Fix loop` round get their own row. B5 and the B6 review
-  overlap, so the total is the last End minus the first Start, not the sum of rows.
+  overlap, so the total is the last End before B7 minus the first Start, not the sum of rows.
 - A question in the middle of the run: take the time when you ask and when the answer comes, and add the minutes to
   `Waiting for the user` of that row. Waiting does not count toward the target.
 - Resumed run: add a row `resumed` and leave the gap since the last time in the file out of the total.
@@ -50,10 +50,11 @@ rows took 30. When `timing.md` files of later runs disagree, change the rates he
 ## Late run
 
 At each End in `timing.md`, add the time used so far (without waiting) and the estimate of the parts left. The first time
-the sum passes the target, tell the user at once: `Late: about <n> min instead of <target>, because <step> took <x> min
-instead of <y>`. Then go on to the end. Drop no check, finding or test to catch up.
+the sum passes the target, tell the user at once:
+`Late: about <n> min, target <target>; <step> took <x> min, estimate <y>`.
+Then go on to the end. Drop no check, finding or test to catch up.
 
 ## Report
 
-`Final report` shows the table of `timing.md` with minutes per row, then the total, the waiting time and the target. For
-a late run, add the step that cost the most over its estimate.
+`Final report` shows the table of `timing.md` with minutes per row, then the total without B7, the waiting time and the
+target. For a late run, add the step that cost the most over its estimate.
