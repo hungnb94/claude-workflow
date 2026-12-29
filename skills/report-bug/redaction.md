@@ -21,6 +21,10 @@ The Bug template says to quote error text exactly. When that conflicts with thes
 
 When you cannot tell whether a word belongs to the user's project, replace it.
 
+In the body and in a comment, put every label inside a code span or a code block.
+Outside one, GitHub drops `<project>` as an unknown HTML tag, and `<code>` breaks the text after it.
+The title is plain text, so write its labels without backticks.
+
 ## Keep
 
 - Names of the plugin's skills, agents, and hooks, and their paths from the plugin root.

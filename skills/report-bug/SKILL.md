@@ -91,6 +91,7 @@ After the approval, follow [When sending fails](#when-sending-fails) instead of 
 
 Read the files again and show their text word for word:
 the title and body for a new issue, or the comment for an existing one.
+Print each one inside a four-backtick block, so the labels and code blocks show as written.
 Say where it goes, and that it will be public under the user's own GitHub account.
 
 Send nothing until the user says yes to this text.

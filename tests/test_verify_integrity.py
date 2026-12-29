@@ -5036,6 +5036,18 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(failure.index("Check before you send again"), failure.index("send the same approved file once more"))
         self.assertLess(failure.index("confirm that no issue was created"), failure.index("send again without `--label bug`"))
 
+    def test_report_bug_labels_survive_github_rendering(self):
+        """Verify report-bug keeps labels in code in body and comment, and shows the text unrendered."""
+        replace = flat(section(read("skills", "report-bug", "redaction.md"), "## Replace"))
+        for token in (
+            "In the body and in a comment, put every label inside a code span or a code block",
+            "The title is plain text, so write its labels without backticks",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, replace)
+        workflow = flat(section(read("skills", "report-bug", "SKILL.md"), "## Workflow"))
+        self.assertIn("inside a four-backtick block", workflow.split("### Step 6.", 1)[1].split("### Step 7.", 1)[0])
+
     def test_readme_lists_report_bug_as_a_manual_skill(self):
         """Verify the README skill table links report-bug and marks it manual."""
         table = section(read("README.md"), "## Skills")
