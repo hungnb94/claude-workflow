@@ -5036,6 +5036,11 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(failure.index("Check before you send again"), failure.index("send the same approved file once more"))
         self.assertLess(failure.index("confirm that no issue was created"), failure.index("send again without `--label bug`"))
 
+    def test_readme_lists_report_bug_as_a_manual_skill(self):
+        """Verify the README skill table links report-bug and marks it manual."""
+        table = section(read("README.md"), "## Skills")
+        self.assertIn("\n| [`/report-bug`](skills/report-bug/SKILL.md) | *Manual.* ", table)
+
     def test_agent_authoring_router_guardrails(self):
         """Verify agent-authoring routes to every reference file directly and stays model-invocable."""
         base = ROOT_DIR / "skills" / "agent-authoring"
