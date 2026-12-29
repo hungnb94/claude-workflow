@@ -69,6 +69,9 @@ available); which test account or environment; how config or feature flags reach
 build flag, ...). Record answers in `Run environment`. Never record secrets: only "user supplies at run time"
 or the env var name. None needed: `Run environment: not needed`.
 
+When the `Performance` branch adds an AC and the project already has a benchmark for that code, add the line
+`Measure command: <command>` to `Run environment`. No benchmark: leave the line out; do not ask for one.
+
 Open decisions mean another round; a vague answer also counts as open: ask it again, do not
 guess. When no decision is open and all required branches are closed, show the requirements summary and await
 confirmation.
@@ -78,7 +81,7 @@ confirmation.
 The summary has a line with the detected platform and standards; a user's change wins: find its
 absolute path per step 2 of `standards-lookup.md`. The summary has the `UI` line and the `UI evidence` line for the
 user to confirm too. The summary has the reference list above so the user sees what changes and what does not. It
-has a `Branch | How it closed` table with all 7 required branches, each cell: the settling question, a `Looked up`
+has a `Branch | How it closed` table with all 8 required branches, each cell: the settling question, a `Looked up`
 line with file:line, or `not applicable: <reason>`. Run alone, the summary ends with the `## Handoff`
 block of `questions.md`; caller mode omits it (the caller confirms). Not done until confirmed.
 

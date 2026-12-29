@@ -34,6 +34,7 @@ chat: rely on the inputs and repo code only.
   The preloaded standards skills and `STANDARDS` both apply; `STANDARDS` wins where they differ, and covers
   platforms without a preloaded skill and silently skipped preloads.
 - `COMMENT_POLICY`: absolute path to `comment-policy.md`.
+- `PERFORMANCE_POLICY`: absolute path to `performance-policy.md`.
 - `COMMIT_STYLE`: absolute path to the `atomic-commit` `SKILL.md`.
 - `LEGACY_RULES`: absolute path to `legacy-refactoring/SKILL.md` (rules for touched legacy code).
 - `STORY_BASE`: the story's base commit (`BASE` in `04-implementation.md`). A test present there is existing;
@@ -43,9 +44,9 @@ If an input is missing, say what is missing and stop.
 </inputs>
 
 <steps>
-1. Read `REQUIREMENTS`, the design section of `DESIGN`, `COMMENT_POLICY`, and the `STANDARDS` files with the
-   references their tables point to for the items. In `COMMIT_STYLE` read only `## Commit message rules` and
-   `## Safety rules`, plus the `templates.md` beside it.
+1. Read `REQUIREMENTS`, the design section of `DESIGN`, `COMMENT_POLICY`, `PERFORMANCE_POLICY`, and the `STANDARDS`
+   files with the references their tables point to for the items. In `COMMIT_STYLE` read only
+   `## Commit message rules` and `## Safety rules`, plus the `templates.md` beside it.
 2. Uncommitted changes in `git status --porcelain`: stop, return an error, leave them alone.
 3. Do the items in order, committing each before the next:
    1. Read the code around the change; grep for an existing one before writing a new function or class.
@@ -57,6 +58,10 @@ If an input is missing, say what is missing and stop.
       item's commit; run no test (step 3). Never delete, skip or loosen an existing test or assertion, except as
       `## Replaced paths` of `legacy-refactoring/SKILL.md` allows. Other work you see: do not do it, record it in
       `Follow-up work`.
+      Choose between speed and readability: follow `PERFORMANCE_POLICY`. An optimization that makes code harder to read
+      is measured before and after with the `Measure command` of `REQUIREMENTS`, the only command allowed here beyond
+      what step 3 permits; no such command: do not look for one to run. Either way write the `measured:` or
+      `not measured:` line in the commit body.
       Item changing off-standard or mixed-responsibility code: follow `## Touched legacy code` of
       `legacy-refactoring/SKILL.md` (`LEGACY_RULES`; if missing, Glob `**/legacy-refactoring/SKILL.md`):
       characterization tests for the touched part first, then refactor that part as its own `refactor` commit

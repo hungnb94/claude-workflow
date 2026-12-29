@@ -68,7 +68,7 @@ Otherwise:
   use those standards instead of looking them up again,
   but still read that platform's section in `platforms.md` for Step 2's **Outdated signals**.
   Write the platform and the absolute paths of its standards in your Context notes, so Steps 4 and 5 can use them.
-  Use only the architecture, pattern, and migration rules of the standards;
+  Use only the architecture, pattern, migration, and performance rules of the standards;
   ignore rules about how another workflow runs (slices, delegation, commits).
 - Mark the target as untested legacy when no test covers it or it cannot be instantiated in a test.
   Then Read the `legacy-refactoring` rules: `../legacy-refactoring/SKILL.md` from this skill's base directory;
@@ -156,7 +156,8 @@ Score the kept options yourself, in one pass in label order (A first):
 5. Add up each option's scores into the Total row with the weights and cap in `## Weights` of `templates.md`.
    Recheck each sum before writing it.
    On a tie, order by the tie rule in `## Weights`, taking each option's investment from its Investment line.
-6. Rank by Total. Keep any **Close call** (Totals within that many points in Counts) for the Recommendation.
+6. Rank by Total. Apply the speed floor in `## Weights` when you choose the recommended option.
+   Keep any **Close call** (Totals within that many points in Counts) for the Recommendation.
    When a caller is set (Step 0), also give the Total of the first and second option
    for the `Top 2:` line of the Recommendation.
 

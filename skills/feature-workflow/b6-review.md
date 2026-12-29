@@ -4,7 +4,8 @@ Read by `/feature-workflow` when entering B6.
 
 1. Spawn agent `fw-6-review` (in the plugin: `workflow:fw-6-review`). Pass only `REQUIREMENTS` (absolute path to
    `01-requirements.md`), `BASE`, `COMMENT_POLICY` (absolute path), `COMMENT_CHECK`
-   (`<Base directory of this skill>/../solution-brainstorm/comment-check.sh`) and `STANDARDS` (the paths in
+   (`<Base directory of this skill>/../solution-brainstorm/comment-check.sh`), `PERFORMANCE_POLICY`
+   (`<Base directory of this skill>/../solution-brainstorm/performance-policy.md`) and `STANDARDS` (the paths in
    `Applied standards`, or `none`). Pass no `02-solution.md` or `04-implementation.md`, and do not use
    `subagent_type: "fork"`: the reviewer judges the code without the writer's intent.
 2. Record every reviewer finding in `## Findings` of `06-review.md`, in the frame under **Out**,

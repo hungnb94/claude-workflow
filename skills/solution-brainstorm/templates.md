@@ -62,12 +62,17 @@ Score each option 1-5 per criterion. 5 is always the best end.
 | # | Criterion | Weight |
 |---|---|---|
 | 4 | Extensibility without over-engineering | 2 |
+| 6 | Performance and operations | 2 |
 | 7 | Maintainability | 2 |
 | others | | 1 |
 
-- Total = sum of score x weight, out of 45 (5 x 9).
-  A durable design costs less than fixing a weak base later, so #4 and #7 count double; Effort and Risk still count.
-- Tie: the higher #4 + #7 goes first, then the higher investment, then the earlier label.
+- Total = sum of score x weight, out of 50 (5 x 10).
+  A durable design costs less than fixing a weak base later, so #4 and #7 count double.
+  Users feel a slow hot path every day, so #6 counts double too; Effort and Risk still count.
+- Tie: the higher #6 goes first, then the higher #4 + #7, then the higher investment, then the earlier label.
+- Speed floor: an option scoring #6 below 3 stays in the list with its scores, but it is never the recommended option
+  and stays out of the `Top 2:` line. Fewer than two options left for that line: write `Top 2: none`, so nothing is
+  decided without the user. No kept option reaches 3: recommend none and ask the user which one to accept.
 - Cap: an option that copies a pattern the standards name as an anti-pattern or outdated scores #1 ≤ 2 and #7 ≤ 2,
   even when the existing code uses that pattern.
 
@@ -100,8 +105,9 @@ What 5 and 1 mean; score in between by closeness to each end.
   and nothing is built for needs that do not exist yet; 1 = every similar change edits it again,
   or it adds layers nothing uses.
 - **Risk**: 5 = easy to revert, no change to data or a public API; 1 = a one-way change to data or a public API.
-- **Performance and operations**: 5 = no new runtime cost and nothing new to run; 1 = a measurable cost on a hot path,
-  or new infrastructure to operate.
+- **Performance and operations**: 5 = no new cost on a hot path and nothing new to run;
+  3 = a small new cost off a hot path; 1 = a measurable cost on a hot path, or new infrastructure to operate.
+  `## Hot path` of `performance-policy.md` (next to this file) says what a hot path is.
 - **Maintainability**: 5 = every touched class and function keeps one reason to change and uses the narrowest owner;
   1 = adds a responsibility to a class that already mixes them.
   An option that follows a pattern by copying an existing class or function (2 or more near-identical copies)
@@ -147,20 +153,20 @@ Total is the option's Total from the score table below.
 
 | Label | Option (main pattern) | Investment | How it works | When to choose | Total |
 |---|---|---|---|---|---|
-| <label> | Name (pattern) | Low / Mid / High | One sentence | One phrase | <Total>/45 |
+| <label> | Name (pattern) | Low / Mid / High | One sentence | One phrase | <Total>/50 |
 
 Right below that table, put the scores by criterion inside `<details>` with the summary `Scores by criterion`,
 and leave a blank line after the summary so the table renders.
 One column per kept option in label order; keep its column count equal to **Kept**.
 One row per criterion, in the order of the Criteria list, then a bold Total row.
 Each score is the Step 5 score of that option.
-Total is the weighted sum of the option's scores by `## Weights`, out of 45.
+Total is the weighted sum of the option's scores by `## Weights`, out of 50.
 
 | Criterion | A (Low) | B | C | D | E | F | G | H | I (High) |
 |---|---|---|---|---|---|---|---|---|---|
 | Fit with written rules and standards | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 |
 | (one row for each remaining criterion) | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 |
-| **Total (/45)** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** |
+| **Total (/50)** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** |
 
 ### 5. Kept options in detail
 
@@ -172,7 +178,7 @@ every other kept option uses the short block.
 Full block, for a top option:
 
 ```markdown
-#### Option <label> <⭐ top n> - <name> (<main pattern>, <Low / Mid / High>) (<Total>/45)
+#### Option <label> <⭐ top n> - <name> (<main pattern>, <Low / Mid / High>) (<Total>/50)
 
 **Trade-off:** <only if it goes against a written project rule (CLAUDE.md, AGENTS.md, docs/adr): which rule it breaks>
 
@@ -189,7 +195,7 @@ Full block, for a top option:
 Short block, for every other kept option:
 
 ```markdown
-#### Option <label> - <name> (<main pattern>, <Low / Mid / High>) (<Total>/45)
+#### Option <label> - <name> (<main pattern>, <Low / Mid / High>) (<Total>/50)
 
 **Trade-off:** <only if it goes against a written project rule (CLAUDE.md, AGENTS.md, docs/adr): which rule it breaks>
 
@@ -204,13 +210,13 @@ Short block, for every other kept option:
 ### 6. Recommendation
 
 ```markdown
-**Recommendation:** Option <X> (<Total>/45), because <reason tied to this project>.
+**Recommendation:** Option <X> (<Total>/50), because <reason tied to this project>.
 
 <only if X does not have the highest Total: why it still wins over the higher-scoring option>
 
 <only if the top two Totals are a **Close call** (differ by at most that many points): which options, and the one question that would separate them>
 
-<only if a caller is set (`SKILL.md` Step 0): one line `Top 2: <X> <Total>/45, <Y> <Total>/45`, like `Top 2: D 41/45, B 37/45`>
+<only if a caller is set (`SKILL.md` Step 0): one line `Top 2: <X> <Total>/50, <Y> <Total>/50`, like `Top 2: D 41/50, B 37/50`>
 
 <only if the SRP check fired: Follow-up refactors, one line per responsibility left in the target (file:line, technique); they can become tickets with `/issue-writing`>
 

@@ -15,15 +15,24 @@ the user's language. Keep `Q1`, `T1`, `(a)`,
 
 ## Required branches
 
-Every story, however small-looking, goes through all 7 branches:
+Every story, however small-looking, goes through all 8 branches:
 
 1. Main flow: what the user does and sees when all goes right.
 2. Edge cases: empty, huge or very many values, first use, repeated actions.
 3. Errors and empty states: no network, server error, no data, action cancelled midway.
 4. Permissions or other users: who may see or do what, several people or devices at once.
 5. Existing data and compatibility: what becomes of current data, config or versions.
-6. Out of scope: what this story deliberately leaves out.
-7. Measuring success: what shows the story is done and right.
+6. Performance: how much data, how often it runs, and how fast it must feel.
+7. Out of scope: what this story deliberately leaves out.
+8. Measuring success: what shows the story is done and right.
+
+For `Performance`, first look at what the story touches:
+
+- It touches a list, startup, a chart, a network call, or a large amount of data: settle how much data there is and
+  how fast it must feel, then write at least one AC that can be measured or checked ("opens in under 500 ms with 5,000
+  rows on <device>", "scrolls 5,000 rows with no visible stutter"). Take the amount of data from the code when it is
+  there.
+- It touches none of them: close it with `not applicable: <reason>` and ask nothing.
 
 Each branch closes in exactly one way:
 

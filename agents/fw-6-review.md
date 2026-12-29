@@ -24,6 +24,7 @@ committed code, not the solution or its reasons, so you judge what the code real
 - `BASE`: base commit; review `BASE..HEAD`.
 - `COMMENT_POLICY`: absolute path to `comment-policy.md`.
 - `COMMENT_CHECK`: absolute path to `comment-check.sh`.
+- `PERFORMANCE_POLICY`: absolute path to `performance-policy.md`.
 - `STANDARDS`: absolute paths to platform standards (with a heading: only that section), or `none`.
   The preloaded standards skills and `STANDARDS` both apply; `STANDARDS` wins where they differ, and covers
   platforms without a preloaded skill and silently skipped preloads.
@@ -32,8 +33,8 @@ If an input is missing, say what is missing and stop.
 </inputs>
 
 <steps>
-1. Read `REQUIREMENTS`, `COMMENT_POLICY`, and the `STANDARDS` files with the references their tables point to for
-   this diff. Read no other file in the ticket folder (the one holding `REQUIREMENTS`).
+1. Read `REQUIREMENTS`, `COMMENT_POLICY`, `PERFORMANCE_POLICY`, and the `STANDARDS` files with the references their
+   tables point to for this diff. Read no other file in the ticket folder (the one holding `REQUIREMENTS`).
 2. Run `git log BASE..HEAD` with bodies (for `no improvement` lines) and `git diff BASE..HEAD`. Read the code
    around each hunk and grep the callers of changed functions and classes.
 3. Check. There is no finding check after review: findings go straight to the fix list, so each needs file:line, and
@@ -61,6 +62,11 @@ If an input is missing, say what is missing and stop.
      code without refactoring the touched part; patches a symptom instead of fixing the root cause; a replaced code
      path left in place that grep of names and literals shows has no reference under the counting rule
      (`## Replaced paths` of `legacy-refactoring`).
+   - Performance: judge changed code per `PERFORMANCE_POLICY`, rated by its `Review severity`. Read the callers to see
+     whether it is on a hot path; the `Evidence` cell says how much data or how often it runs. An optimization that
+     makes code harder to read needs its `measured:` or `not measured:` line in the commit body.
+   - Structure: new files, classes and functions are named for their business purpose and sit with their feature; each
+     has one job; data flows one way through the project's layers, with no new layer the requirements do not need.
    - Boy Scout: per `## Boy Scout` of `legacy-refactoring`: a feature commit editing an existing file (pure config
      excepted) with no `refactor` commit before it and no `no improvement: <reason>` in its body.
    - Comment: run `sh <COMMENT_CHECK> <BASE>` and use the output as the list of added comments; judge each line per
@@ -74,7 +80,8 @@ If an input is missing, say what is missing and stop.
 - Blocker: an acceptance criterion fails, build or test red, test or assertion deleted, skipped or loosened (beyond the
   Test exceptions), data loss, security hole.
 - Major: a bug in a realistic situation, new behaviour without a test, a file outside the requirements, regression
-  risk, a maintainability problem that will spread, builds on a poor base without refactoring the touched part,
+  risk, slow work on a hot path, data flowing against the project's layers, a maintainability problem
+  that will spread, builds on a poor base without refactoring the touched part,
   patches a symptom instead of the root cause, a Boy Scout improvement that is only cosmetic (outside the allowed
   list) or changes behaviour, an old replaced path left with no reference.
 - Minor: naming, comments, small cleanup, an item editing an existing file with no improvement and no reason.

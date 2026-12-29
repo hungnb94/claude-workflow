@@ -17,6 +17,7 @@ The code's source is the chosen option (brainstorm) or the confirmed requirement
 ## Code
 
 - Follow the source above, the standards read, and `comment-policy.md` (next to this file).
+- Choose between speed and readability by `performance-policy.md` (next to this file), and measure as it says.
 - Write tests before code. For untested old code, write characterization tests for the touched part first.
 
 ## Commit
@@ -44,5 +45,5 @@ or a hook failure you cannot fix.
 
 ## Report
 
-List the commits made, the groups merged and why, the files left uncommitted (the user's and yours), and say that
-nothing was pushed.
+List the commits made, each `measured:` or `not measured:` line, the groups merged and why, the files left
+uncommitted (the user's and yours), and say that nothing was pushed.
