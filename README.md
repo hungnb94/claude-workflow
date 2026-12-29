@@ -4,7 +4,7 @@
 
 A Claude Code plugin (`workflow`) with a seven-step feature workflow that agrees the requirements before code,
 scores options before choosing one, keeps every commit green, and reviews with an agent that never saw the plan.
-It also ships platform standards for Android and Kotlin Multiplatform, eleven smaller skills for everyday work
+It also ships platform standards for Android, Kotlin Multiplatform, and Rust, eleven smaller skills for everyday work
 (issues, PRs, commits, research, learning, status line), desktop notifications, and a ktlint hook.
 
 ## Installation
@@ -42,6 +42,7 @@ the others can also be loaded by the model when the request fits.
 | [`/solution-brainstorm`](skills/solution-brainstorm/SKILL.md) | Reads the codebase, lists 18 options itself, working through two knowledge lenses, narrows them to 9, scores them on a fixed rubric, details the top 5, and asks you to choose. Run alone, it ends with one choice of option and next step (implement directly, `/feature-workflow`, `/requirements-interview`, or brainstorm again); it edits nothing until you pick. |
 | [`/android-standards`](skills/android-standards/SKILL.md) | Android and Kotlin standards (coroutines, Flow, Clean Architecture, MVVM, Hilt, Compose, performance, readable structure, testing, Java to Kotlin migration). Loaded on its own when an Android project is detected. |
 | [`/kmp-standards`](skills/kmp-standards/SKILL.md) | Kotlin Multiplatform standards (source sets, expect/actual, Gradle, cross-target coroutines, performance, readable structure). Loaded on its own when a KMP project is detected. |
+| [`/rust-standards`](skills/rust-standards/SKILL.md) | Rust standards (ownership, errors, API design, parallelism, tests, Cargo, performance, async, unsafe and FFI). Loaded on its own when a Rust project is detected. |
 | [`/legacy-refactoring`](skills/legacy-refactoring/SKILL.md) | Rules for changing untested or legacy code (characterization tests, Boy Scout rule, Sprout/Wrap, seams, cost ladder, SRP and owner scope checks, Mikado). Loaded on its own when a task touches legacy code; `/solution-brainstorm` and `/feature-workflow` read it. |
 | [`/mikado-method`](skills/mikado-method/SKILL.md) | Fits a feature part or refactor into tangled code: you approve one goal, then it tries the change, records what broke in a graph outside the repo, undoes the attempt, and commits prerequisites leaf by leaf on a local branch until the goal works or it stops making progress. Resumes in a new session. |
 | [`/issue-writing`](skills/issue-writing/SKILL.md) | Drafts or improves a Jira or GitHub story, bug, task, or spike from templates; marks missing data as TBD. Drafts text only. |

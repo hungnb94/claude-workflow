@@ -88,9 +88,9 @@ and why.
       with today's date in `Accessed`.
       An old source cited by a new or edited rule gets `Org: <name>.` added to its indented metadata line
       when it has none; leave the rest of it as it is unless you re-checked that source.
-   3. When the change adds a deprecation to `android-standards` or `kmp-standards`,
-      update the **Outdated signals** line of the matching section (`## Android` or `## Kotlin Multiplatform`)
-      in `skills/solution-brainstorm/platforms.md`.
+   3. When the change adds a deprecation to `android-standards`, `kmp-standards`, or `rust-standards`,
+      update the **Outdated signals** line of the matching section (`## Android`, `## Kotlin Multiplatform`,
+      or `## Rust`) in `skills/solution-brainstorm/platforms.md`.
    4. Run `python3 scripts/verify-standards.py --diff-base <BASE>`.
       It checks the working tree against `BASE`, so it counts every change of the run.
       If it fails, fix the change or drop it from the working tree, then run it again.

@@ -1221,7 +1221,8 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_standards_skills_guardrails(self):
         """Verify each platform standards skill is model-invocable, routes to its reference files, and replaced the old wrappers."""
         platforms = (ROOT_DIR / "skills" / "solution-brainstorm" / "platforms.md").read_text(encoding="utf-8")
-        for name, heading in (("android-standards", "## Android"), ("kmp-standards", "## Kotlin Multiplatform")):
+        for name, heading in (("android-standards", "## Android"), ("kmp-standards", "## Kotlin Multiplatform"),
+                              ("rust-standards", "## Rust")):
             with self.subTest(skill=name):
                 base = ROOT_DIR / "skills" / name
                 skill = (base / "SKILL.md").read_text(encoding="utf-8")
@@ -1242,14 +1243,85 @@ class TestVerifyIntegrity(unittest.TestCase):
                 for reference in references:
                     self.assertIn(f"Read by `{name}`", (base / reference).read_text(encoding="utf-8"))
 
-                section = platforms.split(f"{heading}\n", 1)[1].split("\n## ", 1)[0]
-                self.assertIn(f"`{name}`", section)
+                platform_section = platforms.split(f"{heading}\n", 1)[1].split("\n## ", 1)[0]
+                self.assertIn(f"`{name}`", platform_section)
+
+        rust = flat(section(platforms, "## Rust"))
+        for token in ("`Cargo.toml`", "`## Backend`", "this section wins", "**Outdated signals**"):
+            with self.subTest(token=token):
+                self.assertIn(token, rust)
 
         self.assertIn("migration.md", (ROOT_DIR / "skills" / "android-standards" / "SKILL.md").read_text(encoding="utf-8"))
         scanned = [ROOT_DIR / "README.md", *ROOT_DIR.glob(".claude-plugin/*.json"), *ROOT_DIR.glob("skills/*/*.md"), *ROOT_DIR.glob("agents/*.md")]
         for path in scanned:
             with self.subTest(stale_reference=path.name):
                 self.assertNotIn("standards-workflow", path.read_text(encoding="utf-8"))
+
+    def test_rust_standards_rules(self):
+        """Verify the rust-standards skill states its priority order, checks, and gated config templates."""
+        base = ROOT_DIR / "skills" / "rust-standards"
+        skill = (base / "SKILL.md").read_text(encoding="utf-8")
+        frontmatter = vi.parse_frontmatter(skill)
+        self.assertEqual(frontmatter["name"], "rust-standards")
+        self.assertNotIn("disable-model-invocation", frontmatter)
+        for token in ("Use when", "Do not use"):
+            self.assertIn(token, frontmatter["description"])
+        self.assertLess(len(skill.splitlines()), 500)
+        self.assertIn("## Read when needed", skill)
+        mandatory = flat(section(skill, "## Mandatory rules"))
+        self.assertIn("correct result, then speed, then brevity", mandatory)
+        self.assertIn("new code and code the task touches", mandatory)
+        for heading in ("Ownership and allocation", "Errors", "API and types", "Parallelism", "Tests",
+                        "Cargo, lints, and checks"):
+            with self.subTest(section=heading):
+                self.assertRegex(skill, rf"(?m)^## \d\. {re.escape(heading)}$")
+        for token in ("`cargo fmt --check`", "`cargo clippy --all-targets -- -D warnings`", "`cargo test`",
+                      "[lints", "[profile.release]", "only when the user agrees"):
+            with self.subTest(token=token):
+                self.assertIn(token, skill)
+
+        performance = flat((base / "performance.md").read_text(encoding="utf-8"))
+        for token in ("before and after", "SIMD, `unsafe`, and allocator", "is_x86_feature_detected!",
+                      "fallback", "`target-cpu=native`", "`#[global_allocator]`", "ask the user"):
+            with self.subTest(token=token):
+                self.assertIn(token, performance)
+        unsafe = flat((base / "unsafe-ffi.md").read_text(encoding="utf-8"))
+        for token in ("`// SAFETY:`", "safe function", "simple version", "`cargo +nightly miri test`", "FFI",
+                      "Miri not run", "`repr(C)`"):
+            with self.subTest(token=token):
+                self.assertIn(token, unsafe)
+        asynchronous = flat((base / "async.md").read_text(encoding="utf-8"))
+        for token in ("`spawn_blocking`", "`oneshot`", "semaphore", "`clippy::await_holding_lock`", "`JoinError`",
+                      "`select!`", "CPU-bound"):
+            with self.subTest(token=token):
+                self.assertIn(token, asynchronous)
+        checks = flat(section(skill, "## 6. Cargo, lints, and checks"))
+        for token in ("`[profile.release]` goes in the root `Cargo.toml`", "`[workspace.lints.clippy]`",
+                      "`[lints] workspace = true`"):
+            with self.subTest(token=token):
+                self.assertIn(token, checks)
+        for token in ("`--workspace`", "`--all`", "`-p`"):
+            with self.subTest(token=token):
+                self.assertIn(token, checks)
+        router = section(skill, "## Read when needed")
+        self.assertRegex(router, r"(?m)^\|.*`unsafe` for speed.*\| `performance\.md` \|$")
+        template = skill.split("```toml\n", 1)[1].split("```", 1)[0]
+        for lint in ("redundant_clone", "needless_collect"):
+            with self.subTest(nursery_lint=lint):
+                self.assertNotIn(lint, template)
+                self.assertIn(f"`clippy::{lint}`, nursery", flat(skill))
+        self.assertIn("no safe equivalent, test the wrapper's behavior and say that there is no comparison version",
+                      unsafe)
+        miri = flat(section((base / "unsafe-ffi.md").read_text(encoding="utf-8"), "## When Miri cannot run"))
+        for token in ("`rustup toolchain list`", "only when it lists `nightly`",
+                      "`rustup component list --toolchain nightly --installed`", "`miri` and `rust-src`",
+                      "do not run the Miri command", "\"Miri not run\""):
+            with self.subTest(token=token):
+                self.assertIn(token, miri)
+        approved = section((base / "performance.md").read_text(encoding="utf-8"), "## Approved crates")
+        rows = re.findall(r"(?m)^\| `([a-z0-9_-]+)` \| [^|]+ \| \[[0-9, ]+\] \|$", approved)
+        self.assertEqual(rows, ["memchr", "aho-corasick", "rayon", "rustc-hash", "smallvec", "bumpalo", "bytes",
+                                "bytemuck", "itoa", "crossbeam-channel", "tokio", "mimalloc", "criterion"])
 
     def test_feature_workflow_b1_question_card(self):
         """Verify the interview keeps its counts, choice rules, question card, and answer syntax in questions.md, each under its own heading, and SKILL.md only points to it."""
@@ -3023,7 +3095,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify every skill with translated text tells Claude to answer in the user's language, and the workflow skills keep fixed labels in English."""
         language = "The output follows the user's language. Keep technical terms in English."
         for name in ("android-standards", "feature-workflow", "grounded-answer", "jira-lookup", "kmp-standards",
-                     "learning-coach", "legacy-refactoring", "requirements-interview", "solution-brainstorm"):
+                     "learning-coach", "legacy-refactoring", "requirements-interview", "rust-standards",
+                     "solution-brainstorm"):
             with self.subTest(skill=name):
                 self.assertIn(language, flat(read("skills", name, "SKILL.md")))
         for name in ("feature-workflow", "requirements-interview", "solution-brainstorm"):

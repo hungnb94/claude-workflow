@@ -32,10 +32,11 @@ unless you re-checked the source itself.
 A new source keeps the entry format the target `references.md` already uses for its first line,
 then adds an indented metadata line:
 
-- `android-standards`, `kmp-standards`: `N. Title - [text](url)`.
+- `android-standards`, `kmp-standards`, `rust-standards`: `N. Title - [text](url)`.
 - `agent-authoring`: `N. Org - Title (date). <url>`.
 - The metadata line holds `Org: <Organization>.`, then `Library: <group>:<artifact>, Version <x.y.z>.`
-  when the source is a library, then `Official deprecation notice.` when it is one, then `Accessed <YYYY-MM-DD>`.
+  when the source is a library (`Library: <crate>` for a Rust crate), then `Official deprecation notice.`
+  when it is one, then `Accessed <YYYY-MM-DD>`.
 
 `Org:` is the organization that publishes the source (Google, JetBrains, Anthropic), not the author.
 A personal blog uses the author's name.
