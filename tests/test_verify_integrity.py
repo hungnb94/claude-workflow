@@ -448,6 +448,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         "distill-expertise",
         "grounded-answer",
         "learning-coach",
+        "report-bug",
         "statusline-setup",
         "update-standards",
     }
@@ -3095,7 +3096,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify every skill with translated text tells Claude to answer in the user's language, and the workflow skills keep fixed labels in English."""
         language = "The output follows the user's language. Keep technical terms in English."
         for name in ("android-standards", "feature-workflow", "grounded-answer", "jira-lookup", "kmp-standards",
-                     "learning-coach", "legacy-refactoring", "requirements-interview", "rust-standards",
+                     "learning-coach", "legacy-refactoring", "report-bug", "requirements-interview", "rust-standards",
                      "solution-brainstorm"):
             with self.subTest(skill=name):
                 self.assertIn(language, flat(read("skills", name, "SKILL.md")))
@@ -4932,6 +4933,35 @@ class TestVerifyIntegrity(unittest.TestCase):
                     self.assertEqual(frontmatter.get("disable-model-invocation"), "true")
                 else:
                     self.assertNotIn("disable-model-invocation", frontmatter)
+
+    def test_report_bug_drafts_from_the_bug_template(self):
+        """Verify report-bug asks instead of guessing, stays in plugin scope, and drafts from the shared Bug template."""
+        skill = read("skills", "report-bug", "SKILL.md")
+        frontmatter = vi.parse_frontmatter(skill)
+        self.assertEqual(frontmatter.get("disable-model-invocation"), "true")
+        self.assertIn("argument-hint", frontmatter)
+        self.assertIn("Use when", frontmatter["description"])
+        self.assertIn("Do not use", frontmatter["description"])
+        workflow = flat(section(skill, "## Workflow"))
+        for token in (
+            "If `$ARGUMENTS` is empty and the conversation shows no failure, ask",
+            "in one message, at most 5 questions",
+            "Write `TBD`",
+            "Two different failures make two drafts",
+            "out of scope: say why, and stop",
+            "Do not read the logs of other sessions",
+            "Take the version of the component that failed",
+            "Cite it as `file:line` from the plugin root",
+            "${CLAUDE_SKILL_DIR}/../issue-writing/templates.md",
+            "`### Title`, `### Bug reports`, and `## Missing information`",
+            "Give the plugin version as a number",
+            "`mktemp -d` once for each draft",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, workflow)
+        self.assertNotIn("| Field | Need |", skill)
+        self.assertIn("## Do not", skill)
+        self.assertIn("## Report", skill)
 
     def test_agent_authoring_router_guardrails(self):
         """Verify agent-authoring routes to every reference file directly and stays model-invocable."""
