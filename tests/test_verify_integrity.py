@@ -3245,8 +3245,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         b4_fix = skill.split(f"## {STEPS['review']}.", 1)[1].split("\n3. ", 1)[1].split("\n4. ", 1)[0]
         self.assertIn("first line `KIND: findings`", b4_fix)
         self.assertNotIn("KIND: evidence", skill)
-        verify_step = skill.split(f"\n## {STEPS['verify']}. Verify\n", 1)[1].split("\n## ", 1)[0]
-        self.assertIn("first line `KIND: verify`", flat(verify_step))
+        self.assertIn("first line `KIND: verify`, then each red command as `V1`, `V2`", flat(b4_fix))
+        self.assertIn("`STEP` may hold two blocks, each opened by its own `KIND` line", flat_inputs)
         fix_loop = skill.split("\n## Fix loop\n", 1)[1].split("\n## ", 1)[0]
         self.assertIn("first line `KIND: verify`", fix_loop)
         description = vi.parse_frontmatter(implementer)["description"]
@@ -3271,7 +3271,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("under `## Improvements` in the fix round", fix_loop)
         coordinator = flat(read("skills", "feature-workflow", "coordinator.md"))
         self.assertIn("also keeps the `Improvements` block under `Facts`", coordinator)
-        for step, name in (("code", "04-implementation.md"), ("verify", "05-verify.md"), ("review", "06-review.md")):
+        for step, name in (("code", "04-implementation.md"), ("review", "06-review.md")):
             heading = f"## {STEPS[step]}."
             out = flat(skill.split(heading, 1)[1].split("**Out:**", 1)[1].split("\n## ", 1)[0])
             with self.subTest(step=step):
@@ -3294,7 +3294,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn("Follow-up work", part)
                 self.assertIn("`[outdated]`", part)
                 self.assertIn(target, part)
-        for step in ("review", "verify"):
+        for step in ("review",):
             heading = f"## {STEPS[step]}."
             out = flat(skill.split(heading, 1)[1].split("**Out:**", 1)[1].split("\n## ", 1)[0])
             with self.subTest(step=step):
@@ -3307,7 +3307,6 @@ class TestVerifyIntegrity(unittest.TestCase):
         steps = resume.split("\n4. ", 1)[1]
         parts = {
             "B4": steps.split("\n5. ", 1)[0],
-            "B5": steps.split("\n5. ", 1)[1].split("\n6. ", 1)[0],
             "B6": steps.split("\n6. ", 1)[1].split("\n7. ", 1)[0],
         }
         for name, part in parts.items():
@@ -3317,11 +3316,9 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn("--grep='no improvement:'", text)
                 self.assertIn("`<#> no improvement: see body <hash>`", text)
                 self.assertIn("read no body or diff", text)
-        for name in ("B5", "B6"):
-            with self.subTest(range=name):
-                text = flat(parts[name])
-                self.assertIn("<start>..HEAD", text)
-                self.assertNotIn("--grep='no improvement:' BASE..HEAD", text)
+        text = flat(parts["B6"])
+        self.assertIn("<start>..HEAD", text)
+        self.assertNotIn("--grep='no improvement:' BASE..HEAD", text)
 
     def test_final_report_lists_improvements(self):
         """Verify Final report lists the improvements, one per line, from 04-implementation.md, every 05-review-<n>.md and the 06-verify.md fixes."""
@@ -3331,7 +3328,6 @@ class TestVerifyIntegrity(unittest.TestCase):
             "one per improvement",
             "`## Improvements` lines of `04-implementation.md`",
             "`06-review.md`",
-            "fix rounds of `05-verify.md`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, report)
@@ -3465,7 +3461,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         reviewer = read("agents", f"{AGENTS['review']}.md")
         inputs = reviewer.split("<inputs>", 1)[1].split("</inputs>", 1)[0]
         declared = set(re.findall(r"^- `([A-Z_]+)`:", inputs, flags=re.MULTILINE))
-        self.assertEqual(declared, {"REQUIREMENTS", "BASE", "COMMENT_POLICY", "COMMENT_CHECK", "PERFORMANCE_POLICY", "STANDARDS"})
+        self.assertEqual(declared, {"REQUIREMENTS", "BASE", "STORY_BASE", "COMMENT_POLICY", "COMMENT_CHECK", "PERFORMANCE_POLICY", "STANDARDS"})
 
         body = workflow_text().split("---", 2)[2]
         b4 = body.split(f"## {STEPS['review']}.", 1)[1].split("\n## ", 1)[0]
@@ -3522,7 +3518,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "no test or assertion deleted, loosened or skipped",
             "except a test deleted under the exception in `## Replaced paths` of `legacy-refactoring`",
             "A change per an `Auto-decided by brainstorm` line of `REQUIREMENTS` that only narrows where a ban applies is not loosening if the guarded case is still caught",
-            "A test this branch added (absent from `git show BASE:<file>`) must match an AC of `REQUIREMENTS` (feature test) or the behaviour at `BASE` (characterization test); otherwise it is loosening",
+            "A test this branch added (absent from `git show STORY_BASE:<file>`) must match an AC of `REQUIREMENTS` (feature test) or the behaviour at `STORY_BASE` (characterization test); otherwise it is loosening",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, test_rule)
@@ -4046,13 +4042,12 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(body.count("`## Final evidence`") + read("skills", "feature-workflow", "resume.md").count("`## Final evidence`"), 0)
         verify_step = " ".join(body.split(f"\n## {STEPS['verify']}. Verify\n", 1)[1].split("\n## ", 1)[0].split())
         for token in (
-            f"Build and tests run only in this step, after {STEPS['code']}: once, plus a rerun after each {STEPS['verify']} fix.",
+            f"Build and tests run only in this step, after {STEPS['code']}: once, plus a rerun after the {STEPS['review']} fix round and each `Fix loop` round.",
             f"{STEPS['code']}, steps 1-3 of {STEPS['review']} and the code agent do not run them; the verify after {STEPS['review']} fixes reuses steps 1-2",
             f"Record the run in `{TICKET['verify']}` as soon as the agent returns",
-            f"A red command: do not go to {STEPS['review']}, do not report done",
-            f"Fix per `Fix loop` with step file `{TICKET['verify']}`, first line `KIND: verify`, `STEP` = the red commands",
-            "Write `Status: done` when the latest run has no red command",
-            "if a new run has one, remove the `Status: done` already written",
+            "A red command: do not report done and spawn no fix agent here",
+            f"Step 3 of {STEPS['review']} (`${{CLAUDE_SKILL_DIR}}/b6-review.md`) fixes it together with the findings, in one round, once both agents have returned",
+            "Write `Status: done` once the run is recorded, green or red",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, verify_step)
@@ -4071,10 +4066,11 @@ class TestVerifyIntegrity(unittest.TestCase):
         fix_loop = body.split("\n## Fix loop\n", 1)[1].split("\n## ", 1)[0]
         flat_fix = " ".join(fix_loop.split())
         for token in (
-            f"For red verify commands; {STEPS['evidence']} has no fix loop",
-            f"The step file is that of the calling step (`{TICKET['verify']}` for {STEPS['verify']}, `{TICKET['review']}` for the verify after {STEPS['review']} fixes)",
+            f"For red commands in a verify after the {STEPS['review']} fix round",
+            f"A red command in `{TICKET['verify']}` goes to the {STEPS['review']} fix round first; {STEPS['evidence']} has no fix loop",
+            f"The step file is `{TICKET['review']}`, section `## Verify after fixes`",
             f"spawn a new `{AGENTS['implement']}` with the inputs of step 5 of {STEPS['code']}, `STEP` = the step's red items",
-            f"Then rerun the calling step's verify with a new `{AGENTS['verify']}`.",
+            f"Then rerun verify with a new `{AGENTS['verify']}`.",
             "On an `<#> failed` item from the fix agent, still rerun for a fresh result; the round counts",
             "At most 2 fix rounds, counted in the step file",
             "Still red after 2: stop and report",
@@ -4103,8 +4099,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         fix = " ".join(section.split())
         for token in (
             "Write the current `HEAD` into the step file as this round's fix base",
-            f"Then rerun the calling step's verify with a new `{AGENTS['verify']}`. No diff check between the two",
-            f"{STEPS['verify']} fix commits are reviewed by `{AGENTS['review']}` in {STEPS['review']}",
+            f"Then rerun verify with a new `{AGENTS['verify']}`. No diff check between the two",
+            "Commits of this loop only pass verify",
             "are listed in the `not reviewed` line of `Final report`",
         ):
             with self.subTest(token=token):
@@ -4130,8 +4126,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             "with no diff check first",
             "section `## Verify after fixes` of `06-review.md`",
             "fix per `Fix loop` with step file `06-review.md`",
-            f"Do not spawn `{AGENTS['review']}` again: fix commits only pass verify, with no second review",
-            "the range `Fix base..HEAD` on the `not reviewed` line",
+            f"Without a red command in step 3: do not spawn `{AGENTS['review']}` again: fix commits only pass verify, with no second review",
+            "the range no reviewer saw on the `not reviewed` line",
             "`HEAD` differs from `Fix base`, even if the step 3 agent returned no `done` line",
         ):
             with self.subTest(token=token):
@@ -4161,6 +4157,34 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(row, resume_b6)
         positions = [resume_b6.index(row) for row in rows[:2]]
         self.assertEqual(positions, sorted(positions))
+
+    def test_verify_and_review_run_together_and_share_one_fix_round(self):
+        """Verify B5 and the B6 review start in one message, the fix round waits for both and takes red commands with the findings, and only fixes of a red command get a second review."""
+        verify = flat(section(read("skills", "feature-workflow", "b5-verify.md"), f"## {STEPS['verify']}. Verify"))
+        self.assertIn(f"In the same message as the reviewer of step 1 of {STEPS['review']}", verify)
+        review = section(read("skills", "feature-workflow", "b6-review.md"), f"## {STEPS['review']}. Review and fix")
+        first = flat(review.split("\n1. ", 1)[1].split("\n2. ", 1)[0])
+        self.assertIn(f"in the same message as step 1 of {STEPS['verify']}", first)
+        fix = flat(review.split("\n3. ", 1)[1].split("\n4. ", 1)[0])
+        for token in (
+            f"Start once both agents of step 1 have returned and `{TICKET['verify']}` has `Status: done`",
+            f"A red command of `{TICKET['verify']}` counts as an entry of that list and goes to the same agent",
+            "section `## Red commands` of `06-review.md`",
+        ):
+            with self.subTest(fix=token):
+                self.assertIn(token, fix)
+        again = flat(review.split("\n4. ", 1)[1].split("**Out:**", 1)[0])
+        for token in (
+            f"Step 3 had a red command and there are fix commits: in the same message as that verify, also spawn a new `{AGENTS['review']}`",
+            "except `BASE` = `Fix base`",
+            "`Fixes reviewed to: <HEAD>`",
+        ):
+            with self.subTest(again=token):
+                self.assertIn(token, again)
+        skill = read("skills", "feature-workflow", "SKILL.md")
+        self.assertIn(f"Exception: the {STEPS['review']} review starts together with {STEPS['verify']}", flat(skill))
+        self.assertIn("With a `Fixes reviewed to: <hash>` line, the range starts at that hash", flat(skill))
+        self.assertIn(f"at the same time as the {STEPS['review']} review", flat(read("README.md")))
 
     def test_review_once_tokens_are_gone_and_one_place_spawns_the_reviewer(self):
         """Verify the round-2 and old fix-review tokens are gone, and one place spawns the reviewer (#146 AC1)."""
@@ -4337,7 +4361,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         body = read("skills", "feature-workflow", "SKILL.md").split("---", 2)[2]
         report = flat(body.split("\n## Final report\n", 1)[1])
         for token in (
-            f"`Follow-up work` in `{TICKET['implementation']}`, `{TICKET['review']}` or the fix rounds of `{TICKET['verify']}`",
+            f"`Follow-up work` in `{TICKET['implementation']}` or `{TICKET['review']}`",
             "has a line starting with `[outdated]`",
             "write `DIR/cleanup-issue.md`",
             "`## Task / Chore` frame",
@@ -4423,7 +4447,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in (
             f"hand back to a new `{AGENTS['implement']}`",
             f"at {STEPS['code']} `STEP` holds only that row; once it is `done`, hand the batch's remaining `todo` rows as in step 5 of {STEPS['code']} with the original `DESIGN`",
-            f"at {STEPS['review']} (review blocker) hand that finding back",
+            f"at {STEPS['review']} (review blocker or red command) hand that item back",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, blocker)
@@ -4448,7 +4472,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             fix_loop,
         )
         blocker = flat(section(read("skills", "feature-workflow", "blocker-decision.md"), "## Blocker decisions"))
-        self.assertIn(f"in `Fix loop` ({STEPS['verify']} or the verify after {STEPS['review']} fixes) hand that item back, still that fix round", blocker)
+        self.assertIn(f"in `Fix loop` (the verify after {STEPS['review']} fixes) hand that item back, still that fix round", blocker)
         resume = section(read("skills", "feature-workflow", "resume.md"), "## Resume")
         resume_b3 = flat(resume.split("\n4. ", 1)[1].split("\n5. ", 1)[0])
         self.assertIn(
@@ -4530,7 +4554,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, resume_rule)
         resume = section(read("skills", "feature-workflow", "resume.md"), "## Resume")
         pointer = "step 5 of `## Blocker decisions` of `blocker-decision.md`"
-        for n in ("4", "5", "6"):
+        for n in ("4", "6"):
             with self.subTest(step=n):
                 step = flat(resume.split(f"\n{n}. ", 1)[1].split(f"\n{int(n) + 1}. ", 1)[0])
                 self.assertIn(pointer, step)
@@ -4602,7 +4626,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, after_b4)
         final = " ".join(resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0].split())
-        for token in (f"With `{TICKET['verify']}`: read it and `git log --oneline BASE..HEAD`", "write it into the matching fix round first", f"rerun {STEPS['verify']} with a new `{AGENTS['verify']}`", f"Fix rounds recorded in `{TICKET['verify']}` count toward the {STEPS['verify']} fix limit"):
+        for token in (f"With `{TICKET['verify']}` but no `Status: done`", "read it and `git log --oneline BASE..HEAD`", f"rerun {STEPS['verify']} with a new `{AGENTS['verify']}`", "do not count toward the `Fix loop` limit"):
             with self.subTest(token=token):
                 self.assertIn(token, final)
         evidence_step = " ".join(resume.split("\n7. ", 1)[1].split("\n8. ", 1)[0].split())
@@ -4640,21 +4664,16 @@ class TestVerifyIntegrity(unittest.TestCase):
         body = (ROOT_DIR / "skills" / "feature-workflow" / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[2]
         resume = read("skills", "feature-workflow", "resume.md").split("\n## Resume\n", 1)[1].split("\n## ", 1)[0]
         verify_step = resume.split("\n5. ", 1)[1].split("\n6. ", 1)[0]
-        record = verify_step.index("write it into the matching fix round first")
         bullets = [" ".join(b.split()) for b in verify_step.split("\n   - ")[1:]]
-        self.assertEqual(len(bullets), 3)
-        self.assertLess(record, verify_step.index("\n   - "))
-        interrupted = next(b for b in bullets if b.startswith("Interrupted fix round"))
-        for token in ("not yet `done` or `failed`", f"go to a new `{AGENTS['implement']}`", "still that fix round", f"then rerun {STEPS['verify']} with a new `{AGENTS['verify']}`"):
+        self.assertEqual(len(bullets), 2)
+        for token in ("Its latest run has the current `HEAD`", "write `Status: done` and go to step 6", f"its red commands join the {STEPS['review']} fix round"):
             with self.subTest(token=token):
-                self.assertIn(token, interrupted)
-        not_rerun = next(b for b in bullets if b.startswith("Finished fix round not yet rerun"))
-        self.assertIn(f"rerun {STEPS['verify']} with a new `{AGENTS['verify']}`", not_rerun)
-        no_fix = next(b for b in bullets if "no fix round yet" in b)
-        for token in (f"the latest run in `{TICKET['verify']}` has a red command", "that run's `HEAD` equals the current `HEAD`", "fix per `Fix loop`", "if the limit is not used up", "stop and tell the user"):
+                self.assertIn(token, bullets[0])
+        self.assertIn(f"Otherwise rerun {STEPS['verify']} with a new `{AGENTS['verify']}`", bullets[1])
+        review_step = flat(resume.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
+        for token in (f"those items go to a new `{AGENTS['implement']}`, still that round, then verify again", "A finished round not yet rerun: verify again"):
             with self.subTest(token=token):
-                self.assertIn(token, no_fix)
-        self.assertNotIn(TICKET['evidence'], no_fix)
+                self.assertIn(token, review_step)
         final = resume.split("\n7. ", 1)[1].split("\n8. ", 1)[0]
         final_bullets = [" ".join(b.split()) for b in final.split("\n   - ")[1:]]
         self.assertEqual(len(final_bullets), 1)

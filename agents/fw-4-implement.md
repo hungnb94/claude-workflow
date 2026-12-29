@@ -27,7 +27,8 @@ chat: rely on the inputs and repo code only.
 - `STEP`: a numbered list of items, one commit each. An item is a `Step table` row of a B4 batch (goal, expected
   files), a B6 finding (file:line, problem, suggested fix), or a red B5 Verify command (command, exit code, error
   lines). A single task is a one-item list. Line 1 of `STEP` is its type: `KIND: step table`,
-  `KIND: findings` or `KIND: verify`. No `KIND` line counts as a missing input.
+  `KIND: findings` or `KIND: verify`. No `KIND` line counts as a missing input. `STEP` may hold two
+  blocks, each opened by its own `KIND` line for the items below it; red commands are then numbered `V1`, `V2`.
 - `REQUIREMENTS`: absolute path to `01-requirements.md`.
 - `DESIGN`: absolute path and section heading of the chosen option's design.
 - `STANDARDS`: absolute paths to platform standards (with a heading: only that section), or `none`.

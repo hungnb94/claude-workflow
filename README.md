@@ -103,8 +103,9 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
    It runs only the project's benchmark, when the requirements name one and an optimization makes code harder to read
    ([`performance-policy.md`](skills/solution-brainstorm/performance-policy.md)).
    No diff check runs here: the B6 reviewer reads the whole `BASE..HEAD`.
-5. **B5 Verify**: a fresh `fw-5-verify` runs every build and test command once;
-   red commands go back to `fw-4-implement`, which reruns only the red test files, at most 2 fix rounds;
+5. **B5 Verify**: a fresh `fw-5-verify` runs every build and test command once, at the same time as the B6 review.
+   Red commands and findings go to one `fw-4-implement` in one fix round, which reruns only the red test files;
+   commands still red after it get at most 2 more fix rounds;
    a red test that existed before the story goes through the blocker flow before its expectation changes.
    It also runs `comment-check.sh` once per run; its hits go to `05-verify.md` and the final report
    but never turn B5 red.
@@ -115,8 +116,9 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
    through the blocker flow). There is no separate finding check: one fresh `fw-4-implement` fixes the findings,
    and may reject a wrong one with `not fixed` and file:line evidence instead of fixing it.
    Rejected findings and findings without evidence are listed in the final report.
-   Fix commits are not reviewed again: a fresh `fw-5-verify` runs again, its runs go to `## Verify after fixes` of
-   `06-review.md`, and the final report lists them as `not reviewed: <Fix base>..HEAD` for you to read before push.
+   Only fixes of a red B5 command get a second review; other fix commits are not reviewed again.
+   A fresh `fw-5-verify` runs again, its runs go to `## Verify after fixes` of `06-review.md`, and the final report
+   lists the others as `not reviewed: <Fix base>..HEAD` for you to read before push.
 7. **B7 Evidence**: only on a green latest verify (B5, or the verify after the B6 fixes) at the current
    `HEAD`, only when you asked for a video or screenshots
    and the story has UI, a fresh `fw-7-evidence` records them for the changed UI.

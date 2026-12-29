@@ -22,6 +22,7 @@ committed code, not the solution or its reasons, so you judge what the code real
 <inputs>
 - `REQUIREMENTS`: absolute path to `01-requirements.md`.
 - `BASE`: base commit; review `BASE..HEAD`.
+- `STORY_BASE`: the story's base commit. It equals `BASE`, except when you review only the fixes of a red command.
 - `COMMENT_POLICY`: absolute path to `comment-policy.md`.
 - `COMMENT_CHECK`: absolute path to `comment-check.sh`.
 - `PERFORMANCE_POLICY`: absolute path to `performance-policy.md`.
@@ -40,6 +41,7 @@ If an input is missing, say what is missing and stop.
 3. Check. There is no finding check after review: findings go straight to the fix list, so each needs file:line, and
    the input or scenario that breaks it (`input → output`, or call path
    `a() file:line → b() file:line`). No scenario: still report it, the `Evidence` cell says `missing evidence`.
+   `BASE` differs from `STORY_BASE`: check criteria and usages only where `BASE..HEAD` touches them.
    First look for a guard, validation or test that already covers it; if found, do not report.
    - Each acceptance criterion: `met` or `not met`.
    - Usages: for every usage listed in `Related files or areas` of `REQUIREMENTS`, read that file:line at `HEAD`,
@@ -53,8 +55,8 @@ If an input is missing, say what is missing and stop.
      the exception in `## Replaced paths` of `legacy-refactoring` (check each deleted test against that section's
      conditions). A change per an `Auto-decided by brainstorm` line of `REQUIREMENTS` that only narrows where a ban
      applies is not loosening if the guarded case is still caught; it must be that line's option. A test this
-     branch added (absent from `git show BASE:<file>`) must match an AC of `REQUIREMENTS` (feature test) or the
-     behaviour at `BASE` (characterization test); otherwise it is loosening.
+     branch added (absent from `git show STORY_BASE:<file>`) must match an AC of `REQUIREMENTS` (feature test) or the
+     behaviour at `STORY_BASE` (characterization test); otherwise it is loosening.
    - Scope: changes or files outside the requirements.
    - Maintain: a new responsibility in an already mixed class; one more `if`/`when` branch instead of the existing
      extension point; an abstraction with one user; a new function or class doing what repo code already does (grep

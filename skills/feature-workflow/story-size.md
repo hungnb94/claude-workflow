@@ -66,4 +66,5 @@ PRs use this number; wall time is unmeasured.
 | After | 0 | 0 (mode `inline`, written inline) | 1 `fw-3-plan` | 1 `fw-4-implement` | 1 `fw-5-verify` | 1 `fw-6-review` (+ 1 `fw-4-implement`, 1 `fw-5-verify` if fixing) | 4-6 |
 
 Without a B6 fix: 1 `fw-3-plan`, 1 `fw-4-implement`, 1 `fw-5-verify`, 1 `fw-6-review` (at most 4). With a B6 fix: one
-more `fw-4-implement` and `fw-5-verify` (at most 6).
+more `fw-4-implement` and `fw-5-verify` (at most 6). A red B5 command adds one `fw-6-review` of its fixes (at most 7).
+B5 and the B6 review run at the same time.

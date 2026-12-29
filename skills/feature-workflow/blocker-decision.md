@@ -33,8 +33,8 @@ Every hand-back to `fw-4-implement` here follows the `Retry on Opus` rule of `##
    into `Decisions` of `01-requirements.md` (`<n>` is the Total gap between the top and second option), do not ask the
    user, and hand back to a new `fw-4-implement` with `DESIGN` = the blocker file and the heading of that option:
    at B4 `STEP` holds only that row; once it is `done`, hand the batch's remaining `todo` rows as in step 5 of B4 with
-   the original `DESIGN` (`${CLAUDE_SKILL_DIR}/b4-code.md`); at B6 (review blocker) hand that finding back; in
-   `Fix loop` (B5 or the verify after B6 fixes) hand that item back, still that fix round.
+   the original `DESIGN` (`${CLAUDE_SKILL_DIR}/b4-code.md`); at B6 (review blocker or red command) hand that item
+   back; in `Fix loop` (the verify after B6 fixes) hand that item back, still that fix round.
 4. Otherwise: ask the user one question with the shortlist of the `⭐ top` options of the blocker file (their number is
    **Detailed** in `## Counts`; Total and one line each), the recommendation, the history of step 1, and the unmet
    condition. Ask no question that only accepts or rejects one change. The user picks a changed expectation: follow
