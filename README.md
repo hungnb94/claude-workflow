@@ -4,7 +4,7 @@
 
 A Claude Code plugin (`workflow`) with a seven-step feature workflow that agrees the requirements before code,
 scores options before choosing one, keeps every commit green, and reviews with an agent that never saw the plan.
-It also ships platform standards for Android, Kotlin Multiplatform, and Rust, eleven smaller skills for everyday work
+It also ships platform standards for Android, Kotlin Multiplatform, and Rust, twelve smaller skills for everyday work
 (issues, PRs, commits, research, learning, status line), desktop notifications, and a Kotlin formatting hook.
 
 ## Installation
@@ -54,6 +54,7 @@ the others can also be loaded by the model when the request fits.
 | [`/learning-coach`](skills/learning-coach/SKILL.md) | *Manual.* Teaches one concept through examples, metaphors, exercises, and a graded teach-back. |
 | [`/grounded-answer`](skills/grounded-answer/SKILL.md) | *Manual.* Answers only from the files, folder, or connector you name, labeling each point answered, uncertain, or unknown with a quote. |
 | [`/update-standards`](skills/update-standards/SKILL.md) | *Manual.* Updates the rules of one standards skill on one topic from current sources (a source threshold across several organizations, or an official deprecation notice) and leaves a local branch with one commit per change and a PR description. Never pushes and does not bump the version; the caller does. |
+| [`/report-bug`](skills/report-bug/SKILL.md) | *Manual.* Turns a failure of one of this plugin's skills, agents, or hooks into an issue on this repository: redacts project data, looks for duplicates, shows the exact public text, and posts it with `gh` only after you say yes. |
 | [`/statusline-setup`](skills/statusline-setup/SKILL.md) | *Manual.* Installs a three-line status line (model, project, git, context, cost, rate limits) into `~/.claude` and points `settings.json` at it, backing up what it replaces. The project name comes from `workspace.project_dir`, so a `cd` in the Bash tool does not change it. |
 
 ## Feature Workflow

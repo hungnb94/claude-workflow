@@ -448,6 +448,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         "distill-expertise",
         "grounded-answer",
         "learning-coach",
+        "report-bug",
         "statusline-setup",
         "update-standards",
     }
@@ -3095,7 +3096,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify every skill with translated text tells Claude to answer in the user's language, and the workflow skills keep fixed labels in English."""
         language = "The output follows the user's language. Keep technical terms in English."
         for name in ("android-standards", "feature-workflow", "grounded-answer", "jira-lookup", "kmp-standards",
-                     "learning-coach", "legacy-refactoring", "requirements-interview", "rust-standards",
+                     "learning-coach", "legacy-refactoring", "report-bug", "requirements-interview", "rust-standards",
                      "solution-brainstorm"):
             with self.subTest(skill=name):
                 self.assertIn(language, flat(read("skills", name, "SKILL.md")))
@@ -4932,6 +4933,151 @@ class TestVerifyIntegrity(unittest.TestCase):
                     self.assertEqual(frontmatter.get("disable-model-invocation"), "true")
                 else:
                     self.assertNotIn("disable-model-invocation", frontmatter)
+
+    def test_report_bug_drafts_from_the_bug_template(self):
+        """Verify report-bug asks instead of guessing, stays in plugin scope, and drafts from the shared Bug template."""
+        skill = read("skills", "report-bug", "SKILL.md")
+        frontmatter = vi.parse_frontmatter(skill)
+        self.assertEqual(frontmatter.get("disable-model-invocation"), "true")
+        self.assertIn("argument-hint", frontmatter)
+        self.assertIn("Use when", frontmatter["description"])
+        self.assertIn("Do not use", frontmatter["description"])
+        workflow = flat(section(skill, "## Workflow"))
+        for token in (
+            "If `$ARGUMENTS` is empty and the conversation shows no failure, ask",
+            "in one message, at most 5 questions",
+            "Write `TBD`",
+            "Two different failures make two drafts",
+            "out of scope: say why, and stop",
+            "Do not read the logs of other sessions",
+            "Take the version of the component that failed",
+            "Cite it as `file:line` from the plugin root",
+            "${CLAUDE_SKILL_DIR}/../issue-writing/templates.md",
+            "`### Title`, `### Bug reports`, and `## Missing information`",
+            "Give the plugin version as a number",
+            "`mktemp -d` once for each draft",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, workflow)
+        self.assertNotIn("| Field | Need |", skill)
+        self.assertIn("## Do not", skill)
+        self.assertIn("## Report", skill)
+
+    def test_report_bug_redaction_rules_live_in_one_linked_file(self):
+        """Verify report-bug replaces all eight kinds of private data by rules kept only in redaction.md."""
+        skill = read("skills", "report-bug", "SKILL.md")
+        rules = read("skills", "report-bug", "redaction.md")
+        draft = flat(section(skill, "## Workflow").split("### Step 4.", 1)[1])
+        self.assertIn("${CLAUDE_SKILL_DIR}/redaction.md", draft)
+        self.assertIn("second read", draft)
+        replace = section(rules, "## Replace")
+        for label in ("<path>", "<project>", "<ticket>", "<code>", "<email>", "<name>", "<internal-url>", "<secret>"):
+            with self.subTest(label=label):
+                self.assertIn(f"`{label}`", replace)
+                self.assertNotIn(f"`{label}`", skill)
+        self.assertIn("title, the body, a comment, and search keywords", flat(rules))
+        self.assertIn("these rules win", flat(rules))
+        self.assertIn("## Keep", rules)
+        self.assertIn("## Read it a second time", rules)
+
+    def test_report_bug_searches_duplicates_with_redacted_keywords(self):
+        """Verify report-bug searches open and closed issues with redacted keywords and lets the user choose."""
+        step = flat(section(read("skills", "report-bug", "SKILL.md"), "## Workflow").split("### Step 5.", 1)[1])
+        for token in (
+            "gh issue list --repo hungnb94/claude-workflow --state all --search",
+            "Take the keywords from the redacted draft",
+            "only lowercase letters, digits, and spaces",
+            "Comment on that issue",
+            "Create a new issue",
+            "- Stop: send nothing for this draft, and go on with the next one.",
+            "duplicates were not checked",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, step)
+
+    def test_report_bug_sends_only_the_approved_text(self):
+        """Verify report-bug shows the exact public text and waits before sending it from that file, then reads labels back."""
+        skill = read("skills", "report-bug", "SKILL.md")
+        approve = skill.index("### Step 6. Show the exact text and wait")
+        for command in ("gh issue create", "gh issue comment"):
+            with self.subTest(command=command):
+                self.assertLess(approve, skill.index(command))
+        steps = flat(section(skill, "## Workflow").split("### Step 6.", 1)[1])
+        for token in (
+            "show their text word for word",
+            "public under the user's own GitHub account",
+            "Send nothing until the user says yes to this text",
+            "auto pilot does not count",
+            "show it again, and wait again",
+            "--body-file <dir>/body.md --label bug",
+            "--body-file <dir>/comment.md",
+            "Give the user the link",
+            "gh issue view <number> --repo hungnb94/claude-workflow --json labels,url",
+            "When the `bug` label is missing, say so",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, steps)
+
+    def test_report_bug_checks_before_sending_again(self):
+        """Verify a failed send prints the approved text and the manual link, and never resends before checking."""
+        failure = flat(section(read("skills", "report-bug", "SKILL.md"), "## When sending fails"))
+        for token in (
+            "`gh` is missing or not logged in, the network is down, or GitHub returns an error",
+            "a timeout, or a connection lost halfway",
+            '--state all --author "@me" --limit 10 --json number,title,createdAt,url',
+            "--json comments",
+            "do not send again, and say that the result is unknown",
+            "When `gh` refuses `--label`",
+            "The approved title and body, or the comment, word for word",
+            "https://github.com/hungnb94/claude-workflow/issues/new",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, failure)
+        self.assertLess(failure.index("Check before you send again"), failure.index("send the same approved file once more"))
+        self.assertLess(failure.index("confirm that no issue was created"), failure.index("send again without `--label bug`"))
+
+    def test_report_bug_labels_survive_github_rendering(self):
+        """Verify report-bug keeps labels in code in body and comment, and shows the text unrendered."""
+        replace = flat(section(read("skills", "report-bug", "redaction.md"), "## Replace"))
+        for token in (
+            "In the body and in a comment, put every label inside a code span or a code block",
+            "The title is plain text, so write its labels without backticks",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, replace)
+        workflow = flat(section(read("skills", "report-bug", "SKILL.md"), "## Workflow"))
+        self.assertIn("inside a four-backtick block", workflow.split("### Step 6.", 1)[1].split("### Step 7.", 1)[0])
+
+    def test_report_bug_runs_short_duplicate_searches(self):
+        """Verify report-bug runs at least two short searches, because GitHub needs every word to match."""
+        workflow = flat(section(read("skills", "report-bug", "SKILL.md"), "## Workflow"))
+        step = workflow.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0]
+        for token in (
+            "GitHub returns only issues that match every word, so a long query misses duplicates",
+            "Use 2 to 3 keywords in each search, and run at least 2 searches",
+            "one for the component name, one for the symptom",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, step)
+
+    def test_report_bug_still_sends_after_a_failed_search(self):
+        """Verify only a missing or logged-out gh skips Step 7; another search error still leads to a send."""
+        skill = read("skills", "report-bug", "SKILL.md")
+        workflow = flat(section(skill, "## Workflow"))
+        step = workflow.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0]
+        for token in (
+            "When a search fails, say that duplicates were not checked, and go on to Step 6",
+            "Only when `gh` is missing or not logged in, follow",
+            "After any other search error, still send with Step 7",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, step)
+        self.assertIn("A search error in Step 5 alone does not lead here", flat(section(skill, "## When sending fails")))
+
+    def test_readme_lists_report_bug_as_a_manual_skill(self):
+        """Verify the README skill table links report-bug and marks it manual."""
+        table = section(read("README.md"), "## Skills")
+        self.assertIn("\n| [`/report-bug`](skills/report-bug/SKILL.md) | *Manual.* ", table)
 
     def test_agent_authoring_router_guardrails(self):
         """Verify agent-authoring routes to every reference file directly and stays model-invocable."""
