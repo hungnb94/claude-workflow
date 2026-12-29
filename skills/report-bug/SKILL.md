@@ -86,12 +86,49 @@ and ask the user to choose one:
 
 When `gh` cannot run the search, say that duplicates were not checked, and go on.
 
+### Step 6. Show the exact text and wait
+
+Read the files again and show their text word for word:
+the title and body for a new issue, or the comment for an existing one.
+Say where it goes, and that it will be public under the user's own GitHub account.
+
+Send nothing until the user says yes to this text.
+An earlier agreement or auto pilot does not count.
+When the user changes the text, update the file, do the second read, show it again, and wait again.
+
+### Step 7. Send
+
+Send from the approved files, so the sent text is the approved text.
+
+A new issue:
+
+```bash
+gh issue create --repo hungnb94/claude-workflow --title "$(cat <dir>/title.txt)" --body-file <dir>/body.md --label bug
+```
+
+A comment on an existing issue:
+
+```bash
+gh issue comment <number> --repo hungnb94/claude-workflow --body-file <dir>/comment.md
+```
+
+Give the user the link.
+After a new issue, read the labels back, because GitHub can drop a label without an error
+when the user has no push access:
+
+```bash
+gh issue view <number> --repo hungnb94/claude-workflow --json labels,url
+```
+
+When the `bug` label is missing, say so.
+
 ## Do not
 
-- Do not create an issue or a comment.
+- Do not create an issue or a comment before the user approved its exact text.
 - Do not fix the bug, and do not run the failing skill again to reproduce it.
 - Do not edit files of the user's project or of the plugin.
 
 ## Report
 
-Show the title and body of each draft, and list every `TBD` and what was not checked.
+Give the link of each issue or comment, and list every `TBD` and what was not checked.
+When nothing was sent, say so.

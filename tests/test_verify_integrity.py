@@ -4995,6 +4995,29 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, step)
 
+    def test_report_bug_sends_only_the_approved_text(self):
+        """Verify report-bug shows the exact public text and waits before sending it from that file, then reads labels back."""
+        skill = read("skills", "report-bug", "SKILL.md")
+        approve = skill.index("### Step 6. Show the exact text and wait")
+        for command in ("gh issue create", "gh issue comment"):
+            with self.subTest(command=command):
+                self.assertLess(approve, skill.index(command))
+        steps = flat(section(skill, "## Workflow").split("### Step 6.", 1)[1])
+        for token in (
+            "show their text word for word",
+            "public under the user's own GitHub account",
+            "Send nothing until the user says yes to this text",
+            "auto pilot does not count",
+            "show it again, and wait again",
+            "--body-file <dir>/body.md --label bug",
+            "--body-file <dir>/comment.md",
+            "Give the user the link",
+            "gh issue view <number> --repo hungnb94/claude-workflow --json labels,url",
+            "When the `bug` label is missing, say so",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, steps)
+
     def test_agent_authoring_router_guardrails(self):
         """Verify agent-authoring routes to every reference file directly and stays model-invocable."""
         base = ROOT_DIR / "skills" / "agent-authoring"
