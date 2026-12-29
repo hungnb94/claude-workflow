@@ -47,7 +47,9 @@ Take the version of the component that failed, not of the one installed now: an 
 When the component did not follow its own instructions, find the rule it broke.
 Cite it as `file:line` from the plugin root, for example `skills/atomic-commit/SKILL.md:36`.
 
-### Step 4. Draft
+### Step 4. Draft and redact
+
+Read [`redaction.md`](redaction.md) (`${CLAUDE_SKILL_DIR}/redaction.md`) first and apply it to every draft.
 
 Read these, and only the parts named:
 
@@ -63,6 +65,7 @@ Put the broken rule and its `file:line` in `Evidence`.
 Run `mktemp -d` once for each draft, so drafts never share a file.
 A shell variable can be lost between two commands, so use the path that `mktemp` printed.
 Write `title.txt` and `body.md` there with the Write tool. Do not put the text into a shell command.
+Then do the second read from `redaction.md` on both files.
 
 ## Do not
 

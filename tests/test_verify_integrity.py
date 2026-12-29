@@ -4963,6 +4963,23 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("## Do not", skill)
         self.assertIn("## Report", skill)
 
+    def test_report_bug_redaction_rules_live_in_one_linked_file(self):
+        """Verify report-bug replaces all eight kinds of private data by rules kept only in redaction.md."""
+        skill = read("skills", "report-bug", "SKILL.md")
+        rules = read("skills", "report-bug", "redaction.md")
+        draft = flat(section(skill, "## Workflow").split("### Step 4.", 1)[1])
+        self.assertIn("${CLAUDE_SKILL_DIR}/redaction.md", draft)
+        self.assertIn("second read", draft)
+        replace = section(rules, "## Replace")
+        for label in ("<path>", "<project>", "<ticket>", "<code>", "<email>", "<name>", "<internal-url>", "<secret>"):
+            with self.subTest(label=label):
+                self.assertIn(f"`{label}`", replace)
+                self.assertNotIn(f"`{label}`", skill)
+        self.assertIn("title, the body, a comment, and search keywords", flat(rules))
+        self.assertIn("these rules win", flat(rules))
+        self.assertIn("## Keep", rules)
+        self.assertIn("## Read it a second time", rules)
+
     def test_agent_authoring_router_guardrails(self):
         """Verify agent-authoring routes to every reference file directly and stays model-invocable."""
         base = ROOT_DIR / "skills" / "agent-authoring"
