@@ -58,7 +58,7 @@ Maximum subagents for a `small` story, assuming no UI and `fw-6-review` run exac
 finding-check step: every finding goes straight into the fix list. No step checks a diff separately: `fw-6-review`
 checks deleted or loosened tests and files outside the requirements in the same review. A B6 fix adds one
 `fw-4-implement` and one `fw-5-verify`. `fw-0-blocker` is spawned only for blocked lines, so it is not counted.
-PRs use this number; wall time is unmeasured.
+PRs use this number; wall time is in `run-time.md`.
 
 | | B1 | B2 | B3 | B4 | B5 | B6 | Total |
 |---|---|---|---|---|---|---|---|

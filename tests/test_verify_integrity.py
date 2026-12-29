@@ -4186,6 +4186,37 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("With a `Fixes reviewed to: <hash>` line, the range starts at that hash", flat(skill))
         self.assertIn(f"at the same time as the {STEPS['review']} review", flat(read("README.md")))
 
+    def test_run_time_is_estimated_recorded_and_reported(self):
+        """Verify run-time.md holds the clock, rates, targets and late notice, the planner estimates the size, and the final report shows the times."""
+        run_time = read("skills", "feature-workflow", "run-time.md")
+        clock = flat(section(run_time, "## Clock"))
+        for token in ("`DIR/timing.md`", "`date '+%F %T'`", "Waiting does not count toward the target", "| Step | Start | End | Waiting for the user |", "Resumed run"):
+            with self.subTest(clock=token):
+                self.assertIn(token, clock)
+        estimate = section(run_time, "## Estimate")
+        minutes = {name: int(value) for name, value in re.findall(r"^\| (B3|B5 and B6 with one fix round) \| (\d+) \|$", estimate, flags=re.MULTILINE)}
+        rates = [int(rate) for rate in re.findall(r"\| lines / (\d+) \|", estimate)]
+        self.assertEqual(len(minutes), 2)
+        self.assertEqual(len(rates), 2)
+        for lines, fits in ((1000, True), (8417, False)):
+            with self.subTest(code_lines=lines):
+                self.assertEqual(sum(minutes.values()) + lines / rates[0] <= 30, fits)
+        target = flat(section(run_time, "## Target"))
+        for token in ("up to 30 minutes: target 30. Above: target 45", "could ship first as their own story", "Do not wait for an answer"):
+            with self.subTest(target=token):
+                self.assertIn(token, target)
+        late = flat(section(run_time, "## Late run"))
+        self.assertIn("tell the user at once", late)
+        self.assertIn("Drop no check, finding or test to catch up", late)
+        plan = read("agents", f"{AGENTS['plan']}.md")
+        self.assertIn("Estimated size: <n> lines of code, <m> lines of docs", section_of_tag(plan, "plan-frame"))
+        self.assertIn("Estimated size: <n> lines of code, <m> lines of docs", flat(estimate))
+        skill = read("skills", "feature-workflow", "SKILL.md")
+        self.assertIn("`${CLAUDE_SKILL_DIR}/run-time.md`", section(skill, "## Step transitions"))
+        self.assertIn("per `## Report` of `run-time.md`", flat(section(skill, "## Final report")))
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("run-time.md"), "skills/feature-workflow/run-time.md")
+        self.assertIn("(skills/feature-workflow/run-time.md)", read("README.md"))
+
     def test_review_once_tokens_are_gone_and_one_place_spawns_the_reviewer(self):
         """Verify the round-2 and old fix-review tokens are gone, and one place spawns the reviewer (#146 AC1)."""
         tokens = ("round 2", "No round 3", "Review of the fix round", "Fix base of round")

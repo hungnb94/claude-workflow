@@ -136,6 +136,9 @@ Principles:
   ([`resume.md`](skills/feature-workflow/resume.md)). A run made by an older plugin version (its
   `01-requirements.md` has no `## Applied standards` heading) is not resumed: start again with a new slug.
   Agent renames (#152): `fw-6-verify` is now `fw-5-verify` and `fw-5-review` is now `fw-6-review`.
+- **Time target**: from your pick in B2 to the final report, the run aims at 30 minutes, or 45 when the plan's estimated
+  size does not fit in 30. It records the time of each step, says so as soon as it expects to be late, and drops no
+  check to catch up ([`run-time.md`](skills/feature-workflow/run-time.md)).
 - **Blind reviewer**: `fw-6-review` sees the requirements, the standards, and the diff, not the plan;
   it has no Edit or Write tool and runs no build or test command (B5 checks those).
 - **One writer at a time**: only `fw-4-implement` writes code, one fresh agent at a time;

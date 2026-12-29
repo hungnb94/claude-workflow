@@ -46,7 +46,7 @@ return frame: [`coordinator.md`](coordinator.md) (`${CLAUDE_SKILL_DIR}/coordinat
 
 - Allowed: ask the user (B1), spawn agents, write an Out file into `DIR` from the text an agent returns, report.
 - Allowed short git commands that return only file names or hashes: `git status --porcelain`, `git log --oneline`,
-  `git diff --name-only`.
+  `git diff --name-only`. Also `date`, for `run-time.md`.
 - Forbidden: the main session does not read source, does not read `git diff` content, does not edit code,
   does not run builds or tests, does not load standards skills. Agents do that.
 - Exception for B1 only (while the `requirements-interview` skill runs, and step 2 of B1): the main session searches
@@ -65,6 +65,8 @@ A long conversation gets summarized; files in `DIR` do not.
 - Before step N, read the Out file of step N-1. If the file or its status line is missing, redo step N-1; do not guess
   its content. Exception: the B6 review starts together with B5.
 - After each step, tell the user in one line the step and the file written.
+- From the user's pick in B2 to `Final report`, keep the clock, estimate and late notice of
+  [`run-time.md`](run-time.md) (`${CLAUDE_SKILL_DIR}/run-time.md`).
 - Keep the main context small: from B2 (B1: see the exception above), give searches and multi-file reading to an
   `Explore` subagent that returns a summary with file:line; of long command output keep only the summary and errors.
 - A mid-run answer contradicts `Deliverable`: follow `## Mid-run conflict` of `deliverable-routing.md`.
@@ -198,7 +200,7 @@ copied from the brainstorm output; plus `User's pick: <option>` when not on `aut
    Plan mode: then call `ExitPlanMode` and await approval per `plan-mode.md` before B4.
 
 **Out:** `03-plan.md`: chosen option and score; maintainability and extensibility assessment; design if you had to
-write it; the `Batches` line; `Step table`; `Follow-up work`.
+write it; the `Batches` line; the `Estimated size` line; `Step table`; `Follow-up work`.
 
 ## B4. Code
 
@@ -255,6 +257,7 @@ After B7, even if B6 fixed nothing, report:
 - Each command and exit code of the latest verify (`## Verify after fixes` of `06-review.md` if present, else
   `05-verify.md`), and that run's comment check (exit code, hit count, hit lines).
 - The B7 status of the latest B7 run (from `07-evidence.md`), with the absolute path of each video or screenshot.
+- Time per step, waiting time and total against the target, per `## Report` of `run-time.md`.
 - Fix commits (from `Fix base` to `HEAD`); the line
   `not reviewed: <Fix base>..HEAD` when `06-review.md` has a `Fix base` other than `HEAD` (fixes after the B6 review
   were only verified; the user reads them before pushing). With a `Fixes reviewed to: <hash>` line, the range starts at
