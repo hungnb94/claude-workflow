@@ -5060,6 +5060,20 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, step)
 
+    def test_report_bug_still_sends_after_a_failed_search(self):
+        """Verify only a missing or logged-out gh skips Step 7; another search error still leads to a send."""
+        skill = read("skills", "report-bug", "SKILL.md")
+        workflow = flat(section(skill, "## Workflow"))
+        step = workflow.split("### Step 5.", 1)[1].split("### Step 6.", 1)[0]
+        for token in (
+            "When a search fails, say that duplicates were not checked, and go on to Step 6",
+            "Only when `gh` is missing or not logged in, follow",
+            "After any other search error, still send with Step 7",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, step)
+        self.assertIn("A search error in Step 5 alone does not lead here", flat(section(skill, "## When sending fails")))
+
     def test_readme_lists_report_bug_as_a_manual_skill(self):
         """Verify the README skill table links report-bug and marks it manual."""
         table = section(read("README.md"), "## Skills")

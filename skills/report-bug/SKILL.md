@@ -87,8 +87,9 @@ and ask the user to choose one:
 - Create a new issue.
 - Stop.
 
-When `gh` cannot run the search, say that duplicates were not checked, and go on to Step 6.
-After the approval, follow [When sending fails](#when-sending-fails) instead of Step 7.
+When a search fails, say that duplicates were not checked, and go on to Step 6.
+Only when `gh` is missing or not logged in, follow [When sending fails](#when-sending-fails)
+after the approval instead of Step 7. After any other search error, still send with Step 7.
 
 ### Step 6. Show the exact text and wait
 
@@ -131,6 +132,7 @@ When a command fails, follow [When sending fails](#when-sending-fails).
 ## When sending fails
 
 This applies when `gh` is missing or not logged in, the network is down, or GitHub returns an error.
+A search error in Step 5 alone does not lead here.
 
 When the result is unclear (a timeout, or a connection lost halfway), the issue or comment may exist.
 Check before you send again. For a new issue, list the user's own latest issues.
