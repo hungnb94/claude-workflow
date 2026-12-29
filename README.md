@@ -5,7 +5,7 @@
 A Claude Code plugin (`workflow`) with a seven-step feature workflow that agrees the requirements before code,
 scores options before choosing one, keeps every commit green, and reviews with an agent that never saw the plan.
 It also ships platform standards for Android, Kotlin Multiplatform, and Rust, eleven smaller skills for everyday work
-(issues, PRs, commits, research, learning, status line), desktop notifications, and a ktlint hook.
+(issues, PRs, commits, research, learning, status line), desktop notifications, and a Kotlin formatting hook.
 
 ## Installation
 
@@ -193,24 +193,26 @@ On macOS it uses `terminal-notifier` when installed (clicking an alert returns t
 otherwise `osascript`; on Linux, `notify-send`.
 `jq` is optional and adds the question text to the alert.
 
-**Kotlin formatting**: after Claude writes a `.kt` or `.kts` file,
-[`hooks/ktlint-format.sh`](hooks/ktlint-format.sh) runs `ktlint --format` on it with your `.editorconfig`
-(`brew install ktlint jq`, or an executable `./ktlint` at the project root).
-Violations ktlint cannot fix are sent back to Claude; without ktlint or jq the hook does nothing.
+**Kotlin formatting** (on by default): after Claude edits a `.kt` file,
+[`hooks/ktdelta-format.sh`](hooks/ktdelta-format.sh) formats it with [ktdelta](https://github.com/hungnb94/ktdelta),
+which follows the ktlint 1.8.0 standard and your `.editorconfig` without ktlint or a JVM. Install it once:
 
-Pick what the hook formats with `CLAUDE_WORKFLOW_KTLINT`:
+```bash
+curl -fsSL https://github.com/hungnb94/ktdelta/releases/latest/download/install.sh | sh
+```
 
-| Value | Behavior |
-|---|---|
-| `changed` (default) | Formats only the lines added or changed since `HEAD` (`git diff HEAD`) and reports only their violations; old code elsewhere in the file stays as it is. Untracked files, repos with no commit yet, and files outside git are formatted whole. Without the `git` command the hook does nothing for files inside a git repo (a `.git` folder or file in a parent directory) and formats other files whole. |
-| `file` | Formats the whole file and reports every violation. |
-| `off` | Does nothing. |
+- Only the lines changed since `HEAD` are formatted; a file git does not track yet is formatted whole.
+- A syntax error is sent back to Claude and the file stays as it is.
+- `.kts` files and files outside a git repo are left alone,
+  and violations ktdelta cannot fix, such as wildcard imports, are not reported.
+- Without ktdelta nothing is formatted, and you are reminded to install it once per session.
 
-Any other value works like `changed`.
-Set it in the `env` of `<project>/.claude/settings.json` and commit that file, so the whole team gets the same mode:
+Turn it off with `CLAUDE_WORKFLOW_KTDELTA=off` (or `0`); any other value keeps it on.
+`CLAUDE_WORKFLOW_KTLINT=off` from the earlier ktlint hook still turns it off; its `file` mode is gone.
+Set it in the `env` of `<project>/.claude/settings.json` and commit that file, so the whole team gets the same setting:
 
 ```json
-{ "env": { "CLAUDE_WORKFLOW_KTLINT": "changed" } }
+{ "env": { "CLAUDE_WORKFLOW_KTDELTA": "off" } }
 ```
 
 When the variable is set in several places, the first one wins: managed settings, `--settings`,
@@ -233,7 +235,7 @@ then `export` in the shell that starts Claude Code.
 ```text
 .claude-plugin/   plugin.json and marketplace.json (versions must match)
 agents/           subagents listed above
-hooks/            hooks.json, notify.sh, focus-terminal.sh, ktlint-format.sh
+hooks/            hooks.json, notify.sh, focus-terminal.sh, ktdelta-format.sh
 skills/           one folder per skill; solution-brainstorm/ also holds the shared
                   platforms.md, standards-lookup.md, comment-policy.md, performance-policy.md,
                   and comment-check.sh with its comment-added-lines.sh and comment-classify.sh
