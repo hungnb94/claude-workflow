@@ -4980,6 +4980,21 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("## Keep", rules)
         self.assertIn("## Read it a second time", rules)
 
+    def test_report_bug_searches_duplicates_with_redacted_keywords(self):
+        """Verify report-bug searches open and closed issues with redacted keywords and lets the user choose."""
+        step = flat(section(read("skills", "report-bug", "SKILL.md"), "## Workflow").split("### Step 5.", 1)[1])
+        for token in (
+            "gh issue list --repo hungnb94/claude-workflow --state all --search",
+            "Take the keywords from the redacted draft",
+            "only lowercase letters, digits, and spaces",
+            "Comment on that issue",
+            "Create a new issue",
+            "- Stop.",
+            "duplicates were not checked",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, step)
+
     def test_agent_authoring_router_guardrails(self):
         """Verify agent-authoring routes to every reference file directly and stays model-invocable."""
         base = ROOT_DIR / "skills" / "agent-authoring"

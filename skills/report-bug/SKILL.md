@@ -67,6 +67,25 @@ A shell variable can be lost between two commands, so use the path that `mktemp`
 Write `title.txt` and `body.md` there with the Write tool. Do not put the text into a shell command.
 Then do the second read from `redaction.md` on both files.
 
+### Step 5. Look for duplicates
+
+Each draft gets its own search, over open and closed issues:
+
+```bash
+gh issue list --repo hungnb94/claude-workflow --state all --search "<keywords>" --json number,title,state,url
+```
+
+Take the keywords from the redacted draft. Use only lowercase letters, digits, and spaces.
+
+When an issue looks like the same bug, show its number, title, state, and link,
+and ask the user to choose one:
+
+- Comment on that issue: write the new facts to `comment.md` in the draft folder, under the same rules as the body.
+- Create a new issue.
+- Stop.
+
+When `gh` cannot run the search, say that duplicates were not checked, and go on.
+
 ## Do not
 
 - Do not create an issue or a comment.
