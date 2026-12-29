@@ -42,7 +42,8 @@ Column `Story size` is the size that may use the reduction. Add one as a row, wi
 B2 is never dropped, at any size. B4, B5 and B6 are never skipped when code changes, at any size: reductions
 only narrow their scope (commits reviewed, commands run), never drop a whole step.
 B4 runs no test, build or lint at any size: tests written in B4 first run in B5, so B5 is the first check of the code,
-not a reduction to drop. The `Measure command` exception is in `b4-code.md`.
+not a reduction to drop. The `Compile check` and `Measure command` exceptions are in
+`b4-code.md`.
 Unsure whether a reduction applies: do not apply it.
 
 ## Recording a skip
@@ -57,7 +58,7 @@ Maximum subagents for a `small` story, assuming no UI and `fw-6-review` run exac
 finding-check step: every finding goes straight into the fix list. No step checks a diff separately: `fw-6-review`
 checks deleted or loosened tests and files outside the requirements in the same review. A B6 fix adds one
 `fw-4-implement` and one `fw-5-verify`. `fw-0-blocker` is spawned only for blocked lines, so it is not counted.
-PRs use this number; wall time is unmeasured.
+PRs use this number; wall time is in `run-time.md`.
 
 | | B1 | B2 | B3 | B4 | B5 | B6 | Total |
 |---|---|---|---|---|---|---|---|
@@ -65,4 +66,5 @@ PRs use this number; wall time is unmeasured.
 | After | 0 | 0 (mode `inline`, written inline) | 1 `fw-3-plan` | 1 `fw-4-implement` | 1 `fw-5-verify` | 1 `fw-6-review` (+ 1 `fw-4-implement`, 1 `fw-5-verify` if fixing) | 4-6 |
 
 Without a B6 fix: 1 `fw-3-plan`, 1 `fw-4-implement`, 1 `fw-5-verify`, 1 `fw-6-review` (at most 4). With a B6 fix: one
-more `fw-4-implement` and `fw-5-verify` (at most 6).
+more `fw-4-implement` and `fw-5-verify` (at most 6). A red B5 command adds one `fw-6-review` of its fixes; `Fix loop`
+rounds and fixes of that review add more. B5 and the B6 review run at the same time.

@@ -98,11 +98,14 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
 4. **B4 Code**: one fresh `fw-4-implement` codes the step table test first,
    one commit per row (1 batch for a small or medium story; for a large one, 1 batch per 18 rows, rounded up, at most 3;
    batches run one after another). It runs no test, build, or lint: the tests it writes first run in B5.
+   Before each code commit it runs the `Compile check` that B1 recorded, the repo's fastest compile or type check,
+   so it does not check signatures and imports by reading; a slow one (over 20 seconds) runs once per batch.
    It runs only the project's benchmark, when the requirements name one and an optimization makes code harder to read
    ([`performance-policy.md`](skills/solution-brainstorm/performance-policy.md)).
    No diff check runs here: the B6 reviewer reads the whole `BASE..HEAD`.
-5. **B5 Verify**: a fresh `fw-5-verify` runs every build and test command once;
-   red commands go back to `fw-4-implement`, which reruns only the red test files, at most 2 fix rounds;
+5. **B5 Verify**: a fresh `fw-5-verify` runs every build and test command once, at the same time as the B6 review.
+   Red commands and findings go to one `fw-4-implement` in one fix round, which reruns only the red test files;
+   commands still red after it get at most 2 more fix rounds;
    a red test that existed before the story goes through the blocker flow before its expectation changes.
    It also runs `comment-check.sh` once per run; its hits go to `05-verify.md` and the final report
    but never turn B5 red.
@@ -113,8 +116,9 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
    through the blocker flow). There is no separate finding check: one fresh `fw-4-implement` fixes the findings,
    and may reject a wrong one with `not fixed` and file:line evidence instead of fixing it.
    Rejected findings and findings without evidence are listed in the final report.
-   Fix commits are not reviewed again: a fresh `fw-5-verify` runs again, its runs go to `## Verify after fixes` of
-   `06-review.md`, and the final report lists them as `not reviewed: <Fix base>..HEAD` for you to read before push.
+   Fixes of a red B5 command get a second review once verify is green; other fix commits are not reviewed again.
+   A fresh `fw-5-verify` runs again, its runs go to `## Verify after fixes` of `06-review.md`, and the final report
+   lists the others as `not reviewed: <Fix base>..HEAD` for you to read before push.
 7. **B7 Evidence**: only on a green latest verify (B5, or the verify after the B6 fixes) at the current
    `HEAD`, only when you asked for a video or screenshots
    and the story has UI, a fresh `fw-7-evidence` records them for the changed UI.
@@ -132,6 +136,9 @@ Principles:
   ([`resume.md`](skills/feature-workflow/resume.md)). A run made by an older plugin version (its
   `01-requirements.md` has no `## Applied standards` heading) is not resumed: start again with a new slug.
   Agent renames (#152): `fw-6-verify` is now `fw-5-verify` and `fw-5-review` is now `fw-6-review`.
+- **Time target**: from your pick in B2 to the final report, the run aims at 30 minutes, or 45 when the plan's estimated
+  size does not fit in 30. It records the time of each step, says so as soon as it expects to be late, and drops no
+  check to catch up ([`run-time.md`](skills/feature-workflow/run-time.md)).
 - **Blind reviewer**: `fw-6-review` sees the requirements, the standards, and the diff, not the plan;
   it has no Edit or Write tool and runs no build or test command (B5 checks those).
 - **One writer at a time**: only `fw-4-implement` writes code, one fresh agent at a time;

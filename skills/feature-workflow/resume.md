@@ -42,33 +42,24 @@ When the user chooses to resume (every `failed` item handed back follows the `Re
    Restore `## Improvements` of `04-implementation.md` from `git log --oneline BASE..HEAD`: a `refactor` commit with no
    line yet gets `<#> <subject>`; a commit in `git log --oneline --grep='no improvement:' BASE..HEAD` with no line yet
    gets `<#> no improvement: see body <hash>`; read no body or diff.
-5. At B5: Out files `01` to `04` all `done` and no `05-verify.md` yet: run B5. With `05-verify.md`: read it and
-   `git log --oneline BASE..HEAD`. Fix rounds recorded in `05-verify.md` count toward the B5 fix limit. A commit on the
-   branch that no file records: write it into the matching fix round first.
-   Restore `## Improvements` in the fix round of `05-verify.md` from `git log --oneline <start>..<end>`, `<start>` being
-   that round's fix base (not `BASE`), `<end>` the next round's if any, else the range is `<start>..HEAD`: a `refactor`
-   commit with no line in that round gets `<#> <subject>`; a commit in
-   `git log --oneline --grep='no improvement:' <start>..<end>` with no line in that round gets
-   `<#> no improvement: see body <hash>`; read no body or diff.
-   A fix round with a `failed cannot enter the test harness` or `failed existing test needs a new expectation` item:
-   first follow step 5 of `## Blocker decisions` of `blocker-decision.md` (still that fix round), then:
-   - Interrupted fix round (items not yet `done` or `failed`): they go to a new `fw-4-implement`, still that fix round,
-     then rerun B5 with a new `fw-5-verify`.
-   - Finished fix round not yet rerun: rerun B5 with a new `fw-5-verify`.
-   - When the latest run in `05-verify.md` has a red command, and that run's `HEAD` equals the current `HEAD`, and no
-     fix round yet: fix per `Fix loop` if the limit is not used up, else stop and tell the user.
-6. At B6: `05-verify.md` done and no `06-review.md`: run B6. With `06-review.md`: read it and
-   `git log --oneline BASE..HEAD`. A fix commit not recorded in it:
-   write `done <commit>` into the matching finding first, so that you do not fix a finding twice.
-   A `refactor` commit with no fix commit of the same finding after it
-   does not count as `done`.
-   Then spawn no agent to check findings. A `not fixed: rejected` finding never goes to `fw-4-implement`; one not yet
-   in `## Rejected findings` (interrupted between the two writes in step 3 of B6): copy it over in the frame of step 3
-   of B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`). An `intent change` finding with no status: follow step 5 of
-   `## Blocker decisions` of `blocker-decision.md`.
-   A Blocker or Major `failed`: ask the user to redo or stop, except for reason `failed cannot enter the test harness`:
-   do not ask that, follow step 5 of `## Blocker decisions` of `blocker-decision.md`;
-   a `failed` Minor goes to "Skipped Minors" of `Final report`, do not ask. A finding marked
+5. At B5: Out files `01` to `04` all `done` and no `05-verify.md` yet: run B5; `06-review.md` already has `## Findings`:
+   spawn only the `fw-5-verify`. With `05-verify.md` but no `Status: done`, the run was cut, or an older plugin version
+   made it and stopped on a red command: read it and `git log --oneline BASE..HEAD`.
+   - Its latest run has the current `HEAD`: write `Status: done` and go to step 6; its red commands join the B6 fix round
+     (step 3 of B6, `${CLAUDE_SKILL_DIR}/b6-review.md`).
+   - Otherwise rerun B5 with a new `fw-5-verify`, only that agent when `## Findings` exists. Old fix rounds stay in the
+     file as they are and do not count toward the `Fix loop` limit.
+6. At B6: `05-verify.md` done and no `06-review.md` with `## Findings`: run B6 from step 1, the reviewer alone. A red
+   command in the latest run of `05-verify.md` with no status in `## Red commands` goes to step 3 of B6. With
+   `## Findings`: read it and `git log --oneline BASE..HEAD`. A fix commit not recorded in it:
+   write `done <commit>` into the matching finding first (or row of `## Red commands`), so that you
+   do not fix a finding twice. A `refactor` commit with no fix commit of the same finding after it does not count as
+   `done`. Then spawn no agent to check findings. A `not fixed: rejected` finding never goes to `fw-4-implement`; one
+   not yet in `## Rejected findings` (interrupted between the two writes in step 3 of B6): copy it over in the frame of
+   step 3 of B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`). An `intent change` finding with no status: follow step 5 of
+   `## Blocker decisions` of `blocker-decision.md`. A Blocker or Major `failed`: ask the user to redo or stop, except
+   for reason `failed cannot enter the test harness`: do not ask that, follow step 5 of `## Blocker decisions` of
+   `blocker-decision.md`; a `failed` Minor goes to "Skipped Minors" of `Final report`, do not ask. A finding marked
    `failed existing test needs a new expectation`, at any severity, Minor included: follow step 5 of
    `## Blocker decisions` of `blocker-decision.md`. Remaining findings with nothing recorded and not rejected (cut
    between steps 2 and 3 of B6, or while the agent was fixing): handle as in step 3 of B6: a Minor whose file is outside
@@ -81,11 +72,16 @@ When the user chooses to resume (every `failed` item handed back follows the `Re
    `<#> no improvement: see body <hash>`; read no body or diff. A file without a `Fix base: <hash>` line (old run):
    restore no `## Improvements`, do not fall back to `BASE`, and report it in `Final report`.
    After the rules above, read `06-review.md` in this order, stopping at the first match (never spawn `fw-6-review`
-   again):
+   again, except where the last bullet says so):
+   - A `Fix loop` round with items not yet `done` or `failed`: those items go to a new `fw-4-implement`, still that round,
+     then verify again.
    - With `Fix base` and `HEAD` other than `Fix base` (there are fix commits, even with no `done` line), and no run yet
-     in `## Verify after fixes`: a new `fw-5-verify` as in step 4 of B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`).
+     in `## Verify after fixes`, or none with the current `HEAD`; or `## Red commands` has a row and there is no run
+     yet: a new `fw-5-verify` as in step 4 of B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`).
    - Latest run in `## Verify after fixes` red: `Fix loop` with step file `06-review.md`; recorded rounds count toward
-     the limit, an interrupted or finished but not rerun round is handled as in step 5.
+     the limit. A finished round not yet rerun: verify again.
+   - Latest run green, `## Red commands` has a row and there is no `Second review:` line: step 5 of B6
+     (`${CLAUDE_SKILL_DIR}/b6-review.md`).
 7. At B7: read `05-verify.md`, `06-review.md` and `07-evidence.md` (if any). A commit on the branch that no file
    records: write it into the matching step's file first.
    - The latest B7 run has a B7 status (`no UI`, `no evidence requested`, `video: <file>`, `screenshots only: <reason>`

@@ -3,9 +3,9 @@ Read by `/feature-workflow` when entering B7. Step 6 of B4 is in `${CLAUDE_SKILL
 ## B7. Evidence
 
 1. Run only when the latest verify (`## Verify after fixes` of `06-review.md` if present, else `05-verify.md`) has no
-   red command and its `HEAD` equals `git rev-parse --short HEAD`. Otherwise verify again: into `## Verify after fixes`
-   with a new `fw-5-verify` if it exists (red: `Fix loop`, step file `06-review.md`), else do B5 first. Never capture
-   evidence on code that has not passed build and test.
+   red command and its `HEAD` equals `git rev-parse --short HEAD`. Otherwise verify again: only a new `fw-5-verify`,
+   recorded in `## Verify after fixes` (red: `Fix loop`, step file `06-review.md`). Never capture evidence on code that
+   has not passed build and test.
 2. `UI evidence` comes from `07-evidence.md`, else from `01-requirements.md`; missing means `none`. This step does not
    edit `01-requirements.md`. A request for video or screenshots after B1: write `UI evidence: <video|screenshots>` into
    `07-evidence.md`; if `Run environment` is `not needed`, also ask B1's `Run environment` questions and write the

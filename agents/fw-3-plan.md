@@ -52,8 +52,10 @@ If an input is missing, say what is missing and stop.
      story size and the row count. Take the batch count from `<batch-count>`. Do not split or merge rows to change it:
      each row stays one change per commit. Spread rows evenly across batches; rows that depend on each other or share
      a file go in the same or an earlier batch;
+   - the `Estimated size` line: the lines the rows will add, tests included, code apart from docs, prompts and skill
+     files. Judge from similar files in the repo; it sets the run's time target, so do not round it down;
    - `## Follow-up work`: out-of-scope work found while planning, not done.
-   `Batches`, `Step table` and `Follow-up work` follow the frame in `<plan-frame>`.
+   `Batches`, `Estimated size`, `Step table` and `Follow-up work` follow the frame in `<plan-frame>`.
 </steps>
 
 <batch-count>
@@ -72,6 +74,7 @@ By the `Story size` of `REQUIREMENTS`:
 
 ```markdown
 Batches: <n> - <reason>
+Estimated size: <n> lines of code, <m> lines of docs
 
 ## Step table
 
@@ -93,8 +96,8 @@ Write in the language of `REQUIREMENTS`. Keep fixed labels and technical terms i
 </constraints>
 
 <output>
-At most 20 lines: `Status: done` or `failed <reason>`, the `PLAN` path, the chosen option, the batch count and the
-`Step table` row count.
+At most 20 lines: `Status: done` or `failed <reason>`, the `PLAN` path, the chosen option, the batch count, the
+`Estimated size` line and the `Step table` row count.
 </output>
 
 ## Return
