@@ -84,7 +84,8 @@ and ask the user to choose one:
 - Create a new issue.
 - Stop.
 
-When `gh` cannot run the search, say that duplicates were not checked, and go on.
+When `gh` cannot run the search, say that duplicates were not checked, and go on to Step 6.
+After the approval, follow [When sending fails](#when-sending-fails) instead of Step 7.
 
 ### Step 6. Show the exact text and wait
 
@@ -121,6 +122,38 @@ gh issue view <number> --repo hungnb94/claude-workflow --json labels,url
 ```
 
 When the `bug` label is missing, say so.
+When a command fails, follow [When sending fails](#when-sending-fails).
+
+## When sending fails
+
+This applies when `gh` is missing or not logged in, the network is down, or GitHub returns an error.
+
+When the result is unclear (a timeout, or a connection lost halfway), the issue or comment may exist.
+Check before you send again. For a new issue, list the user's own latest issues.
+Do not use `--search` here, because the search index can lag:
+
+```bash
+gh issue list --repo hungnb94/claude-workflow --state all --author "@me" --limit 10 --json number,title,createdAt,url
+```
+
+For a comment:
+
+```bash
+gh issue view <number> --repo hungnb94/claude-workflow --json comments
+```
+
+- It is there: give the link, and do not send it again.
+- It is not there: send the same approved file once more.
+- The check cannot run: do not send again, and say that the result is unknown.
+
+When `gh` refuses `--label`, run the check above to confirm that no issue was created,
+then send again without `--label bug`, and say that the label is missing.
+
+When it still cannot be sent, print:
+
+1. The reason, with the error line of `gh`.
+2. The approved title and body, or the comment, word for word.
+3. `https://github.com/hungnb94/claude-workflow/issues/new`, and for a comment the link of the existing issue.
 
 ## Do not
 

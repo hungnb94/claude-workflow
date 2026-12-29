@@ -5018,6 +5018,24 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, steps)
 
+    def test_report_bug_checks_before_sending_again(self):
+        """Verify a failed send prints the approved text and the manual link, and never resends before checking."""
+        failure = flat(section(read("skills", "report-bug", "SKILL.md"), "## When sending fails"))
+        for token in (
+            "`gh` is missing or not logged in, the network is down, or GitHub returns an error",
+            "a timeout, or a connection lost halfway",
+            '--state all --author "@me" --limit 10 --json number,title,createdAt,url',
+            "--json comments",
+            "do not send again, and say that the result is unknown",
+            "When `gh` refuses `--label`",
+            "The approved title and body, or the comment, word for word",
+            "https://github.com/hungnb94/claude-workflow/issues/new",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, failure)
+        self.assertLess(failure.index("Check before you send again"), failure.index("send the same approved file once more"))
+        self.assertLess(failure.index("confirm that no issue was created"), failure.index("send again without `--label bug`"))
+
     def test_agent_authoring_router_guardrails(self):
         """Verify agent-authoring routes to every reference file directly and stays model-invocable."""
         base = ROOT_DIR / "skills" / "agent-authoring"
