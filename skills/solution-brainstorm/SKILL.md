@@ -39,7 +39,7 @@ and take the row whose **Choose when** matches; with no `SIZE:` line, the profil
 
 When the argument contains the line `CALLER: feature-workflow`,
 the calling workflow has already agreed the requirements with the user and picks the option itself.
-Then Read the requirements file the argument names, skip Step 3 and section 7 at the end of Step 6,
+Then Read the requirements file the argument names, skip Step 3 and section 6 at the end of Step 6,
 and write an **Assumptions** list (including the migration choice from Step 2, if any).
 The requirements file and the Assumptions take the place of the Step 3 answers.
 
@@ -123,7 +123,8 @@ When the code the task touches uses a pattern the standards in your Context note
 write at least one option that follows the standards instead of copying that pattern.
 Do not score, rank, or recommend yet: that is Step 5.
 
-Merge the cards into part 3 in lens order.
+Merge the cards into the options list (`## Options list` in `templates.md`) in lens order.
+The cards and the list are working notes: do not print them.
 Always write as many options as **Options** in its Counts.
 Easy tasks get no shortcut: a profile cuts work, never the number of rows.
 A row sharing the main pattern of earlier row #n stays, marked `Merged into #n`; the row count never changes.
@@ -183,13 +184,13 @@ Fill in the `templates.md` output.
 Use the project language for skeletons.
 Keep each skeleton short and follow the comment policy: no comments except `// pseudo` when you are unsure of an API.
 
-End with the recommendation and section 7 of `templates.md`, so one message picks option
+End with the recommendation and section 6 of `templates.md`, so one message picks option
 and next step.
 When the session is in plan mode and no caller is set, read `plan-mode-handoff.md` (next to this file)
 and ask for the next step the way it says, before any plan approval.
 Then stop, and do nothing until the user answers.
 
-When a caller is set (Step 0), leave out section 7 and hand control back to the caller after the recommendation.
+When a caller is set (Step 0), leave out section 6 and hand control back to the caller after the recommendation.
 
 Act on a valid answer in the same turn, without asking again:
 
@@ -198,7 +199,7 @@ Act on a valid answer in the same turn, without asking again:
   `comment-policy.md`.
 - `<label> 2`: call `workflow:feature-workflow`.
   The first line of the args is `CHOSEN SOLUTION: solution-brainstorm`.
-  Then parts 4-6 of this output, the line `User's pick: <label>`,
+  Then parts 3-5 of this output, the line `User's pick: <label>`,
   and the agreed requirements if there are any, starting again with the line
   `AGREED REQUIREMENTS: requirements-interview`.
 - `<label> 3`: call `workflow:requirements-interview` with the task and that option as context.

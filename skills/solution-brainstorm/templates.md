@@ -41,8 +41,8 @@ Always keep at least one option that follows the platform standards, even when t
 Rank the kept options by Total, highest first; on a tie, use the tie rule in `## Weights`.
 The first **Detailed** of them are the top options, marked `⭐ top 1`, `⭐ top 2` and so on in rank order.
 The recommended option is always a top option: if the rank leaves it out, it takes the last top place and its marker.
-Top options get the full block in part 5; every other kept option gets the short block.
-The marker never changes label order in parts 4 and 5.
+Top options get the full block in part 4; every other kept option gets the short block.
+The marker never changes label order in parts 3 and 4.
 
 ## Criteria
 
@@ -114,6 +114,22 @@ What 5 and 1 mean; score in between by closeness to each end.
   scores at most 2, unless the card says why duplication is better here
   (for example, the rule of three is not met, or the copies are expected to diverge).
 
+## Options list
+
+Working notes for Steps 4 and 5.
+Never print this list or the option cards: the reader chooses among the kept options, and dropped rows are noise.
+
+Always one row per option, as many rows as **Options** in Counts.
+One or two lines per row.
+Rows follow the lens order.
+
+| # | Option (main pattern) | Lens | Investment | Verdict | Reason |
+|---|---|---|---|---|---|
+| 1 | Name (pattern) | conventions | Low / Mid / High | Kept / Dropped / Merged into #n | Why, tied to this project |
+
+As many rows as **Kept** in Counts are `Kept`, following the investment rule in Counts.
+Use `Merged into #n` only when a row shares the main pattern of an earlier row #n.
+
 ## Output
 
 Write in the user's language. Keep technical terms in English. Use these parts in this order.
@@ -129,22 +145,7 @@ Then one bullet per SRP hit and per owner scope dependency from Step 1, if any.
 
 Only if the user said to just go, or a caller is set. One bullet each.
 
-### 3. All options
-
-Always one row per option, as many rows as **Options** in Counts.
-One or two lines per row.
-Rows follow the lens order.
-Put the whole part inside `<details>` with the summary `All <Options> options`,
-and leave a blank line after the summary so the table renders.
-
-| # | Option (main pattern) | Lens | Investment | Verdict | Reason |
-|---|---|---|---|---|---|
-| 1 | Name (pattern) | conventions | Low / Mid / High | Kept / Dropped / Merged into #n | Why, tied to this project |
-
-As many rows as **Kept** in Counts are `Kept`, following the investment rule in Counts.
-Use `Merged into #n` only when a row shares the main pattern of an earlier row #n.
-
-### 4. Kept options
+### 3. Kept options
 
 Kept options only, one row each in label order.
 Put each top option's marker from Counts after its label, like `C ⭐ top 1`.
@@ -168,12 +169,14 @@ Total is the weighted sum of the option's scores by `## Weights`, out of 50.
 | (one row for each remaining criterion) | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 |
 | **Total (/50)** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** |
 
-### 5. Kept options in detail
+### 4. Kept options in detail
 
 One block per kept option, in label order.
 Every heading ends with the option's Total in parentheses, so nobody scrolls back to the scores.
 A top option (Counts) uses the full block, with its marker after the label;
 every other kept option uses the short block.
+The reader does not see the options list, so when an option's Reason cell holds `SRP debt`, `Wider scope reason`,
+or why it fills a level, repeat it in the option's Cons.
 
 Full block, for a top option:
 
@@ -207,7 +210,7 @@ Short block, for every other kept option:
 - Effort: S | M | L
 ```
 
-### 6. Recommendation
+### 5. Recommendation
 
 ```markdown
 **Recommendation:** Option <X> (<Total>/50), because <reason tied to this project>.
@@ -220,12 +223,12 @@ Short block, for every other kept option:
 
 <only if the SRP check fired: Follow-up refactors, one line per responsibility left in the target (file:line, technique); they can become tickets with `/issue-writing`>
 
-<only if no caller is set: end with section 7 below, which asks for the option and the next step in one message>
+<only if no caller is set: end with section 6 below, which asks for the option and the next step in one message>
 ```
 
-Leave out section 7 when a caller is set (`SKILL.md` Step 0).
+Leave out section 6 when a caller is set (`SKILL.md` Step 0).
 
-### 7. Handoff
+### 6. Handoff
 
 Only when run alone (no caller set, `SKILL.md` Step 0). Leave it out when a caller is set.
 

@@ -6,7 +6,7 @@ Only source for this entry path; B1-B7 are in `SKILL.md`.
 ## Detection
 
 A standalone `solution-brainstorm` sends that line when the user picks `<label> 2` in `Handoff`. After it come
-parts 4-6 of the brainstorm output (kept options, details, `Recommendation`), a `User's pick: <label>` line, then the
+parts 3-5 of the brainstorm output (kept options, details, `Recommendation`), a `User's pick: <label>` line, then the
 agreed requirements if any (starting with the line `AGREED REQUIREMENTS: requirements-interview`; keep that line).
 B2 does not brainstorm again.
 
@@ -27,7 +27,7 @@ B2 does not brainstorm again.
 
 ## B2
 
-- Keep the option (or not asked): do not call `solution-brainstorm`. Write the received parts 4-6 and the
+- Keep the option (or not asked): do not call `solution-brainstorm`. Write the received parts 3-5 and the
   `User's pick: <label>` line into `02-solution.md` (plan mode: the `## 02-solution.md` section of `PLAN_FILE`), then
   go to B3, which uses that option through its step 0.
 - Compare again: B2 runs as usual (calls `solution-brainstorm` in caller mode); drop the received parts and the old

@@ -1843,15 +1843,15 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in ("Read the requirements file", "**Assumptions**", "take the place of the Step 3 answers"):
             self.assertIn(token, caller)
         templates = (ROOT_DIR / "skills" / "solution-brainstorm" / "templates.md").read_text(encoding="utf-8")
-        self.assertIn("Leave out section 7 when a caller is set", templates)
+        self.assertIn("Leave out section 6 when a caller is set", templates)
         self.assertIn("or a caller is set", templates.split("### 2. Assumptions", 1)[1].split("### 3.", 1)[0])
 
     def test_solution_brainstorm_ends_with_a_four_step_handoff_block(self):
-        """Verify a standalone run ends with section 7: four steps, step 3 hidden when agreed, one starred step, caller mode without it."""
+        """Verify a standalone run ends with section 6: four steps, step 3 hidden when agreed, one starred step, caller mode without it."""
         templates = read("skills", "solution-brainstorm", "templates.md")
-        part7 = templates.split("\n### 7. Handoff\n", 1)[1]
-        self.assertLess(templates.index("### 6. Recommendation"), templates.index("### 7. Handoff"))
-        block = re.search(r"```markdown\n(.*?)```", part7, flags=re.DOTALL).group(1)
+        handoff_part = templates.split("\n### 6. Handoff\n", 1)[1]
+        self.assertLess(templates.index("### 5. Recommendation"), templates.index("### 6. Handoff"))
+        block = re.search(r"```markdown\n(.*?)```", handoff_part, flags=re.DOTALL).group(1)
         self.assertEqual(re.findall(r"^- `(\d)`: ", block, flags=re.MULTILINE), ["1", "2", "3", "4"])
         flat_block = flat(block)
         for token in (
@@ -1864,7 +1864,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(block=token):
                 self.assertIn(token, flat_block)
-        rules = flat(part7)
+        rules = flat(handoff_part)
         for token in (
             "Only when run alone (no caller set",
             "Leave it out when a caller is set",
@@ -1879,10 +1879,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(rule=token):
                 self.assertIn(token, rules)
-        part6 = templates.split("### 6. Recommendation", 1)[1].split("### 7.", 1)[0]
-        self.assertIn("end with section 7 below", part6)
+        recommendation_part = templates.split("### 5. Recommendation", 1)[1].split("### 6.", 1)[0]
+        self.assertIn("end with section 6 below", recommendation_part)
         self.assertNotIn("Which option do you choose?", templates)
-        self.assertIn("Leave out section 7 when a caller is set", part6)
+        self.assertIn("Leave out section 6 when a caller is set", recommendation_part)
 
     def test_solution_brainstorm_auto_decide_margin_is_single_source(self):
         """Verify the auto-decide margin lives only in Counts and caller mode reports the top two Totals."""
@@ -1897,7 +1897,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "the top option beats the second option by at least this many points of Total",
         ):
             self.assertIn(token, counts_flat)
-        recommendation = flat(templates.split("### 6. Recommendation", 1)[1])
+        recommendation = flat(templates.split("### 5. Recommendation", 1)[1])
         self.assertIn(
             "<only if a caller is set (`SKILL.md` Step 0): one line "
             "`Top 2: <X> <Total>/50, <Y> <Total>/50`",
@@ -1953,7 +1953,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             self.assertIn(phrase, readme)
             self.assertNotIn(phrase, description)
 
-        scores = templates.split("### 4.", 1)[1].split("### 5.", 1)[0]
+        scores = templates.split("### 3.", 1)[1].split("### 4.", 1)[0]
         header = next(line for line in scores.splitlines() if line.startswith("| Criterion"))
         self.assertEqual(header.strip("|").count("|"), kept)
 
@@ -1966,9 +1966,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         templates = (ROOT_DIR / "skills" / "solution-brainstorm" / "templates.md").read_text(encoding="utf-8")
         counts = templates.split("## Counts", 1)[1].split("## Criteria", 1)[0]
         output = templates.split("## Output", 1)[1]
-        kept_part = output.split("### 4.", 1)[1].split("### 5.", 1)[0]
-        detail_part = output.split("### 5.", 1)[1].split("### 6.", 1)[0]
-        recommendation = output.split("### 6.", 1)[1]
+        kept_part = output.split("### 3.", 1)[1].split("### 4.", 1)[0]
+        detail_part = output.split("### 4.", 1)[1].split("### 5.", 1)[0]
+        recommendation = output.split("### 5.", 1)[1]
 
         self.assertIn("`⭐ top 1`", counts)
         self.assertIn("on a tie, use the tie rule in `## Weights`", counts)
@@ -1993,6 +1993,33 @@ class TestVerifyIntegrity(unittest.TestCase):
             self.assertNotIn(field, short_block)
 
         self.assertIn("**Recommendation:** Option <X> (<Total>/50)", recommendation)
+
+    def test_solution_brainstorm_does_not_print_the_options_list(self):
+        """Verify the full options list is a working note outside the output, and nothing the reader needs is lost with it."""
+        templates = read("skills", "solution-brainstorm", "templates.md")
+        output = templates.split("\n## Output\n", 1)[1]
+        self.assertEqual(
+            re.findall(r"(?m)^### (\d)\. (.+)$", output),
+            [("1", "Context"), ("2", "Assumptions"), ("3", "Kept options"), ("4", "Kept options in detail"),
+             ("5", "Recommendation"), ("6", "Handoff")],
+        )
+        for gone in ("All <Options> options", "| Verdict |", "Merged into #n", "Dropped"):
+            with self.subTest(gone=gone):
+                self.assertNotIn(gone, output)
+        options_list = flat(templates.split("\n## Options list\n", 1)[1].split("\n## ", 1)[0])
+        for token in (
+            "Working notes for Steps 4 and 5",
+            "Never print this list or the option cards",
+            "Always one row per option",
+            "| Verdict |",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, options_list)
+        details = flat(output.split("### 4.", 1)[1].split("### 5.", 1)[0])
+        self.assertIn("repeat it in the option's Cons", details)
+        diverge = flat(read("skills", "solution-brainstorm", "SKILL.md").split("### Step 4.", 1)[1].split("### Step 5.", 1)[0])
+        self.assertIn("Merge the cards into the options list (`## Options list` in `templates.md`)", diverge)
+        self.assertIn("The cards and the list are working notes: do not print them", diverge)
 
     def test_solution_brainstorm_weighted_rubric(self):
         """Verify the Total weights Extensibility, Performance, and Maintainability double, ties favor fast then durable options, and copied anti-patterns are capped."""
@@ -2781,7 +2808,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("`AGREED REQUIREMENTS: requirements-interview`", flat(interview_text()))
 
     def test_solution_brainstorm_step_six_acts_on_the_handoff_answer(self):
-        """Verify Step 6 ends with section 7, acts on each valid answer in the same turn, and sends the marker the route reads."""
+        """Verify Step 6 ends with section 6, acts on each valid answer in the same turn, and sends the marker the route reads."""
         skill = read("skills", "solution-brainstorm", "SKILL.md")
         head = flat(skill.split("## Source priority", 1)[0])
         self.assertIn("Read-only until the user picks a next step in Step 6", head)
@@ -2789,15 +2816,15 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("do neither on your own", skill)
         step6 = flat(skill.split("### Step 6.", 1)[1])
         for token in (
-            "End with the recommendation and section 7 of `templates.md`",
-            "When a caller is set (Step 0), leave out section 7",
+            "End with the recommendation and section 6 of `templates.md`",
+            "When a caller is set (Step 0), leave out section 6",
             "Act on a valid answer in the same turn, without asking again",
             "`yes`: the recommended option plus the step marked ⭐",
             "`<label> 1`: implement that option by `direct-implement.md`",
             "`comment-policy.md`",
             "`<label> 2`: call `workflow:feature-workflow`",
             "The first line of the args is `CHOSEN SOLUTION: solution-brainstorm`",
-            "parts 4-6 of this output, the line `User's pick: <label>`",
+            "parts 3-5 of this output, the line `User's pick: <label>`",
             "starting again with the line `AGREED REQUIREMENTS: requirements-interview`",
             "`<label> 3`: call `workflow:requirements-interview` with the task and that option as context",
             "`4` or a free answer: ask what to change, then run again from Step 3",
@@ -2855,7 +2882,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in (
             marker,
             "Only source for this entry path",
-            "parts 4-6 of the brainstorm output",
+            "parts 3-5 of the brainstorm output",
             "a `User's pick: <label>` line",
             "agreed requirements if any",
             "keep that line",
@@ -2863,7 +2890,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "B1 runs the full interview as usual",
             "ask exactly one question, \"keep option `<label>` (`1`) or compare again in B2 (`2`)\"",
             "Without corrections, do not ask",
-            "do not call `solution-brainstorm`. Write the received parts 4-6 and the `User's pick: <label>` line into `02-solution.md`",
+            "do not call `solution-brainstorm`. Write the received parts 3-5 and the `User's pick: <label>` line into `02-solution.md`",
             "B3, which uses that option through its step 0",
             "Compare again: B2 runs as usual",
         ):
@@ -3109,7 +3136,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         kept = "the user's language. Keep `Q1`, `T1`, `(a)`, `Low`/`Mid`/`High`, `yes`, the symbols, and skill names."
         questions = flat(read("skills", "requirements-interview", "questions.md"))
         self.assertIn(f"Write the question cards, the column headers, the answer syntax line, and the `Handoff` block in {kept}", questions)
-        handoff = flat(read("skills", "solution-brainstorm", "templates.md").split("\n### 7. Handoff\n", 1)[1])
+        handoff = flat(read("skills", "solution-brainstorm", "templates.md").split("\n### 6. Handoff\n", 1)[1])
         self.assertIn(f"Write this block in {kept}", handoff)
 
     def test_fw_agents_write_in_the_requirements_language(self):
