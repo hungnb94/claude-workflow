@@ -136,11 +136,11 @@ If an input is missing, say what is missing and stop.
    - Exit 124: the 5 minutes are over and the run is already ended. Report `batch check timed out`; do not rerun.
    - A red test or error line in `BASELINE_RED` (error lines compare without line numbers; the same line more often
      than on the list is new): report it, never fix it. Only such red: the check counts as green.
-   - Other red caused by this branch: fix it as under `KIND: verify` in substep 3 of step 3, in new `fix` commits, then run
-     the check again. At most 2 fix rounds; still red: report it and keep every commit.
-   - An existing test (present at `STORY_BASE`) that needs a new expectation: do not edit it unless substep 2 of step 3 allows
-     it. Not allowed: report `failed existing test needs a new expectation: <test>; history: ...` with the history as in
-     substep 2 of step 3.
+   - Other red caused by this branch: fix it as under `KIND: verify` in substep 3 of step 3, in new `fix` commits, then
+     run the check again. At most 2 fix rounds; still red: report it and keep every commit.
+   - An existing test (present at `STORY_BASE`) that needs a new expectation: do not edit it unless substep 2 of step 3
+     allows it. Not allowed: report `failed existing test needs a new expectation: <test>; history: ...` with the
+     history as in substep 2 of step 3.
 </steps>
 
 <constraints>
@@ -171,9 +171,10 @@ error lines, never the whole log.
 5. `Improvements`: per item editing an existing file (pure config excepted), one line `<#> <kind>: <description>` or
    `<#> no improvement: <reason>`; if no such item, the single line `Improvements: none`.
 6. Batch check: `Batch check: <green | red | not run: <reason>> | <s>s | fix rounds: <0-2> | <fix hashes or none>`, or
-   `batch check timed out | <s>s | fix rounds: <0-2> | <fix hashes or none>`. Then `Red before the story: <tests or error lines>` if
-   any, each `failed existing test needs a new expectation: <test>; history: ...` line of step 4, and per command still
-   red the command, exit code and at most 20 error lines.
+   `batch check timed out | <s>s | fix rounds: <0-2> | <fix hashes or none>`. Then
+   `Red before the story: <tests or error lines>` if any, each
+   `failed existing test needs a new expectation: <test>; history: ...` line of step 4, and per command still red the
+   command, exit code and at most 20 error lines.
 </output>
 
 ## Return
