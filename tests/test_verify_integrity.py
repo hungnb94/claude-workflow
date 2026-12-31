@@ -1642,6 +1642,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(needle=needle):
                 self.assertIn(needle, plan_mode)
         self.assertLess(plan_mode.index("`ExitPlanMode`"), plan_mode.index("go to B4"))
+        self.assertIn("Also write `DIR/baseline.md` with `Baseline: skipped: plan mode`", plan_mode)
         self.assertIn("`PLAN_FILE: <path>`", flat(read("skills", "requirements-interview", "SKILL.md")))
         self.assertIn("`RETURN: text`", flat(read("agents", "fw-3-plan.md")))
         self.assertIn("plan mode", flat(section(read("skills", "feature-workflow", "resume.md"), "## Resume")))
@@ -4281,6 +4282,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             for token in tokens:
                 with self.subTest(part=part, token=token):
                     self.assertIn(token, flat(parts[part]))
+        b4_start = flat(read("skills", "feature-workflow", "b4-code.md")).split(" 4. A baseline still running:", 1)[1]
+        self.assertTrue(b4_start.startswith(" end it per `## Stop` of `${CLAUDE_SKILL_DIR}/baseline.md` before anything else in this step."))
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("baseline.md"), "skills/feature-workflow/baseline.md")
         self.assertIn("(skills/feature-workflow/baseline.md)", read("README.md"))
 

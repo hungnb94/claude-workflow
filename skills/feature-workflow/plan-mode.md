@@ -49,7 +49,8 @@ needs the user's approval.
 
 Plan mode is off. Write the three sections to `DIR/01-requirements.md`, `DIR/02-solution.md`, `DIR/03-plan.md`,
 content verbatim without the section headings. From here `DIR` is the source of truth; do not reread
-`PLAN_FILE`. Then go to B4 as usual.
+`PLAN_FILE`. Also write `DIR/baseline.md` with `Baseline: skipped: plan mode` (`${CLAUDE_SKILL_DIR}/baseline.md`).
+Then go to B4 as usual.
 
 ## Interrupted in plan mode
 

@@ -6,8 +6,9 @@ Read by `/feature-workflow` when entering B4.
    `Step table`.
 2. If the plan contradicts the real code, stop and tell the user; do not edit `Step table` yourself.
 3. `DESIGN` = `03-plan.md` with heading `## Design`.
-4. On the default branch or a detached HEAD, `git switch -c feature/<SLUG>`. Start the background device boot now if
-   [`b4-device-boot.md`](b4-device-boot.md) (same folder, `${CLAUDE_SKILL_DIR}/b4-device-boot.md`) allows it.
+4. A baseline still running: end it per `## Stop` of `${CLAUDE_SKILL_DIR}/baseline.md` before anything else in this
+   step. On the default branch or a detached HEAD, `git switch -c feature/<SLUG>`. Start the background device boot now
+   if [`b4-device-boot.md`](b4-device-boot.md) (same folder, `${CLAUDE_SKILL_DIR}/b4-device-boot.md`) allows it.
    Before the first commit, write `04-implementation.md` (no status line yet): option, branch,
    `BASE` = `git rev-parse HEAD`, and copy `Batches`, `Step table` and `Follow-up work` from `03-plan.md` as is.
    Redoing B4 keeps an existing `BASE`, so the review still sees the earlier commits.
