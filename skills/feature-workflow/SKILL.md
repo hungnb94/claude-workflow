@@ -238,10 +238,10 @@ Follow [`b6-review.md`](b6-review.md) (`${CLAUDE_SKILL_DIR}/b6-review.md`) when 
 evidence (or `missing evidence`), `Fix type` and status: fixed (which commit), `failed` (reason) or `not fixed`
 (reason); column `#` keeps the reviewer's `#` (also the number in `STEP`). Section `## Rejected findings` (the fix
 agent's `not fixed` lines); a `Fix base: <hash>` line when there are fix commits; `## Red commands` when B5 had one;
-`## Improvements`; `## Follow-up work`; `## Verify after fixes` (runs and fix rounds). Write `Status: done` when there
-is no fix commit (`HEAD` equals `Fix base`, or no `Fix base`) and the latest run of `05-verify.md` has no red command,
-or when the latest run in `## Verify after fixes` has no red command. With a row in `## Red commands`, the
-`Second review:` line of step 5 (`${CLAUDE_SKILL_DIR}/b6-review.md`) must be there too.
+`## Improvements`; `## Follow-up work`; `## Batch checks`; `## Verify after fixes` (runs and fix rounds). Write
+`Status: done` when there is no fix commit (`HEAD` equals `Fix base`, or no `Fix base`) and the latest run of
+`05-verify.md` has no red command, or when the latest run in `## Verify after fixes` has no red command. With a row in
+`## Red commands`, the `Second review:` line of step 5 (`${CLAUDE_SKILL_DIR}/b6-review.md`) must be there too.
 
 ## B7. Evidence
 

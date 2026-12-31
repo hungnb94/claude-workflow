@@ -3267,6 +3267,8 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, record)
         out = flat(section(read("skills", "feature-workflow", "SKILL.md"), f"## {STEPS['code']}. Code"))
         self.assertIn("`## Batch checks`", out)
+        review_out = flat(section(read("skills", "feature-workflow", "SKILL.md"), f"## {STEPS['review']}. Review and fix"))
+        self.assertIn("`## Batch checks`", review_out)
         self.assertIn("The batch check line stays there too", flat(read("skills", "feature-workflow", "coordinator.md")))
 
     def test_feature_workflow_b4_and_resume_carry_no_diff_fix_batch_or_limit(self):
@@ -3450,8 +3452,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in (
             "follow `## Touched legacy code` of `legacy-refactoring/SKILL.md` (`LEGACY_RULES`; if missing, Glob `**/legacy-refactoring/SKILL.md`)",
             "characterization tests for the touched part first",
-            "refactor that part as its own `refactor` commit (through steps 3 and 4) before the item's feature commit",
-            "the item's output line records `<refactor-hash>+<hash>` (step 4)",
+            "refactor that part as its own `refactor` commit (through substeps 3 and 4) before the item's feature commit",
+            "the item's output line records `<refactor-hash>+<hash>` (substep 4)",
             "The same off-standard pattern in untouched files is not migrated; record it in `Follow-up work` with the file list",
         ):
             with self.subTest(token=token):

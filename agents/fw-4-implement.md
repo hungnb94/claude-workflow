@@ -68,8 +68,8 @@ If an input is missing, say what is missing and stop.
       Item changing off-standard or mixed-responsibility code: follow `## Touched legacy code` of
       `legacy-refactoring/SKILL.md` (`LEGACY_RULES`; if missing, Glob `**/legacy-refactoring/SKILL.md`):
       characterization tests for the touched part first, then refactor that part as its own `refactor` commit
-      (through steps 3 and 4) before the item's feature commit; the item's output line records
-      `<refactor-hash>+<hash>` (step 4). Item editing an existing file: follow `## Boy Scout` of
+      (through substeps 3 and 4) before the item's feature commit; the item's output line records
+      `<refactor-hash>+<hash>` (substep 4). Item editing an existing file: follow `## Boy Scout` of
       `legacy-refactoring/SKILL.md`: improve one spot within the item's scope as its own `refactor` commit in the
       same way, or record why none. The same off-standard pattern in untouched files is
       not migrated; record it in `Follow-up work` with the file list.
