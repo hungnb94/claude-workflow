@@ -367,7 +367,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("`Explore`", table)
         self.assertIn("`git status --porcelain`", flat(section(read("skills", "feature-workflow", "SKILL.md"), vi.COORDINATOR_HEADING)))
         coordinator = flat(section(read("skills", "feature-workflow", "SKILL.md"), vi.COORDINATOR_HEADING))
-        for token in ("Exception for B1 only", "`platforms.md`", "no reading limit", "file:line", "`01-requirements.md` as soon as it finds it", "B2-B7 keep the `Forbidden` line"):
+        for token in ("Exception for B1 only", "`platforms.md`", "no reading limit", "file:line", "`01-requirements.md` as soon as it finds it", "B2-B7 keep the `Forbidden` line",
+                      "Exception for the baseline only", "starts, ends and reads the one background run",
+                      "`${CLAUDE_SKILL_DIR}/baseline.md`", "stopping an agent does not end the commands it started"):
             with self.subTest(token=token):
                 self.assertIn(token, coordinator)
 
@@ -717,7 +719,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, constraints)
 
         output = " ".join(agent.split("<output>", 1)[1].split())
-        for token in ("`Result: green`", "`Result: red`", "`Result: error <one-line reason>`", "`HEAD`", "`<command> | <exit code> | <summary line>`", "at most 20 error lines", "`no check commands`", "`Comment check: <exit code> | <total line>`", "the first 30 hits at most, each copying its `<file>:<line>: ...` line and its `hint:` line"):
+        for token in ("`Result: green`", "`Result: red`", "`Result: error <one-line reason>`", "`HEAD`", "`<command> | <exit code> | <summary line>`", "`Failed tests: <every failed test name, or unknown>`", "at most 20 error lines", "`no check commands`", "For a command that names no test (lint, validate), `Failed tests` lists every error line instead, however many, or is `unknown` when you cannot list them all", "`Comment check: <exit code> | <total line>`", "the first 30 hits at most, each copying its `<file>:<line>: ...` line and its `hint:` line"):
             with self.subTest(token=token):
                 self.assertIn(token, output)
 
@@ -1125,7 +1127,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Touched code that cannot enter the test harness: do not ask the user",
             "`In-place fix agreed` line covering it: make the minimal in-place fix and record debt per `legacy-refactoring/SKILL.md`;",
             "an `Auto-decided by brainstorm` line covering it: do exactly that line's option in `DESIGN`;",
-            "neither: do not commit the item, restore as in step 5 and record `<#> failed cannot enter the test harness: <file or area>`, for the main session to handle per `## Blocker decisions` of `feature-workflow/blocker-decision.md`",
+            "neither: do not commit the item, restore as in substep 5 and record `<#> failed cannot enter the test harness: <file or area>`, for the main session to handle per `## Blocker decisions` of `feature-workflow/blocker-decision.md`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, code)
@@ -1640,6 +1642,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(needle=needle):
                 self.assertIn(needle, plan_mode)
         self.assertLess(plan_mode.index("`ExitPlanMode`"), plan_mode.index("go to B4"))
+        self.assertIn("Also write `DIR/baseline.md` with `Baseline: skipped: plan mode`", plan_mode)
         self.assertIn("`PLAN_FILE: <path>`", flat(read("skills", "requirements-interview", "SKILL.md")))
         self.assertIn("`RETURN: text`", flat(read("agents", "fw-3-plan.md")))
         self.assertIn("plan mode", flat(section(read("skills", "feature-workflow", "resume.md"), "## Resume")))
@@ -2294,9 +2297,14 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("Done evidence", body)
         self.assertEqual(body.count("\n## Fix loop\n"), 1)
         fix_loop = body.split("\n## Fix loop\n", 1)[1].split("\n## ", 1)[0]
-        for token in ("hold only after a fresh run", f"`{TICKET['verify']}`", f"{STEPS['evidence']} has no fix loop", "should pass", "Lint", f"{STEPS['code']} and {STEPS['review']} finding fixes run no tests", "the code agent runs only the red test files", f"`{AGENTS['review']}` reviews statically"):
+        for token in ("hold only after a fresh run", f"`{TICKET['verify']}`", f"{STEPS['evidence']} has no fix loop", "should pass", "Lint", f"{STEPS['code']} and {STEPS['review']} finding fixes run only the `Batch check`, after the last item", "the code agent runs only the red test files", f"`{AGENTS['review']}` reviews statically"):
             with self.subTest(token=token):
                 self.assertIn(token, fix_loop)
+        review = flat(body.split(f"\n## {STEPS['review']}. Review and fix\n", 1)[1].split("\n## ", 1)[0])
+        for token in ("runs the `Batch check` once after the last one", f"Copy its lines into `## Batch checks` of `{TICKET['review']}`",
+                      "red or timed out: go on to step 4, no Opus handover"):
+            with self.subTest(review=token):
+                self.assertIn(token, review)
         verify = body.split(f"\n## {STEPS['verify']}. Verify\n", 1)[1].split("\n## ", 1)[0]
         for token in ("`Build and test commands`", "`no check commands`", "exit code", "`HEAD`"):
             with self.subTest(token=token):
@@ -3077,8 +3085,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("`failed <reason>`", b4)
         self.assertIn("adds no row to `Step table`", b4)
         self.assertNotIn("CHECKS", spawn)
-        self.assertIn(f"runs no test,\n   build or lint (tests it wrote first run in {STEPS['verify']})", spawn)
-        self.assertIn("A commit may hold red tests until", spawn)
+        self.assertIn("runs no test,\n   build or lint per row, and commits the row itself", spawn)
+        self.assertIn(f"A commit may hold\n   red tests until the `Batch check` after the last row, {STEPS['verify']} or the `Fix loop` fixes them", spawn)
         self.assertIn("- `STORY_BASE`: `BASE` in `04-implementation.md`.", spawn)
         self.assertNotIn("red then green", spawn)
 
@@ -3162,6 +3170,23 @@ class TestVerifyIntegrity(unittest.TestCase):
             move_old,
         )
 
+    def test_resume_covers_a_cut_baseline_a_cut_batch_check_and_an_old_ticket(self):
+        """Verify resume.md records or ends a cut baseline without restarting it, leaves a cut batch check to Verify, and runs an older ticket without either."""
+        resume = flat(section(read("skills", "feature-workflow", "resume.md"), "## Resume"))
+        item = resume.split(" 3c. ", 1)[1].split(" 4. ", 1)[0]
+        for token in (
+            "`DIR/baseline.md` says `Baseline: running`: its log has an `exit` line for every command: record the result",
+            "else follow `## Stop` of `${CLAUDE_SKILL_DIR}/baseline.md`, which records it as unfinished",
+            "Never start one here, except that finishing B1 starts it as usual",
+            f"A batch without batch check lines in `{TICKET['implementation']}` was cut: do not rerun its check, {STEPS['verify']} covers it",
+            "list commits of no row under `## Batch checks`",
+            "A batch whose recorded check is red with no `C<n>` line under it, and a later row `todo`: its handover was cut",
+            "do it first, per step 6 of B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`)",
+            "A ticket of an older version has no `baseline.md` and no `Batch check` line: go on without either",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, item)
+
     def test_applied_standards_heading_is_always_written(self):
         """Verify both writers of 01-requirements.md always add the Applied standards heading that the old-run check looks for."""
         output = flat(interview_parts()[1])
@@ -3217,13 +3242,34 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, record)
         final_check = flat(b3.split("\n7. ", 1)[1].split("**Out:**", 1)[0])
         self.assertIn(f"Every row `done`: write `Status: done`.", final_check)
-        self.assertIn(f"Tests are written but not yet run: the code agent runs no test, build or lint; they first run in {STEPS['verify']}", final_check)
+        self.assertIn(f"Only the tests of the `Batch check` have run by now; the full build and tests first run in {STEPS['verify']}", final_check)
         for gone in ("new batch", "fix batch", "`STORY_BASE`", "diff-check", "CHECKS"):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, final_check)
         out = b3.split("**Out:**", 1)[1]
         self.assertIn("the `Batches` line", out)
         self.assertNotIn("evidence", out)
+
+    def test_feature_workflow_hands_a_red_batch_check_to_opus_once(self):
+        """Verify B4 records each batch check, hands a red one to a new implementer once before a later batch, and otherwise goes on to Verify."""
+        b4 = section(read("skills", "feature-workflow", "b4-code.md"), f"## {STEPS['code']}. Code")
+        record = flat(b4.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
+        for token in (
+            f"Copy the agent's batch check lines into section `## Batch checks` of `{TICKET['implementation']}`, under the batch number",
+            f"Red, and a later batch has a `todo` row: before that batch, spawn one new `{AGENTS['implement']}` with the inputs of step 5",
+            "`STEP` = first line `KIND: verify`, then each red command as `C1`, `C2` with exit code and error lines",
+            "It counts as a `failed` item for `Retry on Opus`",
+            "Whatever it returns, go on to the next batch; there is no second handover",
+            f"Red on the last batch, or `batch check timed out`: go on; {STEPS['verify']} covers it",
+            "`failed existing test needs a new expectation: <test>`: follow `## Blocker decisions` of `blocker-decision.md` first",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, record)
+        out = flat(section(read("skills", "feature-workflow", "SKILL.md"), f"## {STEPS['code']}. Code"))
+        self.assertIn("`## Batch checks`", out)
+        review_out = flat(section(read("skills", "feature-workflow", "SKILL.md"), f"## {STEPS['review']}. Review and fix"))
+        self.assertIn("`## Batch checks`", review_out)
+        self.assertIn("The batch check line stays there too", flat(read("skills", "feature-workflow", "coordinator.md")))
 
     def test_feature_workflow_b4_and_resume_carry_no_diff_fix_batch_or_limit(self):
         """Verify B4 no longer writes diff-fix batches and resume carries no diff-fix fix limit (#151)."""
@@ -3406,8 +3452,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in (
             "follow `## Touched legacy code` of `legacy-refactoring/SKILL.md` (`LEGACY_RULES`; if missing, Glob `**/legacy-refactoring/SKILL.md`)",
             "characterization tests for the touched part first",
-            "refactor that part as its own `refactor` commit (through steps 3 and 4) before the item's feature commit",
-            "the item's output line records `<refactor-hash>+<hash>` (step 4)",
+            "refactor that part as its own `refactor` commit (through substeps 3 and 4) before the item's feature commit",
+            "the item's output line records `<refactor-hash>+<hash>` (substep 4)",
             "The same off-standard pattern in untouched files is not migrated; record it in `Follow-up work` with the file list",
         ):
             with self.subTest(token=token):
@@ -3417,7 +3463,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("same folder as `COMMENT_POLICY`", implementer)
         per_item = steps.split("\n3. ", 1)[1]
         commit = " ".join(per_item.split("\n   4. ", 1)[1].split("\n   5. ", 1)[0].split())
-        self.assertIn("an item with its own `refactor` commit in step 2 has `<hash>` = `<refactor-hash>+<hash>`", commit)
+        self.assertIn("an item with its own `refactor` commit in substep 2 has `<hash>` = `<refactor-hash>+<hash>`", commit)
         self.assertIn("with no second line", commit)
         failed = " ".join(per_item.split("\n   5. ", 1)[1].split())
         self.assertIn("Keep the item's committed `refactor` commit, do not revert it", failed)
@@ -3585,10 +3631,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         baseline = steps.split("\n2. ", 1)[1].split("\n3. ", 1)[0]
         self.assertNotIn("run", baseline.lower())
         code = " ".join(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0].split())
-        self.assertIn("write the test first, then the code, the test in the item's commit; run no test (step 3)", code)
+        self.assertIn("write the test first, then the code, the test in the item's commit; run no test (substep 3)", code)
         run = " ".join(steps.split("\n   3. ", 1)[1].split("\n   4. ", 1)[0].split())
         for token in (
-            "`KIND: step table` and `KIND: findings`: run no test, build or lint, not even the item's test file; tests first run at Verify",
+            "`KIND: step table` and `KIND: findings`: run no test, build or lint, not even the item's test file; tests first run in step 4",
             "`no item test: <reason>`, for every `KIND`",
             "`KIND: verify`: run only the test files the error lines point to",
             "green is exit 0 on their own",
@@ -3600,9 +3646,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(run.index("`KIND: step table`"), run.index("`KIND: verify`"))
         commit = " ".join(steps.split("\n   4. ", 1)[1].split("\n   5. ", 1)[0].split())
         for token in (
-            "Make one commit for the item (`KIND: verify` with a red test file: once it is green at step 3)",
+            "Make one commit for the item (`KIND: verify` with a red test file: once it is green at substep 3)",
             "A commit may contain unrun tests; later fixes are always new commits",
-            "A repo pre-commit hook blocking the commit: do step 5 with reason `pre-commit: <error line>`",
+            "A repo pre-commit hook blocking the commit: do substep 5 with reason `pre-commit: <error line>`",
             "no `--no-verify`",
         ):
             with self.subTest(token=token):
@@ -3617,12 +3663,14 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, output)
-        self.assertIn("running only the compile check and a failed check's red test files", vi.parse_frontmatter(implementer)["description"])
+        self.assertIn("running only the compile check, a batch check and a failed check's red test files", vi.parse_frontmatter(implementer)["description"])
 
     def test_implementer_runs_the_compile_check_before_each_commit(self):
         """Verify B1 records one fast compile check, the implementer runs it before each code commit in every KIND, a slow or unavailable one cannot stall the batch, and Verify does not repeat it."""
         b1 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B1. Requirements"))
-        for token in ("`Compile check: <command>`", "without running tests, linting or packaging", "or `Compile check: none`"):
+        for token in ("`Compile check: <command>`", "without running tests, linting or packaging", "or `Compile check: none`",
+                      "a `Batch check:` line with at most two commands, each in backticks", "with `<item tests>` where they go",
+                      "and its fast lint; or `Batch check: none`", "B5 skips this line too"):
             with self.subTest(b1=token):
                 self.assertIn(token, b1)
         steps = section_of_tag(read("agents", f"{AGENTS['implement']}.md"), "steps")
@@ -3638,12 +3686,55 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(implement=token):
                 self.assertIn(token, run)
         b4 = flat(read("skills", "feature-workflow", "b4-code.md"))
-        self.assertIn("Two exceptions: the `Compile check`", b4)
-        self.assertIn("except its `Compile check` line", flat(read("skills", "feature-workflow", "b5-verify.md")))
-        self.assertIn("The `Compile check` and `Measure command` exceptions are in `b4-code.md`",
+        self.assertIn("Three exceptions: the `Compile check`", b4)
+        self.assertIn("except its `Compile check` and `Batch check` lines", flat(read("skills", "feature-workflow", "b5-verify.md")))
+        self.assertIn("The `Compile check`, `Measure command` and `Batch check` exceptions are in `b4-code.md`",
                       flat(read("skills", "feature-workflow", "story-size.md")))
         b4_readme = flat(read("README.md")).split("**B4 Code**", 1)[1].split("**B5 Verify**", 1)[0]
         self.assertIn("`Compile check`", b4_readme)
+
+    def test_implementer_runs_one_batch_check_after_the_last_item(self):
+        """Verify the implementer runs the Batch check once after the last item through run-commands.sh with a 300 s limit, fixes at most 2 rounds, leaves baseline red tests alone, and reports it."""
+        implementer = read("agents", f"{AGENTS['implement']}.md")
+        inputs = flat(section_of_tag(implementer, "inputs"))
+        for token in ("`RUN_COMMANDS`: absolute path to `run-commands.sh`", "`BASELINE_RED`: the tests and error lines already red before the story, one `<command> | <test or error line>` per line, or `none`",
+                      "or a command a batch check left red"):
+            with self.subTest(inputs=token):
+                self.assertIn(token, inputs)
+        check = flat(section_of_tag(implementer, "steps").split("\n4. After the last item", 1)[1])
+        for token in (
+            "when `STEP` has a `KIND: step table` or `KIND: findings` block",
+            "once from the repo root, with the Bash `timeout` at 360000",
+            "`bash <RUN_COMMANDS> 300 '<command>' '<command>'`",
+            "Replace `<item tests>` with the test files this list wrote or changed",
+            "no such file: leave that command out",
+            "No such line, `none`, no commit made, or a list that stopped early: run nothing",
+            "Report `batch check timed out`; do not rerun",
+            "A red test or error line in `BASELINE_RED` (error lines compare without line numbers; the same line more often than on the list is new): report it, never fix it",
+            "in new `fix` commits, then run the check again. At most 2 fix rounds; still red: report it and keep every commit",
+            "that needs a new expectation: do not edit it unless substep 2 of step 3 allows it. Not allowed: report",
+            "`failed existing test needs a new expectation: <test>; history: ...`",
+        ):
+            with self.subTest(check=token):
+                self.assertIn(token, check)
+        output = flat(section_of_tag(implementer, "output"))
+        for token in (
+            "not counting item 6",
+            "`Batch check: <green | red | not run: <reason>> | <s>s | fix rounds: <0-2> | <fix hashes or none>`",
+            "`batch check timed out | <s>s | fix rounds: <0-2> | <fix hashes or none>`",
+            "`Red before the story: <tests or error lines>`",
+            "each `failed existing test needs a new expectation: <test>; history: ...` line of step 4",
+            "with each `failed existing test needs a new expectation` line of item 6",
+            "at most 20 error lines",
+            "and the batch check line",
+        ):
+            with self.subTest(output=token):
+                self.assertIn(token, flat(implementer.split("<output>", 1)[1]))
+        self.assertIn("At most 45 lines", output)
+        spawn = flat(read("skills", "feature-workflow", "b4-code.md"))
+        self.assertIn("`RUN_COMMANDS`: `${CLAUDE_SKILL_DIR}/run-commands.sh`", spawn)
+        self.assertIn("lines under `## Red before the story` of `DIR/baseline.md` that are not `fix asked`; no such file or line: `none`", spawn)
+        self.assertIn("and the `Batch check`, once after the last row", spawn)
 
     def test_implementer_may_fix_tests_the_story_added(self):
         """Verify a failed check may fix a test added after STORY_BASE only to match BASE behaviour or the AC, while a test that existed at STORY_BASE keeps the blocker flow."""
@@ -3728,7 +3819,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         spawn = next(item for item in re.split(r"\n\d\. ", verify_step) if "CHECKS" in item)
         self.assertIn(f"new `{AGENTS['verify']}`", spawn)
         self.assertIn("Pass `REQUIREMENTS`", spawn)
-        self.assertIn("Build and tests run only in this step", " ".join(verify_step.split()))
+        self.assertIn("The full build and tests run only in this step", " ".join(verify_step.split()))
         for skill in sorted((ROOT_DIR / "skills").glob("*/*.md")):
             if skill.parent.name == "feature-workflow":
                 continue
@@ -4073,7 +4164,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(body.count("`## Final evidence`") + read("skills", "feature-workflow", "resume.md").count("`## Final evidence`"), 0)
         verify_step = " ".join(body.split(f"\n## {STEPS['verify']}. Verify\n", 1)[1].split("\n## ", 1)[0].split())
         for token in (
-            f"Build and tests run only in this step, after {STEPS['code']}: once, plus a rerun after the {STEPS['review']} fix round and each `Fix loop` round.",
+            f"The full build and tests run only in this step, after {STEPS['code']}: once, plus a rerun after the {STEPS['review']} fix round and each `Fix loop` round.",
+            "The baseline and the `Batch check` do not replace it",
+            "A red command: read it per `## Read a verify run` of `${CLAUDE_SKILL_DIR}/baseline.md`",
+            "`Failed tests` and error lines of red commands",
             f"{STEPS['code']}, steps 1-3 of {STEPS['review']} and the code agent do not run them; the verify after {STEPS['review']} fixes reuses steps 1-2",
             f"Record the run in `{TICKET['verify']}` as soon as the agent returns",
             "A red command: do not report done and spawn no fix agent here",
@@ -4082,6 +4176,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, verify_step)
+        self.assertLess(verify_step.index("A red command: read it per `## Read a verify run`"), verify_step.index("Then write `Status: done`"))
+        self.assertIn("read its red commands per `## Read a verify run` of `${CLAUDE_SKILL_DIR}/baseline.md`, then write `Status: done`",
+                      flat(read("skills", "feature-workflow", "resume.md")))
         evidence_step = " ".join(body.split(f"\n## {STEPS['evidence']}. Evidence\n", 1)[1].split("\n## ", 1)[0].split())
         for token in (
             f"Run only when the latest verify (`## Verify after fixes` of `{TICKET['review']}` if present, else `{TICKET['verify']}`) has no red command and its `HEAD` equals `git rev-parse --short HEAD`",
@@ -4122,6 +4219,16 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertNotIn(token, report)
         self.assertIn("in `## Findings` of", report)
         self.assertIn("\"Findings with missing evidence\": the `missing evidence` rows of `## Findings`", flat(report))
+        self.assertIn("The `Baseline` line of `baseline.md` with its commands and seconds, and the tests `red before the story`, apart from the red commands", flat(report))
+        reading = flat(section(read("skills", "feature-workflow", "baseline.md"), "## Read a verify run"))
+        for token in (f"`{AGENTS['verify']}` never gets the list", "compare the `Failed tests` of each red command with the list, without the `fix asked` lines",
+                      "For a command that names no test, `Failed tests` holds its error lines; compare them without their line numbers",
+                      "The same line more often than on the list is a new failure",
+                      "All of them are on the list: write `red before the story` next to the command",
+                      "treat it as having no red command, and no agent gets it to fix",
+                      "Any other failure, or `unknown`: it is a red command as usual"):
+            with self.subTest(reading=token):
+                self.assertIn(token, reading)
 
     def test_feature_workflow_fix_loop_reruns_verify_without_diff_check(self):
         """Verify each fix records HEAD first and reruns verify in a fresh agent with no diff check in between, and says which review covers the fix commits (#151)."""
@@ -4228,7 +4335,10 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify run-time.md holds the clock, rates, targets and late notice, the planner estimates the size, and the final report shows the times."""
         run_time = read("skills", "feature-workflow", "run-time.md")
         clock = flat(section(run_time, "## Clock"))
-        for token in ("`DIR/timing.md`", "`date '+%F %T'`", "Waiting does not count toward the target", "| Step | Start | End | Waiting for the user |", "Resumed run"):
+        for token in ("`DIR/timing.md`", "`date '+%F %T'`", "Waiting does not count toward the target", "| Step | Start | End | Waiting for the user |", "Resumed run",
+                      "`Baseline: <s> s, <done, unfinished or skipped>`", "`Batch check <batch or B6>: <s> s, <n> fix rounds` line per check",
+                      "The baseline runs beside the steps and never counts in the total",
+                      "A batch check lies inside the rows above, so it does not count again"):
             with self.subTest(clock=token):
                 self.assertIn(token, clock)
         estimate = section(run_time, "## Estimate")
@@ -4254,6 +4364,36 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("per `## Report` of `run-time.md`", flat(section(skill, "## Final report")))
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("run-time.md"), "skills/feature-workflow/run-time.md")
         self.assertIn("(skills/feature-workflow/run-time.md)", read("README.md"))
+
+    def test_feature_workflow_runs_a_baseline_before_coding(self):
+        """Verify B1 starts one background baseline that B4 never waits for, records it, reports red tests without stopping, and ends only its own processes."""
+        b1 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B1. Requirements"))
+        self.assertIn("Once the user has confirmed, start the baseline per `${CLAUDE_SKILL_DIR}/baseline.md` and go to B2 without waiting for it", b1)
+        baseline = read("skills", "feature-workflow", "baseline.md")
+        rules = {
+            "start": ("`Resume` never starts one", "If `DIR/baseline.log` exists, run `## Stop` first", "without the `Compile check` and `Batch check` lines", "`Baseline: skipped: plan mode`",
+                      "`Baseline: skipped: no check commands`", "`run_in_background: true`", "go on without waiting",
+                      '"<absolute path to run-commands.sh>" 0', "The script is `${CLAUDE_SKILL_DIR}/run-commands.sh`", "Edit no file of the repo and switch no branch while it runs"),
+            "record": ("`exit` lines and the failed test names", "once per occurrence", "never the whole log", "Commit: <HEAD at the start>",
+                       "| Command | Exit code | Seconds |", "tell the user at once, in one short message with their names",
+                       "Do not stop and ask nothing", "`| fix asked`"),
+            "stop": ("wait until it is gone", "`Baseline: unfinished`", "*run-commands.sh*) kill \"$pid\"",
+                     "Never use `pkill` or `killall`"),
+        }
+        parts = {
+            "start": baseline.split("\n## Start\n", 1)[1].split("\n## Record\n", 1)[0],
+            "record": baseline.split("\n## Record\n", 1)[1].split("\n## Stop\n", 1)[0],
+            "stop": baseline.split("\n## Stop\n", 1)[1].split("\n## Read a verify run\n", 1)[0],
+        }
+        for part, tokens in rules.items():
+            for token in tokens:
+                with self.subTest(part=part, token=token):
+                    self.assertIn(token, flat(parts[part]))
+        b4_start = flat(read("skills", "feature-workflow", "b4-code.md")).split(" 4. A baseline still running:", 1)[1]
+        self.assertTrue(b4_start.startswith(" end it per `## Stop` of `${CLAUDE_SKILL_DIR}/baseline.md` before anything else in this step."))
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("baseline.md"), "skills/feature-workflow/baseline.md")
+        self.assertIn("(skills/feature-workflow/baseline.md)", read("README.md"))
+        self.assertIn("Once you confirm, outside plan mode, when the repo has check commands", flat(read("README.md")))
 
     def test_review_once_tokens_are_gone_and_one_place_spawns_the_reviewer(self):
         """Verify the round-2 and old fix-review tokens are gone, and one place spawns the reviewer (#146 AC1)."""
@@ -4660,7 +4800,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in (
             "An existing test (present at `STORY_BASE`) red because of the item, whose fix changes its expectation (assertion, expected value), or changes behaviour the test checks that conflicts with the item: do not change it",
             "`git log -S '<main code or literal>'` and/or `git log -L <range>:<file>` on the tested code and the test",
-            "do not commit the item, restore and stop or continue as in step 5",
+            "do not commit the item, restore and stop or continue as in substep 5",
             "`<#> failed existing test needs a new expectation: <test>; history: <hash> <subject>, <hash> <subject>`",
             "at most 3 commits, separated by `, `",
             "`<#> failed existing test needs a new expectation: <test>; history: no related commit found`",

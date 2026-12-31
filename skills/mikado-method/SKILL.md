@@ -21,7 +21,7 @@ The output follows the user's language. Keep technical terms in English. Fixed l
 - The change is small enough to hold in your head: make it directly.
 - Only cleanup is left (formatting, renames, types): commit it on its own.
 - The new code does not touch old code, or no command can check the result.
-- You are an agent of `/feature-workflow`: its coding agent runs no tests, so the loop has no signal.
+- You are an agent of `/feature-workflow`: its coding agent runs no tests between items, so the loop has no signal.
   Use the `Mikado Method` entry of `legacy-refactoring/techniques.md` there.
 
 ## Set the goal

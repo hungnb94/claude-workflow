@@ -87,6 +87,9 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
    already agreed in a standalone `/requirements-interview` run, passed on by the brainstorm, skip the interview
    ([`agreed-requirements.md`](skills/feature-workflow/agreed-requirements.md)): B1 only adds and confirms its own
    fields.
+   Once you confirm, outside plan mode, when the repo has check commands, it runs them once in the background
+   ([`baseline.md`](skills/feature-workflow/baseline.md)) and tells you which tests were red before the story.
+   It also records a `Batch check`: the repo's command for chosen test files and its fast lint, or `none`.
    A solution already chosen in a standalone `/solution-brainstorm` run
    ([`chosen-solution.md`](skills/feature-workflow/chosen-solution.md)) keeps B1 and skips the brainstorm in B2.
 2. **B2 Solution**: runs Solution Brainstorm in caller mode and passes the story size. In caller mode it writes the
@@ -97,16 +100,21 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
    No agent reviews the plan: B6 reviews the diff against the acceptance criteria.
 4. **B4 Code**: one fresh `fw-4-implement` codes the step table test first,
    one commit per row (1 batch for a small or medium story; for a large one, 1 batch per 18 rows, rounded up, at most 3;
-   batches run one after another). It runs no test, build, or lint: the tests it writes first run in B5.
+   batches run one after another). It runs no test, build, or lint per row.
+   After the last row it runs one batch check, as B1 recorded it: the changed test files and the repo's fast lint,
+   limited to 5 minutes. It fixes its own reds in at most 2 rounds; a check still red goes once to a new agent on Opus
+   when a later batch exists. Without a recorded batch check, the tests it writes first run in B5.
    Before each code commit it runs the `Compile check` that B1 recorded, the repo's fastest compile or type check,
    so it does not check signatures and imports by reading; a slow one (over 20 seconds) runs once per batch.
    It runs only the project's benchmark, when the requirements name one and an optimization makes code harder to read
    ([`performance-policy.md`](skills/solution-brainstorm/performance-policy.md)).
    No diff check runs here: the B6 reviewer reads the whole `BASE..HEAD`.
 5. **B5 Verify**: a fresh `fw-5-verify` runs every build and test command once, at the same time as the B6 review.
-   Red commands and findings go to one `fw-4-implement` in one fix round, which reruns only the red test files;
+   Red commands and findings go to one `fw-4-implement` in one fix round, which reruns only the red test files and runs
+   the batch check after the findings;
    commands still red after it get at most 2 more fix rounds;
-   a red test that existed before the story goes through the blocker flow before its expectation changes.
+   a red test that existed before the story goes through the blocker flow before its expectation changes;
+   one the baseline already found red is reported as `red before the story` and not sent to a fix round.
    It also runs `comment-check.sh` once per run; its hits go to `05-verify.md` and the final report
    but never turn B5 red.
 6. **B6 Review + fix**: a blind `fw-6-review` checks the diff, taking the added comment lines from `comment-check.sh`;
@@ -233,7 +241,7 @@ then `export` in the shell that starts Claude Code.
 |---|---|---|---|---|
 | [`fw-0-blocker`](agents/fw-0-blocker.md) | B3-B6 | Opus | Read, Grep, Glob, Bash, Write, Skill | Traces git history of a blocked item or an `intent change` finding, runs Solution Brainstorm in caller mode, writes `blocker-<n>.md`, and returns the recommendation and whether it clears the auto-decide margin |
 | [`fw-3-plan`](agents/fw-3-plan.md) | B3 | Opus | Read, Grep, Glob, Write | Picks the option by the maintainability rule and writes `03-plan.md` with the step table |
-| [`fw-4-implement`](agents/fw-4-implement.md) | B4, B5, B6 | Inherit | Read, Edit, Write, Bash, Grep, Glob | Codes a numbered list of items (step rows, review findings, or failed checks) test first and commits each without running tests; for a failed check it reruns only the red test files |
+| [`fw-4-implement`](agents/fw-4-implement.md) | B4, B5, B6 | Inherit | Read, Edit, Write, Bash, Grep, Glob | Codes a numbered list of items (step rows, review findings, or failed checks) test first and commits each without running tests in between; runs one batch check after the last row or finding; for a failed check it reruns only the red test files |
 | [`fw-5-verify`](agents/fw-5-verify.md) | B5, B6 | Sonnet | Read, Bash | Runs every build and test command and `comment-check.sh` once without writing files |
 | [`fw-6-review`](agents/fw-6-review.md) | B6 | Opus | Read, Grep, Glob, Bash | Reviews the diff against requirements and standards without the plan; reports Blocker/Major/Minor, each with file:line, the failing scenario, and `clear fix` or `intent change` |
 | [`fw-7-evidence`](agents/fw-7-evidence.md) | B7 | Inherit | Read, Bash, Grep, Glob, Write | Records a video or screenshots of the changed UI into the ticket folder's `evidence/`; builds the app variants it records in parallel worktrees; runs no tests |

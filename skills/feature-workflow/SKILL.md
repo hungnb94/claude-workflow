@@ -55,6 +55,9 @@ return frame: [`coordinator.md`](coordinator.md) (`${CLAUDE_SKILL_DIR}/coordinat
   subagent would lose detail and cost a round. B2-B7 keep the `Forbidden` line. The first write to
   `01-requirements.md` (in plan mode, its section of `PLAN_FILE`) creates the `## Applied standards` heading, before
   any fact, so that a cut run still resumes.
+- Exception for the baseline only: the main session itself starts, ends and reads the one background run of
+  [`baseline.md`](baseline.md) (`${CLAUDE_SKILL_DIR}/baseline.md`), because stopping an agent does not end the
+  commands it started.
 
 ## Step transitions
 
@@ -107,8 +110,9 @@ file is `06-review.md`, section `## Verify after fixes`.
   do not commit them; rerun with a new agent only once the tree is clean. Other errors: rerun once with a new agent;
   if it still fails, stop and tell the user.
 - No "should pass" or "looks correct" without output. Lint passing clean replaces neither build nor test.
-  B4 and B6 finding fixes run no tests; under `KIND: verify` the code agent runs only the red test files. Neither these
-  nor the `Compile check` replaces the verify rerun; `fw-6-review` reviews statically and runs no build or test command.
+  B4 and B6 finding fixes run only the `Batch check`, after the last item; under `KIND: verify`
+  the code agent runs only the red test files. Neither these nor the `Compile check` replaces the verify rerun;
+  `fw-6-review` reviews statically and runs no build or test command.
 
 ## Changing an existing test expectation
 
@@ -139,11 +143,15 @@ finding: before asking the user, read [`blocker-decision.md`](blocker-decision.m
    (like `cargo check --all-targets`, `tsc --noEmit`, `./gradlew :app:compileDebugUnitTestKotlin`), or
    `Compile check: none`. When it is also one of the repo's checks, list it as a normal command too, since B5 skips this
    line.
+   Next to it goes a `Batch check:` line with at most two commands, each in backticks: the repo's command for chosen
+   test files, with `<item tests>` where they go, and its fast lint; or `Batch check: none`. B5 skips this line too.
 3. Show a summary, the skill's part (per its `## Summary`) plus the step 2 lines, and wait for the user's
    confirmation. The summary has the `Deliverable: <type>: <concrete output>` line, the
    `Story size: <small|medium|large> - <reason>` line and the `Planned steps` line (per `story-size.md`) so the user
    confirms them too. Update the file on a correction; if an answer opens a new decision, keep asking per the skill's
    `questions.md`. No B2 without confirmation.
+4. Once the user has confirmed, start the baseline per `${CLAUDE_SKILL_DIR}/baseline.md` and go to B2 without waiting
+   for it.
 
 **Out:** `01-requirements.md` with: `Goal`; line `Deliverable: <type>: <concrete output>`; field
 `Story size: <small|medium|large> - <reason>`; line `Planned steps`; AC table; field `UI`; field `UI evidence`; section
@@ -209,7 +217,7 @@ write it; the `Batches` line; the `Estimated size` line; `Step table`; `Follow-u
 Follow [`b4-code.md`](b4-code.md) (`${CLAUDE_SKILL_DIR}/b4-code.md`) when entering this step.
 
 **Out:** `04-implementation.md`: chosen option; branch; `BASE`; the `Batches` line; `Step table` with every row `done`;
-`Follow-up work`; `## Item tests`; `## Improvements`; commit list (`git log --oneline BASE..HEAD`).
+`Follow-up work`; `## Item tests`; `## Improvements`; `## Batch checks`; commit list (`git log --oneline BASE..HEAD`).
 
 ## B5. Verify
 
@@ -217,8 +225,8 @@ Follow [`b4-code.md`](b4-code.md) (`${CLAUDE_SKILL_DIR}/b4-code.md`) when enteri
 
 Follow [`b5-verify.md`](b5-verify.md) (`${CLAUDE_SKILL_DIR}/b5-verify.md`) when entering this step.
 
-**Out:** `05-verify.md`: the run (`HEAD`, command, exit code, summary line, error lines, comment check). Write
-`Status: done` once the run is recorded, green or red; a red command is fixed in B6.
+**Out:** `05-verify.md`: the run (`HEAD`, command, exit code, summary line, `Failed tests`, error lines, comment
+check). Write `Status: done` once the run is recorded, green or red; a red command is fixed in B6.
 
 ## B6. Review and fix
 
@@ -230,10 +238,10 @@ Follow [`b6-review.md`](b6-review.md) (`${CLAUDE_SKILL_DIR}/b6-review.md`) when 
 evidence (or `missing evidence`), `Fix type` and status: fixed (which commit), `failed` (reason) or `not fixed`
 (reason); column `#` keeps the reviewer's `#` (also the number in `STEP`). Section `## Rejected findings` (the fix
 agent's `not fixed` lines); a `Fix base: <hash>` line when there are fix commits; `## Red commands` when B5 had one;
-`## Improvements`; `## Follow-up work`; `## Verify after fixes` (runs and fix rounds). Write `Status: done` when there
-is no fix commit (`HEAD` equals `Fix base`, or no `Fix base`) and the latest run of `05-verify.md` has no red command,
-or when the latest run in `## Verify after fixes` has no red command. With a row in `## Red commands`, the
-`Second review:` line of step 5 (`${CLAUDE_SKILL_DIR}/b6-review.md`) must be there too.
+`## Improvements`; `## Follow-up work`; `## Batch checks`; `## Verify after fixes` (runs and fix rounds). Write
+`Status: done` when there is no fix commit (`HEAD` equals `Fix base`, or no `Fix base`) and the latest run of
+`05-verify.md` has no red command, or when the latest run in `## Verify after fixes` has no red command. With a row in
+`## Red commands`, the `Second review:` line of step 5 (`${CLAUDE_SKILL_DIR}/b6-review.md`) must be there too.
 
 ## B7. Evidence
 
@@ -256,6 +264,8 @@ After B7, even if B6 fixed nothing, report:
 - Branch, `BASE`, commit list, and each `measured:` or `not measured:` line in the commit bodies.
 - Each command and exit code of the latest verify (`## Verify after fixes` of `06-review.md` if present, else
   `05-verify.md`), and that run's comment check (exit code, hit count, hit lines).
+- The `Baseline` line of `baseline.md` with its commands and seconds, and the tests `red before the story`, apart from
+  the red commands.
 - The B7 status of the latest B7 run (from `07-evidence.md`), with the absolute path of each video or screenshot.
 - Time per step, waiting time and total against the target, per `## Report` of `run-time.md`.
 - Fix commits (from `Fix base` to `HEAD`); the line

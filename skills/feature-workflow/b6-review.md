@@ -33,10 +33,12 @@ Read by `/feature-workflow` when entering B6.
    follow that file first.
    A Minor whose file is not in that list gets `not fixed: outside the diff` in the `Status` column of `## Findings`.
    Before spawning, write the current `HEAD` into `06-review.md` as a line `Fix base: <hash>`; keep the line if it exists.
-   The agent fixes each finding with a new commit, with a test when the finding adds behavior, and runs no test. When
-   it returns, write at once into `06-review.md` (column `Status` of `## Findings`) each finding from the line the agent
-   returned: `<#> done <hash>` becomes `done <commit>`, `<#> failed <reason>` becomes `failed <reason>`,
-   copied as is, as in step 6 of B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`).
+   The agent fixes each finding with a new commit, with a test when the finding adds behavior, and runs the
+   `Batch check` once after the last one. Copy its lines into `## Batch checks` of `06-review.md`; red or timed out:
+   go on to step 4, no Opus handover.
+   When it returns, write at once into `06-review.md` (column `Status` of `## Findings`) each finding
+   from the line the agent returned: `<#> done <hash>` becomes `done <commit>`,
+   `<#> failed <reason>` becomes `failed <reason>`, copied as is, as in step 6 of B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`).
    `<#> not fixed <reason>; evidence: <file:line>` (the agent found the finding wrong): write `not fixed: rejected` into
    `Status`, copy the finding into section `## Rejected findings` in the frame
    `| # | Severity | file:line | Problem | Evidence against |` (the agent's reason and evidence), and go on

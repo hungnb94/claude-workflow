@@ -18,6 +18,9 @@ Read by `/feature-workflow` from the end of B2 to `Final report`. The clock, rat
 
 - One row per step and per B4 batch; the B6 fix round and each `Fix loop` round get their own row. B5 and the B6 review
   overlap, so the total is the last End before B7 minus the first Start, not the sum of rows.
+- Under the table, write `Baseline: <s> s, <done, unfinished or skipped>` and one
+  `Batch check <batch or B6>: <s> s, <n> fix rounds` line per check. The baseline runs beside the steps and never counts
+  in the total. A batch check lies inside the rows above, so it does not count again.
 - A question in the middle of the run: take the time when you ask and when the answer comes, and add the minutes to
   `Waiting for the user` of that row. Waiting does not count toward the target.
 - Resumed run: add a row `resumed` and leave the gap since the last time in the file out of the total.
