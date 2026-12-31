@@ -1127,7 +1127,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Touched code that cannot enter the test harness: do not ask the user",
             "`In-place fix agreed` line covering it: make the minimal in-place fix and record debt per `legacy-refactoring/SKILL.md`;",
             "an `Auto-decided by brainstorm` line covering it: do exactly that line's option in `DESIGN`;",
-            "neither: do not commit the item, restore as in step 5 and record `<#> failed cannot enter the test harness: <file or area>`, for the main session to handle per `## Blocker decisions` of `feature-workflow/blocker-decision.md`",
+            "neither: do not commit the item, restore as in substep 5 and record `<#> failed cannot enter the test harness: <file or area>`, for the main session to handle per `## Blocker decisions` of `feature-workflow/blocker-decision.md`",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, code)
@@ -3463,7 +3463,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("same folder as `COMMENT_POLICY`", implementer)
         per_item = steps.split("\n3. ", 1)[1]
         commit = " ".join(per_item.split("\n   4. ", 1)[1].split("\n   5. ", 1)[0].split())
-        self.assertIn("an item with its own `refactor` commit in step 2 has `<hash>` = `<refactor-hash>+<hash>`", commit)
+        self.assertIn("an item with its own `refactor` commit in substep 2 has `<hash>` = `<refactor-hash>+<hash>`", commit)
         self.assertIn("with no second line", commit)
         failed = " ".join(per_item.split("\n   5. ", 1)[1].split())
         self.assertIn("Keep the item's committed `refactor` commit, do not revert it", failed)
@@ -3631,7 +3631,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         baseline = steps.split("\n2. ", 1)[1].split("\n3. ", 1)[0]
         self.assertNotIn("run", baseline.lower())
         code = " ".join(steps.split("\n   2. ", 1)[1].split("\n   3. ", 1)[0].split())
-        self.assertIn("write the test first, then the code, the test in the item's commit; run no test (step 3)", code)
+        self.assertIn("write the test first, then the code, the test in the item's commit; run no test (substep 3)", code)
         run = " ".join(steps.split("\n   3. ", 1)[1].split("\n   4. ", 1)[0].split())
         for token in (
             "`KIND: step table` and `KIND: findings`: run no test, build or lint, not even the item's test file; tests first run in step 4",
@@ -3646,9 +3646,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertLess(run.index("`KIND: step table`"), run.index("`KIND: verify`"))
         commit = " ".join(steps.split("\n   4. ", 1)[1].split("\n   5. ", 1)[0].split())
         for token in (
-            "Make one commit for the item (`KIND: verify` with a red test file: once it is green at step 3)",
+            "Make one commit for the item (`KIND: verify` with a red test file: once it is green at substep 3)",
             "A commit may contain unrun tests; later fixes are always new commits",
-            "A repo pre-commit hook blocking the commit: do step 5 with reason `pre-commit: <error line>`",
+            "A repo pre-commit hook blocking the commit: do substep 5 with reason `pre-commit: <error line>`",
             "no `--no-verify`",
         ):
             with self.subTest(token=token):
@@ -3712,7 +3712,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Report `batch check timed out`; do not rerun",
             "A red test or error line in `BASELINE_RED` (error lines compare without line numbers; the same line more often than on the list is new): report it, never fix it",
             "in new `fix` commits, then run the check again. At most 2 fix rounds; still red: report it and keep every commit",
-            "that needs a new expectation: do not edit it unless step 3 allows it. Not allowed: report",
+            "that needs a new expectation: do not edit it unless substep 2 of step 3 allows it. Not allowed: report",
             "`failed existing test needs a new expectation: <test>; history: ...`",
         ):
             with self.subTest(check=token):
@@ -4800,7 +4800,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         for token in (
             "An existing test (present at `STORY_BASE`) red because of the item, whose fix changes its expectation (assertion, expected value), or changes behaviour the test checks that conflicts with the item: do not change it",
             "`git log -S '<main code or literal>'` and/or `git log -L <range>:<file>` on the tested code and the test",
-            "do not commit the item, restore and stop or continue as in step 5",
+            "do not commit the item, restore and stop or continue as in substep 5",
             "`<#> failed existing test needs a new expectation: <test>; history: <hash> <subject>, <hash> <subject>`",
             "at most 3 commits, separated by `, `",
             "`<#> failed existing test needs a new expectation: <test>; history: no related commit found`",

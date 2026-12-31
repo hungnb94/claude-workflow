@@ -59,12 +59,12 @@ If an input is missing, say what is missing and stop.
       do not fix or commit, record `<#> not fixed <reason>; evidence: <file:line>` and go to the next item.
       Evidence must be checkable (file:line, call path or `input → output`); without it, fix as any item.
    2. Code only that item. New behaviour in a repo with tests: write the test first, then the code, the test in the
-      item's commit; run no test (step 3). Never delete, skip or loosen an existing test or assertion, except as
+      item's commit; run no test (substep 3). Never delete, skip or loosen an existing test or assertion, except as
       `## Replaced paths` of `legacy-refactoring/SKILL.md` allows. Other work you see: do not do it, record it in
       `Follow-up work`.
       Choose between speed and readability: follow `PERFORMANCE_POLICY`. An optimization that makes code harder to read
       is measured before and after with the `Measure command` of `REQUIREMENTS`, the only command allowed here beyond
-      what step 3 permits; no such command: do not look for one to run. Either way write the `measured:` or
+      what substep 3 permits; no such command: do not look for one to run. Either way write the `measured:` or
       `not measured:` line in the commit body.
       Item changing off-standard or mixed-responsibility code: follow `## Touched legacy code` of
       `legacy-refactoring/SKILL.md` (`LEGACY_RULES`; if missing, Glob `**/legacy-refactoring/SKILL.md`):
@@ -79,7 +79,7 @@ If an input is missing, say what is missing and stop.
       Touched code that cannot enter the test harness: do not ask the user. `Decisions` of `REQUIREMENTS` has an
       `In-place fix agreed` line covering it: make the minimal in-place fix and record debt per
       `legacy-refactoring/SKILL.md`; an `Auto-decided by brainstorm` line covering it: do exactly that line's option
-      in `DESIGN`; neither: do not commit the item, restore as in step 5 and record
+      in `DESIGN`; neither: do not commit the item, restore as in substep 5 and record
       `<#> failed cannot enter the test harness: <file or area>`, for the main session to handle per
       `## Blocker decisions` of `feature-workflow/blocker-decision.md`.
       An existing test (present at `STORY_BASE`) red because of the item, whose fix changes its
@@ -89,7 +89,7 @@ If an input is missing, say what is missing and stop.
       test's expectation) or an `Auto-decided by brainstorm` line covering it (do exactly that line's option in
       `DESIGN`, changing the expectation only when that option does). Otherwise trace history with
       `git log -S '<main code or literal>'` and/or `git log -L <range>:<file>` on the tested code and the test; do
-      not commit the item, restore and stop or continue as in step 5, and record
+      not commit the item, restore and stop or continue as in substep 5, and record
       `<#> failed existing test needs a new expectation: <test>; history: <hash> <subject>, <hash> <subject>`
       (at most 3 commits, separated by `, `), or with no commit
       `<#> failed existing test needs a new expectation: <test>; history: no related commit found`, for the main
@@ -112,12 +112,12 @@ If an input is missing, say what is missing and stop.
       earlier item's code gets its own `fix` commit, reported under `Facts` as `Compile fix: <hash>`.
       It cannot run for a reason outside the code (missing SDK, no network): report
       `compile check unavailable: <error line>` under `Facts` and go on without it.
-   4. Make one commit for the item (`KIND: verify` with a red test file: once it is green at step 3): stage only
+   4. Make one commit for the item (`KIND: verify` with a red test file: once it is green at substep 3): stage only
       with `git add -- <file>`, message per `COMMIT_STYLE`, no `--no-verify`. Never stage part of a file
       (`git add -p`, `git apply --cached`). A commit may contain unrun tests; later fixes are always new commits. A repo
-      pre-commit hook blocking the commit: do step 5 with reason `pre-commit: <error line>`.
+      pre-commit hook blocking the commit: do substep 5 with reason `pre-commit: <error line>`.
       Then `git status --porcelain` must be clean. Record `<#> done <hash>`; an item with its own
-      `refactor` commit in step 2 has `<hash>` = `<refactor-hash>+<hash>` (`refactor` hash, `+`, feature hash), with
+      `refactor` commit in substep 2 has `<hash>` = `<refactor-hash>+<hash>` (`refactor` hash, `+`, feature hash), with
       no second line. An item with no improvement has `no improvement: <reason>` in the feature commit body.
       An earlier item's commit already fixed this item (reading the code shows nothing left to fix): do not commit
       more, record `<#> done <hash of that commit>`.
@@ -136,11 +136,11 @@ If an input is missing, say what is missing and stop.
    - Exit 124: the 5 minutes are over and the run is already ended. Report `batch check timed out`; do not rerun.
    - A red test or error line in `BASELINE_RED` (error lines compare without line numbers; the same line more often
      than on the list is new): report it, never fix it. Only such red: the check counts as green.
-   - Other red caused by this branch: fix it as under `KIND: verify` in step 3, in new `fix` commits, then run the check
-     again. At most 2 fix rounds; still red: report it and keep every commit.
-   - An existing test (present at `STORY_BASE`) that needs a new expectation: do not edit it unless step 3 allows it.
-     Not allowed: report `failed existing test needs a new expectation: <test>; history: ...` with the history as in
-     step 3.
+   - Other red caused by this branch: fix it as under `KIND: verify` in substep 3 of step 3, in new `fix` commits, then run
+     the check again. At most 2 fix rounds; still red: report it and keep every commit.
+   - An existing test (present at `STORY_BASE`) that needs a new expectation: do not edit it unless substep 2 of step 3 allows
+     it. Not allowed: report `failed existing test needs a new expectation: <test>; history: ...` with the history as in
+     substep 2 of step 3.
 </steps>
 
 <constraints>
