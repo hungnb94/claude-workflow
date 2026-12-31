@@ -60,6 +60,11 @@ class TestRunCommands(unittest.TestCase):
         self.assertRegex(done.stdout, r"(?m)^exit 3 \| \d+s \| exit 3$")
         self.assertRegex(done.stdout, r"(?m)^exit 0 \| \d+s \| true$")
 
+    def test_a_command_that_ends_by_itself_leaves_nothing_it_started(self):
+        done = run("0", f"sleep 60 & echo $! > {shlex.quote(str(self.pid_file))}")
+        self.assertEqual(done.returncode, 0)
+        wait_for(lambda: not is_alive(self.grandchild()))
+
     def test_time_limit_ends_the_command_and_what_it_started(self):
         done = run("1", self.spawns_grandchild)
         self.assertEqual(done.returncode, 124)

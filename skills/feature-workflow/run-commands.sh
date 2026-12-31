@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: run-commands.sh SECONDS COMMAND...   (SECONDS 0: no limit for the whole run)
-# Runs the commands in order. Each gets its own process group, so the time limit or a TERM signal also ends
-# what the command started; macOS has no `timeout` command.
+# Runs the commands in order. Each gets its own process group, so what a command started ends with it, at the
+# time limit and on a TERM signal; macOS has no `timeout` command.
 # Prints `pid <n>` first, then `exit <code> | <seconds>s | <command>` after each command.
 # Exits 0 when all are green, 1 when one is red, 2 when called wrong, 124 past the limit, 143 when stopped.
 
@@ -21,7 +21,7 @@ result=0
 
 end_job() {
   [ -n "$job" ] || return 0
-  kill -TERM -- "-$job" 2>/dev/null
+  kill -TERM -- "-$job" 2>/dev/null || return 0
   sleep 2
   kill -KILL -- "-$job" 2>/dev/null
 }
@@ -43,6 +43,7 @@ for cmd in "$@"; do
   done
   wait "$job"
   code=$?
+  end_job
   job=
   echo "exit $code | $((SECONDS - start))s | $cmd"
   [ "$code" -eq 0 ] || result=1
