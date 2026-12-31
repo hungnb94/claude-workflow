@@ -4331,7 +4331,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         clock = flat(section(run_time, "## Clock"))
         for token in ("`DIR/timing.md`", "`date '+%F %T'`", "Waiting does not count toward the target", "| Step | Start | End | Waiting for the user |", "Resumed run",
                       "`Baseline: <s> s, <done, unfinished or skipped>`", "`Batch check <batch or B6>: <s> s, <n> fix rounds` line per check",
-                      "Both lie inside the rows above, so they do not count again in the total"):
+                      "The baseline runs beside the steps and never counts in the total",
+                      "A batch check lies inside the rows above, so it does not count again"):
             with self.subTest(clock=token):
                 self.assertIn(token, clock)
         estimate = section(run_time, "## Estimate")
