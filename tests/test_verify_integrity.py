@@ -4165,6 +4165,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             f"The full build and tests run only in this step, after {STEPS['code']}: once, plus a rerun after the {STEPS['review']} fix round and each `Fix loop` round.",
             "The baseline and the `Batch check` do not replace it",
             "A red command: read it per `## Read a verify run` of `${CLAUDE_SKILL_DIR}/baseline.md`",
+            "`Failed tests` and error lines of red commands",
             f"{STEPS['code']}, steps 1-3 of {STEPS['review']} and the code agent do not run them; the verify after {STEPS['review']} fixes reuses steps 1-2",
             f"Record the run in `{TICKET['verify']}` as soon as the agent returns",
             "A red command: do not report done and spawn no fix agent here",
