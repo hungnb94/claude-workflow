@@ -194,7 +194,7 @@ When a caller is set (Step 0), leave out section 6 and hand control back to the 
 
 Act on a valid answer in the same turn, without asking again:
 
-- `yes`: the recommended option plus the step marked ⭐.
+- `yes`: the recommended option plus the step marked ⭐, as the `yes` line says.
 - `<label> 1`: implement that option by `direct-implement.md` (next to this file), writing the code by
   `comment-policy.md`.
 - `<label> 2`: call `workflow:feature-workflow`.

@@ -83,7 +83,7 @@ absolute path per step 2 of `standards-lookup.md`. The summary has the `UI` line
 user to confirm too. The summary has the reference list above so the user sees what changes and what does not. It
 has a `Branch | How it closed` table with all 8 required branches, each cell: the settling question, a `Looked up`
 line with file:line, or `not applicable: <reason>`. Run alone, the summary ends with the `## Handoff`
-block of `questions.md`; caller mode omits it (the caller confirms). Not done until confirmed.
+line of `questions.md`; caller mode omits it (the caller confirms). Not done until confirmed.
 
 ## Output
 
@@ -107,30 +107,24 @@ has an empty cell or the `UI` field is missing.
 Build and tests are not AC: they run after coding. The AC table records only visible behavior.
 
 - Run alone: show the summary, wait for confirmation, then print the confirmed requirements in chat; no file.
-  A `## Handoff` answer both confirms and picks the next step, so act in the same turn, no re-asking:
-  - `1` or `2`: call Skill `solution-brainstorm` or `feature-workflow` (in the plugin:
-    `workflow:solution-brainstorm`, `workflow:feature-workflow`). The first args line is
-    `AGREED REQUIREMENTS: requirements-interview`, then the confirmed requirements verbatim.
-  - `3`: skill done; the session implements the requirements and `Applied standards`, following
-    `direct-implement.md` (path: `<Base directory of this skill>/../solution-brainstorm/direct-implement.md`; else
-    Glob `**/solution-brainstorm/direct-implement.md`): plan mode, branch, tests first,
-    one `atomic-commit` per finished change, then build and test. Write code per `comment-policy.md` (path:
-    `<Base directory of this skill>/../solution-brainstorm/comment-policy.md`; else Glob
-    `**/solution-brainstorm/comment-policy.md`).
-  - `4` or a free answer: ask another round, then re-show summary and `## Handoff`.
+  Act on the `## Handoff` answer:
+  - `yes`: confirmed. In the same turn, without asking again, call Skill `solution-brainstorm` (in the plugin:
+    `workflow:solution-brainstorm`). Always, however small the story: the user picks how to implement after the
+    brainstorm. The first args line is `AGREED REQUIREMENTS: requirements-interview`, then the confirmed requirements
+    verbatim.
+  - Any other answer: ask another round, then re-show the summary and the `## Handoff` line.
   - In plan mode: before showing the summary, read `plan-mode-handoff.md` (path:
     `<Base directory of this skill>/../solution-brainstorm/plan-mode-handoff.md`; else Glob
-    `**/solution-brainstorm/plan-mode-handoff.md`) and ask for the next step its way, before any plan approval screen.
+    `**/solution-brainstorm/plan-mode-handoff.md`) and ask for the confirmation its way, before any plan approval screen.
 - Caller mode: once no decision is open, write the requirements to `<DIR>/01-requirements.md`, without the
   `Status: done` line and without showing the summary yourself; return control to the caller. With `PLAN_FILE`: write
   into the plan file section per `## Input`. The caller adds its fields, shows the summary, awaits user confirmation.
 
 ## Do not
 
-No code edits, branches or commits. Run alone, no file writes. `## Handoff` choice `3` is the session's job after
-this skill, not the skill's.
+No code edits, branches or commits. Run alone, no file writes.
 
 ## Report
 
-Run alone: confirmed requirements, open decisions if any, the picked next step. Caller mode: one line with
+Run alone: confirmed requirements, open decisions if any, then the brainstorm. Caller mode: one line with
 the path of the written `01-requirements.md`.

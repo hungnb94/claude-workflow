@@ -1855,7 +1855,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(re.findall(r"^- `(\d)`: ", block, flags=re.MULTILINE), ["1", "2", "3", "4"])
         flat_block = flat(block)
         for token in (
-            "Pick one to go on (answer `<label> <step>`, like `C 2`, or `yes`)",
+            "`yes`: take option <X> and <action of the ⭐ step>",
+            "Or pick an option and a step (answer `<label> <step>`, like `C 2`)",
             "`1`: implement the chosen option in this session",
             "`2`: run `feature-workflow`",
             "`3`: agree the requirements with `requirements-interview`",
@@ -1876,6 +1877,10 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`1` when the recommended option has `Effort: S`",
             "`2` when it has `Effort: M` or `L`",
             "`yes` means the recommended option plus the step with ⭐",
+            "`1`: implement it now in this session",
+            "`2`: run `feature-workflow` with it, up to reviewed local commits",
+            "`3`: agree the requirements with `requirements-interview` first, no code yet",
+            "No option recommended: leave out the `yes` line and the ⭐",
         ):
             with self.subTest(rule=token):
                 self.assertIn(token, rules)
@@ -2705,31 +2710,29 @@ class TestVerifyIntegrity(unittest.TestCase):
         intake = flat(interview_parts()[0])
         self.assertIn("an overruled line becomes a question next round", intake)
 
-    def test_requirements_interview_hands_off_after_the_summary(self):
-        """Verify a standalone run ends with a 4-way handoff with one recommendation, and acts on the pick in the same turn."""
+    def test_requirements_interview_always_hands_off_to_the_brainstorm(self):
+        """Verify a standalone run asks one confirmation, and `yes` always runs solution-brainstorm in the same turn."""
         handoff = section(read("skills", "requirements-interview", "questions.md"), "## Handoff")
-        choices = re.findall(r"^- `(\d)`: ", handoff, flags=re.MULTILINE)
-        self.assertEqual(choices, ["1", "2", "3", "4"])
-        flat_handoff = flat(handoff)
-        for token in ("Only when run alone", "`solution-brainstorm`", "`feature-workflow`", "implement directly",
-                      "change the requirements or grill more", "Exactly 1 of `1`, `2`, `3` has ⭐"):
-            with self.subTest(token=token):
-                self.assertIn(token, flat_handoff)
+        self.assertEqual(re.findall(r"^- `(\d)`", handoff, flags=re.MULTILINE), [])
+        self.assertNotIn("feature-workflow", handoff)
+        block = re.search(r"```markdown\n(.*?)```", handoff, flags=re.DOTALL).group(1).strip()
+        self.assertEqual(block, "Answer `yes` to confirm the requirements and run `solution-brainstorm`, or say what to change.")
+        self.assertIn("Only when run alone", flat(handoff))
         intake, out = (flat(part) for part in interview_parts())
-        self.assertIn("Run alone, the summary ends with the `## Handoff` block of `questions.md`; caller mode omits it", intake)
+        self.assertIn("Run alone, the summary ends with the `## Handoff` line of `questions.md`; caller mode omits it", intake)
         for token in (
-            "confirms and picks the next step, so act in the same turn, no re-asking",
+            "`yes`: confirmed. In the same turn, without asking again, call Skill `solution-brainstorm`",
             "`workflow:solution-brainstorm`",
-            "`workflow:feature-workflow`",
+            "Always, however small the story",
             "The first args line is `AGREED REQUIREMENTS: requirements-interview`",
-            "following `direct-implement.md`",
-            "`<Base directory of this skill>/../solution-brainstorm/direct-implement.md`",
-            "`4` or a free answer: ask another round",
+            "the confirmed requirements verbatim",
+            "Any other answer: ask another round, then re-show the summary and the `## Handoff` line",
         ):
             with self.subTest(token=token):
                 self.assertIn(token, out)
-        self.assertNotIn("do not commit unless the user asks", out)
-        self.assertNotIn("ExitPlanMode", out)
+        for token in ("workflow:feature-workflow", "direct-implement.md", "ExitPlanMode"):
+            with self.subTest(absent=token):
+                self.assertNotIn(token, out)
 
     def test_plan_mode_handoff_is_one_shared_rule_for_both_skills(self):
         """Verify a standalone run in plan mode asks for the next step before the plan approval, by one rule both skills point to."""
@@ -2742,7 +2745,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             "do not call `ExitPlanMode` and do not write the plan file",
             "First print the full summary or brainstorm output in chat",
             "call `AskUserQuestion` with one single-choice question",
-            "all 4 steps `1` to `4`",
+            "two options: confirm and run `solution-brainstorm`, or change the requirements",
+            "The `yes` line's action goes in the ⭐ option's description",
             "the steps for the recommended option",
             "type `<label> <step>`, like `B 2`, in the free answer box",
             "A hidden step `3` is absent from the menu too",
@@ -2761,8 +2765,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("`plan-mode-handoff.md` (next to this file)", step6)
         self.assertLess(step6.index("`plan-mode-handoff.md`"), step6.index("Act on a valid answer in the same turn"))
 
-    def test_direct_implement_is_one_shared_rule_for_both_skills(self):
-        """Verify the direct-implement rules live in one registered file that the interview points to."""
+    def test_direct_implement_is_one_registered_rule(self):
+        """Verify the direct-implement rules live in one registered file that the brainstorm points to."""
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("direct-implement.md"),
                          "skills/solution-brainstorm/direct-implement.md")
         rule = flat(read("skills", "solution-brainstorm", "direct-implement.md"))
@@ -2791,7 +2795,6 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, rule)
         self.assertNotIn("the user approves the commit plan", rule)
-        self.assertIn("one `atomic-commit` per finished change, then build and test", flat(interview_parts()[1]))
 
     def test_solution_brainstorm_step_zero_takes_agreed_requirements(self):
         """Verify Step 0 reads the agreed-requirements marker the interview sends and keeps it out of caller mode."""
@@ -2916,12 +2919,13 @@ class TestVerifyIntegrity(unittest.TestCase):
         readme = read("README.md")
         row = next(line for line in readme.splitlines() if line.startswith("| [`/solution-brainstorm`]"))
         for token in ("ends with one choice of option and next step", "implement directly", "`/feature-workflow`",
-                      "`/requirements-interview`", "brainstorm again", "edits nothing until you pick"):
+                      "`/requirements-interview`", "brainstorm again", "edits nothing until you pick",
+                      "`yes` takes the recommended option", "commits with `atomic-commit`"):
             with self.subTest(token=token):
                 self.assertIn(token, row)
         self.assertNotIn("Never edits files", row)
         interview = next(line for line in readme.splitlines() if line.startswith("| [`/requirements-interview`]"))
-        self.assertIn("commits with `atomic-commit`", interview)
+        self.assertIn("always goes on to `/solution-brainstorm`", interview)
         self.assertIn("(skills/feature-workflow/chosen-solution.md)", section(readme, "## Feature Workflow"))
 
     def test_requirements_interview_runs_alone_or_for_a_caller(self):
