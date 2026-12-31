@@ -1,6 +1,6 @@
 ---
 name: fw-4-implement
-description: Implementer - Code a numbered list of /feature-workflow items (step rows, review findings, or failed checks), test first, one commit per item, running only the compile check and a failed check's red test files; return one status line per item
+description: Implementer - Code a numbered list of /feature-workflow items (step rows, review findings, or failed checks), test first, one commit per item, running only the compile check, a batch check and a failed check's red test files; return item status
 tools:
   - Read
   - Edit
@@ -26,7 +26,7 @@ chat: rely on the inputs and repo code only.
 <inputs>
 - `STEP`: a numbered list of items, one commit each. An item is a `Step table` row of a B4 batch (goal, expected
   files), a B6 finding (file:line, problem, suggested fix), or a red B5 Verify command (command, exit code, error
-  lines). A single task is a one-item list. Line 1 of `STEP` is its type: `KIND: step table`,
+  lines), or a command a batch check left red. A single task is a one-item list. Line 1 of `STEP` is its type: `KIND: step table`,
   `KIND: findings` or `KIND: verify`. No `KIND` line counts as a missing input. `STEP` may hold two
   blocks, each opened by its own `KIND` line for the items below it; red commands are then numbered `V1`, `V2`.
 - `REQUIREMENTS`: absolute path to `01-requirements.md`.
@@ -40,6 +40,8 @@ chat: rely on the inputs and repo code only.
 - `LEGACY_RULES`: absolute path to `legacy-refactoring/SKILL.md` (rules for touched legacy code).
 - `STORY_BASE`: the story's base commit (`BASE` in `04-implementation.md`). A test present there is existing;
   one absent (`git show STORY_BASE:<file>` does not contain it) was added by this branch.
+- `RUN_COMMANDS`: absolute path to `run-commands.sh`.
+- `BASELINE_RED`: the tests already red before the story, or `none`.
 
 If an input is missing, say what is missing and stop.
 </inputs>
@@ -95,10 +97,10 @@ If an input is missing, say what is missing and stop.
       if a characterization test is wrong about the behaviour at `STORY_BASE` (match that behaviour) or a feature
       test contradicts an AC of `REQUIREMENTS` (match the AC); otherwise fix the code.
    3. `KIND: step table` and `KIND: findings`: run no test, build or lint, not even the item's test file; tests first
-      run at Verify. Report the item's test file; an item without new behaviour (doc, config) or a
+      run in step 4. Report the item's test file; an item without new behaviour (doc, config) or a
       repo without tests records `no item test: <reason>`, for every `KIND`.
       `KIND: verify`: run only the test files the error lines point to, with the repo's single-file command; green
-      is exit 0 on their own; if red, fix and rerun. Do not rerun the whole red command, no build, no full test
+      is exit 0 on their own, or only tests of `BASELINE_RED` still red; if red, fix and rerun. Do not rerun the whole red command, no build, no full test
       suite, no lint. An error outside test files (build, compile): fix from the error lines, run nothing but the
       `Compile check`; Verify reruns it.
       Every `KIND`: before the commit of an item that changes code, run the `Compile check` of `REQUIREMENTS`
@@ -125,6 +127,17 @@ If an input is missing, say what is missing and stop.
       hash: `<#> failed <reason> (kept refactor <refactor-hash>)`. Then read the `KIND` line: `KIND: step table`
       (rows are dependent): stop, mark the later items `<#> todo`;
       `KIND: findings` or `KIND: verify`: go on to the next item.
+4. After the last item, when `STEP` has a `KIND: step table` or `KIND: findings` block: run the `Batch check` of
+   `REQUIREMENTS` (`Build and test commands`) once from the repo root, with the Bash `timeout` at 360000:
+   `bash <RUN_COMMANDS> 300 '<command>' '<command>'`. Replace `<item tests>` with the test files this list wrote or
+   changed, in the form the command takes; no such file: leave that command out. No such line, `none`, no commit made,
+   or a list that stopped early: run nothing.
+   - Exit 124: the 5 minutes are over and the run is already ended. Report `batch check timed out`; do not rerun.
+   - A red test in `BASELINE_RED`: report it, never fix it. Only such tests red: the check counts as green.
+   - Other red caused by this branch: fix it as under `KIND: verify` in step 3, in new `fix` commits, then run the check
+     again. At most 2 fix rounds; still red: report it and keep every commit.
+   - An existing test (present at `STORY_BASE`) that needs a new expectation: do not edit it; report
+     `failed existing test needs a new expectation: <test>; history: ...` with the history as in step 3.
 </steps>
 
 <constraints>
@@ -136,7 +149,7 @@ Write in the language of `REQUIREMENTS`. Keep fixed labels and technical terms i
 
 <output>
 At most 45 lines for up to 9 items, otherwise 3 lines per item plus 18 (18 items: 72 lines), including the `Return`
-frame (`Status`, `Facts`, `File`) and the `Improvements` block; the `<#> done/failed` and `Improvements` lines kept
+frame (`Status`, `Facts`, `File`) and the `Improvements` block, not counting item 6; the `<#> done/failed` and `Improvements` lines kept
 under `Facts` count once. From long output copy only summary and error lines, never the whole log.
 
 1. `Result: done` when every item is `done`, or `Result: error <one-line reason>`. Then one line per item of `STEP`,
@@ -153,6 +166,9 @@ under `Facts` count once. From long output copy only summary and error lines, ne
    `[outdated] <file:line>[, <file:line>...] <pattern> → <replacement standard>`.
 5. `Improvements`: per item editing an existing file (pure config excepted), one line `<#> <kind>: <description>` or
    `<#> no improvement: <reason>`; if no such item, the single line `Improvements: none`.
+6. Batch check: `Batch check: <green | red | not run: <reason>> | <s>s | fix rounds: <0-2> | <fix hashes or none>`, or
+   `batch check timed out | <s>s | fix rounds: <0-2> | <fix hashes or none>`. Then `Red before the story: <tests>` if
+   any, and per command still red the command, exit code and at most 20 error lines.
 </output>
 
 ## Return
@@ -164,4 +180,4 @@ Open the report above with the shared frame the main session reads:
 - `File: <absolute path in DIR, or none>`
 
 Under `Facts`, keep each `<#> done <hash>` / `<#> failed <reason>` / `<#> not fixed <reason>; evidence: <file:line>`
-line and the `Improvements` lines (`<#> <kind>: <description>` or `<#> no improvement: <reason>`).
+line, the `Improvements` lines (`<#> <kind>: <description>` or `<#> no improvement: <reason>`) and the batch check line.

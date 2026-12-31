@@ -3080,8 +3080,8 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("`failed <reason>`", b4)
         self.assertIn("adds no row to `Step table`", b4)
         self.assertNotIn("CHECKS", spawn)
-        self.assertIn(f"runs no test,\n   build or lint (tests it wrote first run in {STEPS['verify']})", spawn)
-        self.assertIn("A commit may hold red tests until", spawn)
+        self.assertIn("runs no test,\n   build or lint per row, and commits the row itself", spawn)
+        self.assertIn(f"A commit may hold\n   red tests until the `Batch check` after the last row, {STEPS['verify']} or the `Fix loop` fixes them", spawn)
         self.assertIn("- `STORY_BASE`: `BASE` in `04-implementation.md`.", spawn)
         self.assertNotIn("red then green", spawn)
 
@@ -3591,7 +3591,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("write the test first, then the code, the test in the item's commit; run no test (step 3)", code)
         run = " ".join(steps.split("\n   3. ", 1)[1].split("\n   4. ", 1)[0].split())
         for token in (
-            "`KIND: step table` and `KIND: findings`: run no test, build or lint, not even the item's test file; tests first run at Verify",
+            "`KIND: step table` and `KIND: findings`: run no test, build or lint, not even the item's test file; tests first run in step 4",
             "`no item test: <reason>`, for every `KIND`",
             "`KIND: verify`: run only the test files the error lines point to",
             "green is exit 0 on their own",
@@ -3620,7 +3620,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, output)
-        self.assertIn("running only the compile check and a failed check's red test files", vi.parse_frontmatter(implementer)["description"])
+        self.assertIn("running only the compile check, a batch check and a failed check's red test files", vi.parse_frontmatter(implementer)["description"])
 
     def test_implementer_runs_the_compile_check_before_each_commit(self):
         """Verify B1 records one fast compile check, the implementer runs it before each code commit in every KIND, a slow or unavailable one cannot stall the batch, and Verify does not repeat it."""
@@ -3643,12 +3643,53 @@ class TestVerifyIntegrity(unittest.TestCase):
             with self.subTest(implement=token):
                 self.assertIn(token, run)
         b4 = flat(read("skills", "feature-workflow", "b4-code.md"))
-        self.assertIn("Two exceptions: the `Compile check`", b4)
+        self.assertIn("Three exceptions: the `Compile check`", b4)
         self.assertIn("except its `Compile check` and `Batch check` lines", flat(read("skills", "feature-workflow", "b5-verify.md")))
         self.assertIn("The `Compile check` and `Measure command` exceptions are in `b4-code.md`",
                       flat(read("skills", "feature-workflow", "story-size.md")))
         b4_readme = flat(read("README.md")).split("**B4 Code**", 1)[1].split("**B5 Verify**", 1)[0]
         self.assertIn("`Compile check`", b4_readme)
+
+    def test_implementer_runs_one_batch_check_after_the_last_item(self):
+        """Verify the implementer runs the Batch check once after the last item through run-commands.sh with a 300 s limit, fixes at most 2 rounds, leaves baseline red tests alone, and reports it."""
+        implementer = read("agents", f"{AGENTS['implement']}.md")
+        inputs = flat(section_of_tag(implementer, "inputs"))
+        for token in ("`RUN_COMMANDS`: absolute path to `run-commands.sh`", "`BASELINE_RED`: the tests already red before the story, or `none`",
+                      "or a command a batch check left red"):
+            with self.subTest(inputs=token):
+                self.assertIn(token, inputs)
+        check = flat(section_of_tag(implementer, "steps").split("\n4. After the last item", 1)[1])
+        for token in (
+            "when `STEP` has a `KIND: step table` or `KIND: findings` block",
+            "once from the repo root, with the Bash `timeout` at 360000",
+            "`bash <RUN_COMMANDS> 300 '<command>' '<command>'`",
+            "Replace `<item tests>` with the test files this list wrote or changed",
+            "no such file: leave that command out",
+            "No such line, `none`, no commit made, or a list that stopped early: run nothing",
+            "Report `batch check timed out`; do not rerun",
+            "A red test in `BASELINE_RED`: report it, never fix it",
+            "in new `fix` commits, then run the check again. At most 2 fix rounds; still red: report it and keep every commit",
+            "that needs a new expectation: do not edit it",
+            "`failed existing test needs a new expectation: <test>; history: ...`",
+        ):
+            with self.subTest(check=token):
+                self.assertIn(token, check)
+        output = flat(section_of_tag(implementer, "output"))
+        for token in (
+            "not counting item 6",
+            "`Batch check: <green | red | not run: <reason>> | <s>s | fix rounds: <0-2> | <fix hashes or none>`",
+            "`batch check timed out | <s>s | fix rounds: <0-2> | <fix hashes or none>`",
+            "`Red before the story: <tests>`",
+            "at most 20 error lines",
+            "and the batch check line",
+        ):
+            with self.subTest(output=token):
+                self.assertIn(token, flat(implementer.split("<output>", 1)[1]))
+        self.assertIn("At most 45 lines", output)
+        spawn = flat(read("skills", "feature-workflow", "b4-code.md"))
+        self.assertIn("`RUN_COMMANDS`: `${CLAUDE_SKILL_DIR}/run-commands.sh`", spawn)
+        self.assertIn("lines under `## Red before the story` of `DIR/baseline.md` that are not `fix asked`; no such file or line: `none`", spawn)
+        self.assertIn("and the `Batch check`, once after the last row", spawn)
 
     def test_implementer_may_fix_tests_the_story_added(self):
         """Verify a failed check may fix a test added after STORY_BASE only to match BASE behaviour or the AC, while a test that existed at STORY_BASE keeps the blocker flow."""
