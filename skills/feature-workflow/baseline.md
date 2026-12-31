@@ -6,6 +6,7 @@ run is recorded. It says which tests were red before the story. Only source of t
 ## Start
 
 Once, when B1 is confirmed. `Resume` never starts one.
+If `DIR/baseline.log` exists, run `## Stop` first: a new start would overwrite the pid of a run that is still going.
 
 - Commands: those of `Build and test commands`, without the `Compile check` and `Batch check` lines.
 - Plan mode: run none; after the approval write `Baseline: skipped: plan mode`.

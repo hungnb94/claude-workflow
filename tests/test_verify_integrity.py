@@ -4364,7 +4364,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("Once the user has confirmed, start the baseline per `${CLAUDE_SKILL_DIR}/baseline.md` and go to B2 without waiting for it", b1)
         baseline = read("skills", "feature-workflow", "baseline.md")
         rules = {
-            "start": ("`Resume` never starts one", "without the `Compile check` and `Batch check` lines", "`Baseline: skipped: plan mode`",
+            "start": ("`Resume` never starts one", "If `DIR/baseline.log` exists, run `## Stop` first", "without the `Compile check` and `Batch check` lines", "`Baseline: skipped: plan mode`",
                       "`Baseline: skipped: no check commands`", "`run_in_background: true`", "go on without waiting",
                       '"${CLAUDE_SKILL_DIR}/run-commands.sh" 0', "Edit no file of the repo and switch no branch while it runs"),
             "record": ("`exit` lines and the failed test names", "never the whole log", "Commit: <HEAD at the start>",
