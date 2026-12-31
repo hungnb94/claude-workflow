@@ -2297,9 +2297,14 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("Done evidence", body)
         self.assertEqual(body.count("\n## Fix loop\n"), 1)
         fix_loop = body.split("\n## Fix loop\n", 1)[1].split("\n## ", 1)[0]
-        for token in ("hold only after a fresh run", f"`{TICKET['verify']}`", f"{STEPS['evidence']} has no fix loop", "should pass", "Lint", f"{STEPS['code']} and {STEPS['review']} finding fixes run no tests", "the code agent runs only the red test files", f"`{AGENTS['review']}` reviews statically"):
+        for token in ("hold only after a fresh run", f"`{TICKET['verify']}`", f"{STEPS['evidence']} has no fix loop", "should pass", "Lint", f"{STEPS['code']} and {STEPS['review']} finding fixes run only the `Batch check`, after the last item", "the code agent runs only the red test files", f"`{AGENTS['review']}` reviews statically"):
             with self.subTest(token=token):
                 self.assertIn(token, fix_loop)
+        review = flat(body.split(f"\n## {STEPS['review']}. Review and fix\n", 1)[1].split("\n## ", 1)[0])
+        for token in ("runs the `Batch check` once after the last one", f"Copy its lines into `## Batch checks` of `{TICKET['review']}`",
+                      "red or timed out: go on to step 4, no Opus handover"):
+            with self.subTest(review=token):
+                self.assertIn(token, review)
         verify = body.split(f"\n## {STEPS['verify']}. Verify\n", 1)[1].split("\n## ", 1)[0]
         for token in ("`Build and test commands`", "`no check commands`", "exit code", "`HEAD`"):
             with self.subTest(token=token):

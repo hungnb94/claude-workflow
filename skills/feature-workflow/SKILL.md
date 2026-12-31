@@ -110,8 +110,9 @@ file is `06-review.md`, section `## Verify after fixes`.
   do not commit them; rerun with a new agent only once the tree is clean. Other errors: rerun once with a new agent;
   if it still fails, stop and tell the user.
 - No "should pass" or "looks correct" without output. Lint passing clean replaces neither build nor test.
-  B4 and B6 finding fixes run no tests; under `KIND: verify` the code agent runs only the red test files. Neither these
-  nor the `Compile check` replaces the verify rerun; `fw-6-review` reviews statically and runs no build or test command.
+  B4 and B6 finding fixes run only the `Batch check`, after the last item; under `KIND: verify`
+  the code agent runs only the red test files. Neither these nor the `Compile check` replaces the verify rerun;
+  `fw-6-review` reviews statically and runs no build or test command.
 
 ## Changing an existing test expectation
 
