@@ -225,8 +225,8 @@ Follow [`b4-code.md`](b4-code.md) (`${CLAUDE_SKILL_DIR}/b4-code.md`) when enteri
 
 Follow [`b5-verify.md`](b5-verify.md) (`${CLAUDE_SKILL_DIR}/b5-verify.md`) when entering this step.
 
-**Out:** `05-verify.md`: the run (`HEAD`, command, exit code, summary line, error lines, comment check). Write
-`Status: done` once the run is recorded, green or red; a red command is fixed in B6.
+**Out:** `05-verify.md`: the run (`HEAD`, command, exit code, summary line, `Failed tests`, error lines, comment
+check). Write `Status: done` once the run is recorded, green or red; a red command is fixed in B6.
 
 ## B6. Review and fix
 
