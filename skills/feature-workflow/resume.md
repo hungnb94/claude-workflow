@@ -29,6 +29,11 @@ When the user chooses to resume (every `failed` item handed back follows the `Re
 3b. At B2 (`02-solution.md` exists with no `User's pick:` line): if `01-requirements.md` has an `auto pilot` line, go to
    B3 without asking; else show the options of `02-solution.md` again and ask the user to pick (B2 rules in
    `SKILL.md`), never picking for them.
+3c. `DIR/baseline.md` says `Baseline: running`: its log has an `exit` line for every command: record the result; else
+   follow `## Stop` of `${CLAUDE_SKILL_DIR}/baseline.md`, which records it as unfinished. Never start one here, except
+   that finishing B1 starts it as usual. A batch without batch check lines in `04-implementation.md` was cut: do not
+   rerun its check, B5 covers it, and list commits of no row under `## Batch checks`. A ticket of an older version has
+   no `baseline.md` and no `Batch check` line: go on without either.
 4. At B3 (no `03-plan.md`, or no `Status: done` yet): continue from what is missing. An incomplete plan (option,
    `Batches`, `Step table`): continue with steps 1-3 of B3, then step 4; complete but no `Status: done`: write it.
    At B4: read `Batches`, `Step table` and `Follow-up work` of `04-implementation.md` and

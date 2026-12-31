@@ -3170,6 +3170,21 @@ class TestVerifyIntegrity(unittest.TestCase):
             move_old,
         )
 
+    def test_resume_covers_a_cut_baseline_a_cut_batch_check_and_an_old_ticket(self):
+        """Verify resume.md records or ends a cut baseline without restarting it, leaves a cut batch check to Verify, and runs an older ticket without either."""
+        resume = flat(section(read("skills", "feature-workflow", "resume.md"), "## Resume"))
+        item = resume.split(" 3c. ", 1)[1].split(" 4. ", 1)[0]
+        for token in (
+            "`DIR/baseline.md` says `Baseline: running`: its log has an `exit` line for every command: record the result",
+            "else follow `## Stop` of `${CLAUDE_SKILL_DIR}/baseline.md`, which records it as unfinished",
+            "Never start one here, except that finishing B1 starts it as usual",
+            f"A batch without batch check lines in `{TICKET['implementation']}` was cut: do not rerun its check, {STEPS['verify']} covers it",
+            "list commits of no row under `## Batch checks`",
+            "A ticket of an older version has no `baseline.md` and no `Batch check` line: go on without either",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, item)
+
     def test_applied_standards_heading_is_always_written(self):
         """Verify both writers of 01-requirements.md always add the Applied standards heading that the old-run check looks for."""
         output = flat(interview_parts()[1])
