@@ -3684,7 +3684,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         b4 = flat(read("skills", "feature-workflow", "b4-code.md"))
         self.assertIn("Three exceptions: the `Compile check`", b4)
         self.assertIn("except its `Compile check` and `Batch check` lines", flat(read("skills", "feature-workflow", "b5-verify.md")))
-        self.assertIn("The `Compile check` and `Measure command` exceptions are in `b4-code.md`",
+        self.assertIn("The `Compile check`, `Measure command` and `Batch check` exceptions are in `b4-code.md`",
                       flat(read("skills", "feature-workflow", "story-size.md")))
         b4_readme = flat(read("README.md")).split("**B4 Code**", 1)[1].split("**B5 Verify**", 1)[0]
         self.assertIn("`Compile check`", b4_readme)
