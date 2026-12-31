@@ -4387,6 +4387,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertTrue(b4_start.startswith(" end it per `## Stop` of `${CLAUDE_SKILL_DIR}/baseline.md` before anything else in this step."))
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("baseline.md"), "skills/feature-workflow/baseline.md")
         self.assertIn("(skills/feature-workflow/baseline.md)", read("README.md"))
+        self.assertIn("Once you confirm, outside plan mode, when the repo has check commands", flat(read("README.md")))
 
     def test_review_once_tokens_are_gone_and_one_place_spawns_the_reviewer(self):
         """Verify the round-2 and old fix-review tokens are gone, and one place spawns the reviewer (#146 AC1)."""
