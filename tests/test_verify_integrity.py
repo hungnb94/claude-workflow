@@ -719,7 +719,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, constraints)
 
         output = " ".join(agent.split("<output>", 1)[1].split())
-        for token in ("`Result: green`", "`Result: red`", "`Result: error <one-line reason>`", "`HEAD`", "`<command> | <exit code> | <summary line>`", "`Failed tests: <every failed test name, or unknown>`", "at most 20 error lines", "`no check commands`", "`Comment check: <exit code> | <total line>`", "the first 30 hits at most, each copying its `<file>:<line>: ...` line and its `hint:` line"):
+        for token in ("`Result: green`", "`Result: red`", "`Result: error <one-line reason>`", "`HEAD`", "`<command> | <exit code> | <summary line>`", "`Failed tests: <every failed test name, or unknown>`", "at most 20 error lines", "`no check commands`", "For a command that names no test (lint, validate), `Failed tests` lists every error line instead, however many, or is `unknown` when you cannot list them all", "`Comment check: <exit code> | <total line>`", "the first 30 hits at most, each copying its `<file>:<line>: ...` line and its `hint:` line"):
             with self.subTest(token=token):
                 self.assertIn(token, output)
 
@@ -3706,7 +3706,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "no such file: leave that command out",
             "No such line, `none`, no commit made, or a list that stopped early: run nothing",
             "Report `batch check timed out`; do not rerun",
-            "A red test in `BASELINE_RED`: report it, never fix it",
+            "A red test or error line in `BASELINE_RED` (error lines compare without line numbers): report it, never fix it",
             "in new `fix` commits, then run the check again. At most 2 fix rounds; still red: report it and keep every commit",
             "that needs a new expectation: do not edit it",
             "`failed existing test needs a new expectation: <test>; history: ...`",
@@ -4212,6 +4212,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("The `Baseline` line of `baseline.md` with its commands and seconds, and the tests `red before the story`, apart from the red commands", flat(report))
         reading = flat(section(read("skills", "feature-workflow", "baseline.md"), "## Read a verify run"))
         for token in (f"`{AGENTS['verify']}` never gets the list", "compare the `Failed tests` of each red command with the list, without the `fix asked` lines",
+                      "For a command that names no test (lint, validate), compare its error lines instead, without their line numbers",
                       "All of them are on the list: write `red before the story` next to the command",
                       "treat it as having no red command, and no agent gets it to fix",
                       "Any other failure, or `unknown`: it is a red command as usual"):

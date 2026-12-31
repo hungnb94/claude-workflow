@@ -49,7 +49,8 @@ At most 30 lines, not counting item 3 error lines and item 4 hits. Do not copy w
 2. One line per command `<command> | <exit code> | <summary line>` (summary copied from the output), or
    `no check commands`.
 3. Per red command: `Failed tests: <every failed test name, or unknown>`, then at most 20 error lines copied as is from
-   the output.
+   the output. For a command that names no test (lint, validate), `Failed tests` lists every error line instead,
+   however many, or is `unknown` when you cannot list them all.
 4. `Comment check: <exit code> | <total line>`, then the first 30 hits at most, each copying its
    `<file>:<line>: ...` line and its `hint:` line; on exit 2 copy the stderr error line instead of hits.
 </output>
