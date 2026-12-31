@@ -177,11 +177,11 @@ Call Skill `solution-brainstorm` (in the plugin: `workflow:solution-brainstorm`)
 Trimming by `Story size`: `story-size.md`.
 
 After writing `02-solution.md`: if `01-requirements.md` has `auto pilot`, go to B3 without stopping (step 1 of B3 picks
-by rule). Otherwise stop, show the kept options (name, Total, main trade-off, `Recommendation`) and ask the user to
+by rule). Otherwise stop, show the top options (name, Total, main trade-off, `Recommendation`) and ask the user to
 pick one. A reply that is not one of them: ask again. No reply: stop and report, without falling back to
 step 1 of B3. On a pick, write `User's pick: <option>` into `02-solution.md`; no B3 without that line.
 
-**Out:** `02-solution.md`: kept options with Total, per-criterion score table, detailed options and recommendation,
+**Out:** `02-solution.md`: top options with Total, per-criterion score table, detailed options and recommendation,
 copied from the brainstorm output; plus `User's pick: <option>` when not on `auto pilot`.
 
 ## B3. Plan

@@ -6,7 +6,7 @@ Only source for this entry path; B1-B7 are in `SKILL.md`.
 ## Detection
 
 A standalone `solution-brainstorm` sends that line when the user picks `<label> 2` in `Handoff`. After it come
-parts 3-5 of the brainstorm output (kept options, details, `Recommendation`), a `User's pick: <label>` line, then the
+parts 3-5 of the brainstorm output (top options, details, `Recommendation`), a `User's pick: <label>` line, then the
 agreed requirements if any (starting with the line `AGREED REQUIREMENTS: requirements-interview`; keep that line).
 B2 does not brainstorm again.
 
