@@ -4323,7 +4323,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify run-time.md holds the clock, rates, targets and late notice, the planner estimates the size, and the final report shows the times."""
         run_time = read("skills", "feature-workflow", "run-time.md")
         clock = flat(section(run_time, "## Clock"))
-        for token in ("`DIR/timing.md`", "`date '+%F %T'`", "Waiting does not count toward the target", "| Step | Start | End | Waiting for the user |", "Resumed run"):
+        for token in ("`DIR/timing.md`", "`date '+%F %T'`", "Waiting does not count toward the target", "| Step | Start | End | Waiting for the user |", "Resumed run",
+                      "`Baseline: <s> s, <done, unfinished or skipped>`", "`Batch check <batch or B6>: <s> s, <n> fix rounds` line per check",
+                      "Both lie inside the rows above, so they do not count again in the total"):
             with self.subTest(clock=token):
                 self.assertIn(token, clock)
         estimate = section(run_time, "## Estimate")
