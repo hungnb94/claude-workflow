@@ -125,21 +125,8 @@ A `<question>?` question is rewritten more simply, not verbatim, still a 5-colum
 
 ## Handoff
 
-Only when run alone. The summary ends with this block, to confirm and pick the next step at once:
+Only when run alone. The summary ends with this one line and no other choice of next step:
 
 ```markdown
-Pick one to go on:
-
-- `1`: confirm, then run `solution-brainstorm` (see and compare approaches, no code yet)
-- `2`: confirm, then run `feature-workflow` (the whole process up to local commits)
-- `3`: confirm, then implement directly in this session
-- `4`: change the requirements or grill more
-
-Or answer freely.
+Answer `yes` to confirm the requirements and run `solution-brainstorm`, or say what to change.
 ```
-
-Exactly 1 of `1`, `2`, `3` has ⭐ right after the number, with a one-sentence reason on its line:
-
-- `3` when the change is small and the approach is clear.
-- `1` when several solutions are worth comparing before coding.
-- `2` otherwise.

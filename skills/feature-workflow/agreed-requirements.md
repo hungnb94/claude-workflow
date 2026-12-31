@@ -5,9 +5,9 @@ Only source for this entry path; B1-B7 are in `SKILL.md`.
 
 ## Detection
 
-A standalone `requirements-interview` sends that line when the user chooses `feature-workflow` at confirmation.
-After it come the requirements the user just confirmed, per the skill's `## Output`, so B1
-does not interview again.
+A standalone `requirements-interview` hands its confirmed requirements to `solution-brainstorm`, which passes them on
+under that line, so they usually arrive through `chosen-solution.md`. Args that start with that line directly work too.
+After it come the confirmed requirements, per the skill's `## Output`, so B1 does not interview again.
 
 No AC table, an empty cell in it, or no `UI` field: drop the marker line, use the rest as `STORY` and run B1 normally.
 

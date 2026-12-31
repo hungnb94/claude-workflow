@@ -1,9 +1,9 @@
 # Direct implementation
 
 Single source of the "implement directly in this session" rule. Read by `solution-brainstorm` (choice `1` of
-section 6) and `requirements-interview` (choice `3` of `## Handoff`). Change it here; do not copy it into a skill.
+section 6). Change it here; do not copy it into a skill.
 
-The code's source is the chosen option (brainstorm) or the confirmed requirements with `Applied standards` (interview).
+The code's source is the chosen option, plus the confirmed requirements with `Applied standards` when there are any.
 
 ## Before code
 

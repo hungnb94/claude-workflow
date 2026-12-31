@@ -12,12 +12,12 @@ not yet a plan: the user still picks the next step. Until then, do not call
 ## Ask for the next step
 
 1. First print the full summary or brainstorm output in chat, without the `Handoff` block.
-2. In the same turn, call `AskUserQuestion` with one single-choice question. Each step of the `Handoff` block is one
-   option, keeping number, order and ⭐; the ⭐ reason goes in that option's description.
-   - `requirements-interview`: all 4 steps `1` to `4`.
-   - `solution-brainstorm`: the steps for the recommended option, with its label in the question. The question
-     adds: for another option, type `<label> <step>`, like `B 2`, in the free answer box. A hidden step `3` is
-     absent from the menu too.
+2. In the same turn, call `AskUserQuestion` with one single-choice question.
+   - `requirements-interview`: two options: confirm and run `solution-brainstorm`, or change the requirements.
+   - `solution-brainstorm`: the steps for the recommended option, with its label in the question. Each step of the
+     `Handoff` block is one option, keeping number, order and ⭐. The `yes` line's action goes in the ⭐ option's
+     description, with the ⭐ reason. The question adds: for another option, type `<label> <step>`, like `B 2`, in the
+     free answer box. A hidden step `3` is absent from the menu too.
 3. No `AskUserQuestion` in the session: print the `Handoff` block as text, then stop and wait, still without
    `ExitPlanMode`.
 

@@ -238,7 +238,9 @@ Write this block in the user's language. Keep `Q1`, `T1`, `(a)`,
 The output ends with this block, so the user picks the option and the next step in one answer:
 
 ```markdown
-Pick one to go on (answer `<label> <step>`, like `C 2`, or `yes`):
+`yes`: take option <X> and <action of the ⭐ step>
+
+Or pick an option and a step (answer `<label> <step>`, like `C 2`):
 
 - `1`: implement the chosen option in this session
 - `2`: run `feature-workflow` with the chosen option
@@ -258,3 +260,8 @@ Or answer freely.
   - `2` when it has `Effort: M` or `L`.
 - Answer syntax: `<label> <step>` (a label from the kept options plus a step), `yes`, or a free answer.
   `yes` means the recommended option plus the step with ⭐.
+- The `yes` line names the recommended option's label and says what the ⭐ step does:
+  - `1`: implement it now in this session.
+  - `2`: run `feature-workflow` with it, up to reviewed local commits.
+  - `3`: agree the requirements with `requirements-interview` first, no code yet.
+- No option recommended: leave out the `yes` line and the ⭐.
