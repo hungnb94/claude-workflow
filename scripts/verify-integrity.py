@@ -477,6 +477,7 @@ SHARED_REFERENCE_FILES = {
     "story-size.md": "skills/feature-workflow/story-size.md",
     "coordinator.md": "skills/feature-workflow/coordinator.md",
     "run-time.md": "skills/feature-workflow/run-time.md",
+    "run-commands.sh": "skills/feature-workflow/run-commands.sh",
     "b4-code.md": "skills/feature-workflow/b4-code.md",
     "b5-verify.md": "skills/feature-workflow/b5-verify.md",
     "b6-review.md": "skills/feature-workflow/b6-review.md",
