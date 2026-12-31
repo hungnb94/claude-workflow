@@ -1985,7 +1985,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             self.assertNotIn("highest averaged judge Total", part)
 
         short_table = kept_part.index("| Label | Option (main pattern) | Investment | How it works | When to choose | Total |")
-        self.assertLess(short_table, kept_part.index("summary `Scores by criterion`"))
+        self.assertLess(short_table, kept_part.index("Right below that table, after a blank line and with no title,"))
         self.assertLess(short_table, kept_part.index("| Criterion"))
 
         self.assertIn("in label order", detail_part)
@@ -2001,6 +2001,14 @@ class TestVerifyIntegrity(unittest.TestCase):
             self.assertNotIn(field, short_block)
 
         self.assertIn("**Recommendation:** Option <X> (<Total>/50)", recommendation)
+
+    def test_solution_brainstorm_output_has_no_collapsible_html(self):
+        """Verify the output uses no collapsible HTML tags, which the terminal prints as plain text."""
+        output = read("skills", "solution-brainstorm", "templates.md").split("\n## Output\n", 1)[1]
+        for tag in ("<details", "<summary"):
+            with self.subTest(tag=tag):
+                self.assertNotIn(tag, output)
+        self.assertNotIn("Scores by criterion", output)
 
     def test_solution_brainstorm_does_not_print_the_options_list(self):
         """Verify the full options list is a working note outside the output, and nothing the reader needs is lost with it."""

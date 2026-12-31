@@ -156,8 +156,7 @@ Total is the option's Total from the score table below.
 |---|---|---|---|---|---|
 | <label> | Name (pattern) | Low / Mid / High | One sentence | One phrase | <Total>/50 |
 
-Right below that table, put the scores by criterion inside `<details>` with the summary `Scores by criterion`,
-and leave a blank line after the summary so the table renders.
+Right below that table, after a blank line and with no title, put the scores by criterion.
 One column per kept option in label order; keep its column count equal to **Kept**.
 One row per criterion, in the order of the Criteria list, then a bold Total row.
 Each score is the Step 5 score of that option.
