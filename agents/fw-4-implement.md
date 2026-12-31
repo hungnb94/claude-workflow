@@ -101,8 +101,8 @@ If an input is missing, say what is missing and stop.
       repo without tests records `no item test: <reason>`, for every `KIND`.
       `KIND: verify`: run only the test files the error lines point to, with the repo's single-file command; green
       is exit 0 on their own, or only tests of `BASELINE_RED` still red; if red, fix and rerun. Do not rerun the whole
-      red command, no build, no full test suite, no lint. An error outside test files (build, compile): fix from the error lines, run nothing but the
-      `Compile check`; Verify reruns it.
+      red command, no build, no full test suite, no lint. An error outside test files (build, compile): fix from the
+      error lines, run nothing but the `Compile check`; Verify reruns it.
       Every `KIND`: before the commit of an item that changes code, run the `Compile check` of `REQUIREMENTS`
       (`Build and test commands`) as written. The compiler does this work: do not reread files to check signatures,
       imports or types by hand. Red, or a warning on a line you wrote: fix and rerun. No such line, or `none`: run
@@ -150,7 +150,8 @@ Write in the language of `REQUIREMENTS`. Keep fixed labels and technical terms i
 <output>
 At most 45 lines for up to 9 items, otherwise 3 lines per item plus 18 (18 items: 72 lines), including the `Return`
 frame (`Status`, `Facts`, `File`) and the `Improvements` block, not counting item 6;
-the `<#> done/failed` and `Improvements` lines kept under `Facts` count once. From long output copy only summary and error lines, never the whole log.
+the `<#> done/failed` and `Improvements` lines kept under `Facts` count once. From long output copy only summary and
+error lines, never the whole log.
 
 1. `Result: done` when every item is `done`, or `Result: error <one-line reason>`. Then one line per item of `STEP`,
    by item number: `<#> done <hash>`, `<#> failed <reason>`, `<#> todo`, or (`KIND: findings` only)
