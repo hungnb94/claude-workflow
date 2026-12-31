@@ -38,7 +38,7 @@ Commit: <HEAD at the start>
 
 ## Red before the story
 
-- <command> | <test name, or the error line without its line number when the command names no test>
+- <command> | <test name, or the error line without its line number when the command names no test, once per occurrence>
 ```
 
 Write `none` under the heading when nothing is red. Leave out a test that an AC of `01-requirements.md` needs green.
@@ -67,6 +67,7 @@ If `git status --porcelain` then shows changes, treat them as a dirty tree per `
 `Failed tests` of each red command with the list, without the `fix asked` lines:
 
 For a command that names no test (lint, validate), compare its error lines instead, without their line numbers.
+The same line more often than on the list is a new failure.
 
 - All of them are on the list: write `red before the story` next to the command. B5, B6, `Fix loop`, B7 and `Resume`
   treat it as having no red command, and no agent gets it to fix.

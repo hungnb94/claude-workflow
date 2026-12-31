@@ -3710,7 +3710,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "no such file: leave that command out",
             "No such line, `none`, no commit made, or a list that stopped early: run nothing",
             "Report `batch check timed out`; do not rerun",
-            "A red test or error line in `BASELINE_RED` (error lines compare without line numbers): report it, never fix it",
+            "A red test or error line in `BASELINE_RED` (error lines compare without line numbers; the same line more often than on the list is new): report it, never fix it",
             "in new `fix` commits, then run the check again. At most 2 fix rounds; still red: report it and keep every commit",
             "that needs a new expectation: do not edit it unless step 3 allows it. Not allowed: report",
             "`failed existing test needs a new expectation: <test>; history: ...`",
@@ -4220,6 +4220,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         reading = flat(section(read("skills", "feature-workflow", "baseline.md"), "## Read a verify run"))
         for token in (f"`{AGENTS['verify']}` never gets the list", "compare the `Failed tests` of each red command with the list, without the `fix asked` lines",
                       "For a command that names no test (lint, validate), compare its error lines instead, without their line numbers",
+                      "The same line more often than on the list is a new failure",
                       "All of them are on the list: write `red before the story` next to the command",
                       "treat it as having no red command, and no agent gets it to fix",
                       "Any other failure, or `unknown`: it is a red command as usual"):
@@ -4370,7 +4371,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "start": ("`Resume` never starts one", "If `DIR/baseline.log` exists, run `## Stop` first", "without the `Compile check` and `Batch check` lines", "`Baseline: skipped: plan mode`",
                       "`Baseline: skipped: no check commands`", "`run_in_background: true`", "go on without waiting",
                       '"<absolute path to run-commands.sh>" 0', "The script is `${CLAUDE_SKILL_DIR}/run-commands.sh`", "Edit no file of the repo and switch no branch while it runs"),
-            "record": ("`exit` lines and the failed test names", "never the whole log", "Commit: <HEAD at the start>",
+            "record": ("`exit` lines and the failed test names", "once per occurrence", "never the whole log", "Commit: <HEAD at the start>",
                        "| Command | Exit code | Seconds |", "tell the user at once, in one short message with their names",
                        "Do not stop and ask nothing", "`| fix asked`"),
             "stop": ("wait until it is gone", "`Baseline: unfinished`", "*run-commands.sh*) kill \"$pid\"",

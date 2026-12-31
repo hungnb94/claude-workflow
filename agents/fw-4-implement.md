@@ -133,8 +133,8 @@ If an input is missing, say what is missing and stop.
    changed, in the form the command takes; no such file: leave that command out. No such line, `none`, no commit made,
    or a list that stopped early: run nothing.
    - Exit 124: the 5 minutes are over and the run is already ended. Report `batch check timed out`; do not rerun.
-   - A red test or error line in `BASELINE_RED` (error lines compare without line numbers): report it, never fix it.
-     Only such red: the check counts as green.
+   - A red test or error line in `BASELINE_RED` (error lines compare without line numbers; the same line more often
+     than on the list is new): report it, never fix it. Only such red: the check counts as green.
    - Other red caused by this branch: fix it as under `KIND: verify` in step 3, in new `fix` commits, then run the check
      again. At most 2 fix rounds; still red: report it and keep every commit.
    - An existing test (present at `STORY_BASE`) that needs a new expectation: do not edit it unless step 3 allows it.
