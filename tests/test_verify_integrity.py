@@ -3220,13 +3220,32 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, record)
         final_check = flat(b3.split("\n7. ", 1)[1].split("**Out:**", 1)[0])
         self.assertIn(f"Every row `done`: write `Status: done`.", final_check)
-        self.assertIn(f"Tests are written but not yet run: the code agent runs no test, build or lint; they first run in {STEPS['verify']}", final_check)
+        self.assertIn(f"Only the tests of the `Batch check` have run by now; the full build and tests first run in {STEPS['verify']}", final_check)
         for gone in ("new batch", "fix batch", "`STORY_BASE`", "diff-check", "CHECKS"):
             with self.subTest(gone=gone):
                 self.assertNotIn(gone, final_check)
         out = b3.split("**Out:**", 1)[1]
         self.assertIn("the `Batches` line", out)
         self.assertNotIn("evidence", out)
+
+    def test_feature_workflow_hands_a_red_batch_check_to_opus_once(self):
+        """Verify B4 records each batch check, hands a red one to a new implementer once before a later batch, and otherwise goes on to Verify."""
+        b4 = section(read("skills", "feature-workflow", "b4-code.md"), f"## {STEPS['code']}. Code")
+        record = flat(b4.split("\n6. ", 1)[1].split("\n7. ", 1)[0])
+        for token in (
+            f"Copy the agent's batch check lines into section `## Batch checks` of `{TICKET['implementation']}`, under the batch number",
+            f"Red, and a later batch has a `todo` row: before that batch, spawn one new `{AGENTS['implement']}` with the inputs of step 5",
+            "`STEP` = first line `KIND: verify`, then each red command as `C1`, `C2` with exit code and error lines",
+            "It counts as a `failed` item for `Retry on Opus`",
+            "Whatever it returns, go on to the next batch; there is no second handover",
+            f"Red on the last batch, or `batch check timed out`: go on; {STEPS['verify']} covers it",
+            "`failed existing test needs a new expectation: <test>`: follow `## Blocker decisions` of `blocker-decision.md` first",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, record)
+        out = flat(section(read("skills", "feature-workflow", "SKILL.md"), f"## {STEPS['code']}. Code"))
+        self.assertIn("`## Batch checks`", out)
+        self.assertIn("The batch check line stays there too", flat(read("skills", "feature-workflow", "coordinator.md")))
 
     def test_feature_workflow_b4_and_resume_carry_no_diff_fix_batch_or_limit(self):
         """Verify B4 no longer writes diff-fix batches and resume carries no diff-fix fix limit (#151)."""

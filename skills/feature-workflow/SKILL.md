@@ -216,7 +216,7 @@ write it; the `Batches` line; the `Estimated size` line; `Step table`; `Follow-u
 Follow [`b4-code.md`](b4-code.md) (`${CLAUDE_SKILL_DIR}/b4-code.md`) when entering this step.
 
 **Out:** `04-implementation.md`: chosen option; branch; `BASE`; the `Batches` line; `Step table` with every row `done`;
-`Follow-up work`; `## Item tests`; `## Improvements`; commit list (`git log --oneline BASE..HEAD`).
+`Follow-up work`; `## Item tests`; `## Improvements`; `## Batch checks`; commit list (`git log --oneline BASE..HEAD`).
 
 ## B5. Verify
 

@@ -47,6 +47,15 @@ Read by `/feature-workflow` when entering B4.
    - the `Improvements` block (`<#> <kind>: <description>` or `<#> no improvement: <reason>`) into section
      `## Improvements` of `04-implementation.md`.
 
+   Copy the agent's batch check lines into section `## Batch checks` of `04-implementation.md`, under the batch number.
+   - Red, and a later batch has a `todo` row: before that batch, spawn one new `fw-4-implement` with the inputs of step 5
+     and `STEP` = first line `KIND: verify`, then each red command as `C1`, `C2` with exit code and error lines. It
+     counts as a `failed` item for `Retry on Opus`. Record its lines there too. Whatever it returns, go on to the next
+     batch; there is no second handover.
+   - Red on the last batch, or `batch check timed out`: go on; B5 covers it.
+   - `failed existing test needs a new expectation: <test>`: follow `## Blocker decisions` of `blocker-decision.md`
+     first; the item handed back is a `KIND: verify` item.
+
    A `failed` row, or an `error` from the agent: stop, run no further batch, tell the user the error and what was
    tried. But for a `failed existing test needs a new expectation: <test>` or
    `failed cannot enter the test harness: <file or area>` line, follow `## Blocker decisions` of
@@ -57,5 +66,5 @@ Read by `/feature-workflow` when entering B4.
 7. Every row `done`: write `Status: done`. B4 checks no diff and spawns no checking agent: deleted, skipped or loosened
    tests and files outside the requirements are for the review of `BASE..HEAD`; `fw-6-review` catches them in B6.
    B4 does not run
-   B5 or B7: B5 runs once after B4. The main session edits no code. Tests are written but not yet run: the code agent
-   runs no test, build or lint; they first run in B5.
+   B5 or B7: B5 runs once after B4. The main session edits no code. Only the tests of the
+   `Batch check` have run by now; the full build and tests first run in B5.

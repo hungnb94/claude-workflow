@@ -24,7 +24,7 @@ Every `fw-*` agent opens its report with this frame (section `## Return` of each
 
 `fw-4-implement` keeps the `<#> done <hash>`, `<#> failed <reason>` and
 `<#> not fixed <reason>; evidence: <file:line>` under `Facts`,
-and also keeps the `Improvements` block under `Facts`.
+and also keeps the `Improvements` block under `Facts`. The batch check line stays there too.
 The main session reads only the frame and the files in `DIR`, never an agent's long output again.
 
 ## State lives in files
