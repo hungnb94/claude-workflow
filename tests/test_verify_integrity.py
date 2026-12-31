@@ -3625,7 +3625,9 @@ class TestVerifyIntegrity(unittest.TestCase):
     def test_implementer_runs_the_compile_check_before_each_commit(self):
         """Verify B1 records one fast compile check, the implementer runs it before each code commit in every KIND, a slow or unavailable one cannot stall the batch, and Verify does not repeat it."""
         b1 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B1. Requirements"))
-        for token in ("`Compile check: <command>`", "without running tests, linting or packaging", "or `Compile check: none`"):
+        for token in ("`Compile check: <command>`", "without running tests, linting or packaging", "or `Compile check: none`",
+                      "a `Batch check:` line with at most two commands, each in backticks", "with `<item tests>` where they go",
+                      "and its fast lint; or `Batch check: none`", "B5 skips this line too"):
             with self.subTest(b1=token):
                 self.assertIn(token, b1)
         steps = section_of_tag(read("agents", f"{AGENTS['implement']}.md"), "steps")
@@ -3642,7 +3644,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, run)
         b4 = flat(read("skills", "feature-workflow", "b4-code.md"))
         self.assertIn("Two exceptions: the `Compile check`", b4)
-        self.assertIn("except its `Compile check` line", flat(read("skills", "feature-workflow", "b5-verify.md")))
+        self.assertIn("except its `Compile check` and `Batch check` lines", flat(read("skills", "feature-workflow", "b5-verify.md")))
         self.assertIn("The `Compile check` and `Measure command` exceptions are in `b4-code.md`",
                       flat(read("skills", "feature-workflow", "story-size.md")))
         b4_readme = flat(read("README.md")).split("**B4 Code**", 1)[1].split("**B5 Verify**", 1)[0]

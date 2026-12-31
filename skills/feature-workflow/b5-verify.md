@@ -9,7 +9,7 @@ Comment check hits do not turn B5 red and open no `Fix loop`.
 1. In the same message as the reviewer of step 1 of B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`; both only read the same
    `HEAD`, so neither waits for the other), spawn a new `fw-5-verify` (in the plugin: `workflow:fw-5-verify`); do not use
    `subagent_type: "fork"`. Pass `REQUIREMENTS` (absolute path to `01-requirements.md`), `CHECKS` (the commands in
-   `Build and test commands`, except its `Compile check` line, or `none`), `BASE` and `COMMENT_CHECK`
+   `Build and test commands`, except its `Compile check` and `Batch check` lines, or `none`), `BASE` and `COMMENT_CHECK`
    (`<Base directory of this skill>/../solution-brainstorm/comment-check.sh`). The main session runs no check
    command itself and only copies what the agent returns. Trimming by `Story size`: `story-size.md`.
 2. Record the run in `05-verify.md` as soon as the agent returns: `HEAD`, each command, exit code, output summary

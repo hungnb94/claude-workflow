@@ -142,6 +142,8 @@ finding: before asking the user, read [`blocker-decision.md`](blocker-decision.m
    (like `cargo check --all-targets`, `tsc --noEmit`, `./gradlew :app:compileDebugUnitTestKotlin`), or
    `Compile check: none`. When it is also one of the repo's checks, list it as a normal command too, since B5 skips this
    line.
+   Next to it goes a `Batch check:` line with at most two commands, each in backticks: the repo's command for chosen
+   test files, with `<item tests>` where they go, and its fast lint; or `Batch check: none`. B5 skips this line too.
 3. Show a summary, the skill's part (per its `## Summary`) plus the step 2 lines, and wait for the user's
    confirmation. The summary has the `Deliverable: <type>: <concrete output>` line, the
    `Story size: <small|medium|large> - <reason>` line and the `Planned steps` line (per `story-size.md`) so the user
