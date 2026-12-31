@@ -3180,6 +3180,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Never start one here, except that finishing B1 starts it as usual",
             f"A batch without batch check lines in `{TICKET['implementation']}` was cut: do not rerun its check, {STEPS['verify']} covers it",
             "list commits of no row under `## Batch checks`",
+            "A batch whose recorded check is red with no `C<n>` line under it, and a later row `todo`: its handover was cut",
+            "do it first, per step 6 of B4 (`${CLAUDE_SKILL_DIR}/b4-code.md`)",
             "A ticket of an older version has no `baseline.md` and no `Batch check` line: go on without either",
         ):
             with self.subTest(token=token):
