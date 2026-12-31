@@ -41,7 +41,8 @@ chat: rely on the inputs and repo code only.
 - `STORY_BASE`: the story's base commit (`BASE` in `04-implementation.md`). A test present there is existing;
   one absent (`git show STORY_BASE:<file>` does not contain it) was added by this branch.
 - `RUN_COMMANDS`: absolute path to `run-commands.sh`.
-- `BASELINE_RED`: the tests already red before the story, or `none`.
+- `BASELINE_RED`: the tests and error lines already red before the story, one `<command> | <test or error line>` per
+  line, or `none`.
 
 If an input is missing, say what is missing and stop.
 </inputs>
@@ -100,7 +101,7 @@ If an input is missing, say what is missing and stop.
       run in step 4. Report the item's test file; an item without new behaviour (doc, config) or a
       repo without tests records `no item test: <reason>`, for every `KIND`.
       `KIND: verify`: run only the test files the error lines point to, with the repo's single-file command; green
-      is exit 0 on their own, or only tests of `BASELINE_RED` still red; if red, fix and rerun. Do not rerun the whole
+      is exit 0 on their own, or only `BASELINE_RED` entries still red; if red, fix and rerun. Do not rerun the whole
       red command, no build, no full test suite, no lint. An error outside test files (build, compile): fix from the
       error lines, run nothing but the `Compile check`; Verify reruns it.
       Every `KIND`: before the commit of an item that changes code, run the `Compile check` of `REQUIREMENTS`
@@ -170,7 +171,7 @@ error lines, never the whole log.
 5. `Improvements`: per item editing an existing file (pure config excepted), one line `<#> <kind>: <description>` or
    `<#> no improvement: <reason>`; if no such item, the single line `Improvements: none`.
 6. Batch check: `Batch check: <green | red | not run: <reason>> | <s>s | fix rounds: <0-2> | <fix hashes or none>`, or
-   `batch check timed out | <s>s | fix rounds: <0-2> | <fix hashes or none>`. Then `Red before the story: <tests>` if
+   `batch check timed out | <s>s | fix rounds: <0-2> | <fix hashes or none>`. Then `Red before the story: <tests or error lines>` if
    any, each `failed existing test needs a new expectation: <test>; history: ...` line of step 4, and per command still
    red the command, exit code and at most 20 error lines.
 </output>

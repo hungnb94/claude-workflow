@@ -3697,7 +3697,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify the implementer runs the Batch check once after the last item through run-commands.sh with a 300 s limit, fixes at most 2 rounds, leaves baseline red tests alone, and reports it."""
         implementer = read("agents", f"{AGENTS['implement']}.md")
         inputs = flat(section_of_tag(implementer, "inputs"))
-        for token in ("`RUN_COMMANDS`: absolute path to `run-commands.sh`", "`BASELINE_RED`: the tests already red before the story, or `none`",
+        for token in ("`RUN_COMMANDS`: absolute path to `run-commands.sh`", "`BASELINE_RED`: the tests and error lines already red before the story, one `<command> | <test or error line>` per line, or `none`",
                       "or a command a batch check left red"):
             with self.subTest(inputs=token):
                 self.assertIn(token, inputs)
@@ -3722,7 +3722,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "not counting item 6",
             "`Batch check: <green | red | not run: <reason>> | <s>s | fix rounds: <0-2> | <fix hashes or none>`",
             "`batch check timed out | <s>s | fix rounds: <0-2> | <fix hashes or none>`",
-            "`Red before the story: <tests>`",
+            "`Red before the story: <tests or error lines>`",
             "each `failed existing test needs a new expectation: <test>; history: ...` line of step 4",
             "with each `failed existing test needs a new expectation` line of item 6",
             "at most 20 error lines",
