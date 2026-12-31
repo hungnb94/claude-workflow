@@ -3708,7 +3708,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "Report `batch check timed out`; do not rerun",
             "A red test or error line in `BASELINE_RED` (error lines compare without line numbers): report it, never fix it",
             "in new `fix` commits, then run the check again. At most 2 fix rounds; still red: report it and keep every commit",
-            "that needs a new expectation: do not edit it",
+            "that needs a new expectation: do not edit it unless step 3 allows it. Not allowed: report",
             "`failed existing test needs a new expectation: <test>; history: ...`",
         ):
             with self.subTest(check=token):

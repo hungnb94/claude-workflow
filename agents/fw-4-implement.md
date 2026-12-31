@@ -137,8 +137,9 @@ If an input is missing, say what is missing and stop.
      Only such red: the check counts as green.
    - Other red caused by this branch: fix it as under `KIND: verify` in step 3, in new `fix` commits, then run the check
      again. At most 2 fix rounds; still red: report it and keep every commit.
-   - An existing test (present at `STORY_BASE`) that needs a new expectation: do not edit it; report
-     `failed existing test needs a new expectation: <test>; history: ...` with the history as in step 3.
+   - An existing test (present at `STORY_BASE`) that needs a new expectation: do not edit it unless step 3 allows it.
+     Not allowed: report `failed existing test needs a new expectation: <test>; history: ...` with the history as in
+     step 3.
 </steps>
 
 <constraints>
