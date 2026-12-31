@@ -4366,7 +4366,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         rules = {
             "start": ("`Resume` never starts one", "If `DIR/baseline.log` exists, run `## Stop` first", "without the `Compile check` and `Batch check` lines", "`Baseline: skipped: plan mode`",
                       "`Baseline: skipped: no check commands`", "`run_in_background: true`", "go on without waiting",
-                      '"${CLAUDE_SKILL_DIR}/run-commands.sh" 0', "Edit no file of the repo and switch no branch while it runs"),
+                      '"<absolute path to run-commands.sh>" 0', "The script is `${CLAUDE_SKILL_DIR}/run-commands.sh`", "Edit no file of the repo and switch no branch while it runs"),
             "record": ("`exit` lines and the failed test names", "never the whole log", "Commit: <HEAD at the start>",
                        "| Command | Exit code | Seconds |", "tell the user at once, in one short message with their names",
                        "Do not stop and ask nothing", "`| fix asked`"),

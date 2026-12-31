@@ -13,10 +13,11 @@ If `DIR/baseline.log` exists, run `## Stop` first: a new start would overwrite t
 - No command to run: write `Baseline: skipped: no check commands`.
 
 Write `DIR/baseline.md` with `Baseline: running`, then run one Bash command from the repo root with
-`run_in_background: true`, each command as one quoted argument, and go on without waiting:
+`run_in_background: true`, each command as one quoted argument, and go on without waiting. The script is
+`${CLAUDE_SKILL_DIR}/run-commands.sh`:
 
 ```sh
-bash "${CLAUDE_SKILL_DIR}/run-commands.sh" 0 '<command>' '<command>' > "<DIR>/baseline.log" 2>&1
+bash "<absolute path to run-commands.sh>" 0 '<command>' '<command>' > "<DIR>/baseline.log" 2>&1
 ```
 
 Edit no file of the repo and switch no branch while it runs.
