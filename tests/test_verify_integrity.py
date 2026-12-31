@@ -4222,7 +4222,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("The `Baseline` line of `baseline.md` with its commands and seconds, and the tests `red before the story`, apart from the red commands", flat(report))
         reading = flat(section(read("skills", "feature-workflow", "baseline.md"), "## Read a verify run"))
         for token in (f"`{AGENTS['verify']}` never gets the list", "compare the `Failed tests` of each red command with the list, without the `fix asked` lines",
-                      "For a command that names no test (lint, validate), compare its error lines instead, without their line numbers",
+                      "For a command that names no test, `Failed tests` holds its error lines; compare them without their line numbers",
                       "The same line more often than on the list is a new failure",
                       "All of them are on the list: write `red before the story` next to the command",
                       "treat it as having no red command, and no agent gets it to fix",

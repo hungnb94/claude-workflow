@@ -63,11 +63,11 @@ If `git status --porcelain` then shows changes, treat them as a dirty tree per `
 
 ## Read a verify run
 
+For a command that names no test, `Failed tests` holds its error lines; compare them without their line numbers.
+The same line more often than on the list is a new failure.
+
 `fw-5-verify` never gets the list: it runs every command and reports each red one. When its run is recorded, compare the
 `Failed tests` of each red command with the list, without the `fix asked` lines:
-
-For a command that names no test (lint, validate), compare its error lines instead, without their line numbers.
-The same line more often than on the list is a new failure.
 
 - All of them are on the list: write `red before the story` next to the command. B5, B6, `Fix loop`, B7 and `Resume`
   treat it as having no red command, and no agent gets it to fix.
