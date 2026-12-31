@@ -264,6 +264,8 @@ After B7, even if B6 fixed nothing, report:
 - Branch, `BASE`, commit list, and each `measured:` or `not measured:` line in the commit bodies.
 - Each command and exit code of the latest verify (`## Verify after fixes` of `06-review.md` if present, else
   `05-verify.md`), and that run's comment check (exit code, hit count, hit lines).
+- The `Baseline` line of `baseline.md` with its commands and seconds, and the tests `red before the story`, apart from
+  the red commands.
 - The B7 status of the latest B7 run (from `07-evidence.md`), with the absolute path of each video or screenshot.
 - Time per step, waiting time and total against the target, per `## Report` of `run-time.md`.
 - Fix commits (from `Fix base` to `HEAD`); the line

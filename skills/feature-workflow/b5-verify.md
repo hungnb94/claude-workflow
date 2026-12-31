@@ -2,8 +2,9 @@ Read by `/feature-workflow` when entering B5.
 
 ## B5. Verify
 
-Build and tests run only in this step, after B4: once, plus a rerun after the B6 fix round and each `Fix loop` round.
-B4, steps 1-3 of B6 and the code agent do not run them; the verify after B6 fixes reuses steps 1-2.
+The full build and tests run only in this step, after B4: once, plus a rerun after the B6 fix round and each `Fix loop`
+round. B4, steps 1-3 of B6 and the code agent do not run them; the verify after B6 fixes reuses steps 1-2.
+The baseline and the `Batch check` do not replace it.
 Comment check hits do not turn B5 red and open no `Fix loop`.
 
 1. In the same message as the reviewer of step 1 of B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`; both only read the same
@@ -16,6 +17,7 @@ Comment check hits do not turn B5 red and open no `Fix loop`.
    line, error lines of red commands, and the comment check result (exit code, hit count, hit lines). On
    `no check commands`, the final report says nothing ran.
    Then write `Status: done`, green or red: the step is the run, not its result.
+   A red command: read it per `## Read a verify run` of `${CLAUDE_SKILL_DIR}/baseline.md`.
 3. A red command: do not report done and spawn no fix agent here. Step 3 of B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`)
    fixes it together with the findings, in one round, once both agents have returned. An agent `error`: handle it as in
    `Fix loop` before that round.

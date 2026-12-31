@@ -719,7 +719,7 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertIn(token, constraints)
 
         output = " ".join(agent.split("<output>", 1)[1].split())
-        for token in ("`Result: green`", "`Result: red`", "`Result: error <one-line reason>`", "`HEAD`", "`<command> | <exit code> | <summary line>`", "at most 20 error lines", "`no check commands`", "`Comment check: <exit code> | <total line>`", "the first 30 hits at most, each copying its `<file>:<line>: ...` line and its `hint:` line"):
+        for token in ("`Result: green`", "`Result: red`", "`Result: error <one-line reason>`", "`HEAD`", "`<command> | <exit code> | <summary line>`", "`Failed tests: <every failed test name, or unknown>`", "at most 20 error lines", "`no check commands`", "`Comment check: <exit code> | <total line>`", "the first 30 hits at most, each copying its `<file>:<line>: ...` line and its `hint:` line"):
             with self.subTest(token=token):
                 self.assertIn(token, output)
 
@@ -3798,7 +3798,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         spawn = next(item for item in re.split(r"\n\d\. ", verify_step) if "CHECKS" in item)
         self.assertIn(f"new `{AGENTS['verify']}`", spawn)
         self.assertIn("Pass `REQUIREMENTS`", spawn)
-        self.assertIn("Build and tests run only in this step", " ".join(verify_step.split()))
+        self.assertIn("The full build and tests run only in this step", " ".join(verify_step.split()))
         for skill in sorted((ROOT_DIR / "skills").glob("*/*.md")):
             if skill.parent.name == "feature-workflow":
                 continue
@@ -4143,7 +4143,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertEqual(body.count("`## Final evidence`") + read("skills", "feature-workflow", "resume.md").count("`## Final evidence`"), 0)
         verify_step = " ".join(body.split(f"\n## {STEPS['verify']}. Verify\n", 1)[1].split("\n## ", 1)[0].split())
         for token in (
-            f"Build and tests run only in this step, after {STEPS['code']}: once, plus a rerun after the {STEPS['review']} fix round and each `Fix loop` round.",
+            f"The full build and tests run only in this step, after {STEPS['code']}: once, plus a rerun after the {STEPS['review']} fix round and each `Fix loop` round.",
+            "The baseline and the `Batch check` do not replace it",
+            "A red command: read it per `## Read a verify run` of `${CLAUDE_SKILL_DIR}/baseline.md`",
             f"{STEPS['code']}, steps 1-3 of {STEPS['review']} and the code agent do not run them; the verify after {STEPS['review']} fixes reuses steps 1-2",
             f"Record the run in `{TICKET['verify']}` as soon as the agent returns",
             "A red command: do not report done and spawn no fix agent here",
@@ -4192,6 +4194,14 @@ class TestVerifyIntegrity(unittest.TestCase):
                 self.assertNotIn(token, report)
         self.assertIn("in `## Findings` of", report)
         self.assertIn("\"Findings with missing evidence\": the `missing evidence` rows of `## Findings`", flat(report))
+        self.assertIn("The `Baseline` line of `baseline.md` with its commands and seconds, and the tests `red before the story`, apart from the red commands", flat(report))
+        reading = flat(section(read("skills", "feature-workflow", "baseline.md"), "## Read a verify run"))
+        for token in (f"`{AGENTS['verify']}` never gets the list", "compare the `Failed tests` of each red command with the list, without the `fix asked` lines",
+                      "All of them are on the list: write `red before the story` next to the command",
+                      "treat it as having no red command, and no agent gets it to fix",
+                      "Any other failure, or `unknown`: it is a red command as usual"):
+            with self.subTest(reading=token):
+                self.assertIn(token, reading)
 
     def test_feature_workflow_fix_loop_reruns_verify_without_diff_check(self):
         """Verify each fix records HEAD first and reruns verify in a fresh agent with no diff check in between, and says which review covers the fix commits (#151)."""
