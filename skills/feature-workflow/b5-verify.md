@@ -14,8 +14,8 @@ Comment check hits do not turn B5 red and open no `Fix loop`.
    (`<Base directory of this skill>/../solution-brainstorm/comment-check.sh`). The main session runs no check
    command itself and only copies what the agent returns. Trimming by `Story size`: `story-size.md`.
 2. Record the run in `05-verify.md` as soon as the agent returns: `HEAD`, each command, exit code, output summary
-   line, `Failed tests` and error lines of red commands, and the comment check result (exit code, hit count, hit lines). On
-   `no check commands`, the final report says nothing ran.
+   line, `Failed tests` and error lines of red commands, and the comment check result (exit code, hit count, hit lines).
+   On `no check commands`, the final report says nothing ran.
    Then write `Status: done`, green or red: the step is the run, not its result.
    A red command: read it per `## Read a verify run` of `${CLAUDE_SKILL_DIR}/baseline.md`.
 3. A red command: do not report done and spawn no fix agent here. Step 3 of B6 (`${CLAUDE_SKILL_DIR}/b6-review.md`)
