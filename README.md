@@ -87,6 +87,8 @@ solution to plan. B3-B7 then run on their own. Turn on auto pilot with `auto pil
    already agreed in a standalone `/requirements-interview` run, passed on by the brainstorm, skip the interview
    ([`agreed-requirements.md`](skills/feature-workflow/agreed-requirements.md)): B1 only adds and confirms its own
    fields.
+   Once you confirm, it runs the repo's check commands once in the background
+   ([`baseline.md`](skills/feature-workflow/baseline.md)) and tells you which tests were red before the story.
    A solution already chosen in a standalone `/solution-brainstorm` run
    ([`chosen-solution.md`](skills/feature-workflow/chosen-solution.md)) keeps B1 and skips the brainstorm in B2.
 2. **B2 Solution**: runs Solution Brainstorm in caller mode and passes the story size. In caller mode it writes the

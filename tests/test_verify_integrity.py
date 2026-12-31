@@ -367,7 +367,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertNotIn("`Explore`", table)
         self.assertIn("`git status --porcelain`", flat(section(read("skills", "feature-workflow", "SKILL.md"), vi.COORDINATOR_HEADING)))
         coordinator = flat(section(read("skills", "feature-workflow", "SKILL.md"), vi.COORDINATOR_HEADING))
-        for token in ("Exception for B1 only", "`platforms.md`", "no reading limit", "file:line", "`01-requirements.md` as soon as it finds it", "B2-B7 keep the `Forbidden` line"):
+        for token in ("Exception for B1 only", "`platforms.md`", "no reading limit", "file:line", "`01-requirements.md` as soon as it finds it", "B2-B7 keep the `Forbidden` line",
+                      "Exception for the baseline only", "starts, ends and reads the one background run",
+                      "`${CLAUDE_SKILL_DIR}/baseline.md`", "stopping an agent does not end the commands it started"):
             with self.subTest(token=token):
                 self.assertIn(token, coordinator)
 
@@ -4254,6 +4256,33 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("per `## Report` of `run-time.md`", flat(section(skill, "## Final report")))
         self.assertEqual(vi.SHARED_REFERENCE_FILES.get("run-time.md"), "skills/feature-workflow/run-time.md")
         self.assertIn("(skills/feature-workflow/run-time.md)", read("README.md"))
+
+    def test_feature_workflow_runs_a_baseline_before_coding(self):
+        """Verify B1 starts one background baseline that B4 never waits for, records it, reports red tests without stopping, and ends only its own processes."""
+        b1 = flat(section(read("skills", "feature-workflow", "SKILL.md"), "## B1. Requirements"))
+        self.assertIn("Once the user has confirmed, start the baseline per `${CLAUDE_SKILL_DIR}/baseline.md` and go to B2 without waiting for it", b1)
+        baseline = read("skills", "feature-workflow", "baseline.md")
+        rules = {
+            "start": ("`Resume` never starts one", "without the `Compile check` and `Batch check` lines", "`Baseline: skipped: plan mode`",
+                      "`Baseline: skipped: no check commands`", "`run_in_background: true`", "go on without waiting",
+                      '"${CLAUDE_SKILL_DIR}/run-commands.sh" 0', "Edit no file of the repo and switch no branch while it runs"),
+            "record": ("`exit` lines and the failed test names", "never the whole log", "Commit: <HEAD at the start>",
+                       "| Command | Exit code | Seconds |", "tell the user at once, in one short message with their names",
+                       "Do not stop and ask nothing", "`| fix asked`"),
+            "stop": ("wait until it is gone", "`Baseline: unfinished`", "*run-commands.sh*) kill \"$pid\"",
+                     "Never use `pkill` or `killall`"),
+        }
+        parts = {
+            "start": baseline.split("\n## Start\n", 1)[1].split("\n## Record\n", 1)[0],
+            "record": baseline.split("\n## Record\n", 1)[1].split("\n## Stop\n", 1)[0],
+            "stop": baseline.split("\n## Stop\n", 1)[1].split("\n## Read a verify run\n", 1)[0],
+        }
+        for part, tokens in rules.items():
+            for token in tokens:
+                with self.subTest(part=part, token=token):
+                    self.assertIn(token, flat(parts[part]))
+        self.assertEqual(vi.SHARED_REFERENCE_FILES.get("baseline.md"), "skills/feature-workflow/baseline.md")
+        self.assertIn("(skills/feature-workflow/baseline.md)", read("README.md"))
 
     def test_review_once_tokens_are_gone_and_one_place_spawns_the_reviewer(self):
         """Verify the round-2 and old fix-review tokens are gone, and one place spawns the reviewer (#146 AC1)."""

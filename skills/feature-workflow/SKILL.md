@@ -55,6 +55,9 @@ return frame: [`coordinator.md`](coordinator.md) (`${CLAUDE_SKILL_DIR}/coordinat
   subagent would lose detail and cost a round. B2-B7 keep the `Forbidden` line. The first write to
   `01-requirements.md` (in plan mode, its section of `PLAN_FILE`) creates the `## Applied standards` heading, before
   any fact, so that a cut run still resumes.
+- Exception for the baseline only: the main session itself starts, ends and reads the one background run of
+  [`baseline.md`](baseline.md) (`${CLAUDE_SKILL_DIR}/baseline.md`), because stopping an agent does not end the
+  commands it started.
 
 ## Step transitions
 
@@ -144,6 +147,8 @@ finding: before asking the user, read [`blocker-decision.md`](blocker-decision.m
    `Story size: <small|medium|large> - <reason>` line and the `Planned steps` line (per `story-size.md`) so the user
    confirms them too. Update the file on a correction; if an answer opens a new decision, keep asking per the skill's
    `questions.md`. No B2 without confirmation.
+4. Once the user has confirmed, start the baseline per `${CLAUDE_SKILL_DIR}/baseline.md` and go to B2 without waiting
+   for it.
 
 **Out:** `01-requirements.md` with: `Goal`; line `Deliverable: <type>: <concrete output>`; field
 `Story size: <small|medium|large> - <reason>`; line `Planned steps`; AC table; field `UI`; field `UI evidence`; section
