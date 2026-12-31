@@ -1554,7 +1554,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         """Verify B2 stops for the user's pick, B3 uses it, auto pilot keeps the rule, and resume handles both."""
         skill = read("skills", "feature-workflow", "SKILL.md")
         b2 = flat(skill.split("## B2.", 1)[1].split("## B3.", 1)[0])
-        for token in ("Otherwise stop, show the kept options", "ask again", "without falling back to step 1 of B3", "`User's pick: <option>`", "has `auto pilot`, go to B3 without stopping"):
+        for token in ("Otherwise stop, show the top options", "copied from the brainstorm output", "ask again", "without falling back to step 1 of B3", "`User's pick: <option>`", "has `auto pilot`, go to B3 without stopping"):
             with self.subTest(token=token):
                 self.assertIn(token, b2)
         self.assertNotIn("Do not stop to ask the user after this step", skill)
@@ -1956,21 +1956,21 @@ class TestVerifyIntegrity(unittest.TestCase):
         for phrase in (
             f"lists {options} options",
             f"narrows them to {kept}",
-            f"details the top {detailed}",
+            f"shows only the top {detailed} in detail",
         ):
             self.assertIn(phrase, readme)
             self.assertNotIn(phrase, description)
 
         scores = templates.split("### 3.", 1)[1].split("### 4.", 1)[0]
         header = next(line for line in scores.splitlines() if line.startswith("| Criterion"))
-        self.assertEqual(header.strip("|").count("|"), kept)
+        self.assertEqual(header.strip("|").count("|"), detailed)
 
         body = skill.split("---", 2)[2]
         self.assertNotRegex(body, r"\b\d+ options\b")
         self.assertNotRegex(body, r"best \d+\b")
 
     def test_solution_brainstorm_output_shows_options_before_scores(self):
-        """Verify each kept option is shown with its total before the per-criterion scores, top ones marked."""
+        """Verify each top option is shown with its total before the per-criterion scores, marked and in full detail."""
         templates = (ROOT_DIR / "skills" / "solution-brainstorm" / "templates.md").read_text(encoding="utf-8")
         counts = templates.split("## Counts", 1)[1].split("## Criteria", 1)[0]
         output = templates.split("## Output", 1)[1]
@@ -1991,16 +1991,37 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("in label order", detail_part)
         self.assertNotIn("| Label |", detail_part)
         blocks = re.findall(r"```markdown\n(.*?)```", detail_part, flags=re.DOTALL)
-        self.assertEqual(len(blocks), 2)
-        full_block, short_block = blocks
-        for block in blocks:
-            self.assertRegex(block.splitlines()[0], r"^#### Option <label>.*\(<Total>/50\)$")
+        self.assertEqual(len(blocks), 1)
+        full_block = blocks[0]
+        self.assertRegex(full_block.splitlines()[0], r"^#### Option <label>.*\(<Total>/50\)$")
         self.assertIn("⭐ top", full_block.splitlines()[0])
         for field in ("Layers/files", "Skeleton"):
             self.assertIn(field, full_block)
-            self.assertNotIn(field, short_block)
 
         self.assertIn("**Recommendation:** Option <X> (<Total>/50)", recommendation)
+
+    def test_solution_brainstorm_prints_only_the_top_options(self):
+        """Verify the output and the pick hold only the top options, under the labels they got among all kept options."""
+        templates = read("skills", "solution-brainstorm", "templates.md")
+        counts = flat(templates.split("\n## Counts\n", 1)[1].split("\n## ", 1)[0])
+        for token in (
+            "Print only the top options",
+            "never name them in the output, the next-step question, or `02-solution.md`",
+            "A top option keeps the label it got among all kept options, so printed labels may skip letters",
+            "The recommended option is always a top option",
+        ):
+            with self.subTest(token=token):
+                self.assertIn(token, counts)
+        weights = flat(templates.split("\n## Weights\n", 1)[1].split("\n## ", 1)[0])
+        self.assertIn("Fewer than two top options left for that line: write `Top 2: none`", weights)
+
+        output = templates.split("\n## Output\n", 1)[1]
+        self.assertNotRegex(output, r"(?i)kept option|short block")
+        self.assertIn("keep its column count equal to **Detailed**", flat(output))
+        header = next(line for line in output.splitlines() if line.startswith("| Criterion"))
+        labels = re.findall(r"\b[A-I]\b", header)
+        self.assertEqual(labels, sorted(labels))
+        self.assertNotEqual(labels, list("ABCDE"))
 
     def test_solution_brainstorm_output_has_no_collapsible_html(self):
         """Verify the output uses no collapsible HTML tags, which the terminal prints as plain text."""
@@ -2016,7 +2037,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         output = templates.split("\n## Output\n", 1)[1]
         self.assertEqual(
             re.findall(r"(?m)^### (\d)\. (.+)$", output),
-            [("1", "Context"), ("2", "Assumptions"), ("3", "Kept options"), ("4", "Kept options in detail"),
+            [("1", "Context"), ("2", "Assumptions"), ("3", "Top options"), ("4", "Top options in detail"),
              ("5", "Recommendation"), ("6", "Handoff")],
         )
         for gone in ("All <Options> options", "| Verdict |", "Merged into #n", "Dropped"):
@@ -2059,7 +2080,7 @@ class TestVerifyIntegrity(unittest.TestCase):
         self.assertIn("- **Fit**: 5 = follows every written project rule (CLAUDE.md, AGENTS.md, docs/adr) and the platform standards in the brief", flat(rubric))
         self.assertIn("A pattern found only in the existing code is not a convention: leaving it for the standards does not lower Fit.", rubric)
         self.assertIn("- Breaks written rule: <the written project rule (CLAUDE.md, AGENTS.md, docs/adr) it goes against, or none>", templates)
-        self.assertEqual(templates.count("**Trade-off:** <only if it goes against a written project rule (CLAUDE.md, AGENTS.md, docs/adr): which rule it breaks>"), 2)
+        self.assertEqual(templates.count("**Trade-off:** <only if it goes against a written project rule (CLAUDE.md, AGENTS.md, docs/adr): which rule it breaks>"), 1)
         self.assertIn("| Fit with written rules and standards |", templates)
 
         scoring = flat(read("skills", "solution-brainstorm", "SKILL.md").split("### Step 5.", 1)[1].split("### Step 6.", 1)[0])
@@ -2847,7 +2868,7 @@ class TestVerifyIntegrity(unittest.TestCase):
             "starting again with the line `AGREED REQUIREMENTS: requirements-interview`",
             "`<label> 3`: call `workflow:requirements-interview` with the task and that option as context",
             "`4` or a free answer: ask what to change, then run again from Step 3",
-            "A label that is not among the kept options, or step `3` while it is hidden (Step 0): ask again and run nothing",
+            "A label that is not among the printed top options, or step `3` while it is hidden (Step 0): ask again and run nothing",
             "The next skill fails: report the error and stop",
         ):
             with self.subTest(token=token):

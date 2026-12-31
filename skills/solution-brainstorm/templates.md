@@ -41,7 +41,9 @@ Always keep at least one option that follows the platform standards, even when t
 Rank the kept options by Total, highest first; on a tie, use the tie rule in `## Weights`.
 The first **Detailed** of them are the top options, marked `⭐ top 1`, `⭐ top 2` and so on in rank order.
 The recommended option is always a top option: if the rank leaves it out, it takes the last top place and its marker.
-Top options get the full block in part 4; every other kept option gets the short block.
+Print only the top options.
+The other kept options are working notes: never name them in the output, the next-step question, or `02-solution.md`.
+A top option keeps the label it got among all kept options, so printed labels may skip letters, like B, C, E, G, H.
 The marker never changes label order in parts 3 and 4.
 
 ## Criteria
@@ -71,8 +73,8 @@ Score each option 1-5 per criterion. 5 is always the best end.
   Users feel a slow hot path every day, so #6 counts double too; Effort and Risk still count.
 - Tie: the higher #6 goes first, then the higher #4 + #7, then the higher investment, then the earlier label.
 - Speed floor: an option scoring #6 below 3 stays in the list with its scores, but it is never the recommended option
-  and stays out of the `Top 2:` line. Fewer than two options left for that line: write `Top 2: none`, so nothing is
-  decided without the user. No kept option reaches 3: recommend none and ask the user which one to accept.
+  and stays out of the `Top 2:` line. Fewer than two top options left for that line: write `Top 2: none`, so nothing is
+  decided without the user. No kept option reaches 3: recommend none and ask the user which top option to accept.
 - Cap: an option that copies a pattern the standards name as an anti-pattern or outdated scores #1 ≤ 2 and #7 ≤ 2,
   even when the existing code uses that pattern.
 
@@ -117,7 +119,7 @@ What 5 and 1 mean; score in between by closeness to each end.
 ## Options list
 
 Working notes for Steps 4 and 5.
-Never print this list or the option cards: the reader chooses among the kept options, and dropped rows are noise.
+Never print this list or the option cards: the reader chooses among the top options, and every other row is noise.
 
 Always one row per option, as many rows as **Options** in Counts.
 One or two lines per row.
@@ -145,10 +147,10 @@ Then one bullet per SRP hit and per owner scope dependency from Step 1, if any.
 
 Only if the user said to just go, or a caller is set. One bullet each.
 
-### 3. Kept options
+### 3. Top options
 
-Kept options only, one row each in label order.
-Put each top option's marker from Counts after its label, like `C ⭐ top 1`.
+Top options only (Counts), one row each in label order.
+Put each option's marker from Counts after its label, like `C ⭐ top 1`.
 One sentence per How it works cell and one phrase per When to choose cell.
 Total is the option's Total from the score table below.
 
@@ -157,27 +159,23 @@ Total is the option's Total from the score table below.
 | <label> | Name (pattern) | Low / Mid / High | One sentence | One phrase | <Total>/50 |
 
 Right below that table, after a blank line and with no title, put the scores by criterion.
-One column per kept option in label order; keep its column count equal to **Kept**.
+One column per top option in label order; keep its column count equal to **Detailed**.
 One row per criterion, in the order of the Criteria list, then a bold Total row.
 Each score is the Step 5 score of that option.
 Total is the weighted sum of the option's scores by `## Weights`, out of 50.
 
-| Criterion | A (Low) | B | C | D | E | F | G | H | I (High) |
-|---|---|---|---|---|---|---|---|---|---|
-| Fit with written rules and standards | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 |
-| (one row for each remaining criterion) | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 |
-| **Total (/50)** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** | **sum** |
+| Criterion | B (Low) | C | E | G | H (High) |
+|---|---|---|---|---|---|
+| Fit with written rules and standards | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 |
+| (one row for each remaining criterion) | 1-5 | 1-5 | 1-5 | 1-5 | 1-5 |
+| **Total (/50)** | **sum** | **sum** | **sum** | **sum** | **sum** |
 
-### 4. Kept options in detail
+### 4. Top options in detail
 
-One block per kept option, in label order.
+One block per top option, in label order, with its marker after the label.
 Every heading ends with the option's Total in parentheses, so nobody scrolls back to the scores.
-A top option (Counts) uses the full block, with its marker after the label;
-every other kept option uses the short block.
 The reader does not see the options list, so when an option's Reason cell holds `SRP debt`, `Wider scope reason`,
 or why it fills a level, repeat it in the option's Cons.
-
-Full block, for a top option:
 
 ```markdown
 #### Option <label> <⭐ top n> - <name> (<main pattern>, <Low / Mid / High>) (<Total>/50)
@@ -191,21 +189,6 @@ Full block, for a top option:
 - Cons:
 - When to choose:
 - Legacy technique & tests (only when Step 1 found an untested legacy target or the SRP check fired): technique and rung from the `legacy-refactoring` skill; new-code tests written first (TDD) covering happy/edge/error; call-site characterization test, or the untested debt; why a cheaper rung is not enough (`Why the cheaper rung is not enough`) if it climbs.
-- Effort: S | M | L
-```
-
-Short block, for every other kept option:
-
-```markdown
-#### Option <label> - <name> (<main pattern>, <Low / Mid / High>) (<Total>/50)
-
-**Trade-off:** <only if it goes against a written project rule (CLAUDE.md, AGENTS.md, docs/adr): which rule it breaks>
-
-- How it works: 1-2 sentences.
-- Pros: one line.
-- Cons: one line.
-- When to choose: one phrase.
-- Legacy technique (only when the full block would have a Legacy technique & tests line): technique and rung, plus `Why the cheaper rung is not enough` if it climbs.
 - Effort: S | M | L
 ```
 
@@ -257,7 +240,7 @@ Or answer freely.
     (the output has Assumptions or a **Close call**).
   - `1` when the recommended option has `Effort: S`.
   - `2` when it has `Effort: M` or `L`.
-- Answer syntax: `<label> <step>` (a label from the kept options plus a step), `yes`, or a free answer.
+- Answer syntax: `<label> <step>` (a label from the printed top options plus a step), `yes`, or a free answer.
   `yes` means the recommended option plus the step with ⭐.
 - The `yes` line names the recommended option's label and says what the ⭐ step does:
   - `1`: implement it now in this session.

@@ -161,6 +161,7 @@ Score the kept options yourself, in one pass in label order (A first):
    Keep any **Close call** (Totals within that many points in Counts) for the Recommendation.
    When a caller is set (Step 0), also give the Total of the first and second option
    for the `Top 2:` line of the Recommendation.
+7. Take the top options as `templates.md` Counts says. Step 6 prints only those.
 
 Untested legacy: A uses the cheapest sufficient rung of the catalog's cost ladder.
 Any later option that climbs a rung states why the cheaper rung is not enough (`Why the cheaper rung is not enough`).
@@ -204,5 +205,5 @@ Act on a valid answer in the same turn, without asking again:
   `AGREED REQUIREMENTS: requirements-interview`.
 - `<label> 3`: call `workflow:requirements-interview` with the task and that option as context.
 - `4` or a free answer: ask what to change, then run again from Step 3.
-- A label that is not among the kept options, or step `3` while it is hidden (Step 0): ask again and run nothing.
+- A label that is not among the printed top options, or step `3` while it is hidden (Step 0): ask again and run nothing.
 - The next skill fails: report the error and stop.
