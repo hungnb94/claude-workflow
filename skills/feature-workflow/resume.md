@@ -52,7 +52,8 @@ When the user chooses to resume (every `failed` item handed back follows the `Re
 5. At B5: Out files `01` to `04` all `done` and no `05-verify.md` yet: run B5; `06-review.md` already has `## Findings`:
    spawn only the `fw-5-verify`. With `05-verify.md` but no `Status: done`, the run was cut, or an older plugin version
    made it and stopped on a red command: read it and `git log --oneline BASE..HEAD`.
-   - Its latest run has the current `HEAD`: write `Status: done` and go to step 6; its red commands join the B6 fix round
+   - Its latest run has the current `HEAD`: read its red commands per `## Read a verify run` of
+     `${CLAUDE_SKILL_DIR}/baseline.md`, then write `Status: done` and go to step 6; its red commands join the B6 fix round
      (step 3 of B6, `${CLAUDE_SKILL_DIR}/b6-review.md`).
    - Otherwise rerun B5 with a new `fw-5-verify`, only that agent when `## Findings` exists. Old fix rounds stay in the
      file as they are and do not count toward the `Fix loop` limit.

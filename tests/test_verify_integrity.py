@@ -4176,6 +4176,9 @@ class TestVerifyIntegrity(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, verify_step)
+        self.assertLess(verify_step.index("A red command: read it per `## Read a verify run`"), verify_step.index("Then write `Status: done`"))
+        self.assertIn("read its red commands per `## Read a verify run` of `${CLAUDE_SKILL_DIR}/baseline.md`, then write `Status: done`",
+                      flat(read("skills", "feature-workflow", "resume.md")))
         evidence_step = " ".join(body.split(f"\n## {STEPS['evidence']}. Evidence\n", 1)[1].split("\n## ", 1)[0].split())
         for token in (
             f"Run only when the latest verify (`## Verify after fixes` of `{TICKET['review']}` if present, else `{TICKET['verify']}`) has no red command and its `HEAD` equals `git rev-parse --short HEAD`",
