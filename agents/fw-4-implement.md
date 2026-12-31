@@ -170,7 +170,8 @@ error lines, never the whole log.
    `<#> no improvement: <reason>`; if no such item, the single line `Improvements: none`.
 6. Batch check: `Batch check: <green | red | not run: <reason>> | <s>s | fix rounds: <0-2> | <fix hashes or none>`, or
    `batch check timed out | <s>s | fix rounds: <0-2> | <fix hashes or none>`. Then `Red before the story: <tests>` if
-   any, and per command still red the command, exit code and at most 20 error lines.
+   any, each `failed existing test needs a new expectation: <test>; history: ...` line of step 4, and per command still
+   red the command, exit code and at most 20 error lines.
 </output>
 
 ## Return
@@ -182,4 +183,5 @@ Open the report above with the shared frame the main session reads:
 - `File: <absolute path in DIR, or none>`
 
 Under `Facts`, keep each `<#> done <hash>` / `<#> failed <reason>` / `<#> not fixed <reason>; evidence: <file:line>`
-line, the `Improvements` lines (`<#> <kind>: <description>` or `<#> no improvement: <reason>`) and the batch check line.
+line, the `Improvements` lines (`<#> <kind>: <description>` or `<#> no improvement: <reason>`), and the batch check line
+with each `failed existing test needs a new expectation` line of item 6.

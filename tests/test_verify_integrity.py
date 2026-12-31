@@ -3719,6 +3719,8 @@ class TestVerifyIntegrity(unittest.TestCase):
             "`Batch check: <green | red | not run: <reason>> | <s>s | fix rounds: <0-2> | <fix hashes or none>`",
             "`batch check timed out | <s>s | fix rounds: <0-2> | <fix hashes or none>`",
             "`Red before the story: <tests>`",
+            "each `failed existing test needs a new expectation: <test>; history: ...` line of step 4",
+            "with each `failed existing test needs a new expectation` line of item 6",
             "at most 20 error lines",
             "and the batch check line",
         ):
