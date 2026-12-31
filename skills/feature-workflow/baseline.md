@@ -40,8 +40,8 @@ Commit: <HEAD at the start>
 ```
 
 Write `none` under the heading when nothing is red. Leave out a test that an AC of `01-requirements.md` needs green.
-Red tests: tell the user at once, in one short message with their names, that they were red before the story and stay out
-of scope unless the user asks to fix them. Do not stop and ask nothing.
+Red tests: tell the user at once, in one short message with their names, that they were red before the story and stay
+out of scope unless the user asks to fix them. Do not stop and ask nothing.
 The user asks to fix one: append `| fix asked` to its line. It then counts as red by this story everywhere below.
 
 ## Stop

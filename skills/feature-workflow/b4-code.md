@@ -48,8 +48,8 @@ Read by `/feature-workflow` when entering B4.
      `## Improvements` of `04-implementation.md`.
 
    Copy the agent's batch check lines into section `## Batch checks` of `04-implementation.md`, under the batch number.
-   - Red, and a later batch has a `todo` row: before that batch, spawn one new `fw-4-implement` with the inputs of step 5
-     and `STEP` = first line `KIND: verify`, then each red command as `C1`, `C2` with exit code and error lines. It
+   - Red, and a later batch has a `todo` row: before that batch, spawn one new `fw-4-implement` with the inputs of step
+     5 and `STEP` = first line `KIND: verify`, then each red command as `C1`, `C2` with exit code and error lines. It
      counts as a `failed` item for `Retry on Opus`. Record its lines there too. Whatever it returns, go on to the next
      batch; there is no second handover.
    - Red on the last batch, or `batch check timed out`: go on; B5 covers it.

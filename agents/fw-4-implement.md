@@ -26,8 +26,8 @@ chat: rely on the inputs and repo code only.
 <inputs>
 - `STEP`: a numbered list of items, one commit each. An item is a `Step table` row of a B4 batch (goal, expected
   files), a B6 finding (file:line, problem, suggested fix), or a red B5 Verify command (command, exit code, error
-  lines), or a command a batch check left red. A single task is a one-item list. Line 1 of `STEP` is its type: `KIND: step table`,
-  `KIND: findings` or `KIND: verify`. No `KIND` line counts as a missing input. `STEP` may hold two
+  lines), or a command a batch check left red. A single task is a one-item list. Line 1 of `STEP` is its type:
+  `KIND: step table`, `KIND: findings` or `KIND: verify`. No `KIND` line counts as a missing input. `STEP` may hold two
   blocks, each opened by its own `KIND` line for the items below it; red commands are then numbered `V1`, `V2`.
 - `REQUIREMENTS`: absolute path to `01-requirements.md`.
 - `DESIGN`: absolute path and section heading of the chosen option's design.
@@ -100,8 +100,8 @@ If an input is missing, say what is missing and stop.
       run in step 4. Report the item's test file; an item without new behaviour (doc, config) or a
       repo without tests records `no item test: <reason>`, for every `KIND`.
       `KIND: verify`: run only the test files the error lines point to, with the repo's single-file command; green
-      is exit 0 on their own, or only tests of `BASELINE_RED` still red; if red, fix and rerun. Do not rerun the whole red command, no build, no full test
-      suite, no lint. An error outside test files (build, compile): fix from the error lines, run nothing but the
+      is exit 0 on their own, or only tests of `BASELINE_RED` still red; if red, fix and rerun. Do not rerun the whole
+      red command, no build, no full test suite, no lint. An error outside test files (build, compile): fix from the error lines, run nothing but the
       `Compile check`; Verify reruns it.
       Every `KIND`: before the commit of an item that changes code, run the `Compile check` of `REQUIREMENTS`
       (`Build and test commands`) as written. The compiler does this work: do not reread files to check signatures,
@@ -149,8 +149,8 @@ Write in the language of `REQUIREMENTS`. Keep fixed labels and technical terms i
 
 <output>
 At most 45 lines for up to 9 items, otherwise 3 lines per item plus 18 (18 items: 72 lines), including the `Return`
-frame (`Status`, `Facts`, `File`) and the `Improvements` block, not counting item 6; the `<#> done/failed` and `Improvements` lines kept
-under `Facts` count once. From long output copy only summary and error lines, never the whole log.
+frame (`Status`, `Facts`, `File`) and the `Improvements` block, not counting item 6;
+the `<#> done/failed` and `Improvements` lines kept under `Facts` count once. From long output copy only summary and error lines, never the whole log.
 
 1. `Result: done` when every item is `done`, or `Result: error <one-line reason>`. Then one line per item of `STEP`,
    by item number: `<#> done <hash>`, `<#> failed <reason>`, `<#> todo`, or (`KIND: findings` only)
